@@ -1,28 +1,140 @@
-//! Explicit correlations of 2010 and 2011.
+//! Explicit Darcy friction factor correlations of 2010 and 2011.
 //!
-//! Status: planned. Row `EXPLICIT-CORRELATIONS-2010-TO-2011` writes this module and its test file
-//! `tests/explicit_2010_2011.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! range, the citations and the routes):
-//!
-//! ```text
-//! pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! ```
-//!
-//! | Function | Spec | fluids function |
-//! |---|---|---|
-//! | `papaevangelo_2010` | `spec/papaevangelo_2010.yaml` | `Papaevangelo_2010` |
-//! | `brkic_2011_1` | `spec/brkic_2011_1.yaml` | `Brkic_2011_1` |
-//! | `brkic_2011_2` | `spec/brkic_2011_2.yaml` | `Brkic_2011_2` |
-//! | `fang_2011` | `spec/fang_2011.yaml` | `Fang_2011` |
-//!
-//! Each function checks its inputs first with `crate::input::check_re` and
-//! `crate::input::check_ed`, computes the formula of its spec with the operations of
-//! `crate::Float` (libm), and returns `crate::input::value(fd)` (design point F3).
-//! Source: fluids (MIT), fluids/friction.py, the function named in the table; the papers
-//! were not read (`read: via fluids`).
+//! Inputs are checked for finiteness and physical sign, without enforcing the
+//! published ranges. A formula without a positive finite result gives `Error::NoValue`.
+
+use crate::input::{check_ed, check_re, value};
+use crate::{Error, Float};
+
+/// Calculates the Darcy friction factor with Papaevangelo (2010).
+///
+/// With `q = 7 - log10(re)` and `a = log10(ed/3.615 + 7.366/re^0.9142)`,
+/// the formula is `f_D = (0.2479 - 0.0000947*q^4)/a^2`.
+/// The stated range is `1e4 <= re <= 1e7`, `1e-5 <= ed <= 1e-3`.
+///
+/// Source: fluids (MIT), `fluids/friction.py`, function `Papaevangelo_2010`;
+/// the paper is `read: via fluids` (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_2010_2011::papaevangelo_2010;
+/// let fd = papaevangelo_2010(1e5_f64, 1e-4)?;
+/// assert!(fd > 0.0 && fd < 0.1);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
+/// ```
+pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let q = T::from_f64(7.0) - re.log10();
+    let q2 = q * q;
+    let a = (ed / T::from_f64(3.615) + T::from_f64(7.366) / re.powf(T::from_f64(0.9142))).log10();
+    let fd = (T::from_f64(0.2479) - T::from_f64(0.0000947) * q2 * q2) / (a * a);
+    value(fd)
+}
+
+// Shared term: beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re)))).
+fn brkic_beta<T: Float>(re: T) -> T {
+    let scaled_re = T::from_f64(1.1) * re;
+    (re / (T::from_f64(1.816) * (scaled_re / scaled_re.ln_1p()).ln())).ln()
+}
+
+/// Calculates the Darcy friction factor with the first Brkic (2011) formula.
+///
+/// With `beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re))))`,
+/// the formula is `f_D = [-2 log10(10^(-0.4343 beta) + ed/3.71)]^(-2)`.
+/// No range of validity is specified for this equation.
+///
+/// Source: fluids (MIT), `fluids/friction.py`, function `Brkic_2011_1`;
+/// the paper is `read: via fluids` (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_2010_2011::brkic_2011_1;
+/// let fd = brkic_2011_1(1e5_f64, 1e-4)?;
+/// assert!(fd > 0.0 && fd < 0.1);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
+/// ```
+pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let beta = brkic_beta(re);
+    // The specified decimal coefficient is not the exact constant log10(e).
+    let coefficient = T::from_f64(4343.0 / 10000.0);
+    let a = -T::from_f64(2.0)
+        * (T::from_f64(10.0).powf(-coefficient * beta) + ed / T::from_f64(3.71)).log10();
+    value(T::ONE / (a * a))
+}
+
+/// Calculates the Darcy friction factor with the second Brkic (2011) formula.
+///
+/// With `beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re))))`,
+/// the formula is `f_D = [-2 log10(2.18 beta/re + ed/3.71)]^(-2)`.
+/// No range of validity is specified for this equation.
+///
+/// Source: fluids (MIT), `fluids/friction.py`, function `Brkic_2011_2`;
+/// the paper is `read: via fluids` (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_2010_2011::brkic_2011_2;
+/// let fd = brkic_2011_2(1e5_f64, 1e-4)?;
+/// assert!(fd > 0.0 && fd < 0.1);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
+/// ```
+pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let beta = brkic_beta(re);
+    let a = -T::from_f64(2.0) * (T::from_f64(2.18) * beta / re + ed / T::from_f64(3.71)).log10();
+    value(T::ONE / (a * a))
+}
+
+/// Calculates the Darcy friction factor with Fang (2011).
+///
+/// The formula is `f_D = 1.613 / ln(a)^2`, where
+/// `a = 0.234 ed^1.1007 - 60.525/re^1.1105 + 56.291/re^1.0712`.
+/// The stated range is `3e3 <= re <= 1e8`, `0 <= ed <= 5e-2`.
+///
+/// Source: fluids (MIT), `fluids/friction.py`, function `Fang_2011`;
+/// the paper is `read: via fluids` (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_2010_2011::fang_2011;
+/// let fd = fang_2011(1e5_f64, 1e-4)?;
+/// assert!(fd > 0.0 && fd < 0.1);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
+/// ```
+pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let a = (T::from_f64(0.234) * ed.powf(T::from_f64(1.1007))
+        - T::from_f64(60.525) / re.powf(T::from_f64(1.1105))
+        + T::from_f64(56.291) / re.powf(T::from_f64(1.0712)))
+    .ln();
+    value(T::from_f64(1.613) / (a * a))
+}

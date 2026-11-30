@@ -5,7 +5,7 @@
 ## Status
 
 - Part 1: done — status helpers and 30 `(re, ed)` functions in f64 and f32.
-- Part 2: planned — single-input functions, dispatcher, methods, pressure drop.
+- Part 2: done — single-input functions, dispatcher, methods, pressure drop.
 - Part 3: planned — header and C smoke test.
 - Part 4: planned — C tests of every function.
 - Part 5: planned — fixture replay and thread test.
@@ -13,5 +13,52 @@
 
 ## Status codes
 
-Codes: 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `null_pointer`, 4 `panic`, 5 `unknown_error`, 6 `unknown_method` (reserved).
+Codes: 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `null_pointer`, 4 `panic`, 5 `unknown_error`, 6 `unknown_method`.
 Each function takes its output pointer last. Success writes once; errors leave it untouched. The pointer must be null or aligned and writable for one value. Null returns 3 without calling the core. Invalid input encodes `1 + 256 * (k + 1)` for zero-based parameter position `k`, or 1 for an unknown name: `re` gives 257 and `ed` gives 513. Helpers return the low-byte kind, position (-1 if absent), static nul-terminated name (`unknown` for unknown kinds), and core version text. Unwinding panics return 4; `panic=abort` builds terminate on panic. The library allocates nothing.
+
+## Methods
+
+Method numbers are stable and independent of the order of `Method::ALL`.
+`rm_friction_method_count()` returns 34; `rm_friction_method_name()` returns a static
+nul-terminated name, or `"unknown"` for an unsupported number.
+The explicit dispatcher checks null output first, then the method number, then core inputs.
+Its invalid-input positions are method 0, re 1, ed 2. Pressure functions use their
+signature positions; a core input absent from the signature has status 1.
+`rm_friction_laminar_transition_pipe()` returns 2040.0.
+
+| Number | Constant | Name |
+|---|---|---|
+| 0 | `RM_FRICTION_METHOD_LAMINAR` | `laminar` |
+| 1 | `RM_FRICTION_METHOD_COLEBROOK` | `colebrook` |
+| 2 | `RM_FRICTION_METHOD_CLAMOND` | `clamond` |
+| 3 | `RM_FRICTION_METHOD_BLASIUS` | `blasius` |
+| 4 | `RM_FRICTION_METHOD_PRANDTL_VON_KARMAN_NIKURADSE` | `prandtl_von_karman_nikuradse` |
+| 5 | `RM_FRICTION_METHOD_VON_KARMAN` | `von_karman` |
+| 6 | `RM_FRICTION_METHOD_MOODY` | `moody` |
+| 7 | `RM_FRICTION_METHOD_ALSHUL_1952` | `alshul_1952` |
+| 8 | `RM_FRICTION_METHOD_WOOD_1966` | `wood_1966` |
+| 9 | `RM_FRICTION_METHOD_CHURCHILL_1973` | `churchill_1973` |
+| 10 | `RM_FRICTION_METHOD_ECK_1973` | `eck_1973` |
+| 11 | `RM_FRICTION_METHOD_JAIN_1976` | `jain_1976` |
+| 12 | `RM_FRICTION_METHOD_SWAMEE_JAIN_1976` | `swamee_jain_1976` |
+| 13 | `RM_FRICTION_METHOD_CHURCHILL_1977` | `churchill_1977` |
+| 14 | `RM_FRICTION_METHOD_CHEN_1979` | `chen_1979` |
+| 15 | `RM_FRICTION_METHOD_ROUND_1980` | `round_1980` |
+| 16 | `RM_FRICTION_METHOD_SHACHAM_1980` | `shacham_1980` |
+| 17 | `RM_FRICTION_METHOD_BARR_1981` | `barr_1981` |
+| 18 | `RM_FRICTION_METHOD_ZIGRANG_SYLVESTER_1` | `zigrang_sylvester_1` |
+| 19 | `RM_FRICTION_METHOD_ZIGRANG_SYLVESTER_2` | `zigrang_sylvester_2` |
+| 20 | `RM_FRICTION_METHOD_HAALAND` | `haaland` |
+| 21 | `RM_FRICTION_METHOD_SERGHIDES_1` | `serghides_1` |
+| 22 | `RM_FRICTION_METHOD_SERGHIDES_2` | `serghides_2` |
+| 23 | `RM_FRICTION_METHOD_TSAL_1989` | `tsal_1989` |
+| 24 | `RM_FRICTION_METHOD_MANADILLI_1997` | `manadilli_1997` |
+| 25 | `RM_FRICTION_METHOD_ROMEO_2002` | `romeo_2002` |
+| 26 | `RM_FRICTION_METHOD_SONNAD_GOUDAR_2006` | `sonnad_goudar_2006` |
+| 27 | `RM_FRICTION_METHOD_RAO_KUMAR_2007` | `rao_kumar_2007` |
+| 28 | `RM_FRICTION_METHOD_BUZZELLI_2008` | `buzzelli_2008` |
+| 29 | `RM_FRICTION_METHOD_AVCI_KARAGOZ_2009` | `avci_karagoz_2009` |
+| 30 | `RM_FRICTION_METHOD_PAPAEVANGELO_2010` | `papaevangelo_2010` |
+| 31 | `RM_FRICTION_METHOD_BRKIC_2011_1` | `brkic_2011_1` |
+| 32 | `RM_FRICTION_METHOD_BRKIC_2011_2` | `brkic_2011_2` |
+| 33 | `RM_FRICTION_METHOD_FANG_2011` | `fang_2011` |

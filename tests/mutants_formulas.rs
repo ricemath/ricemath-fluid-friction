@@ -37,6 +37,14 @@ fn neighbors<T: Float>(x: T) -> [T; 3] {
 }
 
 fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2], ed: [f64; 2]) {
+    for r in re.map(T::from_f64).into_iter().flat_map(neighbors) {
+        for e in ed.map(T::from_f64).into_iter().flat_map(neighbors) {
+            if e >= T::ZERO {
+                let got = f(r, e).unwrap();
+                assert!(got.is_finite() && got > T::ZERO, "{name}: {r:?}, {e:?}");
+            }
+        }
+    }
     let rows = common::read_friction(common::friction_file::<T>());
     let fixture = if T::MANTISSA_DIGITS == 53 {
         include_str!("fixtures/friction.tsv")
@@ -136,5 +144,32 @@ fn colebrook_exact_roots_on_both_sides_of_cancellation_switch() {
                 "re={re}, ed={ed}, got={got}, expected={expected}"
             );
         }
+    }
+}
+
+#[test]
+fn colebrook_cancellation_switch_rounded_roots_f32() {
+    // These inputs lie at, or beside, a == w/2 in f32. Bisection solves
+    // the Colebrook equation directly, independently of the Lambert form.
+    for (re, ed) in [
+        (0.003_795_689_4_f32, 1.848_391_7_f32),
+        (0.001_863_724_3, 1.849_209_8),
+    ] {
+        let mut lo = 0.0;
+        let mut hi = 100.0;
+        for _ in 0..100 {
+            let mid = (lo + hi) * 0.5;
+            let residual =
+                mid + 2.0 * libm::log10(f64::from(ed) / 3.7 + 2.51 * mid / f64::from(re));
+            if residual > 0.0 {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        let low = (1.0 / (hi * hi)) as f32;
+        let high = (1.0 / (lo * lo)) as f32;
+        assert_eq!(low.to_bits(), high.to_bits());
+        assert_eq!(colebrook(re, ed).unwrap().to_bits(), low.to_bits());
     }
 }

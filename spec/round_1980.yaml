@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: round_1980
 module: explicit_1976_1980
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-1976-TO-1980
 signature: "pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Round (1980) [2]_ as shown in [1]_."

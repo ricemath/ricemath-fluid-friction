@@ -1,3 +1,5 @@
+//! Dispatcher replay, method coverage, and input boundary checks for both float types.
+
 mod common;
 
 use ricemath_fluid_friction::dispatch::{

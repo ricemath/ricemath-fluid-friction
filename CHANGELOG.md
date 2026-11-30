@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_friction.h`, 83 functions, not published).
+
 ## 0.1.0 (not yet published)
 
 - Shared API: sealed `Float` trait (`f32`, `f64`, `libm`), `Error`, checked inputs,

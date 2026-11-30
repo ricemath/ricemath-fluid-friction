@@ -1,7 +1,9 @@
+//! Replay all five correlations for both float types through routes O, X and P.
+
 mod common;
 
 use ricemath_fluid_friction::explicit_1984_2002::{
-    serghides_1, serghides_2, tsal_1989, manadilli_1997, romeo_2002,
+    manadilli_1997, romeo_2002, serghides_1, serghides_2, tsal_1989,
 };
 
 #[test]

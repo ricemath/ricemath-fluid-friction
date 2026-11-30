@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: tsal_1989
 module: explicit_1984_2002
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-1984-TO-2002
 signature: "pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Tsal (1989) [2]_ as shown in [1]_."

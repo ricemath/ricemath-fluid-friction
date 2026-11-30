@@ -74,6 +74,11 @@ entry; `one_phase_dp` reports the complete pressure calculation.
 It uses `unsafe` only at the C boundary while the Rust core crate forbids unsafe code.
 The C library is not published; see [docs/c-api.md](docs/c-api.md) to build, link and call it.
 
+## JavaScript and WebAssembly
+
+`wasm/` provides a WebAssembly module with a JavaScript wrapper for Node and browsers.
+The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md) to build the module and call it.
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.

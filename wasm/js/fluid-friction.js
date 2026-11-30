@@ -1,6 +1,42 @@
-/** @typedef {(...args: number[]) => number} NumericFunction */
-/** @typedef {Object<string, NumericFunction>} Functions
+/** @typedef {Object} Functions
+ * @property {(re: number) => number} laminar
+ * @property {(re: number, ed: number) => number} colebrook
+ * @property {(re: number, ed: number) => number} clamond
+ * @property {(re: number) => number} blasius
+ * @property {(re: number) => number} prandtl_von_karman_nikuradse
+ * @property {(ed: number) => number} von_karman
+ * @property {(re: number, ed: number) => number} moody
+ * @property {(re: number, ed: number) => number} alshul_1952
+ * @property {(re: number, ed: number) => number} wood_1966
+ * @property {(re: number, ed: number) => number} churchill_1973
+ * @property {(re: number, ed: number) => number} eck_1973
+ * @property {(re: number, ed: number) => number} jain_1976
+ * @property {(re: number, ed: number) => number} swamee_jain_1976
+ * @property {(re: number, ed: number) => number} churchill_1977
+ * @property {(re: number, ed: number) => number} chen_1979
+ * @property {(re: number, ed: number) => number} round_1980
+ * @property {(re: number, ed: number) => number} shacham_1980
+ * @property {(re: number, ed: number) => number} barr_1981
+ * @property {(re: number, ed: number) => number} zigrang_sylvester_1
+ * @property {(re: number, ed: number) => number} zigrang_sylvester_2
+ * @property {(re: number, ed: number) => number} haaland
+ * @property {(re: number, ed: number) => number} serghides_1
+ * @property {(re: number, ed: number) => number} serghides_2
+ * @property {(re: number, ed: number) => number} tsal_1989
+ * @property {(re: number, ed: number) => number} manadilli_1997
+ * @property {(re: number, ed: number) => number} romeo_2002
+ * @property {(re: number, ed: number) => number} sonnad_goudar_2006
+ * @property {(re: number, ed: number) => number} rao_kumar_2007
+ * @property {(re: number, ed: number) => number} buzzelli_2008
+ * @property {(re: number, ed: number) => number} avci_karagoz_2009
+ * @property {(re: number, ed: number) => number} papaevangelo_2010
+ * @property {(re: number, ed: number) => number} brkic_2011_1
+ * @property {(re: number, ed: number) => number} brkic_2011_2
+ * @property {(re: number, ed: number) => number} fang_2011
+ * @property {(re: number, ed: number) => number} friction_factor
  * @property {(method: string | number, re: number, ed: number) => number} friction_factor_with
+ * @property {(fd: number, l: number, d: number, rho: number, v: number) => number} darcy_weisbach
+ * @property {(m: number, rho: number, mu: number, d: number, roughness: number, l: number) => number} one_phase_dp
  */
 /** @typedef {Object} FluidFriction
  * @property {string} version
@@ -15,7 +51,7 @@ export const STATUS = Object.freeze({
   PANIC: 4, UNKNOWN_ERROR: 5, UNKNOWN_METHOD: 6,
 });
 
-/** Stable method numbers, indexed by name. @type {readonly string[]} */
+/** Stable method names, indexed by method number. @type {readonly string[]} */
 export const METHODS = Object.freeze([
   "laminar", "colebrook", "clamond", "blasius",
   "prandtl_von_karman_nikuradse", "von_karman", "moody", "alshul_1952",

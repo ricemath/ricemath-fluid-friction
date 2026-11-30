@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: von_karman
+module: limits
+status: planned
+row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
+signature: "pub fn von_karman<T: Float>(ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor for rough pipes at infinite Reynolds number from the von Karman equation (as given in [1]_ and [2]_):"
+fluids_function: "von_Karman"
+fixture: von_karman
+formula_tex: |
+  \frac{1}{\sqrt{f_d}} = -2 \log_{10} \left(\frac{\epsilon/D}{3.7}\right)
+range_note: "This case does not actually occur; Reynolds number is always finite. It is normally applied as a 'limiting' value when a pipe's roughness is so high it has a friction factor curve effectively independent of Reynolds number."
+citations:
+  - source: "Rennels, Donald C., and Hobart M. Hudson. Pipe Flow: A Practical and Comprehensive Guide. 1st edition. Hoboken, N.J: Wiley, 2012."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of von_Karman; the source was not read"
+  - source: "McGovern, Jim. 'Technical Note: Friction Factor Diagrams for Pipe Flow.' Paper, October 3, 2011. http://arrow.dit.ie/engschmecart/28."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of von_Karman; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function von_Karman (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows von_karman; |y - o| <= k eps |o|"
+    test: tests/limits.rs
+  - route: X
+    what: "fluids von_Karman (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/limits.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/limits.rs
+types: [f32, f64]

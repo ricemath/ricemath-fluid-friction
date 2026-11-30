@@ -1,0 +1,31 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: alshul_1952
+module: explicit_1947_1973
+status: planned
+row: EXPLICIT-CORRELATIONS-1947-TO-1973
+signature: "pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Alshul (1952) as shown in [1]_."
+fluids_function: "Alshul_1952"
+fixture: alshul_1952
+formula_tex: |
+  f_d = 0.11\left( \frac{68}{Re} + \frac{\epsilon}{D}\right)^{0.25}
+range_note: "No range of validity specified for this equation."
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Alshul_1952; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Alshul_1952 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows alshul_1952; |y - o| <= k eps |o|"
+    test: tests/explicit_1947_1973.rs
+  - route: X
+    what: "fluids Alshul_1952 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_1947_1973.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_1947_1973.rs
+types: [f32, f64]

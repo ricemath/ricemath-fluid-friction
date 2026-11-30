@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: papaevangelo_2010
+module: explicit_2010_2011
+status: planned
+row: EXPLICIT-CORRELATIONS-2010-TO-2011
+signature: "pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Papaevangelo (2010) [2]_ as shown in [1]_."
+fluids_function: "Papaevangelo_2010"
+fixture: papaevangelo_2010
+formula_tex: |
+  f_D = \frac{0.2479 - 0.0000947(7-\log_{10} Re)^4}{\left[\log_{10}\left (\frac{\epsilon}{3.615D} + \frac{7.366}{Re^{0.9142}}\right)\right]^2}
+range_note: "Range is 1E4 <= Re <= 1E7; 1E-5 <= eD <= 1E-3"
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Papaevangelo_2010; the source was not read"
+  - source: "Papaevangelou, G., Evangelides, C., Tzimopoulos, C.: A New Explicit Relation for the Friction Factor Coefficient in the Darcy-Weisbach Equation, pp. 166-172. Protection and Restoration of the Environment Corfu, Greece: University of Ioannina Greece and Stevens Institute of Technology New Jersey (2010)"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Papaevangelo_2010; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Papaevangelo_2010 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows papaevangelo_2010; |y - o| <= k eps |o|"
+    test: tests/explicit_2010_2011.rs
+  - route: X
+    what: "fluids Papaevangelo_2010 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_2010_2011.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_2010_2011.rs
+types: [f32, f64]

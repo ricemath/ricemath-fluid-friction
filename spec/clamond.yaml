@@ -1,0 +1,31 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: clamond
+module: limits
+status: planned
+row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
+signature: "pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using a solution accurate to almost machine precision. Recommended very strongly. For details of the algorithm, see [1]_."
+fluids_function: "Clamond"
+fixture: clamond
+formula_tex: |
+  missing
+range_note: "This is a highly optimized function, 4 times faster than the solution using the LambertW function, and faster than many other approximations which are much less accurate."
+citations:
+  - source: "Clamond, Didier. 'Efficient Resolution of the Colebrook Equation.' Industrial & Engineering Chemistry Research 48, no. 7 (April 1, 2009): 3665-71. doi:10.1021/ie801626g. http://math.unice.fr/%7Edidierc/DidPublis/ICR_2009.pdf"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Clamond; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Clamond (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows clamond; |y - o| <= k eps |o|"
+    test: tests/limits.rs
+  - route: X
+    what: "fluids Clamond (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/limits.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/limits.rs
+types: [f32, f64]

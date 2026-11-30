@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-fluid-friction"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Darcy friction factor of single-phase flow in round pipes for f32 and f64: laminar, Colebrook solved exactly, Clamond, and the explicit correlations of the fluids library."

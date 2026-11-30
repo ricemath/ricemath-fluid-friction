@@ -1,0 +1,83 @@
+//! The principal branch of the Lambert W function, in the log-argument form. Crate-internal.
+//!
+//! Design point F5 (`PLAN.md`). `w0_exp(l)` returns the `w > 0` with `w * exp(w) = exp(l)`,
+//! that is `w + ln(w) = l`. The argument is given as its logarithm `l`, so no `exp` of a large
+//! value is computed and no overflow occurs for large arguments (the Colebrook form of fluids
+//! computes `10^(eD Re / 9.287)` and falls back to a numerical solution when it overflows).
+//!
+//! Method: a start value (for `l <= 1` the approximation of Winitzki, written from the formula
+//! `W(y) ~ ln(1 + y) (1 - ln(1 + ln(1 + y)) / (2 + ln(1 + y)))`; for `l > 1` the asymptotic
+//! form `l - ln(l) + ln(l) / l`), then the iteration of Fritsch, Shafer and Crowley (1973) on
+//! `w + ln(w) = l`. No source code was read for it; the citations are in `spec/colebrook.yaml`.
+
+use crate::float::Float;
+
+/// `W0(exp(l))`: the `w > 0` with `w + ln(w) = l`. For `l` below about -700 (f64) or -87
+/// (f32) the result can be 0 or not finite; the callers check their results.
+pub(crate) fn w0_exp<T: Float>(l: T) -> T {
+    let one = T::ONE;
+    let two = T::from_f64(2.0);
+    let mut w = if l <= one {
+        let y = l.exp();
+        let ly = y.ln_1p();
+        ly * (one - ly.ln_1p() / (two + ly))
+    } else {
+        let ll = l.ln();
+        l - ll + ll / l
+    };
+    let two_thirds = T::from_f64(2.0 / 3.0);
+    for _ in 0..8 {
+        if w <= T::ZERO || !w.is_finite() {
+            break;
+        }
+        let z = l - w - w.ln();
+        let q = two * (one + w) * (one + w + two_thirds * z);
+        let next = w * (one + z / (one + w) * (q - z) / (q - two * z));
+        let done = (next - w).abs() <= T::EPSILON * next.abs();
+        w = next;
+        if done {
+            break;
+        }
+    }
+    w
+}
+
+#[cfg(test)]
+mod tests {
+    use super::w0_exp;
+
+    fn close(a: f64, b: f64, ulps: f64) -> bool {
+        (a - b).abs() <= ulps * f64::EPSILON * b.abs()
+    }
+
+    // Reference values: mpmath 1.3.0 lambertw at 40 digits, rounded to f64.
+    #[test]
+    fn known_values_f64() {
+        assert!(close(w0_exp(0.0_f64), 0.567_143_290_409_783_8, 4.0));
+        assert!(close(w0_exp(1.0_f64), 1.0, 4.0));
+        assert!(close(w0_exp(libm::log(10.0_f64)), 1.745528002740699, 4.0));
+        assert!(close(
+            w0_exp(libm::log(1e-3_f64)),
+            0.0009990014973385309,
+            4.0
+        ));
+        assert!(close(w0_exp(1000.0_f64), 993.0991694723891, 4.0));
+    }
+
+    #[test]
+    fn identity_holds_over_a_wide_range() {
+        let mut l = -600.0_f64;
+        while l < 1e12 {
+            let w = w0_exp(l);
+            let r = w + libm::log(w) - l;
+            assert!(r.abs() <= 8.0 * f64::EPSILON * l.abs().max(1.0), "l = {l}");
+            l = if l < 1.0 { l + 0.37 } else { l * 1.7 };
+        }
+    }
+
+    #[test]
+    fn f32_values() {
+        assert!((w0_exp(0.0_f32) - 0.567_143_3).abs() <= 4.0 * f32::EPSILON);
+        assert!((w0_exp(1.0_f32) - 1.0).abs() <= 4.0 * f32::EPSILON);
+    }
+}

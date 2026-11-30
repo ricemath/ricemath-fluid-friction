@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: fang_2011
+module: explicit_2010_2011
+status: planned
+row: EXPLICIT-CORRELATIONS-2010-TO-2011
+signature: "pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Fang (2011) [2]_ as shown in [1]_."
+fluids_function: "Fang_2011"
+fixture: fang_2011
+formula_tex: |
+  f_D = 1.613\left\{\ln\left[0.234\frac{\epsilon}{D}^{1.1007} - \frac{60.525}{Re^{1.1105}} + \frac{56.291}{Re^{1.0712}}\right]\right\}^{-2}
+range_note: "Range is 3E3 <= Re <= 1E8; 0 <= eD <= 5E-2"
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Fang_2011; the source was not read"
+  - source: "Fang, Xiande, Yu Xu, and Zhanru Zhou. 'New Correlations of Single-Phase Friction Factor for Turbulent Pipe Flow and Evaluation of Existing Single-Phase Friction Factor Correlations.' Nuclear Engineering and Design, The International Conference on Structural Mechanics in Reactor Technology (SMiRT19) Special Section, 241, no. 3 (March 2011): 897-902. doi:10.1016/j.nucengdes.2010.12.019."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Fang_2011; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Fang_2011 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows fang_2011; |y - o| <= k eps |o|"
+    test: tests/explicit_2010_2011.rs
+  - route: X
+    what: "fluids Fang_2011 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_2010_2011.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_2010_2011.rs
+types: [f32, f64]

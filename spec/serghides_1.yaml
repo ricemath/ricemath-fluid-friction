@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: serghides_1
+module: explicit_1984_2002
+status: planned
+row: EXPLICIT-CORRELATIONS-1984-TO-2002
+signature: "pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Serghides (1984) [2]_ as shown in [1]_."
+fluids_function: "Serghides_1"
+fixture: serghides_1
+formula_tex: |
+  f=\left[A-\frac{(B-A)^2}{C-2B+A}\right]^{-2} ; A=-2\log_{10}\left[\frac{\epsilon/D}{3.7}+\frac{12}{Re}\right] ; B=-2\log_{10}\left[\frac{\epsilon/D}{3.7}+\frac{2.51A}{Re}\right] ; C=-2\log_{10}\left[\frac{\epsilon/D}{3.7}+\frac{2.51B}{Re}\right]
+range_note: "No range of validity specified for this equation."
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Serghides_1; the source was not read"
+  - source: "Serghides, T. K. (1984). 'Estimate friction factor accurately' Chemical Engineering, Vol. 91(5), pp. 63-64."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Serghides_1; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Serghides_1 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows serghides_1; |y - o| <= k eps |o|"
+    test: tests/explicit_1984_2002.rs
+  - route: X
+    what: "fluids Serghides_1 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_1984_2002.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_1984_2002.rs
+types: [f32, f64]

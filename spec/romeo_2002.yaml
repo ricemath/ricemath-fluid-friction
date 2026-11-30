@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: romeo_2002
+module: explicit_1984_2002
+status: planned
+row: EXPLICIT-CORRELATIONS-1984-TO-2002
+signature: "pub fn romeo_2002<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Romeo (2002) [2]_ as shown in [1]_."
+fluids_function: "Romeo_2002"
+fixture: romeo_2002
+formula_tex: |
+  \frac{1}{\sqrt{f_d}} = -2\log_{10}\left\{\frac{\epsilon}{3.7065D} - \frac{5.0272}{Re}\times\log_{10}\left[\frac{\epsilon}{3.827D} - \frac{4.567}{Re}\times\log_{10}\left(\frac{\epsilon}{7.7918D}^{0.9924} + \left(\frac{5.3326}{208.815+Re}\right)^{0.9345}\right)\right]\right\}
+range_note: "Range is 3E3 <= Re <= 1.5E8; 0 <= eD <= 5E-2"
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Romeo_2002; the source was not read"
+  - source: "Romeo, Eva, Carlos Royo, and Antonio Monzon. 'Improved Explicit Equations for Estimation of the Friction Factor in Rough and Smooth Pipes.' Chemical Engineering Journal 86, no. 3 (April 28, 2002): 369-74. doi:10.1016/S1385-8947(01)00254-6."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Romeo_2002; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Romeo_2002 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows romeo_2002; |y - o| <= k eps |o|"
+    test: tests/explicit_1984_2002.rs
+  - route: X
+    what: "fluids Romeo_2002 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_1984_2002.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_1984_2002.rs
+types: [f32, f64]

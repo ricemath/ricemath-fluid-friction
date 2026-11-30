@@ -1,6 +1,6 @@
 Previously uncaught: 41; killed by this row: 28; equivalent: 13.
 
-The packet lists 41 individual mutations in 21 grouped entries. The audit uses cargo-mutants 27.1.0 and checks all seven requested source files, with two workers to follow the repository CPU limit. The initial full audit was interrupted to add tests. The final full audit checked 601 mutations: 476 caught, 112 unviable, 13 equivalent survivors, and zero timeouts. A targeted audit with the original tests verifies the before/after comparison.
+The packet lists 41 individual mutations in 21 grouped entries. The audit uses cargo-mutants 27.1.0 and checks all seven requested source files, with two workers to follow the repository CPU limit. The initial full audit was interrupted to add tests. The final full audit checked 601 mutations: 476 caught, 112 unviable, 13 equivalent survivors, and zero timeouts. A targeted audit of 90 mutations with the original tests reproduces exactly 41 survivors; the final audit catches 28 of those and leaves the 13 equivalents below.
 
 | Location | Mutation | Code fact establishing equivalence |
 |---|---|---|

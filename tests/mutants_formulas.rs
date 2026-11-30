@@ -10,6 +10,10 @@ use ricemath_fluid_friction::{Error, Float, colebrook::colebrook};
 
 fn neighbors<T: Float>(x: T) -> [T; 3] {
     let x = x.to_f64();
+    if x == 0.0 {
+        let tiny = if T::MANTISSA_DIGITS == 53 { f64::from_bits(1) } else { f64::from(f32::from_bits(1)) };
+        return [-tiny, 0.0, tiny].map(T::from_f64);
+    }
     if T::MANTISSA_DIGITS == 53 {
         [f64::from_bits(x.to_bits() - 1), x, f64::from_bits(x.to_bits() + 1)]
             .map(T::from_f64)
@@ -22,6 +26,11 @@ fn neighbors<T: Float>(x: T) -> [T; 3] {
 
 fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2], ed: [f64; 2]) {
     let rows = common::read_friction(common::friction_file::<T>());
+    let fixture = if T::MANTISSA_DIGITS == 53 {
+        include_str!("fixtures/friction.tsv")
+    } else {
+        include_str!("fixtures/friction_f32.tsv")
+    };
     for row in rows.iter().filter(|r| r.function == name) {
         let r = row.re.unwrap();
         let e = row.ed.unwrap();
@@ -29,6 +38,10 @@ fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2],
             continue;
         }
         let expected = row.o.unwrap();
+        let k: f64 = fixture.lines().filter(|line| line.starts_with(name))
+            .map(|line| line.split('\t').collect::<Vec<_>>())
+            .find(|fields| fields[1].parse::<f64>() == Ok(r) && fields[2].parse::<f64>() == Ok(e))
+            .unwrap()[7].parse().unwrap();
         // Adjacent inputs have the same oracle value within the fixture error budget
         // plus a small rounding allowance. The oracle never calls this crate.
         for r in neighbors(T::from_f64(r)) {
@@ -38,7 +51,7 @@ fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2],
                     continue;
                 }
                 let got = f(r, e).unwrap().to_f64();
-                let tolerance = (row.k + 32.0) * T::EPSILON.to_f64() * expected.abs();
+                let tolerance = (k + 32.0) * T::EPSILON.to_f64() * expected.abs();
                 assert!((got - expected).abs() <= tolerance, "{name}: {r:?}, {e:?}");
             }
         }

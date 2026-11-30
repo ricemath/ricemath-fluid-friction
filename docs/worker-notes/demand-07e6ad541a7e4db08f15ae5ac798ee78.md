@@ -4,3 +4,4 @@ Add failing unit tests first, then wrappers and fixed method mapping.
 Run focused tests and tools/gate.sh; leave changes for launcher commit.
 Added tests first for both precisions, all method numbers, bit equality, statuses, and null precedence; checking expected base failure next.
 Confirmed new tests fail because API symbols are absent; added wrappers using existing runner, explicit stable method mapping, and Methods documentation.
+Focused tests pass (6 total, 0 failures); workspace tests and clippy pass so far. Diff from dependency base is under 400 added lines; gate continues through no_std and docs.

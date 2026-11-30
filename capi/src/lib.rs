@@ -23,7 +23,7 @@ pub const RM_FRICTION_NULL_POINTER: i32 = 3;
 pub const RM_FRICTION_PANIC: i32 = 4;
 /// An error variant unknown to this boundary version.
 pub const RM_FRICTION_UNKNOWN_ERROR: i32 = 5;
-/// The requested method is unknown (reserved for the dispatcher).
+/// The requested method is unknown.
 pub const RM_FRICTION_UNKNOWN_METHOD: i32 = 6;
 // Caller provides null or an aligned, writable output pointer.
 unsafe fn run<T: Float>(
@@ -508,22 +508,22 @@ mod tests {
         }
     }
     macro_rules! check {
-                    ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
-                        let mut out: $ty = -123.0;
-                        // SAFETY: out is an aligned, writable local value.
-                        let status = unsafe { $f($($arg,)* &mut out) };
-                        match $expected {
-                            Ok(value) => {
-                                assert_eq!(status, 0);
-                                assert_eq!(out.to_bits(), value.to_bits());
-                            }
-                            Err(_) => {
-                                assert_eq!(status, $error);
-                                assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
-                            }
-                        }
-                    }};
-                }
+    ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
+        let mut out: $ty = -123.0;
+        // SAFETY: out is an aligned, writable local value.
+        let status = unsafe { $f($($arg,)* &mut out) };
+        match $expected {
+            Ok(value) => {
+                assert_eq!(status, 0);
+                assert_eq!(out.to_bits(), value.to_bits());
+            }
+            Err(_) => {
+                assert_eq!(status, $error);
+                assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+            }
+        }
+    }};
+}
     macro_rules! remaining_wrappers {
         ($test:ident, $ty:ty, $index:tt, $lam:ident, $von:ident, $auto:ident,
          $with:ident, $darcy:ident, $dp:ident) => {

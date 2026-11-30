@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: barr_1981
 module: explicit_1980_1983
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-1980-TO-1983
 signature: "pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Barr (1981) [2]_ as shown in [1]_."

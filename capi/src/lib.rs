@@ -508,22 +508,22 @@ mod tests {
         }
     }
     macro_rules! check {
-    ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
-        let mut out: $ty = -123.0;
-        // SAFETY: out is an aligned, writable local value.
-        let status = unsafe { $f($($arg,)* &mut out) };
-        match $expected {
-            Ok(value) => {
-                assert_eq!(status, 0);
-                assert_eq!(out.to_bits(), value.to_bits());
+        ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
+            let mut out: $ty = -123.0;
+            // SAFETY: out is an aligned, writable local value.
+            let status = unsafe { $f($($arg,)* &mut out) };
+            match $expected {
+                Ok(value) => {
+                    assert_eq!(status, 0);
+                    assert_eq!(out.to_bits(), value.to_bits());
+                }
+                Err(_) => {
+                    assert_eq!(status, $error);
+                    assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                }
             }
-            Err(_) => {
-                assert_eq!(status, $error);
-                assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
-            }
-        }
-    }};
-}
+        }};
+    }
     macro_rules! remaining_wrappers {
         ($test:ident, $ty:ty, $index:tt, $lam:ident, $von:ident, $auto:ident,
          $with:ident, $darcy:ident, $dp:ident) => {

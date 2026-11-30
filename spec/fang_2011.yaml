@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: fang_2011
 module: explicit_2010_2011
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-2010-TO-2011
 signature: "pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Fang (2011) [2]_ as shown in [1]_."

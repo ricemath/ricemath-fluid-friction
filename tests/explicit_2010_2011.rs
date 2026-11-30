@@ -1,7 +1,9 @@
+//! Replays the 2010–2011 correlations for both float types through routes O, X and P.
+
 mod common;
 
 use ricemath_fluid_friction::explicit_2010_2011::{
-    papaevangelo_2010, brkic_2011_1, brkic_2011_2, fang_2011,
+    brkic_2011_1, brkic_2011_2, fang_2011, papaevangelo_2010,
 };
 
 #[test]

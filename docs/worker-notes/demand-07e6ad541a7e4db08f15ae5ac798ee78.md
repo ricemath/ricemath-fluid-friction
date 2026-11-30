@@ -3,3 +3,4 @@ Read repository rules and existing boundary helpers; preserve part 1 behavior.
 Add failing unit tests first, then wrappers and fixed method mapping.
 Run focused tests and tools/gate.sh; leave changes for launcher commit.
 Added tests first for both precisions, all method numbers, bit equality, statuses, and null precedence; checking expected base failure next.
+Confirmed new tests fail because API symbols are absent; added wrappers using existing runner, explicit stable method mapping, and Methods documentation.

@@ -1,6 +1,8 @@
 //! C boundary for the core friction functions, with no formulas or mutable global state.
 //!
-//! Each function returns an i32 status and writes its value through the last parameter, `out`.
+//! Exports 83 C functions: 64 status and two-input functions, plus 19 remaining API functions.
+//!
+//! Each value function returns an i32 status and writes its value through the last parameter, `out`.
 //! Status 0 writes `*out` exactly once; every other status leaves it untouched.
 //! A null `out` returns 3 without calling the core. Invalid input returns
 //! `1 + 256 * (k + 1)`, where `k` is the zero-based position of the named parameter,
@@ -8,7 +10,7 @@
 //! NoValue returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
 use core::ffi::c_char;
-use ricemath_fluid_friction::{Error, Float};
+use ricemath_fluid_friction::{Error, Float, Method};
 /// Successful evaluation.
 pub const RM_FRICTION_OK: i32 = 0;
 /// Invalid input; higher bytes may identify the parameter.
@@ -154,6 +156,146 @@ static VERSION_BYTES: [u8; 32] = version_bytes();
 pub extern "C" fn rm_friction_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
+macro_rules! value_functions {
+    ($($f64:ident, $f32:ident, $core:ident($($arg:ident),+);)*) => {
+        $(
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f64).")]
+            ///
+            /// # Safety
+            /// `out` must be null, or aligned and writable for one output value.
+            #[unsafe(no_mangle)]
+            pub unsafe extern "C" fn $f64($($arg: f64,)+ out: *mut f64) -> i32 {
+                // SAFETY: the caller supplies the output pointer required by run.
+                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$core($($arg),+)) }
+            }
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f32).")]
+            ///
+            /// # Safety
+            /// `out` must be null, or aligned and writable for one output value.
+            #[unsafe(no_mangle)]
+            pub unsafe extern "C" fn $f32($($arg: f32,)+ out: *mut f32) -> i32 {
+                // SAFETY: the caller supplies the output pointer required by run.
+                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$core($($arg),+)) }
+            }
+        )*
+    };
+}
+value_functions! {
+    rm_friction_laminar, rm_friction_laminar_f32, laminar(re);
+    rm_friction_blasius, rm_friction_blasius_f32, blasius(re);
+    rm_friction_prandtl_von_karman_nikuradse, rm_friction_prandtl_von_karman_nikuradse_f32, prandtl_von_karman_nikuradse(re);
+    rm_friction_von_karman, rm_friction_von_karman_f32, von_karman(ed);
+    rm_friction_friction_factor, rm_friction_friction_factor_f32, friction_factor(re, ed);
+    rm_friction_darcy_weisbach, rm_friction_darcy_weisbach_f32, darcy_weisbach(fd, l, d, rho, v);
+    rm_friction_one_phase_dp, rm_friction_one_phase_dp_f32, one_phase_dp(m, rho, mu, d, roughness, l);
+}
+/// A C friction function taking one input and an output pointer.
+pub type RmFrictionOne<T> = unsafe extern "C" fn(x: T, out: *mut T) -> i32;
+/// Reynolds-only core names and both C precisions.
+pub const RE_FUNCTIONS: [(&str, RmFrictionOne<f64>, RmFrictionOne<f32>); 3] = [
+    ("laminar", rm_friction_laminar, rm_friction_laminar_f32),
+    ("blasius", rm_friction_blasius, rm_friction_blasius_f32),
+    (
+        "prandtl_von_karman_nikuradse",
+        rm_friction_prandtl_von_karman_nikuradse,
+        rm_friction_prandtl_von_karman_nikuradse_f32,
+    ),
+];
+/// Relative-roughness-only core names and both C precisions.
+pub const ED_FUNCTIONS: [(&str, RmFrictionOne<f64>, RmFrictionOne<f32>); 1] = [(
+    "von_karman",
+    rm_friction_von_karman,
+    rm_friction_von_karman_f32,
+)];
+/// Number of stable C method identifiers.
+pub const RM_FRICTION_METHOD_COUNT: i32 = 34;
+macro_rules! methods {
+    ($($number:literal, $constant:ident, $variant:ident, $text:literal;)*) => {
+        $(
+            #[doc = concat!("Stable C method number for `Method::", stringify!($variant), "`.")]
+            pub const $constant: i32 = $number;
+        )*
+        fn method_of(number: i32) -> Option<Method> {
+            match number { $($constant => Some(Method::$variant),)* _ => None }
+        }
+        /// Returns a static, nul-terminated method name, or "unknown".
+        #[unsafe(no_mangle)]
+        pub extern "C" fn rm_friction_method_name(method: i32) -> *const c_char {
+            match method { $($constant => $text,)* _ => c"unknown" }.as_ptr()
+        }
+    };
+}
+methods! {
+    0, RM_FRICTION_METHOD_LAMINAR, Laminar, c"laminar";
+    1, RM_FRICTION_METHOD_COLEBROOK, Colebrook, c"colebrook";
+    2, RM_FRICTION_METHOD_CLAMOND, Clamond, c"clamond";
+    3, RM_FRICTION_METHOD_BLASIUS, Blasius, c"blasius";
+    4, RM_FRICTION_METHOD_PRANDTL_VON_KARMAN_NIKURADSE, PrandtlVonKarmanNikuradse, c"prandtl_von_karman_nikuradse";
+    5, RM_FRICTION_METHOD_VON_KARMAN, VonKarman, c"von_karman";
+    6, RM_FRICTION_METHOD_MOODY, Moody, c"moody";
+    7, RM_FRICTION_METHOD_ALSHUL_1952, Alshul1952, c"alshul_1952";
+    8, RM_FRICTION_METHOD_WOOD_1966, Wood1966, c"wood_1966";
+    9, RM_FRICTION_METHOD_CHURCHILL_1973, Churchill1973, c"churchill_1973";
+    10, RM_FRICTION_METHOD_ECK_1973, Eck1973, c"eck_1973";
+    11, RM_FRICTION_METHOD_JAIN_1976, Jain1976, c"jain_1976";
+    12, RM_FRICTION_METHOD_SWAMEE_JAIN_1976, SwameeJain1976, c"swamee_jain_1976";
+    13, RM_FRICTION_METHOD_CHURCHILL_1977, Churchill1977, c"churchill_1977";
+    14, RM_FRICTION_METHOD_CHEN_1979, Chen1979, c"chen_1979";
+    15, RM_FRICTION_METHOD_ROUND_1980, Round1980, c"round_1980";
+    16, RM_FRICTION_METHOD_SHACHAM_1980, Shacham1980, c"shacham_1980";
+    17, RM_FRICTION_METHOD_BARR_1981, Barr1981, c"barr_1981";
+    18, RM_FRICTION_METHOD_ZIGRANG_SYLVESTER_1, ZigrangSylvester1, c"zigrang_sylvester_1";
+    19, RM_FRICTION_METHOD_ZIGRANG_SYLVESTER_2, ZigrangSylvester2, c"zigrang_sylvester_2";
+    20, RM_FRICTION_METHOD_HAALAND, Haaland, c"haaland";
+    21, RM_FRICTION_METHOD_SERGHIDES_1, Serghides1, c"serghides_1";
+    22, RM_FRICTION_METHOD_SERGHIDES_2, Serghides2, c"serghides_2";
+    23, RM_FRICTION_METHOD_TSAL_1989, Tsal1989, c"tsal_1989";
+    24, RM_FRICTION_METHOD_MANADILLI_1997, Manadilli1997, c"manadilli_1997";
+    25, RM_FRICTION_METHOD_ROMEO_2002, Romeo2002, c"romeo_2002";
+    26, RM_FRICTION_METHOD_SONNAD_GOUDAR_2006, SonnadGoudar2006, c"sonnad_goudar_2006";
+    27, RM_FRICTION_METHOD_RAO_KUMAR_2007, RaoKumar2007, c"rao_kumar_2007";
+    28, RM_FRICTION_METHOD_BUZZELLI_2008, Buzzelli2008, c"buzzelli_2008";
+    29, RM_FRICTION_METHOD_AVCI_KARAGOZ_2009, AvciKaragoz2009, c"avci_karagoz_2009";
+    30, RM_FRICTION_METHOD_PAPAEVANGELO_2010, Papaevangelo2010, c"papaevangelo_2010";
+    31, RM_FRICTION_METHOD_BRKIC_2011_1, Brkic2011One, c"brkic_2011_1";
+    32, RM_FRICTION_METHOD_BRKIC_2011_2, Brkic2011Two, c"brkic_2011_2";
+    33, RM_FRICTION_METHOD_FANG_2011, Fang2011, c"fang_2011";
+}
+/// Returns the number of supported C method identifiers.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_method_count() -> i32 {
+    RM_FRICTION_METHOD_COUNT
+}
+/// Returns the Reynolds number below which the dispatcher selects laminar flow.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_laminar_transition_pipe() -> f64 {
+    ricemath_fluid_friction::LAMINAR_TRANSITION_PIPE
+}
+macro_rules! dispatcher {
+    ($name:ident, $ty:ty) => {
+        /// C boundary for explicit method selection; null output precedes method validation.
+        ///
+        /// # Safety
+        /// `out` must be null, or aligned and writable for one output value.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(method: i32, re: $ty, ed: $ty, out: *mut $ty) -> i32 {
+            if out.is_null() {
+                return RM_FRICTION_NULL_POINTER;
+            }
+            let Some(method) = method_of(method) else {
+                return RM_FRICTION_UNKNOWN_METHOD;
+            };
+            // SAFETY: the caller supplies the output pointer required by run.
+            unsafe {
+                run(&["method", "re", "ed"], out, || {
+                    ricemath_fluid_friction::friction_factor_with(method, re, ed)
+                })
+            }
+        }
+    };
+}
+dispatcher!(rm_friction_friction_factor_with, f64);
+dispatcher!(rm_friction_friction_factor_with_f32, f32);
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -359,10 +501,13 @@ mod tests {
         for n in [-1, 34, i32::MIN, i32::MAX] {
             assert_eq!(method_of(n), None);
             // SAFETY: the API returns a static nul-terminated string.
-            assert_eq!(unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) }, c"unknown");
+            assert_eq!(
+                unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) },
+                c"unknown"
+            );
         }
     }
-                macro_rules! check {
+    macro_rules! check {
                     ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
                         let mut out: $ty = -123.0;
                         // SAFETY: out is an aligned, writable local value.
@@ -385,7 +530,9 @@ mod tests {
             #[test]
             fn $test() {
                 let cores: [fn($ty) -> Result<$ty, Error>; 3] = [
-                    core_api::laminar, core_api::blasius, core_api::prandtl_von_karman_nikuradse,
+                    core_api::laminar,
+                    core_api::blasius,
+                    core_api::prandtl_von_karman_nikuradse,
                 ];
                 for (i, item) in RE_FUNCTIONS.iter().enumerate() {
                     let call = item.$index;
@@ -398,7 +545,12 @@ mod tests {
                 check!($ty, $von(0.0), core_api::von_karman::<$ty>(0.0), 2);
                 for n in 0..34 {
                     for re in [1000.0, 1e5] {
-                        check!($ty, $with(n, re, 1e-4), core_api::friction_factor_with::<$ty>(method_of(n).unwrap(), re, 1e-4), 2);
+                        check!(
+                            $ty,
+                            $with(n, re, 1e-4),
+                            core_api::friction_factor_with::<$ty>(method_of(n).unwrap(), re, 1e-4),
+                            2
+                        );
                     }
                 }
                 for n in [-1, 34] {
@@ -407,16 +559,56 @@ mod tests {
                 check!($ty, $with(1, 0.0, 1e-4), Err::<$ty, _>(()), 513);
                 check!($ty, $with(1, 1e5, -1.0), Err::<$ty, _>(()), 769);
                 for re in [1000.0, 1e5] {
-                    check!($ty, $auto(re, 1e-4), core_api::friction_factor::<$ty>(re, 1e-4), 2);
+                    check!(
+                        $ty,
+                        $auto(re, 1e-4),
+                        core_api::friction_factor::<$ty>(re, 1e-4),
+                        2
+                    );
                 }
-                check!($ty, $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), core_api::one_phase_dp::<$ty>(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), 2);
-                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, 2.0), core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 2.0), 2);
-                check!($ty, $dp(10.0, 0.0, 1e-5, 0.1, 0.0, 1.0), Err::<$ty, _>(()), 513);
-                check!($ty, $dp(10.0, 1000.0, 1e-5, 0.1, -1.0, 1.0), Err::<$ty, _>(()), 1281);
-                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, -1.0), Err::<$ty, _>(()), 1281);
-                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, 0.0), core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 0.0), 2);
+                check!(
+                    $ty,
+                    $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
+                    core_api::one_phase_dp::<$ty>(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
+                    2
+                );
+                check!(
+                    $ty,
+                    $darcy(0.02, 10.0, 0.1, 1000.0, 2.0),
+                    core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 2.0),
+                    2
+                );
+                check!(
+                    $ty,
+                    $dp(10.0, 0.0, 1e-5, 0.1, 0.0, 1.0),
+                    Err::<$ty, _>(()),
+                    513
+                );
+                check!(
+                    $ty,
+                    $dp(10.0, 1000.0, 1e-5, 0.1, -1.0, 1.0),
+                    Err::<$ty, _>(()),
+                    1281
+                );
+                check!(
+                    $ty,
+                    $darcy(0.02, 10.0, 0.1, 1000.0, -1.0),
+                    Err::<$ty, _>(()),
+                    1281
+                );
+                check!(
+                    $ty,
+                    $darcy(0.02, 10.0, 0.1, 1000.0, 0.0),
+                    core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 0.0),
+                    2
+                );
                 // Overflow in a derived Reynolds number names an input absent from this signature.
-                check!($ty, $dp(<$ty>::MAX, 1.0, <$ty>::MIN_POSITIVE, 1.0, 0.0, 1.0), Err::<$ty, _>(()), 1);
+                check!(
+                    $ty,
+                    $dp(<$ty>::MAX, 1.0, <$ty>::MIN_POSITIVE, 1.0, 0.0, 1.0),
+                    Err::<$ty, _>(()),
+                    1
+                );
                 let null = std::ptr::null_mut();
                 // SAFETY: null output pointers are explicitly supported by every boundary function.
                 unsafe {
@@ -430,6 +622,26 @@ mod tests {
             }
         };
     }
-    remaining_wrappers!(remaining_f64, f64, 1, rm_friction_laminar, rm_friction_von_karman, rm_friction_friction_factor, rm_friction_friction_factor_with, rm_friction_darcy_weisbach, rm_friction_one_phase_dp);
-    remaining_wrappers!(remaining_f32, f32, 2, rm_friction_laminar_f32, rm_friction_von_karman_f32, rm_friction_friction_factor_f32, rm_friction_friction_factor_with_f32, rm_friction_darcy_weisbach_f32, rm_friction_one_phase_dp_f32);
+    remaining_wrappers!(
+        remaining_f64,
+        f64,
+        1,
+        rm_friction_laminar,
+        rm_friction_von_karman,
+        rm_friction_friction_factor,
+        rm_friction_friction_factor_with,
+        rm_friction_darcy_weisbach,
+        rm_friction_one_phase_dp
+    );
+    remaining_wrappers!(
+        remaining_f32,
+        f32,
+        2,
+        rm_friction_laminar_f32,
+        rm_friction_von_karman_f32,
+        rm_friction_friction_factor_f32,
+        rm_friction_friction_factor_with_f32,
+        rm_friction_darcy_weisbach_f32,
+        rm_friction_one_phase_dp_f32
+    );
 }

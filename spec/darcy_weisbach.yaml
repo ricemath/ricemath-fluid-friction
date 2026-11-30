@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: darcy_weisbach
 module: pressure
-status: planned
+status: implemented
 row: DARCY-WEISBACH-PRESSURE-DROP
 signature: "pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Error>"
 summary: "Calculates single-phase pressure drop. This is a wrapper around other methods."

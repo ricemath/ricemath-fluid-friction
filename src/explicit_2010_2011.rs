@@ -70,8 +70,10 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
     let beta = brkic_beta(re);
+    // The specified decimal coefficient is not the exact constant log10(e).
+    let coefficient = T::from_f64(4343.0 / 10000.0);
     let a = -T::from_f64(2.0)
-        * (T::from_f64(10.0).powf(-T::from_f64(0.4343) * beta) + ed / T::from_f64(3.71)).log10();
+        * (T::from_f64(10.0).powf(-coefficient * beta) + ed / T::from_f64(3.71)).log10();
     value(T::ONE / (a * a))
 }
 

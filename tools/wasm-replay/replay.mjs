@@ -31,7 +31,8 @@ try {
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
     lineNumber++;
     const f = line.split("\t");
-    const context = `line ${lineNumber}: ${f[2] ?? f[0]} ${f[1] ?? ""}`;
+    const label = f[0] === "P" ? "one_phase_dp" : f[0] === "Q" ? "darcy_weisbach" : f[2] ?? f[0];
+    const context = `line ${lineNumber}: ${label} ${f[1] ?? ""}`;
     try {
       assert.equal(end, null, "data after END");
       if (f[0] === "END") {

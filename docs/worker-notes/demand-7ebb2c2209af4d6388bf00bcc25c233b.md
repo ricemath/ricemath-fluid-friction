@@ -4,3 +4,4 @@ Verify failure detection with one temporary f32 argument swap, restore it, then 
 Record replay counts, timing, and verification results here for the launcher commit.
 - 2026-11-30T08:23:32Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7ebb2c2209af4d6388bf00bcc25c233b.md.
 Baseline failed as expected: fixture_results example absent. Added the native protocol, Node comparison, and gate step; native generation now succeeds.
+Focused replay passed: 18,810 equal-bit calls, 12 JavaScript laminar equalities; F=9,406, W=8,888, P=258, Q=258. Node replay alone took 0.19 seconds. Next: temporary argument-swap detection and protocol rejection checks.

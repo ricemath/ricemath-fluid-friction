@@ -86,7 +86,7 @@ console.log(ff.version, ff.f64.colebrook(1e5, 1e-4));
 | 1 | crate wasm/: plain C exports over capi/ | done |
 | 2 | JavaScript wrapper wasm/js/ | done |
 | 3 | gate step under Node | done |
-| 4 | fixture replay with equal bits | planned |
+| 4 | fixture replay with equal bits | done |
 | 5 | document, example, README | planned |
 
 ## Tests
@@ -104,3 +104,23 @@ It also checks the private ES-module package metadata; no TypeScript compiler is
 `node tools/wasm-replay/smoke.mjs <wasm file>` checks the import-free module,
 both precisions and dispatch forms, reference values, errors and recovery.
 It also checks repeated calls, the crate version and the laminar transition.
+
+## Proof of equal bits
+
+The native example `wasm/examples/fixture_results.rs` reads all four fixture files
+and calls the Rust core directly. It emits tab-separated input bits, C status codes,
+and result bits: `F` for direct friction functions, `W` for method dispatch,
+`P` for `one_phase_dp`, and `Q` for `darcy_weisbach`, followed by an `END` count.
+Numbers in f32 fixtures are parsed as f64 and then rounded to f32.
+For every friction function in both precisions it also emits invalid inputs:
+Reynolds numbers 0, -1, NaN and infinity; relative roughness -1e-3, NaN and infinity,
+where the function takes that input.
+
+`tools/wasm-replay/replay.mjs` reconstructs inputs with `DataView`, calls the
+JavaScript wrapper under Node, and compares each status and each successful
+result's bits with the native core. It requires the END count and calls to all
+38 members in each precision. For successful direct f64 laminar calls it also
+requires `Object.is(value, 64 / re)` in JavaScript.
+The gate runs the example and replay offline after building the module.
+The replay prints **18,810 calls with equal bits (f64 and f32)** and
+**12 laminar values equal to 64 / re in JavaScript**.

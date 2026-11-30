@@ -1,0 +1,192 @@
+//! Emit native core results for the Node WebAssembly equal-bits replay.
+use ricemath_fluid_friction::{self as core, Error, Float, Method};
+use ricemath_fluid_friction_capi::{
+    RM_FRICTION_INVALID_INPUT, RM_FRICTION_NO_VALUE, RM_FRICTION_OK,
+};
+use std::{collections::BTreeSet, fs};
+
+fn core<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
+    macro_rules! pairs {
+        ($($f:ident;)*) => { match name {
+            $(stringify!($f) => core::$f(re, ed),)*
+            "laminar" => core::laminar(re),
+            "blasius" => core::blasius(re),
+            "prandtl_von_karman_nikuradse" => core::prandtl_von_karman_nikuradse(re),
+            "von_karman" => core::von_karman(ed),
+            _ => panic!("unknown function: {name}"),
+        } };
+    }
+    pairs! {
+        colebrook; clamond; moody; alshul_1952; wood_1966; churchill_1973; eck_1973;
+        jain_1976; swamee_jain_1976; churchill_1977; chen_1979; round_1980;
+        shacham_1980; barr_1981; zigrang_sylvester_1; zigrang_sylvester_2; haaland;
+        serghides_1; serghides_2; tsal_1989; manadilli_1997; romeo_2002;
+        sonnad_goudar_2006; rao_kumar_2007; buzzelli_2008; avci_karagoz_2009;
+        papaevangelo_2010; brkic_2011_1; brkic_2011_2; fang_2011; friction_factor;
+    }
+}
+
+trait Bits: Float {
+    const PRECISION: &'static str;
+    fn hex(self) -> String;
+}
+impl Bits for f64 {
+    const PRECISION: &'static str = "f64";
+    fn hex(self) -> String {
+        format!("{:016x}", self.to_bits())
+    }
+}
+impl Bits for f32 {
+    const PRECISION: &'static str = "f32";
+    fn hex(self) -> String {
+        format!("{:08x}", self.to_bits())
+    }
+}
+fn parameters(name: &str) -> &'static [&'static str] {
+    match name {
+        "laminar" | "blasius" | "prandtl_von_karman_nikuradse" => &["re"],
+        "von_karman" => &["ed"],
+        _ => &["re", "ed"],
+    }
+}
+fn emit<T: Bits>(kind: &str, inputs: &str, result: Result<T, Error>, names: &[&str]) {
+    let (status, value) = match result {
+        Ok(value) => (RM_FRICTION_OK, value.hex()),
+        Err(error) => {
+            let status = match error {
+                Error::InvalidInput { name, .. } => {
+                    RM_FRICTION_INVALID_INPUT
+                        + names
+                            .iter()
+                            .position(|n| *n == name)
+                            .map_or(0, |k| 256 * (k as i32 + 1))
+                }
+                Error::NoValue { .. } => RM_FRICTION_NO_VALUE,
+                _ => panic!("unknown core error: {error}"),
+            };
+            (status, "-".to_owned())
+        }
+    };
+    println!("{kind}\t{}\t{inputs}\t{status}\t{value}", T::PRECISION);
+}
+fn direct<T: Bits>(name: &str, re: T, ed: T) {
+    let names = parameters(name);
+    let r = if names.contains(&"re") {
+        re.hex()
+    } else {
+        "-".into()
+    };
+    let e = if names.contains(&"ed") {
+        ed.hex()
+    } else {
+        "-".into()
+    };
+    emit("F", &format!("{name}\t{r}\t{e}"), core(name, re, ed), names);
+}
+fn rows(file: &str, columns: &str, count: usize) -> Vec<Vec<String>> {
+    let text = fs::read_to_string(format!(
+        "{}/{file}",
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures")
+    ))
+    .unwrap();
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    assert_eq!(lines.next(), Some(columns), "{file}: columns");
+    let rows: Vec<Vec<String>> = lines
+        .map(|l| l.split('\t').map(str::to_owned).collect())
+        .collect();
+    assert_eq!(rows.len(), count, "{file}: row count");
+    rows
+}
+fn num<T: Float>(s: &str, default: f64) -> T {
+    T::from_f64(if s == "-" {
+        default
+    } else {
+        s.parse().expect("fixture number")
+    })
+}
+fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> usize {
+    let mut calls = 0;
+    let mut seen = BTreeSet::new();
+    for f in rows(
+        friction,
+        "function\tre\ted\tin_range\to\to_dec\tx\tk\tband\tmono",
+        count,
+    ) {
+        let name = f[0].as_str();
+        seen.insert(name.to_owned());
+        let re = num::<T>(&f[1], 1e5);
+        let ed = num::<T>(&f[2], 0.0);
+        direct(name, re, ed);
+        calls += 1;
+        if name != "friction_factor" {
+            let method = *Method::ALL
+                .iter()
+                .find(|m| m.name() == name)
+                .expect("method name");
+            emit(
+                "W",
+                &format!("{name}\t{}\t{}", re.hex(), ed.hex()),
+                core::friction_factor_with(method, re, ed),
+                &["method", "re", "ed"],
+            );
+            calls += 1;
+        }
+    }
+    let names: BTreeSet<_> = Method::ALL
+        .iter()
+        .map(|m| m.name().to_owned())
+        .chain(["friction_factor".to_owned()])
+        .collect();
+    assert_eq!(seen, names, "all 35 functions must have fixtures");
+    for name in names {
+        for &parameter in parameters(&name) {
+            let invalid: &[f64] = if parameter == "re" {
+                &[0.0, -1.0, f64::NAN, f64::INFINITY]
+            } else {
+                &[-1e-3, f64::NAN, f64::INFINITY]
+            };
+            for &bad in invalid {
+                let re = T::from_f64(if parameter == "re" { bad } else { 1e5 });
+                let ed = T::from_f64(if parameter == "ed" { bad } else { 1e-4 });
+                direct(&name, re, ed);
+                calls += 1;
+            }
+        }
+    }
+    for f in rows(
+        pressure,
+        "m\trho\tmu\td\troughness\tl\tv\tre\tfd\tdp\tdp_dec\tx\tk",
+        129,
+    ) {
+        let p: Vec<T> = f.iter().map(|s| num(s, 0.0)).collect();
+        let inputs = p[..6]
+            .iter()
+            .map(|v| v.hex())
+            .collect::<Vec<_>>()
+            .join("\t");
+        emit(
+            "P",
+            &inputs,
+            core::one_phase_dp(p[0], p[1], p[2], p[3], p[4], p[5]),
+            &["m", "rho", "mu", "d", "roughness", "l"],
+        );
+        let inputs = [p[8], p[5], p[3], p[1], p[6]]
+            .iter()
+            .map(|v| v.hex())
+            .collect::<Vec<_>>()
+            .join("\t");
+        emit(
+            "Q",
+            &inputs,
+            core::darcy_weisbach(p[8], p[5], p[3], p[1], p[6]),
+            &["fd", "l", "d", "rho", "v"],
+        );
+        calls += 2;
+    }
+    calls
+}
+fn main() {
+    let count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)
+        + replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470);
+    println!("END\t{count}");
+}

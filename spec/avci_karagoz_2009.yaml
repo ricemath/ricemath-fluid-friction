@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: avci_karagoz_2009
 module: explicit_2006_2009
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-2006-TO-2009
 signature: "pub fn avci_karagoz_2009<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Avci and Karagoz (2009) [2]_ as shown in [1]_."

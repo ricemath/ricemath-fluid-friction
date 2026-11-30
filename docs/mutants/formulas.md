@@ -1,0 +1,24 @@
+Previously reported uncaught: 41; killed by this row: audit pending; equivalent: 12 confirmed by code inspection.
+
+The packet lists 21 individual mutations despite reporting 41 survivors. The audit uses cargo-mutants 27.1.0 and checks all seven requested source files, with two workers to follow the repository CPU limit. The initial full audit was interrupted to add tests; the final full audit is in progress.
+
+| Location | Mutation | Code fact establishing equivalence |
+|---|---|---|
+| `src/explicit_1976_1980.rs:56` (`swamee_jain_1976`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1976_1980.rs:117` (`chen_1979`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1976_1980.rs:143` (`round_1980`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1980_1983.rs:33` (`shacham_1980`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1980_1983.rs:63` (`barr_1981`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1980_1983.rs:93` (`zigrang_sylvester_1`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1980_1983.rs:125` (`zigrang_sylvester_2`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1980_1983.rs:153` (`haaland`) | Delete the outer minus | Only the sign of `term` changes, and its only subsequent use is `term * term` before result validation. |
+| `src/explicit_1984_2002.rs:122` (`manadilli_1997`) | Delete the outer minus | Only the sign of `inverse_sqrt` changes, and its only subsequent use is `inverse_sqrt * inverse_sqrt` before result validation. |
+| `src/explicit_1984_2002.rs:152` (`romeo_2002`) | Delete the outer minus | Only the sign of `inverse_sqrt` changes, and its only subsequent use is `inverse_sqrt * inverse_sqrt` before result validation. |
+| `src/explicit_2010_2011.rs:75` (`brkic_2011_1`) | Delete the outer minus | Only the sign of `a` changes, and its only subsequent use is `a * a` before result validation. |
+| `src/explicit_2010_2011.rs:106` (`brkic_2011_2`) | Delete the outer minus | Only the sign of `a` changes, and its only subsequent use is `a * a` before result validation. |
+
+IEEE 754 multiplication gives the same squared bits for both signs, including signed zero and infinity. NaN results take the same `NoValue` path; input validation runs before the changed expression. These statements apply to both supported float types.
+
+The new Lambert tests check the defining equation on both sides of the initializer branch, small and very large arguments, subnormal roots, and positive zero after underflow. Selected f32 roots are checked bit for bit against f64 bisection of the defining equation; both bracket ends must round to the same f32. No expected root is copied from the implementation.
+
+Colebrook tests use exact constructed roots and f64 bisection of the original Colebrook equation. Two f32 input pairs distinguish cancellation-switch comparisons and multiplication versus division. The explicit tests use generated fixture oracles at boundary neighbors, and check each stated endpoint and its adjacent representable inputs. Functions without stated bounds use the existing validation envelope.

@@ -1,10 +1,9 @@
 # PLAN: ricemath-fluid-friction
 
-Status 2026-11-29: repository seeded (shared API, `laminar`, `colebrook` with its Lambert W, oracle and
-fixtures of every planned function, stubs and specs, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix).
-Nothing is published. Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row
-FLUID-1, 08-owner-decisions.md, 14-citations-and-validation.md).
+Status 2026-11-30: all rows of release 0.1 are done; the owner publishes. Nothing is published.
+The crate keeps `publish = false`; see `docs/RELEASE.md` for the first-publish checklist.
+Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-1,
+08-owner-decisions.md, 14-citations-and-validation.md).
 
 ## Scope of release 0.1
 

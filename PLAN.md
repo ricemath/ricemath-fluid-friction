@@ -68,7 +68,6 @@ languages, the platform matrix of the owner decision of 2026-11-28 (a row of its
 | DARCY-WEISBACH-PRESSURE-DROP | `pressure`: darcy_weisbach, one_phase_dp | dispatcher row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | pressure row |
 | RELEASE-0-1-DRY-RUN | README function table, CHANGELOG, PLAN status, version 0.1.0, `docs/RELEASE.md`, package list (the owner publishes) | report row |
-
 | C-LIBRARY-1 to -6 | C library `capi/`: C functions for every public function, header, C tests, fixture replay through C with equal bits, thread test, docs/c-api.md | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the seven

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_friction.h`, 83 functions, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/fluid-friction`, private, not published); every fixture row replays under Node with the bits of the Rust core.
 
 ## 0.1.0 (not yet published)
 

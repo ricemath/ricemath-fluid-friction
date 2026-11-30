@@ -69,6 +69,7 @@ languages, the platform matrix of the owner decision of 2026-11-28 (a row of its
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | pressure row |
 | RELEASE-0-1-DRY-RUN | README function table, CHANGELOG, PLAN status, version 0.1.0, `docs/RELEASE.md`, package list (the owner publishes) | report row |
 | C-LIBRARY-1 to -6 | C library `capi/`: C functions for every public function, header, C tests, fixture replay through C with equal bits, thread test, docs/c-api.md | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT |
+| WASM-1 to -5 | WebAssembly module `wasm/`, JavaScript wrapper `wasm/js/` with `.d.ts`, smoke test and types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -6 |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the seven
 function rows run in parallel without conflicts.

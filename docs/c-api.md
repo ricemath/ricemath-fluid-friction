@@ -6,10 +6,25 @@
 
 - Part 1: done — status helpers and 30 `(re, ed)` functions in f64 and f32.
 - Part 2: done — single-input functions, dispatcher, methods, pressure drop.
-- Part 3: planned — header and C smoke test.
+- Part 3: done — header and C smoke test.
 - Part 4: planned — C tests of every function.
 - Part 5: planned — fixture replay and thread test.
 - Part 6: planned — complete documentation and example.
+
+## Header
+
+The hand-written C99 header is `capi/include/ricemath_fluid_friction.h`.
+Functions use `rm_friction_<function>` for f64 and append `_f32` for f32.
+Inputs are passed by value in the order of the Rust function; value functions
+write their result through the last parameter, `out`.
+
+The offline gate runs three C library steps:
+
+- `C library: release build` builds the static library in release mode.
+- `C library: C99 smoke test` compiles and links `capi/tests/smoke.c` with strict
+  C99 warnings, then runs it. It is skipped when `cc` is unavailable.
+- `C library: header is valid C++11` checks the header with strict C++11
+  warnings. It is skipped when `c++` is unavailable.
 
 ## Status codes
 

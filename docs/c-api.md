@@ -1,6 +1,7 @@
 # C API
 
-The `capi/` workspace member builds static, shared, and Rust libraries, delegating to the core.
+`capi/` provides static, shared, and Rust libraries that delegate to the core without formulas or mutable global state.
+
 ## Status
 
 - Part 1: done — status helpers and 30 `(re, ed)` functions in f64 and f32.
@@ -12,19 +13,5 @@ The `capi/` workspace member builds static, shared, and Rust libraries, delegati
 
 ## Status codes
 
-| Code | Name | Meaning |
-|---|---|---|
-| 0 | ok | Output written exactly once. |
-| 1 | invalid_input | Invalid input, optionally encoding its position. |
-| 2 | no_value | Core formula has no value. |
-| 3 | null_pointer | Null output; core is not called. |
-| 4 | panic | An unwinding panic was caught. |
-| 5 | unknown_error | Unknown core error variant. |
-| 6 | unknown_method | Reserved for method dispatch. |
-
-Each function returns an i32 status and takes its output pointer last; nonzero statuses write nothing.
-The pointer must be null or aligned and writable for one value. Invalid input encodes
-`1 + 256 * (k + 1)` for zero-based parameter position `k`, or 1 for an unknown name:
-`re` gives 257 and `ed` gives 513. Helpers return the low-byte kind, position (-1 if absent),
-a static nul-terminated name (`unknown` for unknown kinds), and the core version string.
-Unwinding panics are caught; `panic=abort` builds terminate on panic. No mutable global state or allocation.
+Codes: 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `null_pointer`, 4 `panic`, 5 `unknown_error`, 6 `unknown_method` (reserved).
+Each function takes its output pointer last. Success writes once; errors leave it untouched. The pointer must be null or aligned and writable for one value. Null returns 3 without calling the core. Invalid input encodes `1 + 256 * (k + 1)` for zero-based parameter position `k`, or 1 for an unknown name: `re` gives 257 and `ed` gives 513. Helpers return the low-byte kind, position (-1 if absent), static nul-terminated name (`unknown` for unknown kinds), and core version text. Unwinding panics return 4; `panic=abort` builds terminate on panic. The library allocates nothing.

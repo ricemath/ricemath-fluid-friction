@@ -1,4 +1,4 @@
-Previously reported uncaught: 41; killed by this row: audit pending; equivalent: 12 confirmed by code inspection.
+Previously reported uncaught: 41; killed by this row: audit pending; equivalent: 13 confirmed by code inspection.
 
 The packet lists 21 individual mutations despite reporting 41 survivors. The audit uses cargo-mutants 27.1.0 and checks all seven requested source files, with two workers to follow the repository CPU limit. The initial full audit was interrupted to add tests; the final full audit is in progress.
 
@@ -16,6 +16,8 @@ The packet lists 21 individual mutations despite reporting 41 survivors. The aud
 | `src/explicit_1984_2002.rs:152` (`romeo_2002`) | Delete the outer minus | Only the sign of `inverse_sqrt` changes, and its only subsequent use is `inverse_sqrt * inverse_sqrt` before result validation. |
 | `src/explicit_2010_2011.rs:75` (`brkic_2011_1`) | Delete the outer minus | Only the sign of `a` changes, and its only subsequent use is `a * a` before result validation. |
 | `src/explicit_2010_2011.rs:106` (`brkic_2011_2`) | Delete the outer minus | Only the sign of `a` changes, and its only subsequent use is `a * a` before result validation. |
+
+| `src/limits.rs:130` (`von_karman`) | Delete the outer minus | Only the sign of `den` changes, and its only subsequent use is `den * den` before result validation. |
 
 IEEE 754 multiplication gives the same squared bits for both signs, including signed zero and infinity. NaN results take the same `NoValue` path; input validation runs before the changed expression. These statements apply to both supported float types.
 

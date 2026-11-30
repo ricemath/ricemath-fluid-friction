@@ -6,11 +6,17 @@
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_fluid_friction_capi as capi;
 
-struct Buffers { f64_out: f64, f32_out: f32 }
+struct Buffers {
+    f64_out: f64,
+    f32_out: f32,
+}
 struct SharedBuffers(UnsafeCell<Buffers>);
 // SAFETY: each WebAssembly instance is used by one thread; native tests serialize access.
 unsafe impl Sync for SharedBuffers {}
-static BUFFERS: SharedBuffers = SharedBuffers(UnsafeCell::new(Buffers { f64_out: 0.0, f32_out: 0.0 }));
+static BUFFERS: SharedBuffers = SharedBuffers(UnsafeCell::new(Buffers {
+    f64_out: 0.0,
+    f32_out: 0.0,
+}));
 fn f64_ptr() -> *mut f64 {
     // SAFETY: the static allocation lives forever; no reference or value access is made.
     unsafe { core::ptr::addr_of_mut!((*BUFFERS.0.get()).f64_out) }
@@ -20,18 +26,18 @@ fn f32_ptr() -> *mut f32 {
     unsafe { core::ptr::addr_of_mut!((*BUFFERS.0.get()).f32_out) }
 }
 macro_rules! direct_methods {
-    ($($n:literal: $f64:ident, $f32:ident($($arg:ident),+);)*) => {
-        unsafe fn direct64(method: u32, re: f64, ed: f64, out: *mut f64) -> i32 {
+    ($re:ident, $ed:ident; $($n:literal: $f64:ident, $f32:ident($($arg:ident),+);)*) => {
+        unsafe fn direct64(method: u32, $re: f64, $ed: f64, out: *mut f64) -> i32 {
             // SAFETY: caller provides an aligned writable local output.
             unsafe { match method { $($n => capi::$f64($($arg,)+ out),)* _ => capi::RM_FRICTION_UNKNOWN_METHOD } }
         }
-        unsafe fn direct32(method: u32, re: f32, ed: f32, out: *mut f32) -> i32 {
+        unsafe fn direct32(method: u32, $re: f32, $ed: f32, out: *mut f32) -> i32 {
             // SAFETY: caller provides an aligned writable local output.
             unsafe { match method { $($n => capi::$f32($($arg,)+ out),)* _ => capi::RM_FRICTION_UNKNOWN_METHOD } }
         }
     };
 }
-direct_methods! {
+direct_methods! { re, ed;
     0: rm_friction_laminar, rm_friction_laminar_f32(re);
     1: rm_friction_colebrook, rm_friction_colebrook_f32(re, ed);
     2: rm_friction_clamond, rm_friction_clamond_f32(re, ed);
@@ -70,7 +76,9 @@ direct_methods! {
 macro_rules! with_method {
     ($name:ident, $ty:ty, $call:ident) => {
         unsafe fn $name(method: u32, re: $ty, ed: $ty, out: *mut $ty) -> i32 {
-            let Ok(method) = i32::try_from(method) else { return capi::RM_FRICTION_UNKNOWN_METHOD; };
+            let Ok(method) = i32::try_from(method) else {
+                return capi::RM_FRICTION_UNKNOWN_METHOD;
+            };
             // SAFETY: caller provides an aligned writable local output.
             unsafe { capi::$call(method, re, ed, out) }
         }
@@ -111,8 +119,12 @@ value_exports! {
 fn method_text(method: u32) -> *const c_char {
     capi::rm_friction_method_name(i32::try_from(method).unwrap_or(-1))
 }
-fn status_text(status: i32) -> *const c_char { capi::rm_friction_status_name(status) }
-fn version_text() -> *const c_char { capi::rm_friction_version() }
+fn status_text(status: i32) -> *const c_char {
+    capi::rm_friction_status_name(status)
+}
+fn version_text() -> *const c_char {
+    capi::rm_friction_version()
+}
 macro_rules! pointer_exports {
     ($($name:ident($($arg:ident: $ty:ty),*) = $call:ident;)*) => {
         $(
@@ -131,10 +143,14 @@ pointer_exports! {
 }
 /// Return the number of stable C method identifiers.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_friction_wasm_method_count() -> u32 { capi::rm_friction_method_count() as u32 }
+pub extern "C" fn rm_friction_wasm_method_count() -> u32 {
+    capi::rm_friction_method_count() as u32
+}
 /// Return the Reynolds number below which the dispatcher selects laminar flow.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_friction_wasm_laminar_transition_pipe() -> f64 { capi::rm_friction_laminar_transition_pipe() }
+pub extern "C" fn rm_friction_wasm_laminar_transition_pipe() -> f64 {
+    capi::rm_friction_laminar_transition_pipe()
+}
 
 #[cfg(test)]
 mod tests {
@@ -174,7 +190,9 @@ mod tests {
                     let status = unsafe {
                         if let Some(row) = capi::RE_ED_FUNCTIONS.iter().find(|row| row.0 == name) {
                             row.$index(re, ed, &mut expected)
-                        } else if let Some(row) = capi::RE_FUNCTIONS.iter().find(|row| row.0 == name) {
+                        } else if let Some(row) =
+                            capi::RE_FUNCTIONS.iter().find(|row| row.0 == name)
+                        {
                             row.$index(re, &mut expected)
                         } else {
                             let row = capi::ED_FUNCTIONS.iter().find(|row| row.0 == name).unwrap();
@@ -189,8 +207,18 @@ mod tests {
                         parity!($ty, read, $auto(re, ed), $cauto(re, ed));
                     }
                 }
-                parity!($ty, read, $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0));
-                parity!($ty, read, $darcy(0.02, 10.0, 0.1, 1000.0, 2.0), $cdarcy(0.02, 10.0, 0.1, 1000.0, 2.0));
+                parity!(
+                    $ty,
+                    read,
+                    $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
+                    $cdp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0)
+                );
+                parity!(
+                    $ty,
+                    read,
+                    $darcy(0.02, 10.0, 0.1, 1000.0, 2.0),
+                    $cdarcy(0.02, 10.0, 0.1, 1000.0, 2.0)
+                );
                 let before = read().to_bits();
                 for n in [34, i32::MAX as u32 + 1, u32::MAX] {
                     assert_eq!($direct(n, 1e5, 1e-4), 6);
@@ -198,8 +226,11 @@ mod tests {
                     assert_eq!(read().to_bits(), before);
                 }
                 for (n, re, ed, status) in [
-                    (1, 0.0, 1e-4, 257), (1, 1e5, 4.0, 2), (5, 1e5, -1.0, 257),
-                    (1, <$ty>::NAN, 0.0, 257), (1, 1e5, <$ty>::INFINITY, 513),
+                    (1, 0.0, 1e-4, 257),
+                    (1, 1e5, 4.0, 2),
+                    (5, 1e5, -1.0, 257),
+                    (1, <$ty>::NAN, 0.0, 257),
+                    (1, 1e5, <$ty>::INFINITY, 513),
                 ] {
                     assert_eq!($direct(n, re, ed), status);
                     assert_eq!(read().to_bits(), before);
@@ -207,36 +238,80 @@ mod tests {
                 assert_eq!($with(1, 0.0, 1e-4), 513);
                 assert_eq!(read().to_bits(), before);
                 parity!($ty, read, $auto(0.0, 0.0), $cauto(0.0, 0.0));
-                parity!($ty, read, $darcy(-1.0, 10.0, 0.1, 1000.0, 2.0), $cdarcy(-1.0, 10.0, 0.1, 1000.0, 2.0));
-                parity!($ty, read, $dp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0));
+                parity!(
+                    $ty,
+                    read,
+                    $darcy(-1.0, 10.0, 0.1, 1000.0, 2.0),
+                    $cdarcy(-1.0, 10.0, 0.1, 1000.0, 2.0)
+                );
+                parity!(
+                    $ty,
+                    read,
+                    $dp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0),
+                    $cdp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0)
+                );
             }
         };
     }
-    precision_tests!(parity_f64, f64, 1, f64_out, rm_friction_wasm_direct,
-        rm_friction_wasm_friction_factor, rm_friction_wasm_friction_factor_with,
-        rm_friction_wasm_darcy_weisbach, rm_friction_wasm_one_phase_dp,
-        rm_friction_friction_factor, rm_friction_friction_factor_with,
-        rm_friction_darcy_weisbach, rm_friction_one_phase_dp);
-    precision_tests!(parity_f32, f32, 2, f32_out, rm_friction_wasm_direct_f32,
-        rm_friction_wasm_friction_factor_f32, rm_friction_wasm_friction_factor_with_f32,
-        rm_friction_wasm_darcy_weisbach_f32, rm_friction_wasm_one_phase_dp_f32,
-        rm_friction_friction_factor_f32, rm_friction_friction_factor_with_f32,
-        rm_friction_darcy_weisbach_f32, rm_friction_one_phase_dp_f32);
+    precision_tests!(
+        parity_f64,
+        f64,
+        1,
+        f64_out,
+        rm_friction_wasm_direct,
+        rm_friction_wasm_friction_factor,
+        rm_friction_wasm_friction_factor_with,
+        rm_friction_wasm_darcy_weisbach,
+        rm_friction_wasm_one_phase_dp,
+        rm_friction_friction_factor,
+        rm_friction_friction_factor_with,
+        rm_friction_darcy_weisbach,
+        rm_friction_one_phase_dp
+    );
+    precision_tests!(
+        parity_f32,
+        f32,
+        2,
+        f32_out,
+        rm_friction_wasm_direct_f32,
+        rm_friction_wasm_friction_factor_f32,
+        rm_friction_wasm_friction_factor_with_f32,
+        rm_friction_wasm_darcy_weisbach_f32,
+        rm_friction_wasm_one_phase_dp_f32,
+        rm_friction_friction_factor_f32,
+        rm_friction_friction_factor_with_f32,
+        rm_friction_darcy_weisbach_f32,
+        rm_friction_one_phase_dp_f32
+    );
 
     #[test]
     fn metadata() {
         let _guard = LOCK.lock().unwrap();
         assert_eq!(rm_friction_wasm_method_count(), 34);
-        for (n, name) in [(0, c"laminar"), (33, c"fang_2011"), (34, c"unknown"), (u32::MAX, c"unknown")] {
+        for (n, name) in [
+            (0, c"laminar"),
+            (33, c"fang_2011"),
+            (34, c"unknown"),
+            (u32::MAX, c"unknown"),
+        ] {
             assert_eq!(text(method_text(n)), name);
-            assert_eq!(rm_friction_wasm_method_name(n), method_text(n) as usize as u32);
+            assert_eq!(
+                rm_friction_wasm_method_name(n),
+                method_text(n) as usize as u32
+            );
         }
         for (n, name) in [(0, c"ok"), (1, c"invalid_input"), (6, c"unknown_method")] {
             assert_eq!(text(status_text(n)), name);
-            assert_eq!(rm_friction_wasm_status_name(n), status_text(n) as usize as u32);
+            assert_eq!(
+                rm_friction_wasm_status_name(n),
+                status_text(n) as usize as u32
+            );
         }
         assert_eq!(rm_friction_wasm_laminar_transition_pipe(), 2040.0);
-        assert_eq!(text(version_text()).to_str().unwrap(), ricemath_fluid_friction::VERSION);
+        assert_eq!(
+            text(version_text()).to_str().unwrap(),
+            ricemath_fluid_friction::VERSION
+        );
         assert_eq!(rm_friction_wasm_version(), version_text() as usize as u32);
         assert_eq!(rm_friction_wasm_out_ptr(), f64_ptr() as usize as u32);
         assert_eq!(rm_friction_wasm_out_ptr_f32(), f32_ptr() as usize as u32);

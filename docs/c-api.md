@@ -7,7 +7,7 @@
 - Part 1: done — status helpers and 30 `(re, ed)` functions in f64 and f32.
 - Part 2: done — single-input functions, dispatcher, methods, pressure drop.
 - Part 3: done — header and C smoke test.
-- Part 4: planned — C tests of every function.
+- Part 4: done — C tests of every function.
 - Part 5: planned — fixture replay and thread test.
 - Part 6: planned — complete documentation and example.
 
@@ -18,13 +18,16 @@ Functions use `rm_friction_<function>` for f64 and append `_f32` for f32.
 Inputs are passed by value in the order of the Rust function; value functions
 write their result through the last parameter, `out`.
 
-The offline gate runs three C library steps:
+The offline gate runs four C library steps:
 
 - `C library: release build` builds the static library in release mode.
 - `C library: C99 smoke test` compiles and links `capi/tests/smoke.c` with strict
   C99 warnings, then runs it. It is skipped when `cc` is unavailable.
 - `C library: header is valid C++11` checks the header with strict C++11
   warnings. It is skipped when `c++` is unavailable.
+- `C library: C test of every exported function` compiles and runs
+  `capi/tests/functions.c` with strict C99 warnings. It is skipped when `cc`
+  is unavailable.
 
 ## Status codes
 
@@ -77,3 +80,18 @@ signature positions; a core input absent from the signature has status 1.
 | 31 | `RM_FRICTION_METHOD_BRKIC_2011_1` | `brkic_2011_1` |
 | 32 | `RM_FRICTION_METHOD_BRKIC_2011_2` | `brkic_2011_2` |
 | 33 | `RM_FRICTION_METHOD_FANG_2011` | `fang_2011` |
+
+## Tests
+
+`capi/tests/smoke.c` checks representative values, dispatcher agreement, an
+encoded input error, a null output, and library metadata. It provides a short
+check that a C caller can compile, link, and use the static library.
+
+`capi/tests/functions.c` calls all 83 exports through typed header declarations.
+It checks both precisions, all 34 method numbers and names, dispatcher equality,
+laminar dispatch, pressure values, error codes, and preservation of outputs on errors.
+A successful run prints:
+
+```text
+c functions: 541 checks passed, 83 functions called
+```

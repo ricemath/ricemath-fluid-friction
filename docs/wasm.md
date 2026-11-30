@@ -29,12 +29,62 @@ One instance is for one thread; serialize calls and buffer reads. There is one s
 
 Statuses pass through unchanged from `capi/`: 0 is success; 2 is no value; 6 is unknown method. Invalid input is `1 + 256 * (k + 1)` with the C function's parameter position: direct two-input functions use re 0 and ed 1; laminar, blasius, prandtl_von_karman_nikuradse and von_karman use their sole input at 0. Explicit dispatch uses method 0, re 1 and ed 2; pressure functions use signature order. Direct calls select the numbered C function without a laminar switch; automatic and explicit dispatch retain C dispatch behavior. Unsupported methods, including numbers above `i32::MAX`, return 6; unsupported method names return `unknown`.
 
+## JavaScript wrapper
+
+`wasm/js/fluid-friction.js` is an ES module for Node 22 and browsers, with no dependencies.
+Its exports are `STATUS` (frozen status constants), `METHODS` (34 frozen method names in
+method-number order), `LAMINAR_TRANSITION_PIPE` (2040), `FrictionError`, and `load`.
+`load(source)` accepts an ArrayBuffer, typed array, or WebAssembly.Module; it does no fetch.
+It instantiates with `{}` and returns `{ version, exports, f64, f32 }`. `exports` exposes
+`instance.exports` for expert use. A method-count, method-name, or transition mismatch
+throws `Error("module and wrapper do not match")`.
+
+Both `f64` and `f32` have these 38 members. Every input and result is a JavaScript number,
+except `method`, which accepts a method name or an integer from 0 through 33.
+
+| Members | Inputs |
+|---|---|
+| `laminar`, `blasius`, `prandtl_von_karman_nikuradse` | `re` |
+| `von_karman` | `ed` |
+| `colebrook`, `clamond`, `moody`, `alshul_1952`, `wood_1966` | `re, ed` |
+| `churchill_1973`, `eck_1973`, `jain_1976`, `swamee_jain_1976`, `churchill_1977` | `re, ed` |
+| `chen_1979`, `round_1980`, `shacham_1980`, `barr_1981` | `re, ed` |
+| `zigrang_sylvester_1`, `zigrang_sylvester_2`, `haaland`, `serghides_1`, `serghides_2` | `re, ed` |
+| `tsal_1989`, `manadilli_1997`, `romeo_2002`, `sonnad_goudar_2006`, `rao_kumar_2007` | `re, ed` |
+| `buzzelli_2008`, `avci_karagoz_2009`, `papaevangelo_2010`, `brkic_2011_1`, `brkic_2011_2`, `fang_2011` | `re, ed` |
+| `friction_factor` | `re, ed` |
+| `friction_factor_with` | `method, re, ed` |
+| `darcy_weisbach` | `fd, l, d, rho, v` |
+| `one_phase_dp` | `m, rho, mu, d, roughness, l` |
+
+`re` is Reynolds number and `ed` is relative roughness. Pressure inputs are friction
+factor `fd`, length `l` (m), diameter `d` (m), density `rho` (kg/m³), velocity `v` (m/s),
+mass flow `m` (kg/s), dynamic viscosity `mu` (Pa·s), and absolute `roughness` (m).
+Members return a Darcy friction factor or pressure drop in Pa. The `f32` calls use the
+module's `_f32` exports; WebAssembly rounds their numeric inputs as `Math.fround`.
+The wrapper refreshes its output views after memory grows.
+
+A failed calculation throws `FrictionError`: `status` is the full module status,
+`code` is the module's status text, and `input` is the invalid input name or `null`.
+Its message is, for example, `invalid_input re (status 257)`.
+An invalid method throws status 6, code `unknown_method`, input `method`, before any
+module call. A trapped Rust panic remains a `WebAssembly.RuntimeError`.
+Hand-written declarations in `fluid-friction.d.ts` also export the types `MethodName`,
+`Functions`, and `FluidFriction`. The private package contains no `.wasm` file.
+
+```js
+import { load } from './wasm/js/fluid-friction.js';
+// bytes is an ArrayBuffer or typed array supplied by the caller.
+const ff = await load(bytes);
+console.log(ff.version, ff.f64.colebrook(1e5, 1e-4));
+```
+
 ## Status
 
 | Part | Content | Status |
 |---|---|---|
 | 1 | crate wasm/: plain C exports over capi/ | done |
-| 2 | JavaScript wrapper wasm/js/ | planned |
+| 2 | JavaScript wrapper wasm/js/ | done |
 | 3 | gate step under Node | planned |
 | 4 | fixture replay with equal bits | planned |
 | 5 | document, example, README | planned |

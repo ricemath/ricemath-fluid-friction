@@ -3,6 +3,23 @@
 `wasm/` is a thin layer over `capi/` with no formula of its own.
 The module has no import and is not published.
 
+## Build
+
+From the repository root, install the target once as an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+The gate does not install targets. Build the release module:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed.
+
 ## Module ABI
 
 | Export | Arguments | Result |
@@ -72,11 +89,84 @@ module call. A trapped Rust panic remains a `WebAssembly.RuntimeError`.
 Hand-written declarations in `fluid-friction.d.ts` also export the types `MethodName`,
 `Functions`, and `FluidFriction`. The private package contains no `.wasm` file.
 
+## Use from Node
+
+In an ES module at the repository root, read the built module and pass its bytes to `load`:
+
 ```js
+import { readFileSync } from 'node:fs';
 import { load } from './wasm/js/fluid-friction.js';
-// bytes is an ArrayBuffer or typed array supplied by the caller.
+
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm');
 const ff = await load(bytes);
-console.log(ff.version, ff.f64.colebrook(1e5, 1e-4));
+console.log(ff.f64.colebrook(1e5, 1e-4));
+```
+
+Use `ff.f64` for double precision or `ff.f32` for single precision.
+Use `METHODS` with `friction_factor_with` to select a correlation by name.
+
+## Rules
+
+- One instance is for one thread. Serialize calls and output-buffer reads.
+- The module imports nothing and allocates nothing at runtime; its output buffers are static.
+- A value function returns a number or throws a `FrictionError` with `status`, `code` and `input`.
+  The reason text of a Rust `Error` is not given to JavaScript.
+- A Rust panic is a `WebAssembly.RuntimeError` (a trap).
+- `@ricemath/fluid-friction` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
+
+## Example
+
+Run `wasm/js/example.mjs` from the repository root after the gate has copied the module:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
+```
+
+The example prints Colebrook in f64, Haaland in f32, all 34 named methods,
+a pressure drop in Pa, and the status, code and input of an invalid Reynolds number.
+All numeric results come from the module's Rust `libm` calculations.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+0.0185138660774716
+0.0182651
+laminar 0.000640000000000
+colebrook 0.0185138660775
+clamond 0.0185138660775
+blasius 0.0177924795290
+prandtl_von_karman_nikuradse 0.0179897730843
+von_karman 0.0119797970833
+moody 0.0180918566681
+alshul_1952 0.0183829978257
+wood_1966 0.0215875705601
+churchill_1973 0.0184670869448
+eck_1973 0.0177566697349
+jain_1976 0.0184365603127
+swamee_jain_1976 0.0184524244319
+churchill_1977 0.0184626245663
+chen_1979 0.0185528175075
+round_1980 0.0183147539124
+shacham_1980 0.0186064121510
+barr_1981 0.0184983603278
+zigrang_sylvester_1 0.0186468924260
+zigrang_sylvester_2 0.0185002131236
+haaland 0.0182650530148
+serghides_1 0.0185135898318
+serghides_2 0.0184863775607
+tsal_1989 0.0183829978257
+manadilli_1997 0.0185696464972
+romeo_2002 0.0185302912197
+sonnad_goudar_2006 0.0185971269898
+rao_kumar_2007 0.0119775933460
+buzzelli_2008 0.0185139484014
+avci_karagoz_2009 0.0185705806107
+papaevangelo_2010 0.0185251284215
+brkic_2011_1 0.0181245587414
+brkic_2011_2 0.0186197454107
+fang_2011 0.0184813906830
+63.4344732110 Pa
+257 invalid_input re
 ```
 
 ## Status
@@ -87,7 +177,7 @@ console.log(ff.version, ff.f64.colebrook(1e5, 1e-4));
 | 2 | JavaScript wrapper wasm/js/ | done |
 | 3 | gate step under Node | done |
 | 4 | fixture replay with equal bits | done |
-| 5 | document, example, README | planned |
+| 5 | document, example, README | done |
 
 ## Tests
 
@@ -96,6 +186,11 @@ Run `nice -n 10 tools/gate.sh`. The step
 builds the release module offline and copies it to
 `target/wasm/ricemath_fluid_friction_wasm.wasm`. It skips with a message if Node
 or the `wasm32-unknown-unknown` target is missing.
+
+The step `WebAssembly: example of docs/wasm.md, output as in the document`
+runs `wasm/js/example.mjs` with the copied module and compares stdout with the
+marked `text` block in this document. It requires a nonempty expected block and
+fails on any output difference. It uses the same Node and target skip checks.
 
 `node tools/wasm-replay/check-types.mjs <wasm file>` compares wrapper exports,
 value declarations, both numeric APIs, instance members and method names.

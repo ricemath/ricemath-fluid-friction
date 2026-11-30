@@ -1,0 +1,114 @@
+/** @typedef {(...args: number[]) => number} NumericFunction */
+/** @typedef {Object<string, NumericFunction>} Functions
+ * @property {(method: string | number, re: number, ed: number) => number} friction_factor_with
+ */
+/** @typedef {Object} FluidFriction
+ * @property {string} version
+ * @property {WebAssembly.Exports} exports
+ * @property {Functions} f64
+ * @property {Functions} f32
+ */
+
+/** Status kinds; input positions occupy the higher bytes. @type {Readonly<Object<string, number>>} */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3,
+  PANIC: 4, UNKNOWN_ERROR: 5, UNKNOWN_METHOD: 6,
+});
+
+/** Stable method numbers, indexed by name. @type {readonly string[]} */
+export const METHODS = Object.freeze([
+  "laminar", "colebrook", "clamond", "blasius",
+  "prandtl_von_karman_nikuradse", "von_karman", "moody", "alshul_1952",
+  "wood_1966", "churchill_1973", "eck_1973", "jain_1976", "swamee_jain_1976",
+  "churchill_1977", "chen_1979", "round_1980", "shacham_1980", "barr_1981",
+  "zigrang_sylvester_1", "zigrang_sylvester_2", "haaland", "serghides_1",
+  "serghides_2", "tsal_1989", "manadilli_1997", "romeo_2002",
+  "sonnad_goudar_2006", "rao_kumar_2007", "buzzelli_2008", "avci_karagoz_2009",
+  "papaevangelo_2010", "brkic_2011_1", "brkic_2011_2", "fang_2011",
+]);
+
+/** Reynolds number below which the dispatcher selects laminar flow. @type {number} */
+export const LAMINAR_TRANSITION_PIPE = 2040;
+
+/** An unsuccessful calculation, preserving the module's complete status. */
+export class FrictionError extends Error {
+  /** @type {string} */
+  name = "FrictionError";
+
+  /** @param {number} status Full status, including input position.
+   * @param {string} code Module status name.
+   * @param {string | null} input Invalid input name, if supplied.
+   */
+  constructor(status, code, input) {
+    super(`${code}${input === null ? "" : ` ${input}`} (status ${status})`);
+    /** @type {number} */
+    this.status = status;
+    /** @type {string} */
+    this.code = code;
+    /** @type {string | null} */
+    this.input = input;
+  }
+}
+
+/** Instantiate caller-supplied bytes or a compiled module, with no imports.
+ * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+ * @returns {Promise<FluidFriction>} Independent instance and both numeric APIs.
+ */
+export async function load(source) {
+  const result = await WebAssembly.instantiate(source, {});
+  const instance = result instanceof WebAssembly.Instance ? result : result.instance;
+  const exports = instance.exports;
+  const decoder = new TextDecoder();
+  const text = (address) => {
+    const bytes = new Uint8Array(exports.memory.buffer);
+    let end = address;
+    while (end < bytes.length && bytes[end] !== 0) end++;
+    return decoder.decode(bytes.subarray(address, end));
+  };
+  if (exports.rm_friction_wasm_method_count() !== METHODS.length ||
+      METHODS.some((name, n) => text(exports.rm_friction_wasm_method_name(n)) !== name) ||
+      exports.rm_friction_wasm_laminar_transition_pipe() !== LAMINAR_TRANSITION_PIPE) {
+    throw new Error("module and wrapper do not match");
+  }
+
+  const makeFunctions = (suffix, ArrayType) => {
+    const pointer = exports[`rm_friction_wasm_out_ptr${suffix}`]();
+    let view = new ArrayType(exports.memory.buffer, pointer, 1);
+    const call = (operation, inputs, args) => {
+      const status = exports[`rm_friction_wasm_${operation}${suffix}`](...args);
+      if (status !== STATUS.OK) {
+        const input = status >= 256 ? (inputs[(status >> 8) - 1] ?? null) : null;
+        throw new FrictionError(status, text(exports.rm_friction_wasm_status_name(status)), input);
+      }
+      if (view.byteLength === 0) view = new ArrayType(exports.memory.buffer, pointer, 1);
+      return view[0];
+    };
+    const functions = {};
+    METHODS.forEach((name, method) => {
+      if (name === "von_karman") {
+        functions[name] = (ed) => call("direct", ["ed"], [method, 0, ed]);
+      } else if (["laminar", "blasius", "prandtl_von_karman_nikuradse"].includes(name)) {
+        functions[name] = (re) => call("direct", ["re"], [method, re, 0]);
+      } else {
+        functions[name] = (re, ed) => call("direct", ["re", "ed"], [method, re, ed]);
+      }
+    });
+    functions.friction_factor = (re, ed) => call("friction_factor", ["re", "ed"], [re, ed]);
+    functions.friction_factor_with = (method, re, ed) => {
+      const number = typeof method === "string" ? METHODS.indexOf(method) : method;
+      if (!Number.isInteger(number) || number < 0 || number >= METHODS.length) {
+        throw new FrictionError(STATUS.UNKNOWN_METHOD, "unknown_method", "method");
+      }
+      return call("friction_factor_with", ["method", "re", "ed"], [number, re, ed]);
+    };
+    functions.darcy_weisbach = (fd, l, d, rho, v) =>
+      call("darcy_weisbach", ["fd", "l", "d", "rho", "v"], [fd, l, d, rho, v]);
+    functions.one_phase_dp = (m, rho, mu, d, roughness, l) =>
+      call("one_phase_dp", ["m", "rho", "mu", "d", "roughness", "l"], [m, rho, mu, d, roughness, l]);
+    return functions;
+  };
+  return {
+    version: text(exports.rm_friction_wasm_version()), exports,
+    f64: makeFunctions("", Float64Array), f32: makeFunctions("_f32", Float32Array),
+  };
+}

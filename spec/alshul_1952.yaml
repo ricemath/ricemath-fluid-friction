@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: alshul_1952
 module: explicit_1947_1973
-status: planned
+status: implemented
 row: EXPLICIT-CORRELATIONS-1947-TO-1973
 signature: "pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using the method in Alshul (1952) as shown in [1]_."

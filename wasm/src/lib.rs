@@ -8,6 +8,16 @@ mod tests {
         // SAFETY: callers pass only static nul-terminated C API strings.
         unsafe { CStr::from_ptr(ptr) }
     }
+    macro_rules! parity {
+        ($ty:ty, $read:ident, $wasm:expr, $c:ident($($arg:expr),*)) => {{
+            let mut expected: $ty = 0.0;
+            // SAFETY: expected is an aligned, writable local value.
+            let status = unsafe { capi::$c($($arg,)* &mut expected) };
+            let before = $read().to_bits();
+            assert_eq!($wasm, status);
+            assert_eq!($read().to_bits(), if status == 0 { expected.to_bits() } else { before });
+        }};
+    }
     macro_rules! precision_tests {
         ($test:ident, $ty:ty, $index:tt, $field:ident, $direct:ident, $auto:ident,
          $with:ident, $darcy:ident, $dp:ident, $cauto:ident, $cwith:ident, $cdarcy:ident, $cdp:ident) => {
@@ -18,16 +28,6 @@ mod tests {
                     // SAFETY: LOCK serializes every test that accesses the buffers.
                     unsafe { (*BUFFERS.0.get()).$field }
                 };
-                macro_rules! parity {
-                    ($wasm:expr, $c:ident($($arg:expr),*)) => {{
-                        let mut expected: $ty = 0.0;
-                        // SAFETY: expected is an aligned, writable local value.
-                        let status = unsafe { capi::$c($($arg,)* &mut expected) };
-                        let before = read().to_bits();
-                        assert_eq!($wasm, status);
-                        assert_eq!(read().to_bits(), if status == 0 { expected.to_bits() } else { before });
-                    }};
-                }
                 for n in 0..34 {
                     let name = text(method_text(n)).to_str().unwrap();
                     let (re, ed) = (1e5, 1e-4);
@@ -47,12 +47,12 @@ mod tests {
                     assert_eq!($direct(n, re, ed), status, "{name}");
                     assert_eq!(read().to_bits(), expected.to_bits(), "{name}");
                     for re in [1000.0, 1e5] {
-                        parity!($with(n, re, ed), $cwith(n as i32, re, ed));
-                        parity!($auto(re, ed), $cauto(re, ed));
+                        parity!($ty, read, $with(n, re, ed), $cwith(n as i32, re, ed));
+                        parity!($ty, read, $auto(re, ed), $cauto(re, ed));
                     }
                 }
-                parity!($dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0));
-                parity!($darcy(0.02, 10.0, 0.1, 1000.0, 2.0), $cdarcy(0.02, 10.0, 0.1, 1000.0, 2.0));
+                parity!($ty, read, $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0));
+                parity!($ty, read, $darcy(0.02, 10.0, 0.1, 1000.0, 2.0), $cdarcy(0.02, 10.0, 0.1, 1000.0, 2.0));
                 let before = read().to_bits();
                 for n in [34, i32::MAX as u32 + 1, u32::MAX] {
                     assert_eq!($direct(n, 1e5, 1e-4), 6);
@@ -68,9 +68,9 @@ mod tests {
                 }
                 assert_eq!($with(1, 0.0, 1e-4), 513);
                 assert_eq!(read().to_bits(), before);
-                parity!($auto(0.0, 0.0), $cauto(0.0, 0.0));
-                parity!($darcy(-1.0, 10.0, 0.1, 1000.0, 2.0), $cdarcy(-1.0, 10.0, 0.1, 1000.0, 2.0));
-                parity!($dp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0));
+                parity!($ty, read, $auto(0.0, 0.0), $cauto(0.0, 0.0));
+                parity!($ty, read, $darcy(-1.0, 10.0, 0.1, 1000.0, 2.0), $cdarcy(-1.0, 10.0, 0.1, 1000.0, 2.0));
+                parity!($ty, read, $dp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0), $cdp(10.0, 1000.0, 0.0, 0.1, 0.0, 1.0));
             }
         };
     }

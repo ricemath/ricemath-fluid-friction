@@ -80,4 +80,36 @@ mod tests {
         assert!((w0_exp(0.0_f32) - 0.567_143_3).abs() <= 4.0 * f32::EPSILON);
         assert!((w0_exp(1.0_f32) - 1.0).abs() <= 4.0 * f32::EPSILON);
     }
+
+    #[test]
+    fn defining_equation_at_branch_neighbors_f64() {
+        for l in [
+            -700.0, -100.0, -10.0, -1.0, 0.0,
+            f64::from_bits(1.0_f64.to_bits() - 1), 1.0,
+            f64::from_bits(1.0_f64.to_bits() + 1),
+            2.0, 10.0, 1e3, 1e12, 1e100,
+        ] {
+            let w = w0_exp(l);
+            assert!(w.is_finite() && w > 0.0, "l={l}, w={w}");
+            let residual = w + libm::log(w) - l;
+            assert!(residual.abs() <= 4.0 * f64::EPSILON * l.abs().max(1.0),
+                "l={l}, w={w}, residual={residual}");
+        }
+    }
+
+    #[test]
+    fn defining_equation_at_branch_neighbors_f32() {
+        for l in [
+            -80.0, -50.0, -10.0, -1.0, 0.0,
+            f32::from_bits(1.0_f32.to_bits() - 1), 1.0,
+            f32::from_bits(1.0_f32.to_bits() + 1),
+            2.0, 10.0, 1e3, 1e6, 1e15,
+        ] {
+            let w = w0_exp(l);
+            assert!(w.is_finite() && w > 0.0, "l={l}, w={w}");
+            let residual = w + libm::logf(w) - l;
+            assert!(residual.abs() <= 4.0 * f32::EPSILON * l.abs().max(1.0),
+                "l={l}, w={w}, residual={residual}");
+        }
+    }
 }

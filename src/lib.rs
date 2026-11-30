@@ -14,7 +14,15 @@
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_fluid_friction::{colebrook, laminar};
+//! use ricemath_fluid_friction::{
+//!     clamond, colebrook, fang_2011, friction_factor, friction_factor_with, haaland,
+//!     laminar, moody, one_phase_dp, Method,
+//! };
+//! for f in [clamond, moody, haaland, fang_2011, friction_factor] {
+//!     assert!(f(1e5_f64, 1e-4).unwrap() > 0.0);
+//! }
+//! assert!(friction_factor_with(Method::Clamond, 1e5_f64, 1e-4).unwrap() > 0.0);
+//! assert!(one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0).unwrap() > 0.0);
 //! assert_eq!(laminar(128.0_f64), Ok(0.5));
 //! let fd = colebrook(1e5_f64, 1e-4).unwrap();
 //! assert!((fd - 0.018513866077471648).abs() < 1e-15);

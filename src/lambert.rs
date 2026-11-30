@@ -84,32 +84,102 @@ mod tests {
     #[test]
     fn defining_equation_at_branch_neighbors_f64() {
         for l in [
-            -700.0, -100.0, -10.0, -1.0, 0.0,
-            f64::from_bits(1.0_f64.to_bits() - 1), 1.0,
+            -700.0,
+            -100.0,
+            -10.0,
+            -1.0,
+            0.0,
+            f64::from_bits(1.0_f64.to_bits() - 1),
+            1.0,
             f64::from_bits(1.0_f64.to_bits() + 1),
-            2.0, 10.0, 1e3, 1e12, 1e100,
+            2.0,
+            10.0,
+            1e3,
+            1e12,
+            1e100,
         ] {
             let w = w0_exp(l);
             assert!(w.is_finite() && w > 0.0, "l={l}, w={w}");
             let residual = w + libm::log(w) - l;
-            assert!(residual.abs() <= 4.0 * f64::EPSILON * l.abs().max(1.0),
-                "l={l}, w={w}, residual={residual}");
+            assert!(
+                residual.abs() <= 4.0 * f64::EPSILON * l.abs().max(1.0),
+                "l={l}, w={w}, residual={residual}"
+            );
         }
     }
 
     #[test]
     fn defining_equation_at_branch_neighbors_f32() {
         for l in [
-            -80.0, -50.0, -10.0, -1.0, 0.0,
-            f32::from_bits(1.0_f32.to_bits() - 1), 1.0,
+            -80.0,
+            -50.0,
+            -10.0,
+            -1.0,
+            0.0,
+            f32::from_bits(1.0_f32.to_bits() - 1),
+            1.0,
             f32::from_bits(1.0_f32.to_bits() + 1),
-            2.0, 10.0, 1e3, 1e6, 1e15,
+            2.0,
+            10.0,
+            1e3,
+            1e6,
+            1e15,
         ] {
             let w = w0_exp(l);
             assert!(w.is_finite() && w > 0.0, "l={l}, w={w}");
             let residual = w + libm::logf(w) - l;
-            assert!(residual.abs() <= 4.0 * f32::EPSILON * l.abs().max(1.0),
-                "l={l}, w={w}, residual={residual}");
+            assert!(
+                residual.abs() <= 4.0 * f32::EPSILON * l.abs().max(1.0),
+                "l={l}, w={w}, residual={residual}"
+            );
         }
+    }
+    // Bisection uses the defining equation in f64, independently of the
+    // Fritsch iteration. Both bracket ends must round to the same f32.
+    fn bisected_f32(l: f32) -> f32 {
+        let l = f64::from(l);
+        let mut lo = 0.0;
+        let mut hi = if l > 1.0 { l } else { libm::exp(l) };
+        for _ in 0..100 {
+            let mid = (lo + hi) * 0.5;
+            if mid + libm::log(mid) > l {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        assert_eq!((lo as f32).to_bits(), (hi as f32).to_bits());
+        lo as f32
+    }
+
+    #[test]
+    fn rounded_roots_f32_include_subnormals_and_iteration_boundaries() {
+        for l in [
+            -103.125,
+            -102.953_125,
+            -102.859_375,
+            -16.625,
+            -13.468_75,
+            -2.906_25,
+            -1.484_375,
+            -1.265_625,
+            -0.906_25,
+            -94.343_75,
+            1.015_625,
+            2.140_625,
+            2.484_375,
+        ] {
+            assert_eq!(
+                w0_exp::<f32>(l).to_bits(),
+                bisected_f32(l).to_bits(),
+                "l={l}"
+            );
+        }
+    }
+
+    #[test]
+    fn underflow_returns_positive_zero() {
+        assert_eq!(w0_exp(-1000.0_f64).to_bits(), 0.0_f64.to_bits());
+        assert_eq!(w0_exp(-200.0_f32).to_bits(), 0.0_f32.to_bits());
     }
 }

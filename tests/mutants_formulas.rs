@@ -11,16 +11,28 @@ use ricemath_fluid_friction::{Error, Float, colebrook::colebrook};
 fn neighbors<T: Float>(x: T) -> [T; 3] {
     let x = x.to_f64();
     if x == 0.0 {
-        let tiny = if T::MANTISSA_DIGITS == 53 { f64::from_bits(1) } else { f64::from(f32::from_bits(1)) };
+        let tiny = if T::MANTISSA_DIGITS == 53 {
+            f64::from_bits(1)
+        } else {
+            f64::from(f32::from_bits(1))
+        };
         return [-tiny, 0.0, tiny].map(T::from_f64);
     }
     if T::MANTISSA_DIGITS == 53 {
-        [f64::from_bits(x.to_bits() - 1), x, f64::from_bits(x.to_bits() + 1)]
-            .map(T::from_f64)
+        [
+            f64::from_bits(x.to_bits() - 1),
+            x,
+            f64::from_bits(x.to_bits() + 1),
+        ]
+        .map(T::from_f64)
     } else {
         let x = x as f32;
-        [f32::from_bits(x.to_bits() - 1), x, f32::from_bits(x.to_bits() + 1)]
-            .map(|v| T::from_f64(f64::from(v)))
+        [
+            f32::from_bits(x.to_bits() - 1),
+            x,
+            f32::from_bits(x.to_bits() + 1),
+        ]
+        .map(|v| T::from_f64(f64::from(v)))
     }
 }
 
@@ -38,16 +50,23 @@ fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2],
             continue;
         }
         let expected = row.o.unwrap();
-        let k: f64 = fixture.lines().filter(|line| line.starts_with(name))
+        let k: f64 = fixture
+            .lines()
+            .filter(|line| line.starts_with(name))
             .map(|line| line.split('\t').collect::<Vec<_>>())
             .find(|fields| fields[1].parse::<f64>() == Ok(r) && fields[2].parse::<f64>() == Ok(e))
-            .unwrap()[7].parse().unwrap();
+            .unwrap()[7]
+            .parse()
+            .unwrap();
         // Adjacent inputs have the same oracle value within the fixture error budget
         // plus a small rounding allowance. The oracle never calls this crate.
         for r in neighbors(T::from_f64(r)) {
             for e in neighbors(T::from_f64(e)) {
                 if e < T::ZERO {
-                    assert!(matches!(f(r, e), Err(Error::InvalidInput { name: "ed", .. })));
+                    assert!(matches!(
+                        f(r, e),
+                        Err(Error::InvalidInput { name: "ed", .. })
+                    ));
                     continue;
                 }
                 let got = f(r, e).unwrap().to_f64();
@@ -60,13 +79,28 @@ fn boundary<T: Float>(name: &str, f: fn(T, T) -> Result<T, Error>, re: [f64; 2],
 
 macro_rules! boundaries {
     ($t:ty) => {{
-        boundary::<$t>("swamee_jain_1976", swamee_jain_1976, [5e3, 1e8], [1e-6, 0.05]);
+        boundary::<$t>(
+            "swamee_jain_1976",
+            swamee_jain_1976,
+            [5e3, 1e8],
+            [1e-6, 0.05],
+        );
         boundary::<$t>("chen_1979", chen_1979, [4e3, 4e8], [1e-7, 0.05]);
         boundary::<$t>("round_1980", round_1980, [4e3, 4e8], [0.0, 0.05]);
         boundary::<$t>("shacham_1980", shacham_1980, [4e3, 4e8], [0.0, 0.05]);
         boundary::<$t>("barr_1981", barr_1981, [4e3, 1e8], [0.0, 0.05]);
-        boundary::<$t>("zigrang_sylvester_1", zigrang_sylvester_1, [4e3, 1e8], [4e-5, 0.05]);
-        boundary::<$t>("zigrang_sylvester_2", zigrang_sylvester_2, [4e3, 1e8], [4e-5, 0.05]);
+        boundary::<$t>(
+            "zigrang_sylvester_1",
+            zigrang_sylvester_1,
+            [4e3, 1e8],
+            [4e-5, 0.05],
+        );
+        boundary::<$t>(
+            "zigrang_sylvester_2",
+            zigrang_sylvester_2,
+            [4e3, 1e8],
+            [4e-5, 0.05],
+        );
         boundary::<$t>("haaland", haaland, [4e3, 1e8], [1e-6, 0.05]);
         boundary::<$t>("manadilli_1997", manadilli_1997, [5245.0, 1e8], [0.0, 0.05]);
         boundary::<$t>("romeo_2002", romeo_2002, [3e3, 1.5e8], [0.0, 0.05]);
@@ -97,8 +131,10 @@ fn colebrook_exact_roots_on_both_sides_of_cancellation_switch() {
                 continue;
             }
             let got = colebrook(re, ed).unwrap();
-            assert!((got - expected).abs() <= 32.0 * f64::EPSILON * expected,
-                "re={re}, ed={ed}, got={got}, expected={expected}");
+            assert!(
+                (got - expected).abs() <= 32.0 * f64::EPSILON * expected,
+                "re={re}, ed={ed}, got={got}, expected={expected}"
+            );
         }
     }
 }

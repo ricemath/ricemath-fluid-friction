@@ -339,4 +339,97 @@ mod tests {
                 .all(|&byte| byte == 0)
         );
     }
+
+    #[test]
+    fn method_numbers_names_and_transition() {
+        assert_eq!(rm_friction_method_count(), 34);
+        assert_eq!(RM_FRICTION_METHOD_COUNT, 34);
+        assert_eq!(rm_friction_laminar_transition_pipe(), 2040.0);
+        let mut names = std::collections::HashSet::new();
+        for n in 0..34 {
+            let method = method_of(n).unwrap();
+            // SAFETY: the API returns a static nul-terminated string.
+            let name = unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) };
+            assert_eq!(name.to_str().unwrap(), method.name());
+            assert!(names.insert(name));
+        }
+        for method in core_api::Method::ALL {
+            assert_eq!((0..34).filter(|&n| method_of(n) == Some(method)).count(), 1);
+        }
+        for n in [-1, 34, i32::MIN, i32::MAX] {
+            assert_eq!(method_of(n), None);
+            // SAFETY: the API returns a static nul-terminated string.
+            assert_eq!(unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) }, c"unknown");
+        }
+    }
+                macro_rules! check {
+                    ($ty:ty, $f:ident($($arg:expr),*), $expected:expr, $error:expr) => {{
+                        let mut out: $ty = -123.0;
+                        // SAFETY: out is an aligned, writable local value.
+                        let status = unsafe { $f($($arg,)* &mut out) };
+                        match $expected {
+                            Ok(value) => {
+                                assert_eq!(status, 0);
+                                assert_eq!(out.to_bits(), value.to_bits());
+                            }
+                            Err(_) => {
+                                assert_eq!(status, $error);
+                                assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                            }
+                        }
+                    }};
+                }
+    macro_rules! remaining_wrappers {
+        ($test:ident, $ty:ty, $index:tt, $lam:ident, $von:ident, $auto:ident,
+         $with:ident, $darcy:ident, $dp:ident) => {
+            #[test]
+            fn $test() {
+                let cores: [fn($ty) -> Result<$ty, Error>; 3] = [
+                    core_api::laminar, core_api::blasius, core_api::prandtl_von_karman_nikuradse,
+                ];
+                for (i, item) in RE_FUNCTIONS.iter().enumerate() {
+                    let call = item.$index;
+                    check!($ty, call(1e5), cores[i](1e5), 2);
+                }
+                let call = ED_FUNCTIONS[0].$index;
+                check!($ty, call(1e-4), core_api::von_karman::<$ty>(1e-4), 2);
+                check!($ty, $lam(0.0), core_api::laminar::<$ty>(0.0), 257);
+                check!($ty, $von(-1.0), core_api::von_karman::<$ty>(-1.0), 257);
+                check!($ty, $von(0.0), core_api::von_karman::<$ty>(0.0), 2);
+                for n in 0..34 {
+                    for re in [1000.0, 1e5] {
+                        check!($ty, $with(n, re, 1e-4), core_api::friction_factor_with::<$ty>(method_of(n).unwrap(), re, 1e-4), 2);
+                    }
+                }
+                for n in [-1, 34] {
+                    check!($ty, $with(n, 1e5, 1e-4), Err::<$ty, _>(()), 6);
+                }
+                check!($ty, $with(1, 0.0, 1e-4), Err::<$ty, _>(()), 513);
+                check!($ty, $with(1, 1e5, -1.0), Err::<$ty, _>(()), 769);
+                for re in [1000.0, 1e5] {
+                    check!($ty, $auto(re, 1e-4), core_api::friction_factor::<$ty>(re, 1e-4), 2);
+                }
+                check!($ty, $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), core_api::one_phase_dp::<$ty>(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0), 2);
+                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, 2.0), core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 2.0), 2);
+                check!($ty, $dp(10.0, 0.0, 1e-5, 0.1, 0.0, 1.0), Err::<$ty, _>(()), 513);
+                check!($ty, $dp(10.0, 1000.0, 1e-5, 0.1, -1.0, 1.0), Err::<$ty, _>(()), 1281);
+                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, -1.0), Err::<$ty, _>(()), 1281);
+                check!($ty, $darcy(0.02, 10.0, 0.1, 1000.0, 0.0), core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 0.0), 2);
+                // Overflow in a derived Reynolds number names an input absent from this signature.
+                check!($ty, $dp(<$ty>::MAX, 1.0, <$ty>::MIN_POSITIVE, 1.0, 0.0, 1.0), Err::<$ty, _>(()), 1);
+                let null = std::ptr::null_mut();
+                // SAFETY: null output pointers are explicitly supported by every boundary function.
+                unsafe {
+                    assert_eq!($lam(1e5, null), 3);
+                    assert_eq!($von(1e-4, null), 3);
+                    assert_eq!($auto(1e5, 1e-4, null), 3);
+                    assert_eq!($with(34, 0.0, -1.0, null), 3);
+                    assert_eq!($darcy(0.02, 10.0, 0.1, 1000.0, 2.0, null), 3);
+                    assert_eq!($dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0, null), 3);
+                }
+            }
+        };
+    }
+    remaining_wrappers!(remaining_f64, f64, 1, rm_friction_laminar, rm_friction_von_karman, rm_friction_friction_factor, rm_friction_friction_factor_with, rm_friction_darcy_weisbach, rm_friction_one_phase_dp);
+    remaining_wrappers!(remaining_f32, f32, 2, rm_friction_laminar_f32, rm_friction_von_karman_f32, rm_friction_friction_factor_f32, rm_friction_friction_factor_with_f32, rm_friction_darcy_weisbach_f32, rm_friction_one_phase_dp_f32);
 }

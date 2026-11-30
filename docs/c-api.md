@@ -235,7 +235,7 @@ error. The gate compares both linked versions with this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-1.0185138660774716
+0.0185138660774716
 0.0182651
 laminar 0.00064
 colebrook 0.0185138660775

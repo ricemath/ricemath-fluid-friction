@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: prandtl_von_karman_nikuradse
+module: limits
+status: planned
+row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
+signature: "pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor for smooth pipes as a function of Reynolds number from the Prandtl-von Karman Nikuradse equation as given in [1]_ and [2]_:"
+fluids_function: "Prandtl_von_Karman_Nikuradse"
+fixture: prandtl_von_karman_nikuradse
+formula_tex: |
+  \frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{2.51}{Re\sqrt{f}}\right) ; \frac{1}{\sqrt{f}}\approx 2\log_{10}(\text{Re}\sqrt{f})-0.8 ; f_d = \frac{\frac{1}{4}\log_{10}^2}{\left(\text{lambertW}\left(\frac{ \log(10)Re}{2(2.51)}\right)\right)^2}
+range_note: "This equation is often stated as follows; the correct constant is not 0.8, but 2log10(2.51) or approximately 0.7993474:"
+citations:
+  - source: "Rennels, Donald C., and Hobart M. Hudson. Pipe Flow: A Practical and Comprehensive Guide. 1st edition. Hoboken, N.J: Wiley, 2012."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Prandtl_von_Karman_Nikuradse; the source was not read"
+  - source: "McGovern, Jim. 'Technical Note: Friction Factor Diagrams for Pipe Flow.' Paper, October 3, 2011. http://arrow.dit.ie/engschmecart/28."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Prandtl_von_Karman_Nikuradse; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Prandtl_von_Karman_Nikuradse (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows prandtl_von_karman_nikuradse; |y - o| <= k eps |o|"
+    test: tests/limits.rs
+  - route: X
+    what: "fluids Prandtl_von_Karman_Nikuradse (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/limits.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/limits.rs
+types: [f32, f64]

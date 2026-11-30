@@ -1,0 +1,37 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: colebrook
+module: colebrook
+status: implemented
+row: seed
+signature: "pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the Colebrook equation originally published in [1]_. Normally, this function uses an exact solution to the Colebrook equation, derived with a CAS. A numerical solution can also be used."
+fluids_function: "Colebrook"
+fixture: colebrook
+formula_tex: |
+  \frac{1}{\sqrt{f}}=-2\log_{10}\left(\frac{\epsilon/D}{3.7} +\frac{2.51}{\text{Re}\sqrt{f}}\right) ; f_d = \frac{\ln(10)^2\cdot {3.7}^2\cdot{2.51}^2} {\left(\ln(10)\epsilon/D\cdot\text{Re} - 2\cdot 2.51\cdot 3.7\cdot \text{lambertW}\left[\ln(\sqrt{10})\sqrt{ 10^{\left(\frac{\epsilon \text{Re}}{2.51\cdot 3.7D}\right)} \cdot \text{Re}^2/{2.51}^2}\right]\right)} ; y = x\exp(x)
+range_note: "The solution is as follows:"
+citations:
+  - source: "Colebrook, C F.'Turbulent Flow in Pipes, with Particular Reference to the Transition Region Between the Smooth and Rough Pipe Laws.' Journal of the ICE 11, no. 4 (February 1, 1939): 133-156. doi:10.1680/ijoti.1939.13150."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Colebrook; the source was not read"
+  - source: "Fritsch, F. N., Shafer, R. E. and Crowley, W. P. (1973), the iteration for w exp(w) = x used in src/lambert.rs (written from the formula as commonly given; the paper was not read)"
+    locator: "missing"
+    read: none
+  - source: "Winitzki, S. (2003), the start value ln(1+y)(1 - ln(1+ln(1+y))/(2+ln(1+y))) of src/lambert.rs (written from the formula as commonly given; the paper was not read)"
+    locator: "missing"
+    read: none
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Colebrook (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows colebrook; |y - o| <= k eps |o|"
+    test: tests/colebrook.rs
+  - route: X
+    what: "fluids Colebrook (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/colebrook.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs); residual of the equation <= 2 k eps / sqrt(fd)"
+    test: tests/colebrook.rs
+types: [f32, f64]

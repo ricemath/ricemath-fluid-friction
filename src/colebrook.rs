@@ -1,0 +1,107 @@
+//! The Colebrook equation, solved exactly with the Lambert W function.
+//!
+//! The equation (Colebrook 1939, as fluids/friction.py `Colebrook` gives it):
+//!
+//! ```text
+//! 1/sqrt(fd) = -2 log10( eD/3.7 + 2.51 / (Re sqrt(fd)) )
+//! ```
+//!
+//! Design point F5 (`PLAN.md`). With `c = ln(10)/2`, `x = c Re / 2.51` and
+//! `a = ln(10) eD Re / 18.574`, the solution is `fd = c^2 / (a - W)^2`, where `W` is the
+//! principal Lambert W of `x exp(a)`. This is the closed form of fluids, rearranged: fluids
+//! computes `fd = 457.28... / (ln(10) eD Re - 18.574 W)^2` with the argument
+//! `1.1513 sqrt(10^(eD Re / 9.287) Re^2 / 6.3001)`, which overflows for large `eD Re`.
+//! Here `W` comes from its logarithm `l = ln(x) + a` (`lambert::w0_exp`), so it does not
+//! overflow, and `a - W` is computed as `ln(W) - ln(x)` (the same value, because
+//! `W + ln(W) = l`) when `a` is near `W`, to avoid the cancellation.
+//! Written in the seed of the crate.
+
+use crate::float::Float;
+use crate::input::{Error, check_ed, check_re, value};
+use crate::lambert::w0_exp;
+
+/// `ln(ln(10) / 2 / 2.51)` (mpmath, rounded to f64).
+const LN_C_OVER_2_51: f64 = -0.779_397_488_455_682;
+/// `ln(10) / 18.574` (mpmath, rounded to f64).
+const LN10_OVER_18_574: f64 = 0.123_968_186_335_417_56;
+/// `(ln(10) / 2)^2` (mpmath, rounded to f64).
+const C_SQUARED: f64 = 1.325_474_527_619_599_6;
+
+/// The Darcy friction factor from the Colebrook equation, solved exactly.
+///
+/// `re` is the Reynolds number, `ed` the relative roughness (roughness / diameter). The
+/// equation has a solution for every `re > 0` and `0 <= ed < 3.7`; the function gives it for
+/// all those inputs (the equation itself is a turbulent-flow law: use it for `re` above about
+/// 4000).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or not greater than 0 (name `"re"`), or
+///   `ed` is NaN, infinite or less than 0 (name `"ed"`).
+/// - [`Error::NoValue`]: the equation has no solution (`ed >= 3.7`), or `ed * re` overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::colebrook::colebrook;
+/// let fd = colebrook(1e5_f64, 1e-4).unwrap();
+/// assert!((fd - 0.018513866077471648).abs() < 1e-15);
+/// ```
+pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let ln_x = re.ln() + T::from_f64(LN_C_OVER_2_51);
+    let a = T::from_f64(LN10_OVER_18_574) * ed * re;
+    if !a.is_finite() {
+        return Err(Error::NoValue {
+            reason: "ed * re overflows",
+        });
+    }
+    let w = w0_exp(ln_x + a);
+    let half = T::from_f64(0.5);
+    let den = if a < half * w { a - w } else { w.ln() - ln_x };
+    if den >= T::ZERO || den.is_nan() {
+        return Err(Error::NoValue {
+            reason: "the Colebrook equation has no solution (ed >= 3.7)",
+        });
+    }
+    value(T::from_f64(C_SQUARED) / (den * den))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::colebrook;
+    use crate::input::Error;
+
+    #[test]
+    fn docstring_example_of_fluids() {
+        let fd = colebrook(1e5_f64, 1e-4).unwrap();
+        assert!((fd - 0.018513866077471648).abs() <= 4.0 * f64::EPSILON * fd);
+        let fd = colebrook(1e5_f32, 1e-4).unwrap();
+        assert!((fd - 0.018_513_866).abs() <= 16.0 * f32::EPSILON * fd);
+    }
+
+    #[test]
+    fn errors() {
+        assert!(matches!(
+            colebrook(0.0_f64, 1e-4),
+            Err(Error::InvalidInput { name: "re", .. })
+        ));
+        assert!(matches!(
+            colebrook(1e5_f64, -1e-4),
+            Err(Error::InvalidInput { name: "ed", .. })
+        ));
+        assert!(matches!(
+            colebrook(1e5_f64, f64::NAN),
+            Err(Error::InvalidInput { name: "ed", .. })
+        ));
+        assert!(matches!(
+            colebrook(1e5_f64, 4.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            colebrook(f64::MAX, 30.0),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}

@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: sonnad_goudar_2006
+module: explicit_2006_2009
+status: planned
+row: EXPLICIT-CORRELATIONS-2006-TO-2009
+signature: "pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Sonnad and Goudar (2006) [2]_ as shown in [1]_."
+fluids_function: "Sonnad_Goudar_2006"
+fixture: sonnad_goudar_2006
+formula_tex: |
+  \frac{1}{\sqrt{f_d}} = 0.8686\ln\left(\frac{0.4587Re}{S^{S/(S+1)}}\right) ; S = 0.1240\times\frac{\epsilon}{D}\times Re + \ln(0.4587Re)
+range_note: "Range is 4E3 <= Re <= 1E8; 1E-6 <= eD <= 5E-2"
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Sonnad_Goudar_2006; the source was not read"
+  - source: "Goudar, Chetan T., and Jagadeesh R. Sonnad. 'Explicit Friction Factor Correlation for Turbulent Flow in Smooth Pipes.' Industrial & Engineering Chemistry Research 42, no. 12 (2003): 2878-80. https://doi.org/10.1021/ie0300676."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Sonnad_Goudar_2006; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Sonnad_Goudar_2006 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows sonnad_goudar_2006; |y - o| <= k eps |o|"
+    test: tests/explicit_2006_2009.rs
+  - route: X
+    what: "fluids Sonnad_Goudar_2006 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_2006_2009.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_2006_2009.rs
+types: [f32, f64]

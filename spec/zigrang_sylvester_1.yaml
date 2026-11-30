@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: zigrang_sylvester_1
+module: explicit_1980_1983
+status: planned
+row: EXPLICIT-CORRELATIONS-1980-TO-1983
+signature: "pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Zigrang and Sylvester (1982) [2]_ as shown in [1]_."
+fluids_function: "Zigrang_Sylvester_1"
+fixture: zigrang_sylvester_1
+formula_tex: |
+  \frac{1}{\sqrt{f_f}} = -4\log_{10}\left[\frac{\epsilon}{3.7D} - \frac{5.02}{Re}\log_{10} A_5\right]
+range_note: "Range is 4E3 <= Re <= 1E8; 4E-5 <= eD <= 5E-2."
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_1; the source was not read"
+  - source: "Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_1; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Zigrang_Sylvester_1 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows zigrang_sylvester_1; |y - o| <= k eps |o|"
+    test: tests/explicit_1980_1983.rs
+  - route: X
+    what: "fluids Zigrang_Sylvester_1 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_1980_1983.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_1980_1983.rs
+types: [f32, f64]

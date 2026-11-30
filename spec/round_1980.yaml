@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: round_1980
+module: explicit_1976_1980
+status: planned
+row: EXPLICIT-CORRELATIONS-1976-TO-1980
+signature: "pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Round (1980) [2]_ as shown in [1]_."
+fluids_function: "Round_1980"
+fixture: round_1980
+formula_tex: |
+  \frac{1}{\sqrt{f_f}} = -3.6\log_{10}\left[\frac{Re}{0.135Re \frac{\epsilon}{D}+6.5}\right]
+range_note: "Range is 4E3 <= Re <= 4E8; 0 <= eD <= 5E-2."
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Round_1980; the source was not read"
+  - source: "Round, G. F. 'An Explicit Approximation for the Friction Factor-Reynolds Number Relation for Rough and Smooth Pipes.' The Canadian Journal of Chemical Engineering 58, no. 1 (February 1, 1980): 122-23. doi:10.1002/cjce.5450580119."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Round_1980; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Round_1980 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows round_1980; |y - o| <= k eps |o|"
+    test: tests/explicit_1976_1980.rs
+  - route: X
+    what: "fluids Round_1980 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_1976_1980.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_1976_1980.rs
+types: [f32, f64]

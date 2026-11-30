@@ -1,0 +1,35 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: brkic_2011_1
+module: explicit_2010_2011
+status: planned
+row: EXPLICIT-CORRELATIONS-2010-TO-2011
+signature: "pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Calculates Darcy friction factor using the method in Brkic (2011) [2]_ as shown in [1]_."
+fluids_function: "Brkic_2011_1"
+fixture: brkic_2011_1
+formula_tex: |
+  f_d = [-2\log_{10}(10^{-0.4343\beta} + \frac{\epsilon}{3.71D})]^{-2} ; \beta = \ln \frac{Re}{1.816\ln\left(\frac{1.1Re}{\ln(1+1.1Re)}\right)}
+range_note: "No range of validity specified for this equation."
+citations:
+  - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Brkic_2011_1; the source was not read"
+  - source: "Brkic, Dejan. 'Review of Explicit Approximations to the Colebrook Relation for Flow Friction.' Journal of Petroleum Science and Engineering 77, no. 1 (April 2011): 34-48. doi:10.1016/j.petrol.2011.02.006."
+    locator: "missing"
+    read: via
+    via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Brkic_2011_1; the source was not read"
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function Brkic_2011_1 (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows brkic_2011_1; |y - o| <= k eps |o|"
+    test: tests/explicit_2010_2011.rs
+  - route: X
+    what: "fluids Brkic_2011_1 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o|"
+    test: tests/explicit_2010_2011.rs
+  - route: P
+    what: "the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs)"
+    test: tests/explicit_2010_2011.rs
+types: [f32, f64]

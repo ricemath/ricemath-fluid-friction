@@ -1,10 +1,11 @@
+//! Replays all C fixture values, dispatcher methods, and invalid inputs.
 use ricemath_fluid_friction::{self as core, Error, Float, Method};
 use ricemath_fluid_friction_capi::*;
 use std::{collections::BTreeSet, ffi::CStr, fs, time::Instant};
 
 fn core<T: Float>(name: &str, re: T, ed: T) -> Option<Result<T, Error>> {
     macro_rules! pairs {
-        ($($f:ident),*) => { match name {
+        ($($f:ident;)*) => { match name {
             $(stringify!($f) => Some(core::$f(re, ed)),)*
             "laminar" => Some(core::laminar(re)),
             "blasius" => Some(core::blasius(re)),
@@ -13,39 +14,14 @@ fn core<T: Float>(name: &str, re: T, ed: T) -> Option<Result<T, Error>> {
             _ => None,
         } };
     }
-    pairs!(
-        colebrook,
-        clamond,
-        moody,
-        alshul_1952,
-        wood_1966,
-        churchill_1973,
-        eck_1973,
-        jain_1976,
-        swamee_jain_1976,
-        churchill_1977,
-        chen_1979,
-        round_1980,
-        shacham_1980,
-        barr_1981,
-        zigrang_sylvester_1,
-        zigrang_sylvester_2,
-        haaland,
-        serghides_1,
-        serghides_2,
-        tsal_1989,
-        manadilli_1997,
-        romeo_2002,
-        sonnad_goudar_2006,
-        rao_kumar_2007,
-        buzzelli_2008,
-        avci_karagoz_2009,
-        papaevangelo_2010,
-        brkic_2011_1,
-        brkic_2011_2,
-        fang_2011,
-        friction_factor
-    )
+    pairs! {
+        colebrook; clamond; moody; alshul_1952; wood_1966; churchill_1973; eck_1973;
+        jain_1976; swamee_jain_1976; churchill_1977; chen_1979; round_1980;
+        shacham_1980; barr_1981; zigrang_sylvester_1; zigrang_sylvester_2; haaland;
+        serghides_1; serghides_2; tsal_1989; manadilli_1997; romeo_2002;
+        sonnad_goudar_2006; rao_kumar_2007; buzzelli_2008; avci_karagoz_2009;
+        papaevangelo_2010; brkic_2011_1; brkic_2011_2; fang_2011; friction_factor;
+    }
 }
 
 fn invoke<T: Float>(call: impl FnOnce(*mut T) -> i32) -> (i32, T) {
@@ -60,7 +36,7 @@ trait Abi: Float {
     fn pressure(p: &[Self], darcy: bool) -> (i32, Self);
 }
 macro_rules! abi {
-    ($t:ty, $i:tt, $auto:ident, $with:ident, $dp:ident, $dw:ident) => {
+    ($t:ty; $i:tt; $auto:ident; $with:ident; $dp:ident; $dw:ident) => {
         impl Abi for $t {
             fn bits(self) -> u64 {
                 self.to_bits() as u64
@@ -101,22 +77,10 @@ macro_rules! abi {
         }
     };
 }
-abi!(
-    f64,
-    1,
-    rm_friction_friction_factor,
-    rm_friction_friction_factor_with,
-    rm_friction_one_phase_dp,
-    rm_friction_darcy_weisbach
-);
-abi!(
-    f32,
-    2,
-    rm_friction_friction_factor_f32,
-    rm_friction_friction_factor_with_f32,
-    rm_friction_one_phase_dp_f32,
-    rm_friction_darcy_weisbach_f32
-);
+abi! { f64; 1; rm_friction_friction_factor; rm_friction_friction_factor_with;
+rm_friction_one_phase_dp; rm_friction_darcy_weisbach }
+abi! { f32; 2; rm_friction_friction_factor_f32; rm_friction_friction_factor_with_f32;
+rm_friction_one_phase_dp_f32; rm_friction_darcy_weisbach_f32 }
 
 #[derive(Default)]
 struct Replay {

@@ -1,3 +1,4 @@
+//! Concurrent C calls must preserve the status and bits of a sequential baseline.
 use ricemath_fluid_friction_capi::*;
 use std::time::Instant;
 

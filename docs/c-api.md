@@ -4,12 +4,39 @@
 
 ## Status
 
-- Part 1: done — status helpers and 30 `(re, ed)` functions in f64 and f32.
-- Part 2: done — single-input functions, dispatcher, methods, pressure drop.
-- Part 3: done — header and C smoke test.
-- Part 4: done — C tests of every function.
-- Part 5: done — fixture replay and thread test.
-- Part 6: planned — complete documentation and example.
+| Part | Work | Status |
+|---|---|---|
+| 1 | Status helpers and 30 two-input functions in both precisions | done |
+| 2 | Single-input functions, dispatcher, methods, pressure drop | done |
+| 3 | Header and C smoke test | done |
+| 4 | C tests of every function | done |
+| 5 | Fixture replay and thread test | done |
+| 6 | Complete documentation and example | done |
+
+## Build and link
+
+Build the static and shared libraries from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-friction-capi
+```
+
+On Linux, compile and link a C99 program with the static library:
+
+```sh
+cc -std=c99 -I capi/include prog.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o prog
+./prog
+```
+
+Or link with the shared library and set its search path when running:
+
+```sh
+cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_friction_capi -lm -o prog
+LD_LIBRARY_PATH=target/release ./prog
+```
+
+Replace `prog.c` with `capi/examples/example.c` to run the example below.
+The library is not published; build it from this repository.
 
 ## Header
 
@@ -18,21 +45,102 @@ Functions use `rm_friction_<function>` for f64 and append `_f32` for f32.
 Inputs are passed by value in the order of the Rust function; value functions
 write their result through the last parameter, `out`.
 
-The offline gate runs four C library steps:
-
-- `C library: release build` builds the static library in release mode.
-- `C library: C99 smoke test` compiles and links `capi/tests/smoke.c` with strict
-  C99 warnings, then runs it. It is skipped when `cc` is unavailable.
-- `C library: header is valid C++11` checks the header with strict C++11
-  warnings. It is skipped when `c++` is unavailable.
-- `C library: C test of every exported function` compiles and runs
-  `capi/tests/functions.c` with strict C99 warnings. It is skipped when `cc`
-  is unavailable.
-
 ## Status codes
 
-Codes: 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `null_pointer`, 4 `panic`, 5 `unknown_error`, 6 `unknown_method`.
-Each function takes its output pointer last. Success writes once; errors leave it untouched. The pointer must be null or aligned and writable for one value. Null returns 3 without calling the core. Invalid input encodes `1 + 256 * (k + 1)` for zero-based parameter position `k`, or 1 for an unknown name: `re` gives 257 and `ed` gives 513. Helpers return the low-byte kind, position (-1 if absent), static nul-terminated name (`unknown` for unknown kinds), and core version text. Unwinding panics return 4; `panic=abort` builds terminate on panic. The library allocates nothing.
+| Name | Value | Meaning |
+|---|---|---|
+| `RM_FRICTION_OK` (`ok`) | 0 | Success; output written |
+| `RM_FRICTION_INVALID_INPUT` (`invalid_input`) | 1 | Invalid input; higher bytes may give its position |
+| `RM_FRICTION_NO_VALUE` (`no_value`) | 2 | Core could not produce a value |
+| `RM_FRICTION_NULL_POINTER` (`null_pointer`) | 3 | Null output pointer |
+| `RM_FRICTION_PANIC` (`panic`) | 4 | An unwinding panic was caught |
+| `RM_FRICTION_UNKNOWN_ERROR` (`unknown_error`) | 5 | Core error variant unknown to this boundary |
+| `RM_FRICTION_UNKNOWN_METHOD` (`unknown_method`) | 6 | Unsupported method number |
+
+Each value function takes its output pointer last. Success writes once; errors leave it untouched. The pointer must be null or aligned and writable for one value. Null returns 3 without calling the core. Invalid input encodes `1 + 256 * (k + 1)` for zero-based parameter position `k`, or 1 for an unknown name: `re` gives 257 and `ed` gives 513. Helpers return the low-byte kind, position (-1 if absent), static nul-terminated name (`unknown` for unknown kinds), and core version text. Unwinding panics return 4; `panic=abort` builds terminate on panic. The library allocates nothing.
+
+## Functions
+
+There are 38 value functions, each with an f64 and f32 export, and seven helpers
+(83 exports in total). The table lists f64 names: `rm_friction_<Rust function>`.
+Append `_f32` for the corresponding float inputs and `float *out`; the f64 form
+uses `double` and `double *out`. Both return an `int32_t` status. The explicit
+method argument remains `int32_t` in both precisions. Rust names below are in
+`ricemath_fluid_friction`.
+
+`re` is the Reynolds number and `ed` is relative roughness (roughness / diameter).
+Friction functions return the dimensionless Darcy friction factor. Pressure
+functions use SI units: `m` mass flow in kg/s, `rho` density in kg/m^3, `mu`
+dynamic viscosity in Pa s, `d` diameter, `l` length and `roughness` in m,
+`v` velocity in m/s, and pressure drop in Pa. `fd` is a Darcy friction factor.
+
+| C name | Inputs in order (including output pointer) | Rust function |
+|---|---|---|
+| `rm_friction_colebrook` | `re, ed, out` | `colebrook` |
+| `rm_friction_clamond` | `re, ed, out` | `clamond` |
+| `rm_friction_moody` | `re, ed, out` | `moody` |
+| `rm_friction_alshul_1952` | `re, ed, out` | `alshul_1952` |
+| `rm_friction_wood_1966` | `re, ed, out` | `wood_1966` |
+| `rm_friction_churchill_1973` | `re, ed, out` | `churchill_1973` |
+| `rm_friction_eck_1973` | `re, ed, out` | `eck_1973` |
+| `rm_friction_jain_1976` | `re, ed, out` | `jain_1976` |
+| `rm_friction_swamee_jain_1976` | `re, ed, out` | `swamee_jain_1976` |
+| `rm_friction_churchill_1977` | `re, ed, out` | `churchill_1977` |
+| `rm_friction_chen_1979` | `re, ed, out` | `chen_1979` |
+| `rm_friction_round_1980` | `re, ed, out` | `round_1980` |
+| `rm_friction_shacham_1980` | `re, ed, out` | `shacham_1980` |
+| `rm_friction_barr_1981` | `re, ed, out` | `barr_1981` |
+| `rm_friction_zigrang_sylvester_1` | `re, ed, out` | `zigrang_sylvester_1` |
+| `rm_friction_zigrang_sylvester_2` | `re, ed, out` | `zigrang_sylvester_2` |
+| `rm_friction_haaland` | `re, ed, out` | `haaland` |
+| `rm_friction_serghides_1` | `re, ed, out` | `serghides_1` |
+| `rm_friction_serghides_2` | `re, ed, out` | `serghides_2` |
+| `rm_friction_tsal_1989` | `re, ed, out` | `tsal_1989` |
+| `rm_friction_manadilli_1997` | `re, ed, out` | `manadilli_1997` |
+| `rm_friction_romeo_2002` | `re, ed, out` | `romeo_2002` |
+| `rm_friction_sonnad_goudar_2006` | `re, ed, out` | `sonnad_goudar_2006` |
+| `rm_friction_rao_kumar_2007` | `re, ed, out` | `rao_kumar_2007` |
+| `rm_friction_buzzelli_2008` | `re, ed, out` | `buzzelli_2008` |
+| `rm_friction_avci_karagoz_2009` | `re, ed, out` | `avci_karagoz_2009` |
+| `rm_friction_papaevangelo_2010` | `re, ed, out` | `papaevangelo_2010` |
+| `rm_friction_brkic_2011_1` | `re, ed, out` | `brkic_2011_1` |
+| `rm_friction_brkic_2011_2` | `re, ed, out` | `brkic_2011_2` |
+| `rm_friction_fang_2011` | `re, ed, out` | `fang_2011` |
+| `rm_friction_laminar` | `re, out` | `laminar` |
+| `rm_friction_blasius` | `re, out` | `blasius` |
+| `rm_friction_prandtl_von_karman_nikuradse` | `re, out` | `prandtl_von_karman_nikuradse` |
+| `rm_friction_von_karman` | `ed, out` | `von_karman` |
+| `rm_friction_friction_factor` | `re, ed, out` | `friction_factor` |
+| `rm_friction_friction_factor_with` | `method, re, ed, out` | `friction_factor_with` |
+| `rm_friction_darcy_weisbach` | `fd, l, d, rho, v, out` | `darcy_weisbach` |
+| `rm_friction_one_phase_dp` | `m, rho, mu, d, roughness, l, out` | `one_phase_dp` |
+
+The seven helpers return their values directly, without an output pointer:
+
+| C name | Inputs | Return |
+|---|---|---|
+| `rm_friction_status_kind` | `int32_t status` | `int32_t` low-byte kind |
+| `rm_friction_status_input` | `int32_t status` | `int32_t` input position, or -1 |
+| `rm_friction_status_name` | `int32_t status` | `const char *` kind name, or `"unknown"` |
+| `rm_friction_version` | none | `const char *` core version |
+| `rm_friction_method_count` | none | `int32_t` method count |
+| `rm_friction_method_name` | `int32_t method` | `const char *` method name |
+| `rm_friction_laminar_transition_pipe` | none | `double` transition Reynolds number |
+
+`rm_friction_friction_factor` selects laminar flow below `re = 2040`, otherwise
+Clamond. Below `re = 2040`, `rm_friction_friction_factor_with` returns the laminar
+value for every supported method. Direct correlation calls evaluate their named
+formula; see `spec/` for their domains and stated ranges.
+
+## Rules
+
+Calls have no global state and no allocation, so they may run at the same time
+on any threads. A core panic that unwinds is caught at the boundary (status 4);
+it does not cross into C. A build with `panic=abort` terminates on panic.
+Returned strings are static, nul-terminated, and must not be freed or modified.
+The reason text of a Rust `Error` is not given to C: the status gives the kind
+and, when known, the position of the invalid input. A `no_std` build of the
+C library for microcontrollers is not made yet.
 
 ## Methods
 
@@ -83,6 +191,13 @@ signature positions; a core input absent from the signature has status 1.
 
 ## Tests
 
+The offline `tools/gate.sh` builds the release C library, runs the C99 smoke
+and exported-function tests, checks the header as C++11, and compiles the example
+with both static and shared linking. Each example run must match the expected
+output below exactly. C checks are skipped if `cc` is unavailable; the C++ header
+check is skipped if `c++` is unavailable. Rust fixture replay and thread tests
+run as part of the workspace tests.
+
 `capi/tests/smoke.c` checks representative values, dispatcher agreement, an
 encoded input error, a null output, and library metadata. It provides a short
 check that a C caller can compile, link, and use the static library.
@@ -111,3 +226,13 @@ The replay makes **9407 f64** and **9403 f32** C value calls.
 Colebrook, f32 Clamond, and pressure drop. Four scoped threads each repeat
 that grid 20 times from different start indices, comparing every status and
 result bit to the baseline (577600 concurrent calls).
+
+## Example
+
+Source: [capi/examples/example.c](../capi/examples/example.c). It prints two
+friction results, all method names and results, a pressure drop, and an input
+error. The gate compares both linked versions with this block.
+
+<!-- expected output of capi/examples/example.c -->
+```text
+```

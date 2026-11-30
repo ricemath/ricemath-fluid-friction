@@ -8,7 +8,7 @@
 - Part 2: done — single-input functions, dispatcher, methods, pressure drop.
 - Part 3: done — header and C smoke test.
 - Part 4: done — C tests of every function.
-- Part 5: planned — fixture replay and thread test.
+- Part 5: done — fixture replay and thread test.
 - Part 6: planned — complete documentation and example.
 
 ## Header
@@ -95,3 +95,19 @@ A successful run prints:
 ```text
 c functions: 541 checks passed, 83 functions called
 ```
+
+## Proof of equal bits
+
+`capi/tests/replay.rs` replays all 4472 f64 and 4470 f32 friction rows and
+all 129 rows in each pressure fixture through the exported C functions and
+the Rust core. It requires equal status codes and result bits, preserves an
+output marker on errors, and checks the fixture oracle with its recorded
+`k * epsilon * |oracle|` tolerance. Every method row also checks the explicit
+dispatcher by method name. Each of the 35 friction functions is checked with
+all invalid inputs for its parameters, including NaN and infinity.
+The replay makes **9407 f64** and **9403 f32** C value calls.
+
+`capi/tests/threads.rs` records 7220 sequential calls across all methods,
+Colebrook, f32 Clamond, and pressure drop. Four scoped threads each repeat
+that grid 20 times from different start indices, comparing every status and
+result bit to the baseline (577600 concurrent calls).

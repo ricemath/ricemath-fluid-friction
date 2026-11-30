@@ -1,7 +1,9 @@
+//! Replay the 1976 to 1980 correlations for both float types through routes O, X and P.
+
 mod common;
 
 use ricemath_fluid_friction::explicit_1976_1980::{
-    jain_1976, swamee_jain_1976, churchill_1977, chen_1979, round_1980,
+    chen_1979, churchill_1977, jain_1976, round_1980, swamee_jain_1976,
 };
 
 #[test]

@@ -1,3 +1,5 @@
+//! Pressure fixture replay and input validation for both float types.
+
 mod common;
 
 use ricemath_fluid_friction::pressure::{darcy_weisbach, one_phase_dp};

@@ -15,7 +15,10 @@ const SPECIAL: [Method; 6] = [
 ];
 
 fn replay<T: Float>() {
-    assert_eq!(common::replay::<T, _>("friction_factor", friction_factor).rows, 27);
+    assert_eq!(
+        common::replay::<T, _>("friction_factor", friction_factor).rows,
+        27
+    );
     for method in Method::ALL {
         if !SPECIAL.contains(&method) {
             let report = common::replay::<T, _>(method.name(), |re, ed| {
@@ -30,10 +33,17 @@ fn replay<T: Float>() {
         for row in rows.iter().filter(|r| r.function == method.name()) {
             let re = row.re.unwrap_or(1e5);
             if let Some(o) = row.o.filter(|_| re >= LAMINAR_TRANSITION_PIPE) {
-                let y = friction_factor_with(method, T::from_f64(re), T::from_f64(row.ed.unwrap_or(0.0)))
-                    .unwrap().to_f64();
-                assert!((y - o).abs() <= row.k * T::EPSILON.to_f64() * o.abs(),
-                    "{method:?}: {row:?}, got {y}");
+                let y = friction_factor_with(
+                    method,
+                    T::from_f64(re),
+                    T::from_f64(row.ed.unwrap_or(0.0)),
+                )
+                .unwrap()
+                .to_f64();
+                assert!(
+                    (y - o).abs() <= row.k * T::EPSILON.to_f64() * o.abs(),
+                    "{method:?}: {row:?}, got {y}"
+                );
                 checked += 1;
             }
         }
@@ -71,22 +81,34 @@ fn inputs_and_transition<T: Float>() {
             assert_eq!(friction_factor(t(re), t(1e-4)), laminar(t(re)));
         }
         for re in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-            assert!(matches!(friction_factor_with(method, t(re), t(1e-4)),
-                Err(Error::InvalidInput { name: "re", .. })));
+            assert!(matches!(
+                friction_factor_with(method, t(re), t(1e-4)),
+                Err(Error::InvalidInput { name: "re", .. })
+            ));
         }
         for re in [1000.0, LAMINAR_TRANSITION_PIPE] {
             for ed in [-1.0, f64::NAN, f64::INFINITY] {
-                assert!(matches!(friction_factor_with(method, t(re), t(ed)),
-                    Err(Error::InvalidInput { name: "ed", .. })));
-                assert!(matches!(friction_factor(t(re), t(ed)),
-                    Err(Error::InvalidInput { name: "ed", .. })));
+                assert!(matches!(
+                    friction_factor_with(method, t(re), t(ed)),
+                    Err(Error::InvalidInput { name: "ed", .. })
+                ));
+                assert!(matches!(
+                    friction_factor(t(re), t(ed)),
+                    Err(Error::InvalidInput { name: "ed", .. })
+                ));
             }
         }
     }
     for re in [LAMINAR_TRANSITION_PIPE, LAMINAR_TRANSITION_PIPE + 1.0, 1e5] {
         assert_eq!(friction_factor(t(re), t(1e-4)), clamond(t(re), t(1e-4)));
-        assert_eq!(friction_factor_with(Method::Clamond, t(re), t(1e-4)), clamond(t(re), t(1e-4)));
-        assert_eq!(friction_factor_with(Method::Laminar, t(re), t(1e-4)), laminar(t(re)));
+        assert_eq!(
+            friction_factor_with(Method::Clamond, t(re), t(1e-4)),
+            clamond(t(re), t(1e-4))
+        );
+        assert_eq!(
+            friction_factor_with(Method::Laminar, t(re), t(1e-4)),
+            laminar(t(re))
+        );
     }
 }
 

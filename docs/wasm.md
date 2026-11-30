@@ -85,6 +85,22 @@ console.log(ff.version, ff.f64.colebrook(1e5, 1e-4));
 |---|---|---|
 | 1 | crate wasm/: plain C exports over capi/ | done |
 | 2 | JavaScript wrapper wasm/js/ | done |
-| 3 | gate step under Node | planned |
+| 3 | gate step under Node | done |
 | 4 | fixture replay with equal bits | planned |
 | 5 | document, example, README | planned |
+
+## Tests
+
+Run `nice -n 10 tools/gate.sh`. The step
+`WebAssembly: module builds; wrapper smoke test and types check under Node`
+builds the release module offline and copies it to
+`target/wasm/ricemath_fluid_friction_wasm.wasm`. It skips with a message if Node
+or the `wasm32-unknown-unknown` target is missing.
+
+`node tools/wasm-replay/check-types.mjs <wasm file>` compares wrapper exports,
+value declarations, both numeric APIs, instance members and method names.
+It also checks the private ES-module package metadata; no TypeScript compiler is needed.
+
+`node tools/wasm-replay/smoke.mjs <wasm file>` checks the import-free module,
+both precisions and dispatch forms, reference values, errors and recovery.
+It also checks repeated calls, the crate version and the laminar transition.

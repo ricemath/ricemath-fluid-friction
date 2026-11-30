@@ -35,9 +35,9 @@ try {
     .map((m) => m[2]), values, "value declarations");
   const ff = await wrapper.load(await readFile(process.argv[2]));
   const functions = members(dts, "Functions");
-  assert.equal(functions.length, 38, "Functions must declare 38 members");
   equalNames(functions, Object.keys(ff.f64), "Functions / f64");
   equalNames(functions, Object.keys(ff.f32), "Functions / f32");
+  assert.equal(functions.length, 38, "Functions must declare 38 members");
   equalNames(members(dts, "FluidFriction"), Object.keys(ff), "FluidFriction");
   const methodBody = block(dts, /^export type MethodName\s*=([^;]+);/m, "MethodName");
   const methods = [...methodBody.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

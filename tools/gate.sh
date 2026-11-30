@@ -61,4 +61,12 @@ else
   echo "SKIPPED: c++ is not installed; C library header check"
 fi
 
+step "C library: C test of every exported function"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/functions.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/functions
+  target/capi/functions
+else
+  echo "SKIPPED: cc is not installed; C library function test"
+fi
+
 printf '\nGATE GREEN\n'

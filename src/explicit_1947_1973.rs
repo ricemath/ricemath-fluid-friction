@@ -1,30 +1,140 @@
-//! Explicit correlations of 1947 to 1973.
+//! Explicit Darcy friction factor correlations of 1947 to 1973.
 //!
-//! Status: planned. Row `EXPLICIT-CORRELATIONS-1947-TO-1973` writes this module and its test file
-//! `tests/explicit_1947_1973.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! range, the citations and the routes):
-//!
-//! ```text
-//! pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error>
-//! ```
-//!
-//! | Function | Spec | fluids function |
-//! |---|---|---|
-//! | `moody` | `spec/moody.yaml` | `Moody` |
-//! | `alshul_1952` | `spec/alshul_1952.yaml` | `Alshul_1952` |
-//! | `wood_1966` | `spec/wood_1966.yaml` | `Wood_1966` |
-//! | `churchill_1973` | `spec/churchill_1973.yaml` | `Churchill_1973` |
-//! | `eck_1973` | `spec/eck_1973.yaml` | `Eck_1973` |
-//!
-//! Each function checks its inputs first with `crate::input::check_re` and
-//! `crate::input::check_ed`, computes the formula of its spec with the operations of
-//! `crate::Float` (libm), and returns `crate::input::value(fd)` (design point F3).
-//! Source: fluids (MIT), fluids/friction.py, the function named in the table; the papers
-//! were not read (`read: via fluids`).
+//! Inputs are validated, but the stated empirical ranges are not enforced.
+//! Source: fluids (MIT), `fluids/friction.py`; the papers are `read: via fluids`.
+
+use crate::input::{check_ed, check_re, value};
+use crate::{Error, Float};
+
+/// Moody's Darcy friction factor:
+/// `fd = 0.0055 * (1 + (20000 * ed + 1000000 / re)^(1/3))`.
+/// This is four times the Fanning factor in the spec.
+///
+/// Stated range: `4000 <= re <= 1e8`, `0 <= ed < 0.01`.
+/// Source: `fluids/friction.py`, function `Moody`; paper `read: via fluids`
+/// (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// and [`Error::NoValue`] if the result is not positive and finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_1947_1973::moody;
+/// assert!(moody(1e5_f64, 1e-4).unwrap() > 0.0);
+/// ```
+pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let fd =
+        T::from_f64(0.0055) * (T::ONE + (T::from_f64(20000.0) * ed + T::from_f64(1e6) / re).cbrt());
+    value(fd)
+}
+
+/// Alshul's Darcy friction factor: `fd = 0.11 * (68 / re + ed)^0.25`.
+///
+/// No range of validity is specified.
+/// Source: `fluids/friction.py`, function `Alshul_1952`; paper `read: via fluids`
+/// (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// and [`Error::NoValue`] if the result is not positive and finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_1947_1973::alshul_1952;
+/// assert!(alshul_1952(1e5_f32, 1e-4).unwrap() > 0.0);
+/// ```
+pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let fd = T::from_f64(0.11) * (T::from_f64(68.0) / re + ed).powf(T::from_f64(0.25));
+    value(fd)
+}
+
+/// Wood's Darcy friction factor:
+/// `fd = 0.094 * ed^0.225 + 0.53 * ed + 88 * ed^0.4 * re^(-a)`,
+/// where `a = 1.62 * ed^0.134`.
+///
+/// Stated range: `4000 <= re <= 5e7`, `1e-5 <= ed <= 0.04`.
+/// Source: `fluids/friction.py`, function `Wood_1966`; paper `read: via fluids`
+/// (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// and [`Error::NoValue`] if the result is not positive and finite, including
+/// the zero result at `ed = 0`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_1947_1973::wood_1966;
+/// assert!(wood_1966(1e5_f64, 1e-4).unwrap() > 0.0);
+/// ```
+pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let a = T::from_f64(1.62) * ed.powf(T::from_f64(0.134));
+    let fd = T::from_f64(0.094) * ed.powf(T::from_f64(0.225))
+        + T::from_f64(0.53) * ed
+        + T::from_f64(88.0) * ed.powf(T::from_f64(0.4)) * re.powf(-a);
+    value(fd)
+}
+
+/// Churchill's 1973 Darcy friction factor:
+/// `1 / sqrt(fd) = -2 * log10(ed / 3.7 + (7 / re)^0.9)`.
+///
+/// No range of validity is specified.
+/// Source: `fluids/friction.py`, function `Churchill_1973`; paper `read: via fluids`
+/// (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// and [`Error::NoValue`] if the result is not positive and finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_1947_1973::churchill_1973;
+/// assert!(churchill_1973(1e5_f32, 1e-4).unwrap() > 0.0);
+/// ```
+pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let log = (ed / T::from_f64(3.7) + (T::from_f64(7.0) / re).powf(T::from_f64(0.9))).log10();
+    let fd = T::from_f64(0.25) / (log * log);
+    value(fd)
+}
+
+/// Eck's Darcy friction factor:
+/// `1 / sqrt(fd) = -2 * log10(ed / 3.715 + 15 / re)`.
+///
+/// No range of validity is specified.
+/// Source: `fluids/friction.py`, function `Eck_1973`; paper `read: via fluids`
+/// (locator: missing).
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// and [`Error::NoValue`] if the result is not positive and finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_friction::explicit_1947_1973::eck_1973;
+/// assert!(eck_1973(1e5_f64, 1e-4).unwrap() > 0.0);
+/// ```
+pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
+    check_re(re)?;
+    check_ed(ed)?;
+    let log = (ed / T::from_f64(3.715) + T::from_f64(15.0) / re).log10();
+    let fd = T::from_f64(0.25) / (log * log);
+    value(fd)
+}

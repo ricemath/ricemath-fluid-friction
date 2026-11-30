@@ -1,3 +1,171 @@
+//! C boundary for the core friction functions, with no formulas or mutable global state.
+//!
+//! Each function returns an i32 status and writes its value through the last parameter, `out`.
+//! Status 0 writes `*out` exactly once; every other status leaves it untouched.
+//! A null `out` returns 3 without calling the core. Invalid input returns
+//! `1 + 256 * (k + 1)`, where `k` is the zero-based position of the named parameter,
+//! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
+//! NoValue returns 2. Unwinding panics are caught and return 4 without writing.
+//! Builds using panic=abort terminate on panic instead of unwinding.
+
+use core::ffi::c_char;
+use ricemath_fluid_friction::{Error, Float};
+
+/// Successful evaluation.
+pub const RM_FRICTION_OK: i32 = 0;
+/// Invalid input; higher bytes may identify the parameter.
+pub const RM_FRICTION_INVALID_INPUT: i32 = 1;
+/// The core returned Error::NoValue.
+pub const RM_FRICTION_NO_VALUE: i32 = 2;
+/// The output pointer is null.
+pub const RM_FRICTION_NULL_POINTER: i32 = 3;
+/// An unwinding panic was caught.
+pub const RM_FRICTION_PANIC: i32 = 4;
+/// An error variant unknown to this boundary version.
+pub const RM_FRICTION_UNKNOWN_ERROR: i32 = 5;
+/// The requested method is unknown (reserved for the dispatcher).
+pub const RM_FRICTION_UNKNOWN_METHOD: i32 = 6;
+
+// Caller provides null or an aligned, writable output pointer.
+unsafe fn run<T: Float>(
+    names: &[&str],
+    out: *mut T,
+    call: impl FnOnce() -> Result<T, Error>,
+) -> i32 {
+    if out.is_null() {
+        return RM_FRICTION_NULL_POINTER;
+    }
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)) {
+        Ok(Ok(value)) => {
+            // SAFETY: the caller guarantees alignment and writability; null was checked above.
+            unsafe { out.write(value) };
+            RM_FRICTION_OK
+        }
+        Ok(Err(Error::InvalidInput { name, .. })) => {
+            RM_FRICTION_INVALID_INPUT
+                + names
+                    .iter()
+                    .position(|&n| n == name)
+                    .map_or(0, |k| 256 * (k as i32 + 1))
+        }
+        Ok(Err(Error::NoValue { .. })) => RM_FRICTION_NO_VALUE,
+        Ok(Err(_)) => RM_FRICTION_UNKNOWN_ERROR,
+        Err(_) => RM_FRICTION_PANIC,
+    }
+}
+
+macro_rules! re_ed_functions {
+    ($($f64:ident, $f32:ident, $core:ident;)*) => {
+        $(
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f64).")]
+            ///
+            /// # Safety
+            /// `out` must be null, or aligned and writable for one output value.
+            #[unsafe(no_mangle)]
+            pub unsafe extern "C" fn $f64(re: f64, ed: f64, out: *mut f64) -> i32 {
+                // SAFETY: the caller supplies the output pointer required by run.
+                unsafe { run(&["re", "ed"], out, || ricemath_fluid_friction::$core(re, ed)) }
+            }
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f32).")]
+            ///
+            /// # Safety
+            /// `out` must be null, or aligned and writable for one output value.
+            #[unsafe(no_mangle)]
+            pub unsafe extern "C" fn $f32(re: f32, ed: f32, out: *mut f32) -> i32 {
+                // SAFETY: the caller supplies the output pointer required by run.
+                unsafe { run(&["re", "ed"], out, || ricemath_fluid_friction::$core(re, ed)) }
+            }
+        )*
+        /// A C friction function taking Reynolds number, relative roughness, and output.
+        pub type RmFrictionReEd<T> = unsafe extern "C" fn(re: T, ed: T, out: *mut T) -> i32;
+        /// Core names and both C precisions, in the documented function order.
+        pub const RE_ED_FUNCTIONS: [(&str, RmFrictionReEd<f64>, RmFrictionReEd<f32>); 30] = [
+            $((stringify!($core), $f64, $f32),)*
+        ];
+    };
+}
+
+re_ed_functions! {
+    rm_friction_colebrook, rm_friction_colebrook_f32, colebrook;
+    rm_friction_clamond, rm_friction_clamond_f32, clamond;
+    rm_friction_moody, rm_friction_moody_f32, moody;
+    rm_friction_alshul_1952, rm_friction_alshul_1952_f32, alshul_1952;
+    rm_friction_wood_1966, rm_friction_wood_1966_f32, wood_1966;
+    rm_friction_churchill_1973, rm_friction_churchill_1973_f32, churchill_1973;
+    rm_friction_eck_1973, rm_friction_eck_1973_f32, eck_1973;
+    rm_friction_jain_1976, rm_friction_jain_1976_f32, jain_1976;
+    rm_friction_swamee_jain_1976, rm_friction_swamee_jain_1976_f32, swamee_jain_1976;
+    rm_friction_churchill_1977, rm_friction_churchill_1977_f32, churchill_1977;
+    rm_friction_chen_1979, rm_friction_chen_1979_f32, chen_1979;
+    rm_friction_round_1980, rm_friction_round_1980_f32, round_1980;
+    rm_friction_shacham_1980, rm_friction_shacham_1980_f32, shacham_1980;
+    rm_friction_barr_1981, rm_friction_barr_1981_f32, barr_1981;
+    rm_friction_zigrang_sylvester_1, rm_friction_zigrang_sylvester_1_f32, zigrang_sylvester_1;
+    rm_friction_zigrang_sylvester_2, rm_friction_zigrang_sylvester_2_f32, zigrang_sylvester_2;
+    rm_friction_haaland, rm_friction_haaland_f32, haaland;
+    rm_friction_serghides_1, rm_friction_serghides_1_f32, serghides_1;
+    rm_friction_serghides_2, rm_friction_serghides_2_f32, serghides_2;
+    rm_friction_tsal_1989, rm_friction_tsal_1989_f32, tsal_1989;
+    rm_friction_manadilli_1997, rm_friction_manadilli_1997_f32, manadilli_1997;
+    rm_friction_romeo_2002, rm_friction_romeo_2002_f32, romeo_2002;
+    rm_friction_sonnad_goudar_2006, rm_friction_sonnad_goudar_2006_f32, sonnad_goudar_2006;
+    rm_friction_rao_kumar_2007, rm_friction_rao_kumar_2007_f32, rao_kumar_2007;
+    rm_friction_buzzelli_2008, rm_friction_buzzelli_2008_f32, buzzelli_2008;
+    rm_friction_avci_karagoz_2009, rm_friction_avci_karagoz_2009_f32, avci_karagoz_2009;
+    rm_friction_papaevangelo_2010, rm_friction_papaevangelo_2010_f32, papaevangelo_2010;
+    rm_friction_brkic_2011_1, rm_friction_brkic_2011_1_f32, brkic_2011_1;
+    rm_friction_brkic_2011_2, rm_friction_brkic_2011_2_f32, brkic_2011_2;
+    rm_friction_fang_2011, rm_friction_fang_2011_f32, fang_2011;
+}
+
+/// Returns the low-byte status kind.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_status_kind(status: i32) -> i32 {
+    status & 255
+}
+
+/// Returns the zero-based invalid input position, or -1 if none is encoded.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_status_input(status: i32) -> i32 {
+    if status < 256 { -1 } else { (status >> 8) - 1 }
+}
+
+/// Returns a static, nul-terminated name for the status kind.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_status_name(status: i32) -> *const c_char {
+    match rm_friction_status_kind(status) {
+        RM_FRICTION_OK => c"ok",
+        RM_FRICTION_INVALID_INPUT => c"invalid_input",
+        RM_FRICTION_NO_VALUE => c"no_value",
+        RM_FRICTION_NULL_POINTER => c"null_pointer",
+        RM_FRICTION_PANIC => c"panic",
+        RM_FRICTION_UNKNOWN_ERROR => c"unknown_error",
+        RM_FRICTION_UNKNOWN_METHOD => c"unknown_method",
+        _ => c"unknown",
+    }
+    .as_ptr()
+}
+
+const fn version_bytes() -> [u8; 32] {
+    let bytes = ricemath_fluid_friction::VERSION.as_bytes();
+    assert!(bytes.len() <= 31);
+    let mut result = [0; 32];
+    let mut i = 0;
+    while i < bytes.len() {
+        result[i] = bytes[i];
+        i += 1;
+    }
+    result
+}
+
+static VERSION_BYTES: [u8; 32] = version_bytes();
+
+/// Returns the core version as a static, nul-terminated string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_version() -> *const c_char {
+    VERSION_BYTES.as_ptr().cast()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -71,7 +239,16 @@ mod tests {
             core_api::fang_2011,
         ];
         for (i, &(name, call64, call32)) in RE_ED_FUNCTIONS.iter().enumerate() {
-            for (re, ed) in [(1e5, 1e-4), (3e3, 0.0), (4e8, 0.05), (0.0, 0.0), (1e5, -1.0), (1e5, 4.0), (f64::NAN, 0.0), (1e5, f64::INFINITY)] {
+            for (re, ed) in [
+                (1e5, 1e-4),
+                (3e3, 0.0),
+                (4e8, 0.05),
+                (0.0, 0.0),
+                (1e5, -1.0),
+                (1e5, 4.0),
+                (f64::NAN, 0.0),
+                (1e5, f64::INFINITY),
+            ] {
                 let mut out64 = -123.0_f64;
                 let mut out32 = -123.0_f32;
                 // SAFETY: both outputs are aligned, writable local values.
@@ -79,11 +256,24 @@ mod tests {
                 // SAFETY: out32 is aligned and writable.
                 let status32 = unsafe { call32(re as f32, ed as f32, &mut out32) };
                 for (status, expected, bits, sentinel) in [
-                    (status64, core64[i](re, ed).map(f64::to_bits), out64.to_bits(), (-123.0_f64).to_bits()),
-                    (status32, core32[i](re as f32, ed as f32).map(|v| u64::from(v.to_bits())), u64::from(out32.to_bits()), u64::from((-123.0_f32).to_bits())),
+                    (
+                        status64,
+                        core64[i](re, ed).map(f64::to_bits),
+                        out64.to_bits(),
+                        (-123.0_f64).to_bits(),
+                    ),
+                    (
+                        status32,
+                        core32[i](re as f32, ed as f32).map(|v| u64::from(v.to_bits())),
+                        u64::from(out32.to_bits()),
+                        u64::from((-123.0_f32).to_bits()),
+                    ),
                 ] {
                     match expected {
-                        Ok(value) => { assert_eq!(status, 0, "{name}"); assert_eq!(bits, value, "{name}"); }
+                        Ok(value) => {
+                            assert_eq!(status, 0, "{name}");
+                            assert_eq!(bits, value, "{name}");
+                        }
                         Err(error) => {
                             let expected_status = match error {
                                 Error::InvalidInput { name: "re", .. } => 257,
@@ -108,25 +298,60 @@ mod tests {
     #[test]
     fn runner_guards_null_panics_and_unknown_input_names() {
         // SAFETY: null is permitted, and the closure must never be called.
-        assert_eq!(unsafe { run::<f64>(&["re", "ed"], core::ptr::null_mut(), || panic!("called")) }, 3);
+        assert_eq!(
+            unsafe { run::<f64>(&["re", "ed"], core::ptr::null_mut(), || panic!("called")) },
+            3
+        );
         let mut out = -123.0_f64;
         // SAFETY: out is aligned and writable.
-        assert_eq!(unsafe { run(&["re", "ed"], &mut out, || panic!("test panic")) }, 4);
+        assert_eq!(
+            unsafe { run(&["re", "ed"], &mut out, || panic!("test panic")) },
+            4
+        );
         assert_eq!(out, -123.0);
         // SAFETY: out is aligned and writable.
-        assert_eq!(unsafe { run(&["re", "ed"], &mut out, || Err(Error::InvalidInput { name: "other", reason: "test" })) }, 1);
+        assert_eq!(
+            unsafe {
+                run(&["re", "ed"], &mut out, || {
+                    Err(Error::InvalidInput {
+                        name: "other",
+                        reason: "test",
+                    })
+                })
+            },
+            1
+        );
         assert_eq!(out, -123.0);
     }
 
     #[test]
     fn helpers_decode_status_and_return_static_strings() {
-        for (status, kind, input, name) in [(0, 0, -1, c"ok"), (1, 1, -1, c"invalid_input"), (257, 1, 0, c"invalid_input"), (513, 1, 1, c"invalid_input"), (2, 2, -1, c"no_value"), (3, 3, -1, c"null_pointer"), (4, 4, -1, c"panic"), (5, 5, -1, c"unknown_error"), (6, 6, -1, c"unknown_method"), (255, 255, -1, c"unknown"), (-1, 255, -1, c"unknown")] {
+        for (status, kind, input, name) in [
+            (0, 0, -1, c"ok"),
+            (1, 1, -1, c"invalid_input"),
+            (257, 1, 0, c"invalid_input"),
+            (513, 1, 1, c"invalid_input"),
+            (2, 2, -1, c"no_value"),
+            (3, 3, -1, c"null_pointer"),
+            (4, 4, -1, c"panic"),
+            (5, 5, -1, c"unknown_error"),
+            (6, 6, -1, c"unknown_method"),
+            (255, 255, -1, c"unknown"),
+            (-1, 255, -1, c"unknown"),
+        ] {
             assert_eq!(rm_friction_status_kind(status), kind);
             assert_eq!(rm_friction_status_input(status), input);
             assert_eq!(rm_friction_status_name(status), name.as_ptr());
         }
         assert_eq!(rm_friction_version(), VERSION_BYTES.as_ptr().cast());
-        assert_eq!(&VERSION_BYTES[..core_api::VERSION.len()], core_api::VERSION.as_bytes());
-        assert!(VERSION_BYTES[core_api::VERSION.len()..].iter().all(|&byte| byte == 0));
+        assert_eq!(
+            &VERSION_BYTES[..core_api::VERSION.len()],
+            core_api::VERSION.as_bytes()
+        );
+        assert!(
+            VERSION_BYTES[core_api::VERSION.len()..]
+                .iter()
+                .all(|&byte| byte == 0)
+        );
     }
 }

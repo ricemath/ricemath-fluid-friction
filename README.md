@@ -68,6 +68,12 @@ for being outside that range.
 in the report; no combined maximum is reported. `darcy_weisbach` has no separate report
 entry; `one_phase_dp` reports the complete pressure calculation.
 
+## C library
+
+`capi/` provides static and shared C libraries for every public value function.
+It uses `unsafe` only at the C boundary while the Rust core crate forbids unsafe code.
+The C library is not published; see [docs/c-api.md](docs/c-api.md) to build, link and call it.
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.

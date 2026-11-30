@@ -7,10 +7,8 @@
 //! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
 //! NoValue returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
-
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float};
-
 /// Successful evaluation.
 pub const RM_FRICTION_OK: i32 = 0;
 /// Invalid input; higher bytes may identify the parameter.
@@ -25,7 +23,6 @@ pub const RM_FRICTION_PANIC: i32 = 4;
 pub const RM_FRICTION_UNKNOWN_ERROR: i32 = 5;
 /// The requested method is unknown (reserved for the dispatcher).
 pub const RM_FRICTION_UNKNOWN_METHOD: i32 = 6;
-
 // Caller provides null or an aligned, writable output pointer.
 unsafe fn run<T: Float>(
     names: &[&str],
@@ -53,7 +50,6 @@ unsafe fn run<T: Float>(
         Err(_) => RM_FRICTION_PANIC,
     }
 }
-
 macro_rules! re_ed_functions {
     ($($f64:ident, $f32:ident, $core:ident;)*) => {
         $(
@@ -84,7 +80,6 @@ macro_rules! re_ed_functions {
         ];
     };
 }
-
 re_ed_functions! {
     rm_friction_colebrook, rm_friction_colebrook_f32, colebrook;
     rm_friction_clamond, rm_friction_clamond_f32, clamond;
@@ -117,19 +112,16 @@ re_ed_functions! {
     rm_friction_brkic_2011_2, rm_friction_brkic_2011_2_f32, brkic_2011_2;
     rm_friction_fang_2011, rm_friction_fang_2011_f32, fang_2011;
 }
-
 /// Returns the low-byte status kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_status_kind(status: i32) -> i32 {
     status & 255
 }
-
 /// Returns the zero-based invalid input position, or -1 if none is encoded.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_status_input(status: i32) -> i32 {
     if status < 256 { -1 } else { (status >> 8) - 1 }
 }
-
 /// Returns a static, nul-terminated name for the status kind.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_status_name(status: i32) -> *const c_char {
@@ -145,7 +137,6 @@ pub extern "C" fn rm_friction_status_name(status: i32) -> *const c_char {
     }
     .as_ptr()
 }
-
 const fn version_bytes() -> [u8; 32] {
     let bytes = ricemath_fluid_friction::VERSION.as_bytes();
     assert!(bytes.len() <= 31);
@@ -157,20 +148,16 @@ const fn version_bytes() -> [u8; 32] {
     }
     result
 }
-
 static VERSION_BYTES: [u8; 32] = version_bytes();
-
 /// Returns the core version as a static, nul-terminated string.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use ricemath_fluid_friction as core_api;
-
     #[test]
     fn all_wrappers_match_core_bits_and_status() {
         type Core<T> = fn(T, T) -> Result<T, Error>;
@@ -294,7 +281,6 @@ mod tests {
             assert_eq!(unsafe { call32(1e5, 0.0, core::ptr::null_mut()) }, 3);
         }
     }
-
     #[test]
     fn runner_guards_null_panics_and_unknown_input_names() {
         // SAFETY: null is permitted, and the closure must never be called.
@@ -323,7 +309,6 @@ mod tests {
         );
         assert_eq!(out, -123.0);
     }
-
     #[test]
     fn helpers_decode_status_and_return_static_strings() {
         for (status, kind, input, name) in [

@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: prandtl_von_karman_nikuradse
 module: limits
-status: planned
+status: implemented
 row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
 signature: "pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor for smooth pipes as a function of Reynolds number from the Prandtl-von Karman Nikuradse equation as given in [1]_ and [2]_:"

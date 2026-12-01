@@ -15,7 +15,7 @@ the one of the Rust crate.
 | 6 | Explicit correlations 2006 to 2011 | done |
 | 7 | Dispatcher and pressure drop | done |
 | 8 | Document, example and README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -179,3 +179,39 @@ true
 re: must be finite and greater than 0
 invalid input re: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional import path is
+`github.com/ricemath/ricemath-fluid-friction-rust/go/cgo`, with package name `frictioncgo`.
+It needs cgo, a C compiler and the static C library. Build that library first from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-friction-capi
+```
+
+Then run Go commands from `go/`. The package exposes all 38 value functions with `float64`
+signatures, plus the same names with suffix `F32` for `float32`. `FrictionFactorWith` accepts
+`fluidfriction.Method`. Errors use the pure Go package's sentinels and types.
+With `CGO_ENABLED=0`, only the package documentation is built; the value functions are unavailable.
+
+The cgo package returns the bits of the Rust code, including its libm operations. Pure Go agrees
+within fixture tolerances and can have different last bits. `TestAgreement` replays all four
+fixture files, including `FrictionFactorWith(MethodClamond, ...)`: 8,095 of 9,454 successful
+function/precision/row evaluations had equal bits (85.63%). Rows whose oracle is `-` must give
+`ErrNoValue` in both packages and are excluded from that share. Each function and precision logs
+its own equal-bit count.
+
+One benchmark run, using `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`, on
+Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
+
+| Benchmark | ns/op |
+|---|---:|
+| BenchmarkColebrookGo | 237.2 |
+| BenchmarkColebrookCgo | 420.3 |
+| BenchmarkClamondGo | 169.4 |
+| BenchmarkClamondCgo | 339.8 |
+
+Choose pure Go by default: it needs no C build, supports cross compilation directly and is faster
+in this run. Choose cgo when results must retain the Rust bits. The C call and status conversion
+add overhead to each scalar call; these measurements are one run, not a platform-wide guarantee.

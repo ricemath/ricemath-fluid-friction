@@ -148,19 +148,14 @@ fn length_mismatch() {
 
 #[test]
 fn kernel_name() {
-    let expected = "scalar";
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
-    if std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
+    let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
         && std::is_x86_feature_detected!("avx2")
-        && std::is_x86_feature_detected!("fma")
-    {
-        assert_eq!(batch_kernel(), "x86-64-v3 avx2");
-        return;
-    }
-    #[cfg(all(not(feature = "std"), target_arch = "x86_64", target_feature = "avx2"))]
-    {
-        assert_eq!(batch_kernel(), "x86-64-v3 avx2");
-        return;
-    }
-    assert_eq!(batch_kernel(), expected);
+        && std::is_x86_feature_detected!("fma");
+    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+    let vector = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
+    assert_eq!(
+        batch_kernel(),
+        if vector { "x86-64-v3 avx2" } else { "scalar" }
+    );
 }

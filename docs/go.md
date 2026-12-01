@@ -207,10 +207,10 @@ Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
 
 | Benchmark | ns/op |
 |---|---:|
-| BenchmarkColebrookGo | 237.2 |
-| BenchmarkColebrookCgo | 420.3 |
-| BenchmarkClamondGo | 169.4 |
-| BenchmarkClamondCgo | 339.8 |
+| BenchmarkColebrookGo | 299.9 |
+| BenchmarkColebrookCgo | 482.0 |
+| BenchmarkClamondGo | 124.5 |
+| BenchmarkClamondCgo | 265.0 |
 
 Choose pure Go by default: it needs no C build, supports cross compilation directly and is faster
 in this run. Choose cgo when results must retain the Rust bits. The C call and status conversion

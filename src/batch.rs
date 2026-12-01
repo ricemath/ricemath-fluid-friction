@@ -1,12 +1,11 @@
 //! Batch versions of the friction factor and the Darcy-Weisbach pressure drop.
 //!
-//! Each function takes slices in and writes `out[k]` for lane `k`. The result of every lane is
-//! the same bits (or the same [`Error`]) as the scalar function on that lane.
+//! Each function writes `out[k]` for lane `k`: the same bits (or [`Error`]) as the scalar function.
 //!
-//! A kernel computes only operations that IEEE 754 rounds correctly, so a vector unit gives the
-//! libm bits: compare, `+ - * /` and `sqrt`. The kernels cover the input checks, the laminar
-//! branch (`64 / re`), `Method::Blasius` and `darcy_weisbach`. The correlations that call `ln`,
-//! `log10`, `exp`, `powf` or `cbrt` through `libm`, and every error lane, stay scalar.
+//! A kernel computes only correctly rounded IEEE 754 operations (compare, `+ - * /`, `sqrt`), so
+//! a vector unit gives the libm bits. The kernels cover the input checks, the laminar branch
+//! (`64 / re`), `Method::Blasius` and `darcy_weisbach`. The correlations that call `ln`, `log10`,
+//! `exp`, `powf` or `cbrt` through `libm`, and every error lane, stay scalar.
 
 mod kernel;
 
@@ -65,29 +64,25 @@ fn friction_driver<T: Float>(
     check_lengths(&[re.len(), ed.len(), out.len()])?;
     let mut value = [T::ZERO; CHUNK];
     let mut code = [kernel::SCALAR; CHUNK];
-    let chunks = re
-        .chunks(CHUNK)
-        .zip(ed.chunks(CHUNK))
-        .zip(out.chunks_mut(CHUNK));
-    for ((re, ed), out) in chunks {
-        let n = re.len();
-        if let (Some(v), Some(c)) = (value.get_mut(..n), code.get_mut(..n)) {
-            kernel::friction_lanes(re, ed, mode, v, c);
+    for (c, out) in out.chunks_mut(CHUNK).enumerate() {
+        let span = c * CHUNK..c * CHUNK + out.len();
+        let part = |x: &'_ [T]| x.get(span.clone()).unwrap_or_default();
+        let (re, ed) = (part(re), part(ed));
+        if let (Some(v), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
+            kernel::friction_lanes(re, ed, mode, v, k);
         }
-        let lanes = re.iter().zip(ed).zip(out.iter_mut());
-        for (((&re, &ed), slot), (&v, &c)) in lanes.zip(value.iter().zip(code.iter())) {
-            *slot = if c == kernel::OK {
-                Ok(v)
-            } else {
-                friction_factor_with(method, re, ed)
+        for (j, slot) in out.iter_mut().enumerate() {
+            let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);
+            *slot = match (code.get(j), value.get(j)) {
+                (Some(&kernel::OK), Some(&x)) => Ok(x),
+                _ => friction_factor_with(method, at(re), at(ed)),
             };
         }
     }
     Ok(())
 }
 
-/// Calculates the friction factor of every lane with `method`: `out[k]` is
-/// [`friction_factor_with`] of `re[k]` and `ed[k]`.
+/// Calculates the friction factor of every lane with `method` ([`friction_factor_with`]).
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
@@ -115,8 +110,7 @@ pub fn friction_factor_with_batch<T: Float>(
     friction_driver(method, mode, re, ed, out)
 }
 
-/// Calculates the friction factor of every lane as `friction_factor` does (Clamond above the
-/// laminar transition).
+/// Calculates the friction factor of every lane as `friction_factor` does.
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
@@ -137,8 +131,7 @@ pub fn friction_factor_batch<T: Float>(
     friction_driver(Method::Clamond, kernel::MODE_OTHER, re, ed, out)
 }
 
-/// Calculates the Darcy-Weisbach pressure drop of every lane: `out[k]` is [`darcy_weisbach`] of
-/// the `k`-th values.
+/// Calculates the Darcy-Weisbach pressure drop of every lane with [`darcy_weisbach`].
 ///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
@@ -162,25 +155,18 @@ pub fn darcy_weisbach_batch<T: Float>(
     check_lengths(&[fd.len(), l.len(), d.len(), rho.len(), v.len(), out.len()])?;
     let mut value = [T::ZERO; CHUNK];
     let mut code = [kernel::SCALAR; CHUNK];
-    let chunks = fd
-        .chunks(CHUNK)
-        .zip(l.chunks(CHUNK))
-        .zip(d.chunks(CHUNK))
-        .zip(rho.chunks(CHUNK))
-        .zip(v.chunks(CHUNK))
-        .zip(out.chunks_mut(CHUNK));
-    for (((((fd, l), d), rho), v), out) in chunks {
-        let n = fd.len();
-        if let (Some(val), Some(c)) = (value.get_mut(..n), code.get_mut(..n)) {
-            kernel::darcy_weisbach_lanes(fd, l, d, rho, v, val, c);
+    for (c, out) in out.chunks_mut(CHUNK).enumerate() {
+        let span = c * CHUNK..c * CHUNK + out.len();
+        let part = |x: &'_ [T]| x.get(span.clone()).unwrap_or_default();
+        let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));
+        if let (Some(r), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
+            kernel::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);
         }
-        let a = fd.iter().zip(l).zip(d).zip(rho).zip(v);
-        let lanes = a.zip(out.iter_mut()).zip(value.iter().zip(code.iter()));
-        for ((((((&fd, &l), &d), &rho), &v), slot), (&r, &c)) in lanes {
-            *slot = if c == kernel::OK {
-                Ok(r)
-            } else {
-                darcy_weisbach(fd, l, d, rho, v)
+        for (j, slot) in out.iter_mut().enumerate() {
+            let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);
+            *slot = match (code.get(j), value.get(j)) {
+                (Some(&kernel::OK), Some(&x)) => Ok(x),
+                _ => darcy_weisbach(at(fd), at(l), at(d), at(rho), at(v)),
             };
         }
     }

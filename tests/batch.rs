@@ -11,11 +11,7 @@ use ricemath_fluid_friction::pressure::darcy_weisbach;
 use ricemath_fluid_friction::{Error, Float};
 
 fn same<T: Float>(x: Result<T, Error>, y: Result<T, Error>) -> bool {
-    match (x, y) {
-        (Ok(a), Ok(b)) => a.to_f64().to_bits() == b.to_f64().to_bits(),
-        (Err(a), Err(b)) => a == b,
-        _ => false,
-    }
+    x.map(|a| a.to_f64().to_bits()) == y.map(|b| b.to_f64().to_bits())
 }
 
 fn zero<T: Float>(n: usize) -> Vec<Result<T, Error>> {
@@ -23,30 +19,26 @@ fn zero<T: Float>(n: usize) -> Vec<Result<T, Error>> {
 }
 
 fn check_friction<T: Float>(re: &[T], ed: &[T]) {
-    let lanes = || re.iter().zip(ed);
-    for method in Method::ALL {
+    for method in Method::ALL.map(Some).into_iter().chain([None]) {
         let mut out = zero::<T>(re.len());
-        assert_eq!(friction_factor_with_batch(method, re, ed, &mut out), Ok(()));
-        for ((&r, &e), o) in lanes().zip(&out) {
-            assert!(same(*o, friction_factor_with(method, r, e)), "{method:?}");
+        let run = match method {
+            Some(m) => friction_factor_with_batch(m, re, ed, &mut out),
+            None => friction_factor_batch(re, ed, &mut out),
+        };
+        assert_eq!(run, Ok(()));
+        for ((&r, &e), o) in re.iter().zip(ed).zip(&out) {
+            let want =
+                method.map_or_else(|| friction_factor(r, e), |m| friction_factor_with(m, r, e));
+            assert!(same(*o, want), "{method:?}");
         }
-    }
-    let mut out = zero::<T>(re.len());
-    assert_eq!(friction_factor_batch(re, ed, &mut out), Ok(()));
-    for ((&r, &e), o) in lanes().zip(&out) {
-        assert!(same(*o, friction_factor(r, e)), "default");
     }
 }
 
 fn fixture_lanes<T: Float>() {
     let rows = common::read_friction(common::friction_file::<T>());
-    let pairs: Vec<(T, T)> = rows
-        .iter()
-        .filter_map(|r| Some((T::from_f64(r.re?), T::from_f64(r.ed?))))
-        .collect();
-    assert_ne!(pairs.len(), 0);
-    let (re, ed): (Vec<T>, Vec<T>) = pairs.into_iter().unzip();
-    check_friction(&re, &ed);
+    let (re, ed): (Vec<f64>, Vec<f64>) = rows.iter().filter_map(|r| Some((r.re?, r.ed?))).unzip();
+    assert_ne!(re.len(), 0);
+    check_friction(&conv::<T>(&re), &conv::<T>(&ed));
 }
 
 #[test]

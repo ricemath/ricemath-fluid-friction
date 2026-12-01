@@ -1,0 +1,35 @@
+# darcy_weisbach
+
+Signature: pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Error>
+
+Calculates the Darcy-Weisbach pressure drop from friction factor, pipe length, diameter, density and velocity.
+
+```math
+dP = fd L / D * rho V^2 / 2
+```
+
+Stated range: Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.43447321097365
+
+## Sources
+
+- source: Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of one_phase_dP; the source was not read
+- source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function one_phase_dP (docstring and code); read: direct
+
+## Validation routes
+
+- Route O: mpmath at 60 digits from the formula text, tests/fixtures/pressure.tsv and the _f32 file, rows pressure; |y - o| <= k eps |o| (test: tests/pressure.rs)
+- Route X: fluids one_phase_dP (float64) at the same inputs; |y - x| <= k eps |x| + |x - o| (test: tests/pressure.rs)
+- Route P: the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs) (test: tests/pressure.rs)
+
+## Fixture rows
+
+| type | fixture file | fixture rows | in-range rows | report values |
+| --- | --- | --- | --- | --- |
+| f64 | tests/fixtures/pressure.tsv | 129 | - | no report entry |
+| f32 | tests/fixtures/pressure_f32.tsv | 129 | - | no report entry |
+
+Report values are copied verbatim from `docs/validation-report.json`.
+
+## Limits
+
+None stated in the spec.

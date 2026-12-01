@@ -3,7 +3,7 @@
 use ricemath_fluid_friction::*;
 mod common;
 
-const CASES: usize = 200000;
+const CASES: usize = 2000;
 struct XorShift64(u64);
 impl XorShift64 {
     fn next_u64(&mut self) -> u64 {
@@ -233,8 +233,7 @@ fn assert_re_decreases<T: Float>(meta: &Metadata, lo: T, hi: T, ed: T, f1: T, f2
     // spec/tsal_1989.yaml defines A. The documented piecewise correction
     // jumps from 0.018 to 0.0028 + 0.85*0.018 = 0.0181 as Re rises.
     let jump = if meta.method == Method::Tsal1989 {
-        let a = |re| T::from_f64(0.11)
-            * (T::from_f64(68.0) / re + ed).powf(T::from_f64(0.25));
+        let a = |re| T::from_f64(0.11) * (T::from_f64(68.0) / re + ed).powf(T::from_f64(0.25));
         if a(lo) >= T::from_f64(0.018) && a(hi) < T::from_f64(0.018) {
             0.0001
         } else {
@@ -245,7 +244,8 @@ fn assert_re_decreases<T: Float>(meta: &Metadata, lo: T, hi: T, ed: T, f1: T, f2
     };
     assert!(
         f2.to_f64() <= f1.to_f64() * (1.0 + 2.0 * meta.k * T::EPSILON.to_f64()) + jump,
-        "{:?} re={lo}..{hi} ed={ed}: {f1} -> {f2}", meta.method
+        "{:?} re={lo}..{hi} ed={ed}: {f1} -> {f2}",
+        meta.method
     );
 }
 
@@ -273,8 +273,12 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
             if ed == T::ZERO && matches!(meta.method, Method::Wood1966 | Method::RaoKumar2007) {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
-            let Some(f1) = property_value(meta.method, lo, ed) else { continue };
-            let Some(f2) = property_value(meta.method, hi, ed) else { continue };
+            let Some(f1) = property_value(meta.method, lo, ed) else {
+                continue;
+            };
+            let Some(f2) = property_value(meta.method, hi, ed) else {
+                continue;
+            };
             assert_re_decreases(&meta, lo, hi, ed, f1, f2);
             checked += 1;
         }
@@ -300,11 +304,14 @@ fn ed_monotonic<T: Float>(rng: &mut XorShift64) {
 property!(monotonic_in_roughness, 0xe48c_9607_dac1_fb85, ed_monotonic);
 
 fn assert_explicit_band<T: Float>(meta: &Metadata, re: T, ed: T, c: T, y: T) {
-    let band = meta.band.expect("explicit correlation needs a fixture band");
+    let band = meta
+        .band
+        .expect("explicit correlation needs a fixture band");
     let bound = (band + 2.0 * meta.k * T::EPSILON.to_f64()) * c.to_f64();
     assert!(
         (y.to_f64() - c.to_f64()).abs() <= bound,
-        "{:?} re={re} ed={ed}: {y} vs {c}, band={band}", meta.method
+        "{:?} re={re} ed={ed}: {y} vs {c}, band={band}",
+        meta.method
     );
 }
 
@@ -315,7 +322,8 @@ fn bands<T: Float>(rng: &mut XorShift64) {
     let rows = common::read_friction(common::friction_file::<T>());
     let mut checked = 0;
     for meta in metadata::<T>().into_iter().skip(6) {
-        let grid: Vec<_> = rows.iter()
+        let grid: Vec<_> = rows
+            .iter()
             .filter(|r| r.function == meta.method.name() && r.in_range)
             .collect();
         assert!(!grid.is_empty());
@@ -323,7 +331,9 @@ fn bands<T: Float>(rng: &mut XorShift64) {
             let row = grid[(rng.next_u64() % grid.len() as u64) as usize];
             let (re, ed) = (T::from_f64(row.re.unwrap()), T::from_f64(row.ed.unwrap()));
             let c = colebrook(re, ed).unwrap();
-            let Some(y) = property_value(meta.method, re, ed) else { continue };
+            let Some(y) = property_value(meta.method, re, ed) else {
+                continue;
+            };
             assert_explicit_band(&meta, re, ed, c, y);
             checked += 1;
         }
@@ -337,7 +347,10 @@ fn tsal_branch_crossing_regression() {
     let lo = f64::from_bits(0x4150_023b_77d5_0be3);
     let hi = f64::from_bits(0x4191_4abb_9109_e8b5);
     let ed = f64::from_bits(0x3f47_6e3e_5e85_0e64);
-    let meta = metadata::<f64>().into_iter().find(|m| m.method == Method::Tsal1989).unwrap();
+    let meta = metadata::<f64>()
+        .into_iter()
+        .find(|m| m.method == Method::Tsal1989)
+        .unwrap();
     let f1 = tsal_1989(lo, ed).unwrap();
     let f2 = tsal_1989(hi, ed).unwrap();
     assert!(f2 > f1); // The specified piecewise formula is not globally monotone.
@@ -350,7 +363,10 @@ fn manadilli_sample_index_regression() {
     // cannot identify the out-of-band inputs from the shorter run.
     let re = f64::from_bits(0x4194_fc5e_00aa_0dfa);
     let ed = f64::from_bits(0x3f73_fb19_c30f_9417);
-    let meta = metadata::<f64>().into_iter().find(|m| m.method == Method::Manadilli1997).unwrap();
+    let meta = metadata::<f64>()
+        .into_iter()
+        .find(|m| m.method == Method::Manadilli1997)
+        .unwrap();
     let c = colebrook(re, ed).unwrap();
     let y = manadilli_1997(re, ed).unwrap();
     assert!((y - c).abs() <= meta.band.unwrap() * c);

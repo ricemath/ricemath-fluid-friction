@@ -22,7 +22,7 @@ func statusError(status C.int32_t, parameters string) error {
 		names := strings.Split(parameters, ",")
 		k := int(status)/256 - 1
 		if k < 0 || k >= len(names) {
-			return fmt.Errorf("c library status %d: %s", status, C.GoString(C.rm_friction_status_name(status)))
+			break
 		}
 		name, reason := names[k], "must be finite and greater than 0"
 		if name == "ed" || name == "roughness" || name == "v" {
@@ -33,7 +33,6 @@ func statusError(status C.int32_t, parameters string) error {
 		return &ff.NoValueError{Reason: "no value reported by the C library"}
 	case C.RM_FRICTION_UNKNOWN_METHOD:
 		return &ff.InvalidInputError{Name: "method", Reason: "unknown method"}
-	default:
-		return fmt.Errorf("c library status %d: %s", status, C.GoString(C.rm_friction_status_name(status)))
 	}
+	return fmt.Errorf("c library status %d: %s", status, C.GoString(C.rm_friction_status_name(status)))
 }

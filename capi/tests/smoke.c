@@ -18,7 +18,10 @@ static void check(int ok, const char *name)
 
 int main(void)
 {
-    double fd = -7.0, g = -7.0, dp = -7.0, x = -7.0;
+    double fd = -7.0;
+    double g = -7.0;
+    double dp = -7.0;
+    double x = -7.0;
     float f = -7.0f;
     int32_t status;
     check(rm_friction_colebrook(1e5, 1e-4, &fd) == RM_FRICTION_OK

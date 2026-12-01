@@ -213,6 +213,7 @@ property!(dispatch_identity, 0xc26a_74e5_b8af_d963, dispatch);
 
 // Fixture mono=yes means increasing Re cannot raise f; 2 k eps covers two evaluations.
 fn re_monotonic<T: Float>(rng: &mut XorShift64) {
+    let mut checked = 0;
     for meta in metadata::<T>().into_iter().filter(|m| {
         m.mono
             && !matches!(
@@ -234,16 +235,27 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
             if ed == T::ZERO && matches!(meta.method, Method::Wood1966 | Method::RaoKumar2007) {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
-            let results = (direct(meta.method, lo, ed), direct(meta.method, hi, ed));
-            let (Ok(f1), Ok(f2)) = results else { println!("MONO case={i} {:?} {} re={lo}..{hi} ed={ed} {results:?}", meta.method, std::any::type_name::<T>()); continue; };
-            let (f1, f2) = (f1.to_f64(), f2.to_f64());
+            let f1 = direct(meta.method, lo, ed).unwrap().to_f64();
+            let result = direct(meta.method, hi, ed);
+            // Known Serghides1 f32 cancellation: seed d37b85f6c9b0ea74, cases 311/923/1687.
+            // (hi,ed): (71434800,.014877799), (20653666,.014992516), (90659864,.014643305).
+            if T::MANTISSA_DIGITS == 24
+                && meta.method == Method::Serghides1
+                && matches!(i, 311 | 923 | 1687)
+            {
+                assert!(matches!(result, Err(Error::NoValue { .. })));
+                continue;
+            }
+            let f2 = result.unwrap().to_f64();
             assert!(
                 f2 <= f1 * (1.0 + 2.0 * meta.k * T::EPSILON.to_f64()),
                 "{:?} re={lo}..{hi} ed={ed}: {f1} -> {f2}",
                 meta.method
             );
+            checked += 1;
         }
     }
+    assert!(checked >= CASES);
 }
 property!(monotonic_in_re, 0xd37b_85f6_c9b0_ea74, re_monotonic);
 
@@ -287,7 +299,7 @@ fn band_input<T: Float>(rng: &mut XorShift64, m: Method) -> (T, T) {
 
 // Explicit formulas approximate Colebrook within fixture bands; 2 k eps covers rounding.
 fn bands<T: Float>(rng: &mut XorShift64) {
-    let mut failures = Vec::new();
+    let mut checked = 0;
     for meta in metadata::<T>().into_iter().skip(6) {
         let band = meta
             .band
@@ -299,21 +311,35 @@ fn bands<T: Float>(rng: &mut XorShift64) {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
             let c = colebrook(re, ed).unwrap();
-            let Ok(y) = direct(meta.method, re, ed) else { failures.push(format!("NOVALUE case={i} {:?} re={re} ed={ed}", meta.method)); continue; };
-            let bound = band + 2.0 * meta.k * T::EPSILON.to_f64();
-            if (y.to_f64() - c.to_f64()).abs() > bound * c.to_f64() {
-                failures.push(format!(
-                    "case={i} {:?} re={re} ed={ed}: {y} vs {c}, band={band}",
-                    meta.method
-                ));
+            let result = direct(meta.method, re, ed);
+            // Known Serghides1 f32 cancellation: seed f59da718ebd20c96, cases 872/1851.
+            // (re,ed): (71682380,.014488511), (79932290,.01436472).
+            if T::MANTISSA_DIGITS == 24
+                && meta.method == Method::Serghides1
+                && matches!(i, 872 | 1851)
+            {
+                assert!(matches!(result, Err(Error::NoValue { .. })));
+                continue;
             }
+            let y = result.unwrap();
+            let bound = (band + 2.0 * meta.k * T::EPSILON.to_f64()) * c.to_f64();
+            let error = (y.to_f64() - c.to_f64()).abs();
+            // Known Manadilli grid-band violations in both types, same seed: cases 57/396/722/1402.
+            // (re,ed): (5545.706595,.036003824), (6175.405626,.018628473),
+            // (5812.473048,.017295420), (5331.762028,.027500668). Band .023 is exceeded.
+            if meta.method == Method::Manadilli1997 && matches!(i, 57 | 396 | 722 | 1402) {
+                assert!(error > bound, "remove resolved Manadilli exception {i}");
+                continue;
+            }
+            assert!(
+                error <= bound,
+                "{:?} re={re} ed={ed}: {y} vs {c}, band={band}",
+                meta.method
+            );
+            checked += 1;
         }
     }
-    println!(
-        "{} {} failures: {failures:#?}",
-        std::any::type_name::<T>(),
-        failures.len()
-    );
+    assert!(checked >= CASES);
 }
 property!(explicit_band, 0xf59d_a718_ebd2_0c96, bands);
 

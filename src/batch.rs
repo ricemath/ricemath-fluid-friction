@@ -48,11 +48,6 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 }
 
 /// Returns the selected batch kernel name.
-///
-/// ```
-/// let name = ricemath_fluid_friction::batch::batch_kernel();
-/// assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&name));
-/// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()

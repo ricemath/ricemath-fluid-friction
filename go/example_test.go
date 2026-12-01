@@ -33,7 +33,9 @@ func ExampleFrictionFactorWith() {
 	// docs:end
 
 	// Output:
-	// x
+	// colebrook 0.01851386608
+	// clamond 0.01851386608
+	// haaland 0.01826505301
 }
 
 func ExampleOnePhaseDp() {
@@ -61,5 +63,7 @@ func Example_errors() {
 	// docs:end
 
 	// Output:
-	// x
+	// true
+	// re: must be finite and greater than 0
+	// invalid input re: must be finite and greater than 0
 }

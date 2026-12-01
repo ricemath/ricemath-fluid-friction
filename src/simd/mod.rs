@@ -28,34 +28,23 @@ pub(crate) fn kernel_name() -> &'static str {
 }
 
 macro_rules! dispatch {
-    ($t:ty, $fr:ident, $dp:ident) => {
-        pub(crate) fn $fr(re: &[$t], ed: &[$t], mode: u8, value: &mut [$t], code: &mut [u8]) {
+    ($name:ident, $scalar:ident, $($arg:ident: $ty:ty),+) => {
+        pub(crate) fn $name($($arg: $ty),+) {
             #[cfg(target_arch = "x86_64")]
             if vector_enabled() {
                 // SAFETY: dispatch checked AVX2 support; kernels use bounded slice chunks.
-                unsafe { x86_64::$fr(re, ed, mode, value, code) };
+                unsafe { x86_64::$name($($arg),+) };
                 return;
             }
-            kernel::friction_lanes(re, ed, mode, value, code);
-        }
-        pub(crate) fn $dp(
-            fd: &[$t],
-            l: &[$t],
-            d: &[$t],
-            rho: &[$t],
-            v: &[$t],
-            value: &mut [$t],
-            code: &mut [u8],
-        ) {
-            #[cfg(target_arch = "x86_64")]
-            if vector_enabled() {
-                // SAFETY: dispatch checked AVX2 support; kernels use bounded slice chunks.
-                unsafe { x86_64::$dp(fd, l, d, rho, v, value, code) };
-                return;
-            }
-            kernel::darcy_weisbach_lanes(fd, l, d, rho, v, value, code);
+            kernel::$scalar($($arg),+);
         }
     };
 }
-dispatch!(f64, friction_lanes_f64, darcy_weisbach_lanes_f64);
-dispatch!(f32, friction_lanes_f32, darcy_weisbach_lanes_f32);
+macro_rules! typed_dispatch {
+    ($t:ty, $fr:ident, $dp:ident) => {
+        dispatch! { $fr, friction_lanes, re: &[$t], ed: &[$t], mode: u8, value: &mut [$t], code: &mut [u8] }
+        dispatch! { $dp, darcy_weisbach_lanes, fd: &[$t], l: &[$t], d: &[$t], rho: &[$t], v: &[$t], value: &mut [$t], code: &mut [u8] }
+    };
+}
+typed_dispatch!(f64, friction_lanes_f64, darcy_weisbach_lanes_f64);
+typed_dispatch!(f32, friction_lanes_f32, darcy_weisbach_lanes_f32);

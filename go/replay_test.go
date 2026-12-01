@@ -228,7 +228,7 @@ func checkDP[T Float](at string, y T, err error, row pressureRow) []string {
 func replayPressure[T Float](t *testing.T, f func(T, T, T, T, T, T) (T, error)) int {
 	t.Helper()
 	rows := readPressure[T](t)
-	var failures []string
+	failures := make([]string, 0, len(rows))
 	for _, row := range rows {
 		y, err := f(T(row.m), T(row.rho), T(row.mu), T(row.d), T(row.roughness), T(row.l))
 		failures = append(failures, checkDP(fmt.Sprintf("one_phase_dp %+v", row), y, err, row)...)
@@ -240,7 +240,7 @@ func replayPressure[T Float](t *testing.T, f func(T, T, T, T, T, T) (T, error)) 
 func replayDarcyWeisbach[T Float](t *testing.T, f func(T, T, T, T, T) (T, error)) int {
 	t.Helper()
 	rows := readPressure[T](t)
-	var failures []string
+	failures := make([]string, 0, len(rows))
 	for _, row := range rows {
 		y, err := f(T(row.fd), T(row.l), T(row.d), T(row.rho), T(row.v))
 		failures = append(failures, checkDP(fmt.Sprintf("darcy_weisbach %+v", row), y, err, row)...)

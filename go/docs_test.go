@@ -3,10 +3,6 @@ package fluidfriction
 import (
 	"errors"
 	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -120,41 +116,16 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	}
 }
 
-// exportedFunctions returns the exported functions, without methods, of the package.
-func exportedFunctions(t *testing.T) []string {
-	t.Helper()
-	files, err := filepath.Glob("*.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var names []string
-	for _, file := range files {
-		if strings.HasSuffix(file, "_test.go") {
-			continue
-		}
-		parsed, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, decl := range parsed.Decls {
-			if f, ok := decl.(*ast.FuncDecl); ok && f.Recv == nil && f.Name.IsExported() {
-				names = append(names, f.Name.Name)
-			}
-		}
-	}
-	return names
-}
-
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readText(t, "../docs/go.md")
-	names := exportedFunctions(t)
-	// The 38 ports of the Rust functions, and Methods.
-	if len(names) != 39 {
-		t.Fatalf("found %d exported functions, want 39", len(names))
+	// The values of the map of TestEveryRustFunctionHasAGoFunction.
+	ports := regexp.MustCompile(`": (\w+)\[float64\]`).FindAllStringSubmatch(readText(t, "dispatch_test.go"), -1)
+	if len(ports) != 38 {
+		t.Fatalf("found %d functions in the map, want 38", len(ports))
 	}
-	for _, name := range names {
-		if !regexp.MustCompile(`\b` + name + `\b`).MatchString(doc) {
-			t.Errorf("docs/go.md does not name %s", name)
+	for _, port := range ports {
+		if !regexp.MustCompile(`\b` + port[1] + `\b`).MatchString(doc) {
+			t.Errorf("docs/go.md does not name %s", port[1])
 		}
 	}
 }

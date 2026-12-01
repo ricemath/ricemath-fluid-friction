@@ -292,7 +292,7 @@ func rustMethodNames(t *testing.T, src string) []string {
 
 func readText(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(path) //nolint:gosec // Test helper reads repository paths supplied by the tests.
 	if err != nil {
 		t.Fatal(err)
 	}

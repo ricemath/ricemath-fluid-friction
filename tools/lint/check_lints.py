@@ -108,9 +108,15 @@ def scan_rust(source: str) -> tuple[bool, bool, int]:
     """Return (allow found, expect without reason, number of expected lint names)."""
     allow = bare = False
     count = 0
-    code = RUST_TOKEN.sub(lambda m: " " if m["comment"] else m[0], source)
-    # The same text with the literals emptied, so that brackets and words in them do not count.
-    blanked = RUST_TOKEN.sub(lambda m: '"' + "_" * (len(m[0]) - 2) + '"', code)
+    for token in reversed(list(RUST_TOKEN.finditer(source))):
+        if token["comment"]:
+            source = source[: token.start()] + " " + source[token.end() :]
+    code = source
+    # Preserve offsets while hiding brackets and words inside literals.
+    blanked = list(code)
+    for token in RUST_TOKEN.finditer(code):
+        blanked[token.start() + 1 : token.end() - 1] = "_" * (len(token[0]) - 2)
+    blanked = "".join(blanked)
     for start in re.finditer(r"#!?\[", blanked):
         depth, end = 1, start.end()
         while end < len(blanked) and depth:
@@ -129,8 +135,9 @@ def scan_rust(source: str) -> tuple[bool, bool, int]:
     return allow, bare, count
 
 
-def check_tables(root: Path, faults: Faults) -> None:
-    """R1 and R2: the lint tables, the manifests, src/lib.rs and the configuration files."""
+def check(root: Path) -> int:
+    """Run R1 to R5 on root; print the faults and return the exit status."""
+    faults: Faults = []
     for name, path in files(root):
         if path.name != "Cargo.toml":
             continue
@@ -162,9 +169,6 @@ def check_tables(root: Path, faults: Faults) -> None:
     if options != TSCONFIG_OPTIONS:
         faults.append((TSCONFIG, "compilerOptions differ from lint standard v1"))
 
-
-def check_sources(root: Path, faults: Faults) -> dict[str, int]:
-    """R3: no allow, no noqa, expects carry a reason. Return the exceptions per file."""
     counts = {}
     for name, path in files(root):
         if path.suffix == ".py" and re.search(r"#\s*noqa\b", path.read_text(), re.IGNORECASE):
@@ -182,59 +186,49 @@ def check_sources(root: Path, faults: Faults) -> dict[str, int]:
                 faults.append((name, '`expect(` attribute without `reason = "`'))
         if total:
             counts[name] = total
-    return counts
 
 
-def check_ruff(root: Path, faults: Faults) -> None:
-    """R5: the ruff baseline holds exactly the present findings."""
-    name = "tools/lint/ruff-baseline.toml"
-    path = root / name
-    data = tomllib.loads(path.read_text()) if path.is_file() else {}
-    lint = data.get("lint", {})
-    shape = (set(data), data.get("extend"), set(lint))
-    if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
-        faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
-        return
-    if shutil.which("ruff") is None:
-        return
-    # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
-    result = subprocess.run(
-        [
-            "/usr/bin/env",
-            "ruff",
-            "check",
-            "--no-cache",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--output-format",
-            "json",
-            "tools",
-            "tests",
-        ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in (0, 1):
-        faults.append((name, f"ruff failed: {result.stderr.strip()}"))
-        return
-    base = root.resolve()
-    found = {
-        (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
-    }
-    listed = {(f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes}
-    for file, code in sorted(found ^ listed):
-        faults.append((file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}"))
-
-
-def check(root: Path) -> int:
-    """Run R1 to R5 on root; print the faults and return the exit status."""
-    faults: Faults = []
-    check_tables(root, faults)
-    counts = check_sources(root, faults)
-    check_ruff(root, faults)
+    for _ in range(1):
+        name = "tools/lint/ruff-baseline.toml"
+        path = root / name
+        data = tomllib.loads(path.read_text()) if path.is_file() else {}
+        lint = data.get("lint", {})
+        shape = (set(data), data.get("extend"), set(lint))
+        if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
+            faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
+            break
+        if shutil.which("ruff") is None:
+            break
+        # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
+        result = subprocess.run(
+            [
+                "/usr/bin/env",
+                "ruff",
+                "check",
+                "--no-cache",
+                "--config",
+                "tools/lint/ruff.toml",
+                "--output-format",
+                "json",
+                "tools",
+                "tests",
+            ],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode not in (0, 1):
+            faults.append((name, f"ruff failed: {result.stderr.strip()}"))
+            break
+        base = root.resolve()
+        found = {
+            (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
+            for item in json.loads(result.stdout)
+        }
+        listed = {(f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes}
+        for file, code in sorted(found ^ listed):
+            faults.append((file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}"))
     # R4: the markers of each file equal the baseline.
     path = root / "tools/lint/baseline.txt"
     baseline = {}
@@ -282,7 +276,9 @@ def self_test() -> int:
         for label, name, pattern, replacement in mutations:
             path = copy / name
             old = path.read_text()
-            path.write_text(re.sub(pattern, lambda _, r=replacement: r, old, count=1))
+            match = re.search(pattern, old)
+            assert match is not None
+            path.write_text(old[: match.start()] + replacement + old[match.end() :])
             with contextlib.redirect_stdout(io.StringIO()):
                 status = check(copy)
             path.write_text(old)
@@ -292,37 +288,27 @@ def self_test() -> int:
         # The generator's lint-only mode updates source hashes and rejects fixture edits.
         generator = copy / "tools/oracle/gen_fixtures.py"
         generator.write_text(generator.read_text() + "\n# Non-numerical self-test edit.\n")
-        refreshed = refresh_copy_sources(copy)
         manifest = copy / "tests/fixtures/MANIFEST"
-        if refreshed.returncode != 0 or check(copy) != 0:
-            print("check_lints: self-test: source hash refresh failed")
-            return 1
-        original = manifest.read_bytes()
-        fixture = copy / "tests/fixtures/friction.tsv"
-        fixture.write_bytes(fixture.read_bytes() + b"\n")
-        rejected = refresh_copy_sources(copy)
-        if rejected.returncode == 0 or manifest.read_bytes() != original:
-            print("check_lints: self-test: fixture tampering was not rejected")
-            return 1
+        original = b""
+        for tampered in (False, True):
+            if tampered:
+                fixture = copy / "tests/fixtures/friction.tsv"
+                fixture.write_bytes(fixture.read_bytes() + b"\n")
+            refreshed = subprocess.run(
+                ["/usr/bin/env", "python3", "-I", "tools/oracle/gen_fixtures.py",
+                 "--refresh-source-hashes"],
+                cwd=copy, capture_output=True, text=True, check=False,
+            )
+            if not tampered:
+                if refreshed.returncode != 0 or check(copy) != 0:
+                    print("check_lints: self-test: source hash refresh failed")
+                    return 1
+                original = manifest.read_bytes()
+            elif refreshed.returncode == 0 or manifest.read_bytes() != original:
+                print("check_lints: self-test: fixture tampering was not rejected")
+                return 1
     print("check_lints: self-test: ok")
     return 0
-
-
-def refresh_copy_sources(copy: Path) -> subprocess.CompletedProcess[str]:
-    """Run the copied generator's hash-only mode with fixed arguments and no shell."""
-    return subprocess.run(
-        [
-            "/usr/bin/env",
-            "python3",
-            "-I",
-            "tools/oracle/gen_fixtures.py",
-            "--refresh-source-hashes",
-        ],
-        cwd=copy,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
 
 
 if __name__ == "__main__":

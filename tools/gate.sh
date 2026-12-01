@@ -25,7 +25,11 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test || exit 1
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
+step "public functions keep their rustdoc sections (standard-library check)"
+python3 -I tools/lint/check_fn_docs.py
+python3 -I tools/lint/check_fn_docs.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"

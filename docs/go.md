@@ -7,9 +7,9 @@ the one of the Rust crate.
 
 | Part | Work | Status |
 |---|---|---|
-| 1 | Module, shared types and errors, laminar flow | done |
-| 2 | Colebrook, Lambert W, fixture replay | done |
-| 3 | Clamond, Blasius, smooth-pipe and rough-pipe limits | done |
+| 1 | Module, shared types, errors, laminar flow and gate steps | done |
+| 2 | Math helpers, Lambert W, Colebrook and the limit laws | done |
+| 3 | Fixture replay helper and first replays | done |
 | 4 | Explicit correlations 1947 to 1980 | done |
 | 5 | Explicit correlations 1980 to 2002 | done |
 | 6 | Explicit correlations 2006 to 2011 | done |

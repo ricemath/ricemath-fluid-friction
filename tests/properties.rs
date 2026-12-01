@@ -223,7 +223,7 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
                     | Method::VonKarman
             )
     }) {
-        for _ in 0..CASES {
+        for i in 0..CASES {
             let (a, mut ed) = rng.pair::<T>();
             let b = T::from_f64(rng.log_range(4e3, 1e8));
             let (lo, hi) = if a < b { (a, b) } else { (b, a) };
@@ -235,7 +235,7 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
             let results = (direct(meta.method, lo, ed), direct(meta.method, hi, ed));
-            let (Ok(f1), Ok(f2)) = results else { println!("MONO {:?} {} re={lo}..{hi} ed={ed} {results:?}", meta.method, std::any::type_name::<T>()); continue; };
+            let (Ok(f1), Ok(f2)) = results else { println!("MONO case={i} {:?} {} re={lo}..{hi} ed={ed} {results:?}", meta.method, std::any::type_name::<T>()); continue; };
             let (f1, f2) = (f1.to_f64(), f2.to_f64());
             assert!(
                 f2 <= f1 * (1.0 + 2.0 * meta.k * T::EPSILON.to_f64()),
@@ -292,18 +292,18 @@ fn bands<T: Float>(rng: &mut XorShift64) {
         let band = meta
             .band
             .expect("explicit correlation needs a fixture band");
-        for _ in 0..CASES {
+        for i in 0..CASES {
             let (re, mut ed) = band_input::<T>(rng, meta.method);
             // Rao-Kumar is undefined at zero roughness; exercise its positive domain.
             if meta.method == Method::RaoKumar2007 && ed == T::ZERO {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
             let c = colebrook(re, ed).unwrap();
-            let Ok(y) = direct(meta.method, re, ed) else { failures.push(format!("NOVALUE {:?} re={re} ed={ed}", meta.method)); continue; };
+            let Ok(y) = direct(meta.method, re, ed) else { failures.push(format!("NOVALUE case={i} {:?} re={re} ed={ed}", meta.method)); continue; };
             let bound = band + 2.0 * meta.k * T::EPSILON.to_f64();
             if (y.to_f64() - c.to_f64()).abs() > bound * c.to_f64() {
                 failures.push(format!(
-                    "{:?} re={re} ed={ed}: {y} vs {c}, band={band}",
+                    "case={i} {:?} re={re} ed={ed}: {y} vs {c}, band={band}",
                     meta.method
                 ));
             }

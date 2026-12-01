@@ -26,7 +26,7 @@ fn core<T: Float>(name: &str, re: T, ed: T) -> Option<Result<T, Error>> {
 
 fn invoke<T: Float>(call: impl FnOnce(*mut T) -> i32) -> (i32, T) {
     let mut out = T::from_f64(-12345.0);
-    (call(&mut out), out)
+    (call(&raw mut out), out)
 }
 
 trait Abi: Float {

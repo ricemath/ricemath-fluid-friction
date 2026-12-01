@@ -1,4 +1,4 @@
-//! Replay the fixtures and write deterministic JSON: validation_report OUTPUT_PATH.
+//! Replay the fixtures and write deterministic JSON: `validation_report` `OUTPUT_PATH`.
 
 #[path = "../tests/common/mod.rs"]
 mod common;

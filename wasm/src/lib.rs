@@ -158,7 +158,7 @@ mod tests {
     use std::{ffi::CStr, sync::Mutex};
     static LOCK: Mutex<()> = Mutex::new(());
 
-    fn text(ptr: *const core::ffi::c_char) -> &'static CStr {
+    fn text(ptr: *const c_char) -> &'static CStr {
         // SAFETY: callers pass only static nul-terminated C API strings.
         unsafe { CStr::from_ptr(ptr) }
     }

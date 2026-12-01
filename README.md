@@ -82,3 +82,5 @@ The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md) to bui
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (ea94759caa57).

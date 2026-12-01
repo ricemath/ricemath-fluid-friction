@@ -4,23 +4,17 @@
 use crate::dispatch::LAMINAR_TRANSITION_PIPE;
 use crate::float::Float;
 
-/// The lane holds a final value.
 pub(crate) const OK: u8 = 0;
-/// The lane needs the scalar function (error, or a method the kernel does not cover).
 pub(crate) const SCALAR: u8 = 1;
 
-/// Mode: laminar flow for every lane (`64 / re`).
 pub(crate) const MODE_LAMINAR: u8 = 0;
-/// Mode: Blasius above the transition.
 pub(crate) const MODE_BLASIUS: u8 = 1;
-/// Mode: other method; lanes above the transition stay scalar.
 pub(crate) const MODE_OTHER: u8 = 2;
 
 fn finite_positive<T: Float>(x: T) -> bool {
     x.is_finite() && x > T::ZERO
 }
 
-/// Computes the friction factor lanes that need only `+ - * /` and `sqrt`.
 pub(crate) fn friction_lanes<T: Float>(
     re: &[T],
     ed: &[T],
@@ -49,7 +43,6 @@ pub(crate) fn friction_lanes<T: Float>(
     }
 }
 
-/// Computes the Darcy-Weisbach lanes.
 pub(crate) fn darcy_weisbach_lanes<T: Float>(
     fd: &[T],
     l: &[T],

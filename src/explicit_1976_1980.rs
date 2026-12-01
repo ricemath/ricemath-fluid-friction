@@ -13,17 +13,31 @@ use crate::{Error, Float};
 /// Source: fluids (MIT), `fluids/friction.py`, function `Jain_1976`;
 /// Jain's paper is cited `read: via fluids` (locator: missing).
 ///
+/// # Usage
+///
+/// Use Jain's explicit estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `5e3 <= re <= 1e7`, `4e-5 <= ed <= 5e-2` (not enforced).
+/// Do not treat a successful call outside that range as an accuracy guarantee.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
-/// if the formula gives no positive finite value.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value
+/// (for example, after intermediate overflow or a logarithm outside its domain).
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::explicit_1976_1980::jain_1976;
+/// use ricemath_fluid_friction::jain_1976;
 /// let fd = jain_1976(1e5_f64, 1e-4)?;
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::swamee_jain_1976()`] has a different stated range.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -39,17 +53,31 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Swamee_Jain_1976`;
 /// Swamee and Jain's paper is cited `read: via fluids` (locator: missing).
 ///
+/// # Usage
+///
+/// Use Swamee-Jain's explicit estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `5e3 <= re <= 1e8`, `1e-6 <= ed <= 5e-2` (not enforced).
+/// Do not treat a successful call outside that range as an accuracy guarantee.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
-/// if the formula gives no positive finite value.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value
+/// (for example, after intermediate overflow or a logarithm outside its domain).
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::explicit_1976_1980::swamee_jain_1976;
+/// use ricemath_fluid_friction::swamee_jain_1976;
 /// let fd = swamee_jain_1976(1e5_f64, 1e-4)?;
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::jain_1976()`] has a different stated range.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -66,17 +94,30 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Churchill_1977`;
 /// Churchill's paper is cited `read: via fluids` (locator: missing).
 ///
+/// # Usage
+///
+/// Use this correlation across flow regimes; use [`crate::friction_factor()`] for regime dispatch.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// No empirical validity range is specified; extreme inputs can overflow intermediate powers.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
-/// if the formula gives no positive finite value.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value
+/// (for example, after intermediate overflow or a logarithm outside its domain).
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::explicit_1976_1980::churchill_1977;
+/// use ricemath_fluid_friction::churchill_1977;
 /// let fd = churchill_1977(1e5_f64, 1e-4)?;
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::churchill_1973()`] is the earlier logarithmic correlation.
+/// [`crate::friction_factor()`] switches between laminar flow and Clamond.
 pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -98,17 +139,31 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Chen_1979`;
 /// Chen's paper is cited `read: via fluids` (locator: missing).
 ///
+/// # Usage
+///
+/// Use Chen's nested-log estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `4e3 <= re <= 4e8`, `1e-7 <= ed <= 5e-2` (not enforced).
+/// Do not treat a successful call outside that range as an accuracy guarantee.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
-/// if the formula gives no positive finite value.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value
+/// (for example, after intermediate overflow or a logarithm outside its domain).
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::explicit_1976_1980::chen_1979;
+/// use ricemath_fluid_friction::chen_1979;
 /// let fd = chen_1979(1e5_f64, 1e-4)?;
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::round_1980()`] uses a single logarithm.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -126,17 +181,31 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Round_1980`;
 /// Round's paper is cited `read: via fluids` (locator: missing).
 ///
+/// # Usage
+///
+/// Use Round's explicit estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `4e3 <= re <= 4e8`, `0 <= ed <= 5e-2` (not enforced).
+/// Do not treat a successful call outside that range as an accuracy guarantee.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
-/// if the formula gives no positive finite value.
+/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`.
+/// Returns [`Error::NoValue`] if the formula gives no positive finite value
+/// (for example, after intermediate overflow or a logarithm outside its domain).
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::explicit_1976_1980::round_1980;
+/// use ricemath_fluid_friction::round_1980;
 /// let fd = round_1980(1e5_f64, 1e-4)?;
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::chen_1979()`] uses nested logarithms.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

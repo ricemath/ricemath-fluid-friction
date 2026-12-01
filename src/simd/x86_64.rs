@@ -112,7 +112,6 @@ _mm256_blendv_pd, _mm256_div_pd, _mm256_mul_pd, _mm256_sqrt_pd, _mm256_movemask_
 kernels! { f32, 8, run_f32, friction_lanes_f32, darcy_weisbach_lanes_f32,
 _mm256_set1_ps, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_cmp_ps, _mm256_and_ps, _mm256_andnot_ps,
 _mm256_blendv_ps, _mm256_div_ps, _mm256_mul_ps, _mm256_sqrt_ps, _mm256_movemask_ps }
-
 #[cfg(test)]
 mod tests {
     #[cfg(not(feature = "std"))]

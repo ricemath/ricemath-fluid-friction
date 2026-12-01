@@ -75,14 +75,12 @@ CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }
 }
 
 TSCONFIG = "tools/lint/tsconfig.lint.json"
+_TS_FLAGS = (
+    "strict allowJs checkJs noEmit noUnusedLocals noUnusedParameters noImplicitReturns "
+    "noFallthroughCasesInSwitch exactOptionalPropertyTypes noImplicitOverride"
+)
 TSCONFIG_OPTIONS = {
-    **dict.fromkeys(
-        (
-            "strict allowJs checkJs noEmit noUnusedLocals noUnusedParameters noImplicitReturns "
-            "noFallthroughCasesInSwitch exactOptionalPropertyTypes noImplicitOverride"
-        ).split(),
-        True,
-    ),
+    **dict.fromkeys(_TS_FLAGS.split(), True),
     "target": "es2022",
     "lib": ["es2022", "dom"],
     "module": "nodenext",

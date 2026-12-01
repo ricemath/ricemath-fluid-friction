@@ -131,7 +131,7 @@ func TestColebrookResidualAtLimits(t *testing.T) {
 			t.Fatal(err)
 		}
 		y := 1 / math.Sqrt(fd)
-		residual := y + 2*math.Log10(tc[1]/3.7+2.51*y/tc[0])
+		residual := y + float64(2*math.Log10(tc[1]/3.7+2.51*y/tc[0]))
 		if math.Abs(residual) > 128*0x1p-52*y {
 			t.Errorf("%v: residual %g", tc, residual)
 		}

@@ -2,38 +2,25 @@
 use crate::batch::kernel::{self, MODE_BLASIUS, MODE_LAMINAR, OK, SCALAR};
 use core::arch::x86_64 as arch;
 const PRESSURE: u8 = 3;
+macro_rules! wrapper {
+    ($name:ident, $run:ident, $input:expr, $mode:expr, $value:ident, $code:ident, $($arg:ident: $ty:ty),+) => {
+        /// # Safety
+        /// The caller must ensure that AVX2 is available.
+        #[target_feature(enable = "avx2")]
+        pub(super) unsafe fn $name($($arg: $ty),+) {
+            // SAFETY: the caller guarantees AVX2; all arguments are bounded slices.
+            unsafe { $run($input, $mode, $value, $code) };
+        }
+    };
+}
 macro_rules! kernels {
     ($t:ty, $n:expr, $run:ident, $fr:ident, $dp:ident, $set:ident, $load:ident, $store:ident,
      $cmp:ident, $and:ident, $andnot:ident, $blend:ident, $div:ident,
      $mul:ident, $sqrt:ident, $mask:ident) => {
-        /// # Safety
-        /// The caller must ensure that AVX2 is available.
-        #[target_feature(enable = "avx2")]
-        pub(super) unsafe fn $fr(
-            re: &[$t],
-            ed: &[$t],
-            mode: u8,
-            value: &mut [$t],
-            code: &mut [u8],
-        ) {
-            // SAFETY: the caller guarantees AVX2; all arguments are bounded slices.
-            unsafe { $run([re, ed, re, re, re], mode, value, code) };
-        }
-        /// # Safety
-        /// The caller must ensure that AVX2 is available.
-        #[target_feature(enable = "avx2")]
-        pub(super) unsafe fn $dp(
-            fd: &[$t],
-            l: &[$t],
-            d: &[$t],
-            rho: &[$t],
-            v: &[$t],
-            value: &mut [$t],
-            code: &mut [u8],
-        ) {
-            // SAFETY: the caller guarantees AVX2; all arguments are bounded slices.
-            unsafe { $run([fd, l, d, rho, v], PRESSURE, value, code) };
-        }
+        wrapper! { $fr, $run, [re, ed, re, re, re], mode, value, code,
+        re: &[$t], ed: &[$t], mode: u8, value: &mut [$t], code: &mut [u8] }
+        wrapper! { $dp, $run, [fd, l, d, rho, v], PRESSURE, value, code,
+        fd: &[$t], l: &[$t], d: &[$t], rho: &[$t], v: &[$t], value: &mut [$t], code: &mut [u8] }
         /// # Safety
         /// The caller must ensure that AVX2 is available.
         #[target_feature(enable = "avx2")]
@@ -64,13 +51,9 @@ macro_rules! kernels {
                     for x in [a, b, c, d] {
                         valid = arch::$and(valid, positive(x));
                     }
-                    let result = arch::$div(
-                        arch::$mul(
-                            arch::$mul(arch::$mul(arch::$div(arch::$mul(a, b), c), d), e),
-                            e,
-                        ),
-                        arch::$set(2.0),
-                    );
+                    let result = arch::$div(arch::$mul(a, b), c);
+                    let result = arch::$mul(arch::$mul(arch::$mul(result, d), e), e);
+                    let result = arch::$div(result, arch::$set(2.0));
                     (valid, result)
                 } else {
                     let valid = arch::$and(
@@ -83,18 +66,19 @@ macro_rules! kernels {
                         arch::$cmp::<{ arch::_CMP_LT_OQ }>(a, arch::$set(2040.0))
                     };
                     let lam = arch::$div(arch::$set(64.0), a);
-                    if mode == MODE_BLASIUS {
-                        (
-                            valid,
-                            arch::$blend(
-                                arch::$div(arch::$set(0.3164), arch::$sqrt(arch::$sqrt(a))),
-                                lam,
-                                laminar,
-                            ),
-                        )
+                    let blasius = mode == MODE_BLASIUS;
+                    let valid = if blasius {
+                        valid
                     } else {
-                        (arch::$and(valid, laminar), lam)
-                    }
+                        arch::$and(valid, laminar)
+                    };
+                    let result = if blasius {
+                        let turbulent = arch::$div(arch::$set(0.3164), arch::$sqrt(arch::$sqrt(a)));
+                        arch::$blend(turbulent, lam, laminar)
+                    } else {
+                        lam
+                    };
+                    (valid, result)
                 };
                 let accepted = arch::$and(valid, positive(result));
                 // SAFETY: the output chunk contains a full vector of initialized elements.
@@ -181,39 +165,44 @@ mod tests {
                     }
                 }
                 let [re, ed, d, rho, v] = &inputs;
-                for n in (1..=17).chain([100_000]) {
-                    let (mut a, mut b) = (vec![-7.0; n], vec![-7.0; n]);
-                    let (mut ac, mut bc) = (vec![99; n], vec![99; n]);
-                    for mode in [MODE_LAMINAR, MODE_BLASIUS, kernel::MODE_OTHER] {
-                        kernel::friction_lanes(&re[..n], &ed[..n], mode, &mut a, &mut ac);
-                        // SAFETY: AVX2 was detected above; all inputs are valid slices.
-                        unsafe { $fr(&re[..n], &ed[..n], mode, &mut b, &mut bc) };
-                        assert_eq!(ac, bc);
-                        assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
-                    }
-                    kernel::darcy_weisbach_lanes(
-                        &re[..n],
-                        &ed[..n],
-                        &d[..n],
-                        &rho[..n],
-                        &v[..n],
-                        &mut a,
-                        &mut ac,
-                    );
-                    // SAFETY: AVX2 was detected above; all inputs are valid slices.
-                    unsafe {
-                        $dp(
+                for width in 1..=17 {
+                    for offset in (0..100_000).step_by(width) {
+                        let end = (offset + width).min(100_000);
+                        let [re, ed, d, rho, v] = [re, ed, d, rho, v].map(|x| &x[offset..end]);
+                        let n = end - offset;
+                        let (mut a, mut b) = (vec![-7.0; n], vec![-7.0; n]);
+                        let (mut ac, mut bc) = (vec![99; n], vec![99; n]);
+                        for mode in [MODE_LAMINAR, MODE_BLASIUS, kernel::MODE_OTHER] {
+                            kernel::friction_lanes(&re[..n], &ed[..n], mode, &mut a, &mut ac);
+                            // SAFETY: AVX2 was detected above; all inputs are valid slices.
+                            unsafe { $fr(&re[..n], &ed[..n], mode, &mut b, &mut bc) };
+                            assert_eq!(ac, bc);
+                            assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+                        }
+                        kernel::darcy_weisbach_lanes(
                             &re[..n],
                             &ed[..n],
                             &d[..n],
                             &rho[..n],
                             &v[..n],
-                            &mut b,
-                            &mut bc,
-                        )
-                    };
-                    assert_eq!(ac, bc);
-                    assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+                            &mut a,
+                            &mut ac,
+                        );
+                        // SAFETY: AVX2 was detected above; all inputs are valid slices.
+                        unsafe {
+                            $dp(
+                                &re[..n],
+                                &ed[..n],
+                                &d[..n],
+                                &rho[..n],
+                                &v[..n],
+                                &mut b,
+                                &mut bc,
+                            )
+                        };
+                        assert_eq!(ac, bc);
+                        assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+                    }
                 }
             }
         };

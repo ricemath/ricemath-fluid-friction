@@ -38,11 +38,11 @@ func TestExplicit1947To1973ReplayF32(t *testing.T) { replayExplicitA[float32](t)
 
 func TestExplicit1947To1973Example(t *testing.T) {
 	for name, f := range map[string]func(float64, float64) (float64, error){
-		"moody": Moody[float64],
-		"alshul_1952": Alshul1952[float64],
-		"wood_1966": Wood1966[float64],
+		"moody":          Moody[float64],
+		"alshul_1952":    Alshul1952[float64],
+		"wood_1966":      Wood1966[float64],
 		"churchill_1973": Churchill1973[float64],
-		"eck_1973": Eck1973[float64],
+		"eck_1973":       Eck1973[float64],
 	} {
 		v, err := f(1e5, 1e-4)
 		if err != nil || !(v > 0) || math.IsInf(v, 0) {

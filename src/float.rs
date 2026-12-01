@@ -16,7 +16,13 @@ mod private {
     macro_rules! seal {
         ($t:ty, $fr:ident, $dp:ident) => {
             impl Sealed for $t {
-                fn friction_lanes(re: &[Self], ed: &[Self], mode: u8, value: &mut [Self], code: &mut [u8]) {
+                fn friction_lanes(
+                    re: &[Self],
+                    ed: &[Self],
+                    mode: u8,
+                    value: &mut [Self],
+                    code: &mut [u8],
+                ) {
                     crate::simd::$fr(re, ed, mode, value, code);
                 }
                 fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]) {

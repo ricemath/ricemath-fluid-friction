@@ -101,7 +101,7 @@ func checkFrictionRow[T Float](row frictionRow, value T, err error, r *report) [
 	}
 	if row.x != nil {
 		x := *row.x
-		bound := row.k*e*math.Abs(x) + math.Abs(x-o)
+		bound := float64(row.k*e*math.Abs(x)) + math.Abs(x-o)
 		if math.Abs(y-x) > bound {
 			failures = append(failures, fail(fmt.Sprintf("X: %g vs fluids %g (bound %g)", y, x, bound))...)
 		}
@@ -112,7 +112,7 @@ func checkFrictionRow[T Float](row frictionRow, value T, err error, r *report) [
 		if cerr != nil {
 			failures = append(failures, fail(fmt.Sprintf("P: colebrook gives %v", cerr))...)
 		} else {
-			bound := *row.band*float64(c) + 2*row.k*e*float64(c)
+			bound := float64(*row.band*float64(c)) + 2*row.k*e*float64(c)
 			if math.Abs(y-float64(c)) > bound {
 				failures = append(failures, fail(fmt.Sprintf("P: outside band %g of colebrook %g", *row.band, c))...)
 			}
@@ -178,7 +178,7 @@ func replay[T Float](t *testing.T, function string, f func(re, ed T) (T, error))
 	})
 	for i := 1; i < len(lines); i++ {
 		a, b := lines[i-1], lines[i]
-		if a[0] == b[0] && b[2] > a[2]+2*a[3]*float64(epsilon[T]())*a[2] {
+		if a[0] == b[0] && b[2] > float64(2*a[3]*float64(epsilon[T]())*a[2])+a[2] {
 			failures = append(failures, fmt.Sprintf("%s ed=%g: P: value rises from re=%g (%g) to re=%g (%g)", function, a[0], a[1], a[2], b[1], b[2]))
 		}
 	}
@@ -219,7 +219,7 @@ func checkDP[T Float](at string, y T, err error, row pressureRow) []string {
 	if math.Abs(float64(y)-row.dp) > row.k*e*row.dp {
 		failures = append(failures, fmt.Sprintf("%s: O: %g vs oracle %g", at, y, row.dp))
 	}
-	if row.x != nil && math.Abs(float64(y)-*row.x) > row.k*e**row.x+math.Abs(*row.x-row.dp) {
+	if row.x != nil && math.Abs(float64(y)-*row.x) > float64(row.k*e*(*row.x))+math.Abs(*row.x-row.dp) {
 		failures = append(failures, fmt.Sprintf("%s: X: %g vs fluids %g", at, y, *row.x))
 	}
 	return failures

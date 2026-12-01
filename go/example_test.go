@@ -16,7 +16,7 @@ func ExampleColebrook() {
 	}
 	fmt.Printf("%.10g\n", fd)
 	// Output:
-	// x
+	// 0.01851386608
 }
 
 func ExampleFrictionFactorWith() {
@@ -31,6 +31,7 @@ func ExampleFrictionFactorWith() {
 		fmt.Printf("%s %.10g\n", m.Name(), fd)
 	}
 	// docs:end
+
 	// Output:
 	// x
 }
@@ -45,7 +46,7 @@ func ExampleOnePhaseDp() {
 	}
 	fmt.Printf("%.10g Pa\n", dp)
 	// Output:
-	// x
+	// 63.43447321 Pa
 }
 
 func Example_errors() {
@@ -58,6 +59,7 @@ func Example_errors() {
 		fmt.Printf("%v\n", err)
 	}
 	// docs:end
+
 	// Output:
 	// x
 }

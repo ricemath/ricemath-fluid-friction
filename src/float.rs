@@ -10,19 +10,19 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
     pub trait Sealed: Sized {
-        fn friction_lanes(re: &[Self], ed: &[Self], mode: u8, value: &mut [Self], code: &mut [u8]);
+        fn friction_lanes(input: [&[Self]; 2], mode: u8, value: &mut [Self], code: &mut [u8]);
         fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]);
     }
     macro_rules! seal {
         ($t:ty, $fr:ident, $dp:ident) => {
             impl Sealed for $t {
                 fn friction_lanes(
-                    re: &[Self],
-                    ed: &[Self],
+                    input: [&[Self]; 2],
                     mode: u8,
                     value: &mut [Self],
                     code: &mut [u8],
                 ) {
+                    let [re, ed] = input;
                     crate::simd::$fr(re, ed, mode, value, code);
                 }
                 fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]) {

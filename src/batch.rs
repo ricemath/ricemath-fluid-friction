@@ -75,7 +75,7 @@ fn friction_driver<T: Float>(
         let part = |x| part(x, c, out.len());
         let (re, ed) = (part(re), part(ed));
         if let (Some(v), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            T::friction_lanes(re, ed, mode, v, k);
+            T::friction_lanes([re, ed], mode, v, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);

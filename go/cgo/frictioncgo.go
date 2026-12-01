@@ -27,13 +27,13 @@ import (
 	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
 )
 
-func inputRe(fn unsafe.Pointer, re float64) (float64, error) {
+func unaryRe(fn unsafe.Pointer, re float64) (float64, error) {
 	var out C.double
 	status := C.call_re((*[0]byte)(fn), C.double(re), &out)
 	return float64(out), statusError(status, "re")
 }
 
-func inputEd(fn unsafe.Pointer, ed float64) (float64, error) {
+func unaryEd(fn unsafe.Pointer, ed float64) (float64, error) {
 	var out C.double
 	status := C.call_ed((*[0]byte)(fn), C.double(ed), &out)
 	return float64(out), statusError(status, "ed")
@@ -63,13 +63,13 @@ func pressure(fn unsafe.Pointer, m, rho, mu, d, roughness, l float64) (float64, 
 	return float64(out), statusError(status, "m,rho,mu,d,roughness,l")
 }
 
-func inputRe32(fn unsafe.Pointer, re float32) (float32, error) {
+func unaryRe32(fn unsafe.Pointer, re float32) (float32, error) {
 	var out C.float
 	status := C.call_re32((*[0]byte)(fn), C.float(re), &out)
 	return float32(out), statusError(status, "re")
 }
 
-func inputEd32(fn unsafe.Pointer, ed float32) (float32, error) {
+func unaryEd32(fn unsafe.Pointer, ed float32) (float32, error) {
 	var out C.float
 	status := C.call_ed32((*[0]byte)(fn), C.float(ed), &out)
 	return float32(out), statusError(status, "ed")
@@ -99,308 +99,232 @@ func pressure32(fn unsafe.Pointer, m, rho, mu, d, roughness, l float32) (float32
 	return float32(out), statusError(status, "m,rho,mu,d,roughness,l")
 }
 
-// Laminar calls the Rust laminar function.
-func Laminar(re float64) (float64, error) { return inputRe(C.rm_friction_laminar, re) }
+func Laminar(re float64) (float64, error) { return unaryRe(C.rm_friction_laminar, re) }
 
-// LaminarF32 calls the Rust laminar function.
-func LaminarF32(re float32) (float32, error) { return inputRe32(C.rm_friction_laminar_f32, re) }
+func LaminarF32(re float32) (float32, error) { return unaryRe32(C.rm_friction_laminar_f32, re) }
 
-// Colebrook calls the Rust colebrook function.
 func Colebrook(re, ed float64) (float64, error) { return pair(C.rm_friction_colebrook, re, ed) }
 
-// ColebrookF32 calls the Rust colebrook function.
 func ColebrookF32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_colebrook_f32, re, ed)
 }
 
-// Clamond calls the Rust clamond function.
 func Clamond(re, ed float64) (float64, error) { return pair(C.rm_friction_clamond, re, ed) }
 
-// ClamondF32 calls the Rust clamond function.
 func ClamondF32(re, ed float32) (float32, error) { return pair32(C.rm_friction_clamond_f32, re, ed) }
 
-// Blasius calls the Rust blasius function.
-func Blasius(re float64) (float64, error) { return inputRe(C.rm_friction_blasius, re) }
+func Blasius(re float64) (float64, error) { return unaryRe(C.rm_friction_blasius, re) }
 
-// BlasiusF32 calls the Rust blasius function.
-func BlasiusF32(re float32) (float32, error) { return inputRe32(C.rm_friction_blasius_f32, re) }
+func BlasiusF32(re float32) (float32, error) { return unaryRe32(C.rm_friction_blasius_f32, re) }
 
-// PrandtlVonKarmanNikuradse calls the Rust prandtl_von_karman_nikuradse function.
 func PrandtlVonKarmanNikuradse(re float64) (float64, error) {
-	return inputRe(C.rm_friction_prandtl_von_karman_nikuradse, re)
+	return unaryRe(C.rm_friction_prandtl_von_karman_nikuradse, re)
 }
 
-// PrandtlVonKarmanNikuradseF32 calls the Rust prandtl_von_karman_nikuradse function.
 func PrandtlVonKarmanNikuradseF32(re float32) (float32, error) {
-	return inputRe32(C.rm_friction_prandtl_von_karman_nikuradse_f32, re)
+	return unaryRe32(C.rm_friction_prandtl_von_karman_nikuradse_f32, re)
 }
 
-// VonKarman calls the Rust von_karman function.
-func VonKarman(ed float64) (float64, error) { return inputEd(C.rm_friction_von_karman, ed) }
+func VonKarman(ed float64) (float64, error) { return unaryEd(C.rm_friction_von_karman, ed) }
 
-// VonKarmanF32 calls the Rust von_karman function.
-func VonKarmanF32(ed float32) (float32, error) { return inputEd32(C.rm_friction_von_karman_f32, ed) }
+func VonKarmanF32(ed float32) (float32, error) { return unaryEd32(C.rm_friction_von_karman_f32, ed) }
 
-// Moody calls the Rust moody function.
 func Moody(re, ed float64) (float64, error) { return pair(C.rm_friction_moody, re, ed) }
 
-// MoodyF32 calls the Rust moody function.
 func MoodyF32(re, ed float32) (float32, error) { return pair32(C.rm_friction_moody_f32, re, ed) }
 
-// Alshul1952 calls the Rust alshul_1952 function.
 func Alshul1952(re, ed float64) (float64, error) { return pair(C.rm_friction_alshul_1952, re, ed) }
 
-// Alshul1952F32 calls the Rust alshul_1952 function.
 func Alshul1952F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_alshul_1952_f32, re, ed)
 }
 
-// Wood1966 calls the Rust wood_1966 function.
 func Wood1966(re, ed float64) (float64, error) { return pair(C.rm_friction_wood_1966, re, ed) }
 
-// Wood1966F32 calls the Rust wood_1966 function.
 func Wood1966F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_wood_1966_f32, re, ed) }
 
-// Churchill1973 calls the Rust churchill_1973 function.
 func Churchill1973(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_churchill_1973, re, ed)
 }
 
-// Churchill1973F32 calls the Rust churchill_1973 function.
 func Churchill1973F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_churchill_1973_f32, re, ed)
 }
 
-// Eck1973 calls the Rust eck_1973 function.
 func Eck1973(re, ed float64) (float64, error) { return pair(C.rm_friction_eck_1973, re, ed) }
 
-// Eck1973F32 calls the Rust eck_1973 function.
 func Eck1973F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_eck_1973_f32, re, ed) }
 
-// Jain1976 calls the Rust jain_1976 function.
 func Jain1976(re, ed float64) (float64, error) { return pair(C.rm_friction_jain_1976, re, ed) }
 
-// Jain1976F32 calls the Rust jain_1976 function.
 func Jain1976F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_jain_1976_f32, re, ed) }
 
-// SwameeJain1976 calls the Rust swamee_jain_1976 function.
 func SwameeJain1976(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_swamee_jain_1976, re, ed)
 }
 
-// SwameeJain1976F32 calls the Rust swamee_jain_1976 function.
 func SwameeJain1976F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_swamee_jain_1976_f32, re, ed)
 }
 
-// Churchill1977 calls the Rust churchill_1977 function.
 func Churchill1977(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_churchill_1977, re, ed)
 }
 
-// Churchill1977F32 calls the Rust churchill_1977 function.
 func Churchill1977F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_churchill_1977_f32, re, ed)
 }
 
-// Chen1979 calls the Rust chen_1979 function.
 func Chen1979(re, ed float64) (float64, error) { return pair(C.rm_friction_chen_1979, re, ed) }
 
-// Chen1979F32 calls the Rust chen_1979 function.
 func Chen1979F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_chen_1979_f32, re, ed) }
 
-// Round1980 calls the Rust round_1980 function.
 func Round1980(re, ed float64) (float64, error) { return pair(C.rm_friction_round_1980, re, ed) }
 
-// Round1980F32 calls the Rust round_1980 function.
 func Round1980F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_round_1980_f32, re, ed)
 }
 
-// Shacham1980 calls the Rust shacham_1980 function.
 func Shacham1980(re, ed float64) (float64, error) { return pair(C.rm_friction_shacham_1980, re, ed) }
 
-// Shacham1980F32 calls the Rust shacham_1980 function.
 func Shacham1980F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_shacham_1980_f32, re, ed)
 }
 
-// Barr1981 calls the Rust barr_1981 function.
 func Barr1981(re, ed float64) (float64, error) { return pair(C.rm_friction_barr_1981, re, ed) }
 
-// Barr1981F32 calls the Rust barr_1981 function.
 func Barr1981F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_barr_1981_f32, re, ed) }
 
-// ZigrangSylvester1 calls the Rust zigrang_sylvester_1 function.
 func ZigrangSylvester1(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_zigrang_sylvester_1, re, ed)
 }
 
-// ZigrangSylvester1F32 calls the Rust zigrang_sylvester_1 function.
 func ZigrangSylvester1F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_zigrang_sylvester_1_f32, re, ed)
 }
 
-// ZigrangSylvester2 calls the Rust zigrang_sylvester_2 function.
 func ZigrangSylvester2(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_zigrang_sylvester_2, re, ed)
 }
 
-// ZigrangSylvester2F32 calls the Rust zigrang_sylvester_2 function.
 func ZigrangSylvester2F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_zigrang_sylvester_2_f32, re, ed)
 }
 
-// Haaland calls the Rust haaland function.
 func Haaland(re, ed float64) (float64, error) { return pair(C.rm_friction_haaland, re, ed) }
 
-// HaalandF32 calls the Rust haaland function.
 func HaalandF32(re, ed float32) (float32, error) { return pair32(C.rm_friction_haaland_f32, re, ed) }
 
-// Serghides1 calls the Rust serghides_1 function.
 func Serghides1(re, ed float64) (float64, error) { return pair(C.rm_friction_serghides_1, re, ed) }
 
-// Serghides1F32 calls the Rust serghides_1 function.
 func Serghides1F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_serghides_1_f32, re, ed)
 }
 
-// Serghides2 calls the Rust serghides_2 function.
 func Serghides2(re, ed float64) (float64, error) { return pair(C.rm_friction_serghides_2, re, ed) }
 
-// Serghides2F32 calls the Rust serghides_2 function.
 func Serghides2F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_serghides_2_f32, re, ed)
 }
 
-// Tsal1989 calls the Rust tsal_1989 function.
 func Tsal1989(re, ed float64) (float64, error) { return pair(C.rm_friction_tsal_1989, re, ed) }
 
-// Tsal1989F32 calls the Rust tsal_1989 function.
 func Tsal1989F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_tsal_1989_f32, re, ed) }
 
-// Manadilli1997 calls the Rust manadilli_1997 function.
 func Manadilli1997(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_manadilli_1997, re, ed)
 }
 
-// Manadilli1997F32 calls the Rust manadilli_1997 function.
 func Manadilli1997F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_manadilli_1997_f32, re, ed)
 }
 
-// Romeo2002 calls the Rust romeo_2002 function.
 func Romeo2002(re, ed float64) (float64, error) { return pair(C.rm_friction_romeo_2002, re, ed) }
 
-// Romeo2002F32 calls the Rust romeo_2002 function.
 func Romeo2002F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_romeo_2002_f32, re, ed)
 }
 
-// SonnadGoudar2006 calls the Rust sonnad_goudar_2006 function.
 func SonnadGoudar2006(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_sonnad_goudar_2006, re, ed)
 }
 
-// SonnadGoudar2006F32 calls the Rust sonnad_goudar_2006 function.
 func SonnadGoudar2006F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_sonnad_goudar_2006_f32, re, ed)
 }
 
-// RaoKumar2007 calls the Rust rao_kumar_2007 function.
 func RaoKumar2007(re, ed float64) (float64, error) { return pair(C.rm_friction_rao_kumar_2007, re, ed) }
 
-// RaoKumar2007F32 calls the Rust rao_kumar_2007 function.
 func RaoKumar2007F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_rao_kumar_2007_f32, re, ed)
 }
 
-// Buzzelli2008 calls the Rust buzzelli_2008 function.
 func Buzzelli2008(re, ed float64) (float64, error) { return pair(C.rm_friction_buzzelli_2008, re, ed) }
 
-// Buzzelli2008F32 calls the Rust buzzelli_2008 function.
 func Buzzelli2008F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_buzzelli_2008_f32, re, ed)
 }
 
-// AvciKaragoz2009 calls the Rust avci_karagoz_2009 function.
 func AvciKaragoz2009(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_avci_karagoz_2009, re, ed)
 }
 
-// AvciKaragoz2009F32 calls the Rust avci_karagoz_2009 function.
 func AvciKaragoz2009F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_avci_karagoz_2009_f32, re, ed)
 }
 
-// Papaevangelo2010 calls the Rust papaevangelo_2010 function.
 func Papaevangelo2010(re, ed float64) (float64, error) {
 	return pair(C.rm_friction_papaevangelo_2010, re, ed)
 }
 
-// Papaevangelo2010F32 calls the Rust papaevangelo_2010 function.
 func Papaevangelo2010F32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_papaevangelo_2010_f32, re, ed)
 }
 
-// Brkic2011One calls the Rust brkic_2011_1 function.
 func Brkic2011One(re, ed float64) (float64, error) { return pair(C.rm_friction_brkic_2011_1, re, ed) }
 
-// Brkic2011OneF32 calls the Rust brkic_2011_1 function.
 func Brkic2011OneF32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_brkic_2011_1_f32, re, ed)
 }
 
-// Brkic2011Two calls the Rust brkic_2011_2 function.
 func Brkic2011Two(re, ed float64) (float64, error) { return pair(C.rm_friction_brkic_2011_2, re, ed) }
 
-// Brkic2011TwoF32 calls the Rust brkic_2011_2 function.
 func Brkic2011TwoF32(re, ed float32) (float32, error) {
 	return pair32(C.rm_friction_brkic_2011_2_f32, re, ed)
 }
 
-// Fang2011 calls the Rust fang_2011 function.
 func Fang2011(re, ed float64) (float64, error) { return pair(C.rm_friction_fang_2011, re, ed) }
 
-// Fang2011F32 calls the Rust fang_2011 function.
 func Fang2011F32(re, ed float32) (float32, error) { return pair32(C.rm_friction_fang_2011_f32, re, ed) }
 
-// FrictionFactor calls the Rust friction_factor function.
 func FrictionFactor(re, ed float64) (float64, error) {
 	return method(C.rm_friction_friction_factor_with, ff.Method(C.RM_FRICTION_METHOD_CLAMOND), re, ed)
 }
 
-// FrictionFactorF32 calls the Rust friction_factor function.
 func FrictionFactorF32(re, ed float32) (float32, error) {
 	return method32(C.rm_friction_friction_factor_with_f32, ff.Method(C.RM_FRICTION_METHOD_CLAMOND), re, ed)
 }
 
-// FrictionFactorWith calls the Rust friction_factor_with function.
 func FrictionFactorWith(m ff.Method, re, ed float64) (float64, error) {
 	return method(C.rm_friction_friction_factor_with, m, re, ed)
 }
 
-// FrictionFactorWithF32 calls the Rust friction_factor_with function.
 func FrictionFactorWithF32(m ff.Method, re, ed float32) (float32, error) {
 	return method32(C.rm_friction_friction_factor_with_f32, m, re, ed)
 }
 
-// DarcyWeisbach calls the Rust darcy_weisbach function.
 func DarcyWeisbach(fd, l, d, rho, v float64) (float64, error) {
 	return darcy(C.rm_friction_darcy_weisbach, fd, l, d, rho, v)
 }
 
-// DarcyWeisbachF32 calls the Rust darcy_weisbach function.
 func DarcyWeisbachF32(fd, l, d, rho, v float32) (float32, error) {
 	return darcy32(C.rm_friction_darcy_weisbach_f32, fd, l, d, rho, v)
 }
 
-// OnePhaseDp calls the Rust one_phase_dp function.
 func OnePhaseDp(m, rho, mu, d, roughness, l float64) (float64, error) {
 	return pressure(C.rm_friction_one_phase_dp, m, rho, mu, d, roughness, l)
 }
 
-// OnePhaseDpF32 calls the Rust one_phase_dp function.
 func OnePhaseDpF32(m, rho, mu, d, roughness, l float32) (float32, error) {
 	return pressure32(C.rm_friction_one_phase_dp_f32, m, rho, mu, d, roughness, l)
 }

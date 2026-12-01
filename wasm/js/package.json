@@ -1,0 +1,16 @@
+{
+  "name": "@ricemath/fluid-friction",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-fluid-friction WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./fluid-friction.js",
+  "types": "./fluid-friction.d.ts",
+  "exports": {
+    ".": {
+      "types": "./fluid-friction.d.ts",
+      "default": "./fluid-friction.js"
+    }
+  }
+}

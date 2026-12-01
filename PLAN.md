@@ -1,10 +1,9 @@
 # PLAN: ricemath-fluid-friction
 
-Status 2026-11-29: repository seeded (shared API, `laminar`, `colebrook` with its Lambert W, oracle and
-fixtures of every planned function, stubs and specs, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix).
-Nothing is published. Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row
-FLUID-1, 08-owner-decisions.md, 14-citations-and-validation.md).
+Status 2026-11-30: all rows of release 0.1 are done; the owner publishes. Nothing is published.
+The crate keeps `publish = false`; see `docs/RELEASE.md` for the first-publish checklist.
+Plan source: the owner's `ricemathplan` directory (domains/fluid-fluids-aero.md row FLUID-1,
+08-owner-decisions.md, 14-citations-and-validation.md).
 
 ## Scope of release 0.1
 
@@ -35,7 +34,7 @@ option of `Clamond`.
 
 Later, not in 0.1: material roughness tables (`_roughness`, `HHR_roughness`, `roughness_Farshad`; the data
 have their own source terms: an owner check), curved pipes and helical coils, plate heat exchangers,
-non-round ducts, two-phase flow, the Python package (its own repository, per D25), C ABI and other
+non-round ducts, two-phase flow, the Python package (its own repository, per D25), other
 languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -69,6 +68,8 @@ languages, the platform matrix of the owner decision of 2026-11-28 (a row of its
 | DARCY-WEISBACH-PRESSURE-DROP | `pressure`: darcy_weisbach, one_phase_dp | dispatcher row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | pressure row |
 | RELEASE-0-1-DRY-RUN | README function table, CHANGELOG, PLAN status, version 0.1.0, `docs/RELEASE.md`, package list (the owner publishes) | report row |
+| C-LIBRARY-1 to -6 | C library `capi/`: C functions for every public function, header, C tests, fixture replay through C with equal bits, thread test, docs/c-api.md | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT |
+| WASM-1 to -5 | WebAssembly module `wasm/`, JavaScript wrapper `wasm/js/` with `.d.ts`, smoke test and types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -6 |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the seven
 function rows run in parallel without conflicts.

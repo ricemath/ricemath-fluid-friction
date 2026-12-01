@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: clamond
 module: limits
-status: planned
+status: implemented
 row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
 signature: "pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error>"
 summary: "Calculates Darcy friction factor using a solution accurate to almost machine precision. Recommended very strongly. For details of the algorithm, see [1]_."

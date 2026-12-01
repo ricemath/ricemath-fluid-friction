@@ -1,12 +1,10 @@
-//! Scalar lane kernels: the reference that vector kernels copy lane for lane.
-//! Every operation is separate and in the order of the scalar code.
+//! Scalar lane kernels, in the operation order of the scalar code (the vector reference).
 
 use crate::dispatch::LAMINAR_TRANSITION_PIPE;
 use crate::float::Float;
 
 pub(crate) const OK: u8 = 0;
 pub(crate) const SCALAR: u8 = 1;
-
 pub(crate) const MODE_LAMINAR: u8 = 0;
 pub(crate) const MODE_BLASIUS: u8 = 1;
 pub(crate) const MODE_OTHER: u8 = 2;

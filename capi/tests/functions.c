@@ -152,10 +152,10 @@ static void other(void)
     check(rm_friction_friction_factor_with(RM_FRICTION_METHOD_COLEBROOK, 0, 1e-4, &y)
           == 513 && y == -7, "friction_factor_with", "re is parameter 1");
     check(rm_friction_darcy_weisbach(0.02, 10, 0.1, 1000, 2, &y) == 0
-          && fabs(y - 4000.0) <= 1e-9, "darcy_weisbach", "pressure value");
+          && fabs((double)y - 4000.0) <= 1e-9, "darcy_weisbach", "pressure value");
     ++functions;
     check(rm_friction_one_phase_dp(10, 1000, 1e-5, 0.1, 0, 1, &y) == 0
-          && fabs(y - 63.43447321097363) <= 1e-9, "one_phase_dp", "pressure value");
+          && fabs((double)y - 63.43447321097363) <= 1e-9, "one_phase_dp", "pressure value");
     ++functions;
     y = -7;
     check(rm_friction_one_phase_dp(10, 0, 1e-5, 0.1, 0, 1, &y) == 513 && y == -7,
@@ -241,10 +241,10 @@ static void other_f32(void)
     check(rm_friction_friction_factor_with_f32(RM_FRICTION_METHOD_COLEBROOK, 0, 1e-4f, &y)
           == 513 && y == -7, "friction_factor_with_f32", "re is parameter 1");
     check(rm_friction_darcy_weisbach_f32(0.02f, 10, 0.1f, 1000, 2, &y) == 0
-          && fabs(y - 4000.0) <= 1e-2, "darcy_weisbach_f32", "pressure value");
+          && fabs((double)y - 4000.0) <= 1e-2, "darcy_weisbach_f32", "pressure value");
     ++functions;
     check(rm_friction_one_phase_dp_f32(10, 1000, 1e-5f, 0.1f, 0, 1, &y) == 0
-          && fabs(y - 63.43447321097363) <= 1e-3, "one_phase_dp_f32", "pressure value");
+          && fabs((double)y - 63.43447321097363) <= 1e-3, "one_phase_dp_f32", "pressure value");
     ++functions;
     y = -7;
     check(rm_friction_one_phase_dp_f32(10, 0, 1e-5f, 0.1f, 0, 1, &y) == 513 && y == -7,

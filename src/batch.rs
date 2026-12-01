@@ -164,7 +164,7 @@ pub fn darcy_weisbach_batch<T: Float>(
         let part = |x| part(x, c, out.len());
         let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));
         if let (Some(r), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            T::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);
+            T::darcy_weisbach_lanes([fd, l, d, rho, v], r, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);

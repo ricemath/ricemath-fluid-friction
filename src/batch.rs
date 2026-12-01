@@ -54,7 +54,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// Use this to identify the batch kernel; use [`friction_factor_batch`] to calculate values.
 /// There are no inputs or units. The label does not change with the scalar type or lane values.
 /// With `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
-/// Otherwise dispatch selects AVX2 on x86_64 with AVX2 and FMA; without `std`, it
+/// Otherwise dispatch selects AVX2 on `x86_64` with AVX2 and FMA; without `std`, it
 /// selects AVX2 only when that target feature is enabled at compile time.
 ///
 /// # Examples

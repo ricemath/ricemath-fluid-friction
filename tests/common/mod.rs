@@ -22,6 +22,14 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
+#![expect(
+    clippy::float_cmp,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 
 use std::fs;
@@ -307,7 +315,9 @@ fn check_dp(
 
 /// Replays the pressure rows through `f(m, rho, mu, d, roughness, l)` (routes O and X on `dp`).
 /// Returns the number of rows.
-pub(crate) fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(f: F) -> usize {
+pub(crate) fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(
+    f: F,
+) -> usize {
     let rows = read_pressure::<T>();
     let e = eps::<T>();
     let mut failures = Vec::new();
@@ -335,7 +345,9 @@ pub(crate) fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Err
 
 /// Replays the pressure rows through `f(fd, l, d, rho, v)`, with `fd` and `v` from the row
 /// (routes O and X on `dp`). Returns the number of rows.
-pub(crate) fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(f: F) -> usize {
+pub(crate) fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(
+    f: F,
+) -> usize {
     let rows = read_pressure::<T>();
     let e = eps::<T>();
     let mut failures = Vec::new();

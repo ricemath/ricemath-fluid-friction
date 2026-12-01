@@ -1,4 +1,9 @@
 //! Concurrent C calls must preserve the status and bits of a sequential baseline.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_fluid_friction_capi::*;
 use std::time::Instant;
 

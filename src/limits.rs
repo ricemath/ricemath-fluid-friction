@@ -79,7 +79,7 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 /// `1/sqrt(fd) = 2 log10(re sqrt(fd)) - 0.8` is exactly `2 log10(2.51)`.
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function
-/// `Prandtl_von_Karman_Nikuradse`. Rennels and Hudson (2012), and McGovern (2011),
+/// `Prandtl_von_Karman_Nikuradse`. Rennels and Hudson (2012), and `McGovern` (2011),
 /// sources read: via fluids; locators: missing.
 ///
 /// # Errors
@@ -108,7 +108,7 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 /// of Reynolds number. The spec states no numerical range.
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function `von_Karman`.
-/// Rennels and Hudson (2012), and McGovern (2011), sources read: via fluids;
+/// Rennels and Hudson (2012), and `McGovern` (2011), sources read: via fluids;
 /// locators: missing.
 ///
 /// # Errors

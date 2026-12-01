@@ -182,16 +182,10 @@ invalid input re: must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-fluid-friction-rust/go/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root.
+Import `github.com/ricemath/ricemath-fluid-friction-rust/go/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.
 
-All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds.
-
-cgo retains the Rust bits; pure Go agrees within fixture tolerances. `TestAgreement` covers four fixture files and logs counts per function and precision: 8,095/9,454 successful evaluations have equal bits (85.63%). Rows with oracle `-` give `ErrNoValue` in both packages and are excluded.
-
-One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`, on Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
+cgo retains the Rust bits; pure Go agrees within fixture tolerances. `TestAgreement` covers four fixture files and logs counts per function and precision: 8,095/9,454 successful evaluations have equal bits (85.63%). Rows with oracle `-` give `ErrNoValue` in both packages and are excluded. One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`, on Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
 
 | Benchmark | BenchmarkColebrookGo | BenchmarkColebrookCgo | BenchmarkClamondGo | BenchmarkClamondCgo |
 |---|---:|---:|---:|---:|
 | ns/op | 299.9 | 482.0 | 124.5 | 265.0 |
-
-Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.

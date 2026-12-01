@@ -47,7 +47,29 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     }
 }
 
+<<<<<<< HEAD
 /// Returns the selected batch kernel name.
+=======
+/// Returns the kernel name: `"scalar"`.
+///
+/// # Usage
+///
+/// Use this to identify the batch kernel; use [`friction_factor_batch`] to calculate values.
+/// There are no inputs or units. The label does not change with the scalar type or lane values.
+/// Do not infer that a vector kernel is active from calling a batch function.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::batch::batch_kernel;
+/// assert_eq!(batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`friction_factor_batch`] calculates default friction factors.
+/// [`darcy_weisbach_batch`] calculates pressure drops.
+>>>>>>> e7e352b502facc7c1ae0f58133174166d86d315d
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()
@@ -85,10 +107,23 @@ fn friction_driver<T: Float>(
 
 /// Calculates the friction factor of every lane with `method` ([`friction_factor_with`]).
 ///
+/// # Usage
+///
+/// Use one [`Method`] for many lanes; use [`friction_factor_with`] for one pair.
+/// Each `re` is finite and > 0; each `ed` is finite and >= 0. Both are dimensionless;
+/// `ed` is roughness / diameter, not absolute roughness. All slices must have equal lengths.
+/// Empty slices are valid. Below `re = 2040` every method uses laminar flow.
+/// Use the selected function's empirical range and precision guidance for turbulent lanes.
+/// Inspect each output: a successful batch call can contain failed lanes.
+///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
 ///
-/// # Example
+/// Each `out` lane holds [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// or [`Error::NoValue`] when the selected formula gives no positive finite value.
+/// These lane errors do not make the batch call return an error.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_friction::Method;
 /// use ricemath_fluid_friction::batch::friction_factor_with_batch;
@@ -97,6 +132,11 @@ fn friction_driver<T: Float>(
 /// assert_eq!(out[0], Ok(0.064));
 /// # Ok::<(), ricemath_fluid_friction::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`friction_factor_with`] is the scalar form.
+/// [`friction_factor_batch`] chooses the default method.
 pub fn friction_factor_with_batch<T: Float>(
     method: Method,
     re: &[T],
@@ -113,10 +153,22 @@ pub fn friction_factor_with_batch<T: Float>(
 
 /// Calculates the friction factor of every lane as `friction_factor` does.
 ///
+/// # Usage
+///
+/// Use the default method for many lanes; use [`crate::friction_factor()`] for one pair.
+/// Each `re` is finite and > 0; each `ed` is finite and >= 0. Both are dimensionless;
+/// `ed` is roughness / diameter, not absolute roughness. All slices must have equal lengths.
+/// Empty slices are valid. Laminar flow applies below `re = 2040`, else Clamond.
+/// Inspect each output: a successful batch call can contain failed lanes.
+///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
 ///
-/// # Example
+/// Each `out` lane holds [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
+/// or [`Error::NoValue`] when the selected formula gives no positive finite value.
+/// These lane errors do not make the batch call return an error.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_friction::batch::friction_factor_batch;
 /// let mut out = [Ok(0.0_f64); 1];
@@ -124,6 +176,11 @@ pub fn friction_factor_with_batch<T: Float>(
 /// assert_eq!(out[0], Ok(0.064));
 /// # Ok::<(), ricemath_fluid_friction::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::friction_factor()`] is the scalar form.
+/// [`friction_factor_with_batch`] lets you choose the method.
 pub fn friction_factor_batch<T: Float>(
     re: &[T],
     ed: &[T],
@@ -134,10 +191,23 @@ pub fn friction_factor_batch<T: Float>(
 
 /// Calculates the Darcy-Weisbach pressure drop of every lane with [`darcy_weisbach`].
 ///
+/// # Usage
+///
+/// Use known Darcy factors for many lanes; use [`darcy_weisbach`] for one lane.
+/// `fd` is dimensionless; `l` and `d` are in m, `rho` in kg/m³, and `v` in m/s.
+/// All inputs must be finite; `fd`, `l`, `d`, `rho` must be > 0 and `v` >= 0.
+/// All slices must have equal lengths; empty slices are valid. Results are in Pa.
+/// Use Darcy factors, not Fanning factors, and convert lengths to m.
+/// Inspect each output: zero velocity gives a lane error, not a zero pressure drop.
+///
 /// # Errors
 /// Returns [`BatchError::LengthMismatch`] if the slice lengths differ; no lane is written.
 ///
-/// # Example
+/// Each `out` lane holds [`Error::InvalidInput`] for nonfinite inputs, nonpositive
+/// `fd`, `l`, `d`, `rho`, or negative `v`. [`Error::NoValue`] means no positive finite result,
+/// including `v = 0`, overflow or underflow. These errors do not fail the batch call.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_friction::batch::darcy_weisbach_batch;
 /// let mut out = [Ok(0.0_f64); 1];
@@ -145,6 +215,11 @@ pub fn friction_factor_batch<T: Float>(
 /// assert_eq!(out[0], Ok(4000.0));
 /// # Ok::<(), ricemath_fluid_friction::batch::BatchError>(())
 /// ```
+///
+/// # See also
+///
+/// [`darcy_weisbach`] is the scalar form.
+/// [`friction_factor_batch`] supplies Darcy factors from Reynolds numbers and roughness.
 pub fn darcy_weisbach_batch<T: Float>(
     fd: &[T],
     l: &[T],

@@ -1,0 +1,20 @@
+description = "Compute Darcy friction factors and single-phase pressure drop in round pipes with Rust: laminar flow, Colebrook via Lambert W, Clamond, Haaland, Swamee-Jain and other explicit correlations. Supports f32, f64 and no_std; includes C, WebAssembly/JavaScript and Go interfaces."
+topics = ["fluid-mechanics", "pipe-flow", "friction-factor", "darcy-weisbach", "pressure-drop", "reynolds-number", "relative-roughness", "colebrook", "lambert-w", "clamond", "haaland", "swamee-jain", "blasius", "rust", "no-std", "c", "webassembly", "javascript", "golang"]
+search_phrases = [
+  "Rust Darcy friction factor",
+  "pipe pressure drop calculator Rust",
+  "Colebrook equation Lambert W Rust",
+  "Clamond friction factor Rust",
+  "Haaland equation Rust",
+  "Swamee Jain friction factor",
+  "Darcy Weisbach pressure drop Pa",
+  "laminar pipe flow friction factor",
+  "Blasius smooth pipe friction factor",
+  "Reynolds number relative roughness",
+  "single phase pipe pressure loss",
+  "no_std fluid mechanics Rust",
+  "f32 f64 pipe friction correlations",
+  "C pipe friction library",
+  "WebAssembly pipe pressure drop",
+  "Go Darcy friction factor",
+]

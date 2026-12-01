@@ -20,6 +20,22 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(readme.contains("| Function | Returns | Main inputs | Note |"));
+    let headings: Vec<_> = readme
+        .lines()
+        .filter(|line| line.starts_with("## "))
+        .collect();
+    assert_eq!(
+        headings,
+        [
+            "## What you can compute",
+            "## Install and compute a pipe friction factor",
+            "## Find a function and its units",
+            "## Handle errors and choose float or no_std support",
+            "## Interpret accuracy and validation",
+            "## Use C, JavaScript, WebAssembly or Go",
+            "## Citations and licence",
+        ]
+    );
 }
 
 // Given a README Rust block, when compiled here, then the copied example stays identical.
@@ -31,10 +47,12 @@ fn readme_rust_blocks_match_executable_tests() {
     assert_eq!(blocks.len(), 1);
     for block in blocks {
         let body = block.split("```").next().unwrap_or_default().trim_end();
-        let copied = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut copied = String::new();
+        for line in body.lines() {
+            copied.push_str("    ");
+            copied.push_str(line);
+            copied.push('\n');
+        }
         assert!(tests.contains(&copied));
     }
 }
@@ -89,7 +107,7 @@ fn metadata_has_bounded_search_fields() {
         }
     }
     let categories = array(cargo, "categories");
-    assert!(!categories.is_empty());
+    assert_ne!(categories.len(), 0);
     for category in categories {
         assert!(matches!(category, "science" | "mathematics" | "no-std"));
     }

@@ -3,6 +3,7 @@ capi/src/lib.rs 4
 capi/tests/replay.rs 8
 capi/tests/threads.rs 2
 examples/validation_report.rs 1
+go/cgo/frictioncgo.go 1
 go/fluidfriction_test.go 1
 go/internal/fixture/fixture.go 1
 src/float.rs 1

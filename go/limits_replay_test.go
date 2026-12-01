@@ -84,3 +84,36 @@ func TestReplayRejectsAcceptedNaNRe(t *testing.T) {
 		t.Fatalf("missing invalid re failure: %v", failures)
 	}
 }
+
+func TestReplayPressureAdapters(t *testing.T) {
+ t.Run("float64", func(t *testing.T) { checkPressureAdapters[float64](t) })
+ t.Run("float32", func(t *testing.T) { checkPressureAdapters[float32](t) })
+}
+
+func checkPressureAdapters[T Float](t *testing.T) {
+ t.Helper()
+ rows := readPressure[T](t)
+ i := 0
+ pressure := replayPressure(t, func(m, rho, mu, d, roughness, l T) (T, error) {
+  row := rows[i]
+  i++
+  if [6]T{m, rho, mu, d, roughness, l} != [6]T{T(row.m), T(row.rho), T(row.mu), T(row.d), T(row.roughness), T(row.l)} {
+   t.Errorf("pressure row %d: wrong arguments", i)
+  }
+  return T(row.dp), nil
+ })
+ i = 0
+ darcy := replayDarcyWeisbach(t, func(fd, l, d, rho, v T) (T, error) {
+  row := rows[i]
+  i++
+  if [5]T{fd, l, d, rho, v} != [5]T{T(row.fd), T(row.l), T(row.d), T(row.rho), T(row.v)} {
+   t.Errorf("Darcy-Weisbach row %d: wrong arguments", i)
+  }
+  return T(row.dp), nil
+ })
+ if pressure != 129 || darcy != 129 { t.Errorf("pressure=%d Darcy-Weisbach=%d rows, want 129 each", pressure, darcy) }
+ row := rows[0]
+ if len(checkDP("pressure", T(2*row.dp), nil, row)) == 0 || len(checkDP("pressure", T(0), ErrNoValue, row)) == 0 {
+  t.Fatal("pressure checks accepted an incorrect value or error")
+ }
+}

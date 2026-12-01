@@ -3,13 +3,16 @@
 #include <stdio.h>
 #include <string.h>
 
-static int passed, failed, functions;
+static int passed;
+static int failed;
+static int functions;
 static int seen[34];
 
 static void check(int ok, const char *name, const char *what)
 {
-    if (ok) ++passed;
-    else {
+    if (ok) {
+        ++passed;
+    } else {
         fprintf(stderr, "c functions: FAILED %s: %s\n", name, what);
         failed = 1;
     }
@@ -73,14 +76,18 @@ static const struct one ed_only[] = {
 static void method_check(const char *name, int32_t method)
 {
     check(method >= 0 && method < 34, name, "method in 0..33");
-    if (method >= 0 && method < 34) ++seen[method];
+    if (method >= 0 && method < 34) {
+        ++seen[method];
+    }
     check(strcmp(rm_friction_method_name(method), name) == 0, name, "method name");
 }
 
 static void methods(void)
 {
-    size_t i, group;
-    double y, w;
+    size_t i;
+    size_t group;
+    double y;
+    double w;
     for (i = 0; i < sizeof re_ed / sizeof re_ed[0]; ++i) {
         const struct two *r = &re_ed[i];
         const char *name = r->name;
@@ -131,7 +138,8 @@ static void methods(void)
 
 static void other(void)
 {
-    double y = -7, c = -7;
+    double y = -7;
+    double c = -7;
     int method;
     check(rm_friction_clamond(1e5, 1e-4, &c) == 0,
           "clamond", "reference succeeds");
@@ -170,8 +178,10 @@ static void other(void)
 
 static void methods_f32(void)
 {
-    size_t i, group;
-    float y, w;
+    size_t i;
+    size_t group;
+    float y;
+    float w;
     for (i = 0; i < sizeof re_ed / sizeof re_ed[0]; ++i) {
         const struct two *r = &re_ed[i];
         const char *name = r->name;
@@ -220,7 +230,8 @@ static void methods_f32(void)
 
 static void other_f32(void)
 {
-    float y = -7, c = -7;
+    float y = -7;
+    float c = -7;
     int method;
     check(rm_friction_clamond_f32(1e5f, 1e-4f, &c) == 0,
           "clamond_f32", "reference succeeds");
@@ -267,10 +278,12 @@ int main(void)
     methods_f32();
     other();
     other_f32();
-    for (i = 0; i < 34; ++i)
+    for (i = 0; i < 34; ++i) {
         check(seen[i] == 1, "method tables", "each number in 0..33 appears once");
-    for (i = 0; i <= 6; ++i)
+    }
+    for (i = 0; i <= 6; ++i) {
         check(strcmp(rm_friction_status_name(i), status_names[i]) == 0, "status_name", status_names[i]);
+    }
     ++functions;
     check(strcmp(rm_friction_status_name(99), "unknown") == 0, "status_name", "unknown code");
     check(strcmp(rm_friction_status_name(513), "invalid_input") == 0, "status_name", "encoded code");
@@ -288,6 +301,8 @@ int main(void)
     check(rm_friction_version()[0] != '\0', "version", "nonempty");
     ++functions;
     check(functions == 83, "export coverage", "83 distinct functions called");
-    if (!failed) printf("c functions: %d checks passed, %d functions called\n", passed, functions);
+    if (!failed) {
+        printf("c functions: %d checks passed, %d functions called\n", passed, functions);
+    }
     return failed;
 }

@@ -14,18 +14,35 @@ use crate::{Error, Float};
 /// Source: fluids (MIT), `fluids/friction.py`, function `Clamond` with
 /// `fast=False`. Clamond (2009), paper read: via fluids; locator: missing.
 ///
+/// # Usage
+///
+/// Use for the dimensionless Darcy factor in turbulent round-pipe flow.
+/// `re` is a finite dimensionless Reynolds number greater than zero; `ed` is finite
+/// dimensionless absolute roughness divided by diameter, at least zero.
+/// The spec states no numerical applicability range. Use [`crate::friction_factor`]
+/// when the flow may be laminar, or [`crate::colebrook()`] for the Lambert W solution.
+/// Pass relative roughness, not absolute roughness in metres; `ed = 0` is smooth.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
 /// Returns [`Error::NoValue`] if the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::limits::clamond;
-/// let fd = clamond(1e5_f64, 1e-4).unwrap();
-/// assert!(fd > 0.018 && fd < 0.019);
+/// use ricemath_fluid_friction::clamond;
+/// let fd = clamond(1e5_f64, 1e-4)?;
+/// let expected = 0.018513866077471648; // Colebrook value from the crate example.
+/// assert!((fd - expected).abs() <= 64.0 * f64::EPSILON * expected);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`crate::colebrook()`]: solves the same equation using Lambert W.
+/// - [`crate::friction_factor`]: also handles laminar flow.
+/// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
 pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -54,18 +71,34 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Blasius`.
 /// Blasius (1913) and Hager (2003), papers read: via fluids; locators: missing.
 ///
+/// # Usage
+///
+/// Use for a dimensionless Darcy factor in smooth turbulent pipe flow, developed
+/// for dimensionless `3000 < re < 200000`. Any finite `re > 0` is accepted;
+/// the applicability range is not checked. Use [`clamond`] when roughness matters,
+/// or [`prandtl_von_karman_nikuradse`] for the implicit smooth-pipe law.
+/// Do not use this approximation for laminar flow or treat it as a Fanning factor.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `re` or `re <= 0`, and
 /// [`Error::NoValue`] if the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::limits::blasius;
-/// let fd = blasius(1e5_f64).unwrap();
-/// assert!(fd > 0.017 && fd < 0.018);
+/// use ricemath_fluid_friction::blasius;
+/// let fd = blasius(1e4_f64)?;
+/// let expected = 0.3164 / 10.0; // re^(1/4) = 10.
+/// assert_eq!(fd, expected);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_von_karman_nikuradse`]: the implicit smooth-pipe law.
+/// - [`clamond`]: accounts for roughness in turbulent flow.
+/// - [`crate::laminar()`]: the laminar-flow formula.
 pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     value(T::from_f64(0.3164) / re.sqrt().sqrt())
@@ -82,18 +115,34 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 /// `Prandtl_von_Karman_Nikuradse`. Rennels and Hudson (2012), and `McGovern` (2011),
 /// sources read: via fluids; locators: missing.
 ///
+/// # Usage
+///
+/// Use for the dimensionless Darcy factor in a smooth turbulent pipe.
+/// `re` is a finite dimensionless Reynolds number greater than zero; the spec
+/// states no numerical applicability range. Use [`clamond`] for nonzero roughness,
+/// or [`crate::friction_factor`] when the flow may be laminar.
+/// This is the smooth-pipe law, not the rough-pipe limit [`von_karman`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `re` or `re <= 0`, and
 /// [`Error::NoValue`] if the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::limits::prandtl_von_karman_nikuradse;
-/// let fd = prandtl_von_karman_nikuradse(1e5_f64).unwrap();
-/// assert!(fd > 0.017 && fd < 0.019);
+/// use ricemath_fluid_friction::{colebrook, prandtl_von_karman_nikuradse};
+/// let fd = prandtl_von_karman_nikuradse(1e5_f64)?;
+/// let smooth = colebrook(1e5_f64, 0.0)?;
+/// assert!((fd - smooth).abs() <= 64.0 * f64::EPSILON * smooth);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`blasius`]: a simple smooth-pipe approximation with a stated range.
+/// - [`clamond`]: includes nonzero relative roughness.
+/// - [`von_karman`]: the rough-pipe limit at infinite Reynolds number.
 pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     let c = T::from_f64(core::f64::consts::LN_10 / 2.0);
@@ -111,19 +160,36 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 /// Rennels and Hudson (2012), and `McGovern` (2011), sources read: via fluids;
 /// locators: missing.
 ///
+/// # Usage
+///
+/// Use for the dimensionless Darcy factor when roughness makes turbulent flow
+/// effectively independent of Reynolds number. `ed` is finite dimensionless
+/// absolute roughness divided by diameter, at least zero; the spec states no
+/// numerical applicability range. Use [`clamond`] when finite Reynolds number matters.
+/// Pass relative roughness, not metres. `ed = 0` has no positive result;
+/// `ed = 3.7` makes the denominator zero.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `ed` or `ed < 0`, and
 /// [`Error::NoValue`] if the formula gives no positive finite value, including
-/// at `ed = 0`.
+/// at `ed = 0` or `ed = 3.7`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::limits::von_karman;
-/// let fd = von_karman(1e-4_f64).unwrap();
-/// assert!(fd > 0.011 && fd < 0.013);
+/// use ricemath_fluid_friction::von_karman;
+/// let ed = 1e-4_f64;
+/// let fd = von_karman(ed)?;
+/// let expected = 1.0 / (-2.0 * (ed / 3.7).log10()).powi(2);
+/// assert!((fd - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`clamond`]: includes finite Reynolds number.
+/// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
 pub fn von_karman<T: Float>(ed: T) -> Result<T, Error> {
     check_ed(ed)?;
     let den = T::from_f64(-2.0) * (ed / T::from_f64(3.7)).log10();

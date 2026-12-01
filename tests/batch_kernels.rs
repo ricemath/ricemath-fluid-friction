@@ -62,33 +62,34 @@ fn dispatch_matches_scalar_functions() {
 #[test]
 fn odd_lane_counts() {
     for n in 1..=17 {
-        let re: Vec<f64> = (0..n).map(|i| 1000.0 + 1000.0 * f64::from(i)).collect();
-        let ed = vec![0.0; re.len()];
-        friction(&re, &ed);
-        pressure([&re; 5]);
-        let re: Vec<f32> = (0..n)
-            .map(|i| 1000.0 + 1000.0 * f32::from(i16::try_from(i).unwrap()))
-            .collect();
-        let ed = vec![0.0; re.len()];
-        friction(&re, &ed);
-        pressure([&re; 5]);
+        fn check<T: Float>(n: i32) {
+            let re: Vec<T> = (0..n)
+                .map(|i| T::from_f64(1000.0 + 1000.0 * f64::from(i)))
+                .collect();
+            friction(&re, &vec![T::ZERO; re.len()]);
+            pressure([&re; 5]);
+        }
+        check::<f64>(n);
+        check::<f32>(n);
     }
 }
 #[test]
 fn special_values() {
     macro_rules! check {
         ($t:ty) => {{
-            let r: [$t; 9] = [
+            let t = <$t as Float>::from_f64(2040.0).to_bits();
+            let r = [
                 -0.0,
                 <$t>::from_bits(1),
                 <$t>::MAX,
                 <$t>::NAN,
                 <$t>::INFINITY,
-                <$t>::from_bits(<$t as Float>::from_f64(2040.0).to_bits() - 1),
-                2040.0,
-                <$t>::from_bits(<$t as Float>::from_f64(2040.0).to_bits() + 1),
-                1.0,
             ];
+            let r = [
+                r.as_slice(),
+                &[<$t>::from_bits(t - 1), 2040.0, <$t>::from_bits(t + 1), 1.0],
+            ]
+            .concat();
             for e in [-0.0, <$t>::NAN] {
                 friction(&r, &[e; 9]);
             }

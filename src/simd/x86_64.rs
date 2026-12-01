@@ -129,17 +129,9 @@ mod tests {
                 }
                 let mut seed = 0x1234_5678_9abc_def0_u64;
                 let mut inputs: [Vec<$t>; 5] = core::array::from_fn(|_| Vec::new());
-                let special = [
-                    -0.0,
-                    <$t>::from_bits(1),
-                    <$t>::MAX,
-                    <$t>::NAN,
-                    <$t>::INFINITY,
-                    <$t>::from_bits(<$t as crate::Float>::from_f64(2040.0).to_bits() - 1),
-                    2040.0,
-                    <$t>::from_bits(<$t as crate::Float>::from_f64(2040.0).to_bits() + 1),
-                    1.0,
-                ];
+                let t = <$t as crate::Float>::from_f64(2040.0).to_bits();
+                let special = [-0.0, <$t>::from_bits(1), <$t>::MAX, <$t>::NAN, <$t>::INFINITY];
+                let special = [special.as_slice(), &[<$t>::from_bits(t-1), 2040.0, <$t>::from_bits(t+1), 1.0]].concat();
                 for (column, input) in inputs.iter_mut().enumerate() {
                     for i in 0..100_000 {
                         seed ^= seed << 13;
@@ -150,12 +142,10 @@ mod tests {
                         let x = if i % 2 == 0 {
                             <$t>::from_bits(bits)
                         } else {
-                            <$t as crate::Float>::from_f64(
-                                1.0 + f64::from(u32::from_le_bytes([
-                                    raw[0], raw[1], raw[2], raw[3],
-                                ])) / f64::from(u32::MAX)
-                                    * 99_999_999.0,
-                            )
+                            let raw = u32::from_le_bytes(raw[..4].try_into().unwrap());
+                            let fraction = f64::from(raw) / f64::from(u32::MAX);
+                            <$t as crate::Float>::from_f64(1.0 + fraction * 99_999_999.0)
+                        }
                         };
                         input.push(if i < special.len() * special.len() {
                             special[(i / special.len() + i * column) % special.len()]
@@ -173,33 +163,15 @@ mod tests {
                         let (mut a, mut b) = (vec![-7.0; n], vec![-7.0; n]);
                         let (mut ac, mut bc) = (vec![99; n], vec![99; n]);
                         for mode in [MODE_LAMINAR, MODE_BLASIUS, kernel::MODE_OTHER] {
-                            kernel::friction_lanes(&re[..n], &ed[..n], mode, &mut a, &mut ac);
+                            kernel::friction_lanes(re, ed, mode, &mut a, &mut ac);
                             // SAFETY: AVX2 was detected above; all inputs are valid slices.
-                            unsafe { $fr(&re[..n], &ed[..n], mode, &mut b, &mut bc) };
+                            unsafe { $fr(re, ed, mode, &mut b, &mut bc) };
                             assert_eq!(ac, bc);
                             assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
                         }
-                        kernel::darcy_weisbach_lanes(
-                            &re[..n],
-                            &ed[..n],
-                            &d[..n],
-                            &rho[..n],
-                            &v[..n],
-                            &mut a,
-                            &mut ac,
-                        );
+                        kernel::darcy_weisbach_lanes(re, ed, d, rho, v, &mut a, &mut ac);
                         // SAFETY: AVX2 was detected above; all inputs are valid slices.
-                        unsafe {
-                            $dp(
-                                &re[..n],
-                                &ed[..n],
-                                &d[..n],
-                                &rho[..n],
-                                &v[..n],
-                                &mut b,
-                                &mut bc,
-                            )
-                        };
+                        unsafe { $dp(re, ed, d, rho, v, &mut b, &mut bc) };
                         assert_eq!(ac, bc);
                         assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
                     }
@@ -207,18 +179,6 @@ mod tests {
             }
         };
     }
-    parity!(
-        parity_f64,
-        f64,
-        u64,
-        friction_lanes_f64,
-        darcy_weisbach_lanes_f64
-    );
-    parity!(
-        parity_f32,
-        f32,
-        u32,
-        friction_lanes_f32,
-        darcy_weisbach_lanes_f32
-    );
+    parity! { parity_f64, f64, u64, friction_lanes_f64, darcy_weisbach_lanes_f64 }
+    parity! { parity_f32, f32, u32, friction_lanes_f32, darcy_weisbach_lanes_f32 }
 }

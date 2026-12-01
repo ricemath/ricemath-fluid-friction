@@ -12,9 +12,9 @@ import (
 	"github.com/ricemath/ricemath-fluid-friction-rust/go/internal/fixture"
 )
 
-type pair[T ff.Float] func(T, T) (T, error)
+type pairFn[T ff.Float] func(T, T) (T, error)
 
-func single[T ff.Float](f func(T) (T, error), ed bool) pair[T] {
+func single[T ff.Float](f func(T) (T, error), ed bool) pairFn[T] {
 	return func(re, rough T) (T, error) {
 		if ed {
 			return f(rough)
@@ -53,8 +53,8 @@ func compare[T ff.Float](t *testing.T, o, k, eps float64, missing bool, g, c T, 
 func TestAgreement(t *testing.T) {
 	cases := []struct {
 		name     string
-		g64, c64 pair[float64]
-		g32, c32 pair[float32]
+		g64, c64 pairFn[float64]
+		g32, c32 pairFn[float32]
 	}{
 		{"laminar", single(ff.Laminar[float64], false), single(Laminar, false), single(ff.Laminar[float32], false), single(LaminarF32, false)},
 		{"colebrook", ff.Colebrook[float64], Colebrook, ff.Colebrook[float32], ColebrookF32},

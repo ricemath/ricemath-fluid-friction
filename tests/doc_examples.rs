@@ -291,7 +291,12 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
         }
         for block in page.split("```rust\n").skip(1) {
             let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;
-            let copied: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let mut copied = String::new();
+            for line in body.lines() {
+                copied.push_str("    ");
+                copied.push_str(line);
+                copied.push('\n');
+            }
             assert!(
                 tests.contains(&copied),
                 "{}: uncopied Rust block",

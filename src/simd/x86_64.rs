@@ -130,8 +130,18 @@ mod tests {
                 let mut seed = 0x1234_5678_9abc_def0_u64;
                 let mut inputs: [Vec<$t>; 5] = core::array::from_fn(|_| Vec::new());
                 let t = <$t as crate::Float>::from_f64(2040.0).to_bits();
-                let special = [-0.0, <$t>::from_bits(1), <$t>::MAX, <$t>::NAN, <$t>::INFINITY];
-                let special = [special.as_slice(), &[<$t>::from_bits(t-1), 2040.0, <$t>::from_bits(t+1), 1.0]].concat();
+                let special = [
+                    -0.0,
+                    <$t>::from_bits(1),
+                    <$t>::MAX,
+                    <$t>::NAN,
+                    <$t>::INFINITY,
+                ];
+                let special = [
+                    special.as_slice(),
+                    &[<$t>::from_bits(t - 1), 2040.0, <$t>::from_bits(t + 1), 1.0],
+                ]
+                .concat();
                 for (column, input) in inputs.iter_mut().enumerate() {
                     for i in 0..100_000 {
                         seed ^= seed << 13;
@@ -145,7 +155,6 @@ mod tests {
                             let raw = u32::from_le_bytes(raw[..4].try_into().unwrap());
                             let fraction = f64::from(raw) / f64::from(u32::MAX);
                             <$t as crate::Float>::from_f64(1.0 + fraction * 99_999_999.0)
-                        }
                         };
                         input.push(if i < special.len() * special.len() {
                             special[(i / special.len() + i * column) % special.len()]

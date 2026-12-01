@@ -24,14 +24,19 @@
 //! switched off for this module only.
 #![expect(
     clippy::float_cmp,
-    clippy::indexing_slicing,
-    clippy::panic,
     clippy::too_many_lines,
-    clippy::unwrap_used,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 #![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::unwrap_used,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use std::fs;
 use std::path::PathBuf;
 

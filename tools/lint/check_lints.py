@@ -68,10 +68,6 @@ CheckOptions:
   readability-function-cognitive-complexity.Threshold: 20
   readability-function-size.LineThreshold: 80
 """,
-    ".cargo/config.toml": """
-[env]
-CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }
-""",
 }
 
 TSCONFIG = "tools/lint/tsconfig.lint.json"
@@ -149,6 +145,9 @@ def check_tables(root: Path, faults: Faults) -> None:
         faults.append(("Cargo.toml", "[workspace.lints.*] tables differ from lint standard v1"))
     if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
         faults.append(("src/lib.rs", "missing #![forbid(unsafe_code)]"))
+    gate = (root / "tools/gate.sh").read_text()
+    if 'export CLIPPY_CONF_DIR="$(pwd)/tools/lint"' not in gate:
+        faults.append(("tools/gate.sh", "missing CLIPPY_CONF_DIR export to tools/lint"))
     for name, expected in TEXTS.items():
         path = root / name
         actual = path.read_text() if path.is_file() else ""

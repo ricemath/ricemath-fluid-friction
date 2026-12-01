@@ -158,7 +158,7 @@ fn colebrook_cancellation_switch_rounded_roots_f32() {
         let mut lo = 0.0;
         let mut hi = 100.0;
         for _ in 0..100 {
-            let mid = (lo + hi) * 0.5;
+            let mid = f64::midpoint(lo, hi);
             let residual =
                 mid + 2.0 * libm::log10(f64::from(ed) / 3.7 + 2.51 * mid / f64::from(re));
             if residual > 0.0 {

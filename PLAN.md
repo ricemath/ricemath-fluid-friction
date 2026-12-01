@@ -82,3 +82,7 @@ function rows run in parallel without conflicts.
 - No CI workflow file: adding one is an owner step.
 - The f32 fixtures of Colebrook and Prandtl-von Karman-Nikuradse have no float reference evaluation (k is the
   minimum 64); the seed's `colebrook` meets them with a largest error of 8 eps.
+
+## Lint standard v1
+
+The clippy config directory is set by `tools/gate.sh` in this crate.

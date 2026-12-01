@@ -1,4 +1,15 @@
 //! Replays all C fixture values, dispatcher methods, and invalid inputs.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stdout,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_fluid_friction::{self as core, Error, Float, Method};
 use ricemath_fluid_friction_capi::*;
 use std::{collections::BTreeSet, ffi::CStr, fs, time::Instant};
@@ -26,7 +37,7 @@ fn core<T: Float>(name: &str, re: T, ed: T) -> Option<Result<T, Error>> {
 
 fn invoke<T: Float>(call: impl FnOnce(*mut T) -> i32) -> (i32, T) {
     let mut out = T::from_f64(-12345.0);
-    (call(&mut out), out)
+    (call(&raw mut out), out)
 }
 
 trait Abi: Float {
@@ -39,7 +50,7 @@ macro_rules! abi {
     ($t:ty; $i:tt; $auto:ident; $with:ident; $dp:ident; $dw:ident) => {
         impl Abi for $t {
             fn bits(self) -> u64 {
-                self.to_bits() as u64
+                u64::from(self.to_bits())
             }
             fn direct(name: &str, re: Self, ed: Self) -> (i32, Self) {
                 // SAFETY: invoke supplies an aligned, writable output for every C call.

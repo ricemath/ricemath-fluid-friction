@@ -9,7 +9,7 @@ int main(void)
     rm_friction_colebrook(1e5, 1e-4, &value);
     printf("%.15g\n", value);
     rm_friction_haaland_f32(1e5f, 1e-4f, &value_f32);
-    printf("%.6g\n", value_f32);
+    printf("%.6g\n", (double)value_f32);
     for (int32_t m = 0; m < rm_friction_method_count(); ++m) {
         rm_friction_friction_factor_with(m, 1e5, 1e-4, &value);
         printf("%s %.12g\n", rm_friction_method_name(m), value);

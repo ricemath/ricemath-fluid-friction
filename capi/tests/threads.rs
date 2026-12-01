@@ -1,4 +1,9 @@
 //! Concurrent C calls must preserve the status and bits of a sequential baseline.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_fluid_friction_capi::*;
 use std::time::Instant;
 
@@ -17,15 +22,15 @@ impl Call {
         let status = unsafe {
             match self {
                 Self::Method(method, re, ed) => {
-                    rm_friction_friction_factor_with(method, re, ed, &mut out)
+                    rm_friction_friction_factor_with(method, re, ed, &raw mut out)
                 }
-                Self::Colebrook(re, ed) => rm_friction_colebrook(re, ed, &mut out),
+                Self::Colebrook(re, ed) => rm_friction_colebrook(re, ed, &raw mut out),
                 Self::Clamond(re, ed) => {
-                    let status = rm_friction_clamond_f32(re, ed, &mut out32);
+                    let status = rm_friction_clamond_f32(re, ed, &raw mut out32);
                     return (status, u64::from(out32.to_bits()));
                 }
                 Self::Pressure(m) => {
-                    rm_friction_one_phase_dp(m, 1000.0, 1e-3, 0.05, 1e-5, 10.0, &mut out)
+                    rm_friction_one_phase_dp(m, 1000.0, 1e-3, 0.05, 1e-5, 10.0, &raw mut out)
                 }
             }
         };

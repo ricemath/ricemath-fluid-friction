@@ -128,7 +128,13 @@ fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn std
         let page = std::fs::read_to_string(&path)?;
         count += 1;
         assert!(page.lines().count() <= 70, "{}", path.display());
-        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for section in [
+            "## Inputs",
+            "## Errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(page.contains(section), "{}: {section}", path.display());
         }
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
@@ -136,7 +142,11 @@ fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn std
         for block in blocks {
             let body = block.split("```").next().unwrap_or_default().trim_end();
             let copied: String = body.lines().map(|line| format!("    {line}\n")).collect();
-            assert!(tests.contains(&copied), "{}: uncopied block", path.display());
+            assert!(
+                tests.contains(&copied),
+                "{}: uncopied block",
+                path.display()
+            );
         }
         for link in page.split("](").skip(1) {
             let target = link.split(')').next().unwrap_or_default();
@@ -148,5 +158,61 @@ fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn std
         }
     }
     assert!((4..=6).contains(&count));
+    Ok(())
+}
+
+#[test]
+fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), ricemath_fluid_friction::Error>
+{
+    use ricemath_fluid_friction::friction_factor;
+    let re = 1e5_f64; // Reynolds number, dimensionless
+    let ed = 1e-4; // absolute roughness / diameter, dimensionless
+    let fd = friction_factor(re, ed)?;
+    assert!(fd.is_finite() && fd > 0.0);
+    println!("Darcy friction factor = {fd}");
+    Ok(())
+}
+
+#[test]
+fn choose_pipe_friction_correlation_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+    use ricemath_fluid_friction::{Method, friction_factor_with};
+    let re = 1e5_f64; // Reynolds number, dimensionless
+    let ed = 1e-4; // absolute roughness / diameter, dimensionless
+    for method in [Method::Clamond, Method::Haaland, Method::SwameeJain1976] {
+        let fd = friction_factor_with(method, re, ed)?;
+        assert!(fd.is_finite() && fd > 0.0);
+        println!("{method:?}: Darcy friction factor = {fd}");
+    }
+    Ok(())
+}
+
+#[test]
+fn darcy_weisbach_pipe_pressure_drop_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+    use ricemath_fluid_friction::{darcy_weisbach, friction_factor, one_phase_dp};
+    let m = 10.0_f64; // mass flow, kg/s
+    let rho = 1000.0; // density, kg/m³
+    let mu = 1e-5; // dynamic viscosity, Pa·s
+    let d = 0.1; // inside diameter, m
+    let roughness = 0.0; // absolute roughness, m
+    let l = 1.0; // pipe length, m
+    let dp = one_phase_dp(m, rho, mu, d, roughness, l)?;
+    let v = m / (core::f64::consts::PI / 4.0 * d * d * rho);
+    let re = rho * v * d / mu;
+    let fd = friction_factor(re, roughness / d)?;
+    let supplied = darcy_weisbach(fd, l, d, rho, v)?;
+    assert_eq!(dp, supplied);
+    assert!((dp - 63.434).abs() < 0.001);
+    println!("Mass-flow pressure drop = {dp} Pa; supplied-factor drop = {supplied} Pa");
+    Ok(())
+}
+
+#[test]
+fn colebrook_pipe_friction_factor_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+    use ricemath_fluid_friction::colebrook;
+    let re = 1e5_f64; // Reynolds number, dimensionless
+    let ed = 1e-4; // absolute roughness / diameter, dimensionless
+    let fd = colebrook(re, ed)?;
+    assert!(fd.is_finite() && fd > 0.0);
+    println!("Colebrook Darcy friction factor = {fd}");
     Ok(())
 }

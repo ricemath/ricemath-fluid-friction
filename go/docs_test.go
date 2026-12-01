@@ -39,8 +39,9 @@ func fenced(doc, language string) []string {
 // markedParts returns the code between each "docs:start" and "docs:end" line.
 func markedParts(source string) []string {
 	re := regexp.MustCompile(`(?ms)^[ \t]*// docs:start\n(.*?)^[ \t]*// docs:end$`)
-	var out []string
-	for _, m := range re.FindAllStringSubmatch(source, -1) {
+	matches := re.FindAllStringSubmatch(source, -1)
+	out := make([]string, 0, len(matches))
+	for _, m := range matches {
 		out = append(out, m[1])
 	}
 	return out

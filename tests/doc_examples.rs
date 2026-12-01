@@ -220,3 +220,67 @@ fn colebrook_pipe_friction_factor_block_1() -> Result<(), ricemath_fluid_frictio
     println!("Colebrook Darcy friction factor = {fd}");
     Ok(())
 }
+
+// Given README task groups, when opening the guide index, then every page and question map is present.
+#[test]
+fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    let readme = include_str!("../README.md");
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            let name = path.file_name().ok_or("missing filename")?.to_string_lossy();
+            if name != "index.md" {
+                assert!(index.contains(&format!("]({name})")), "unindexed: {name}");
+            }
+        }
+    }
+    let tasks = readme
+        .split("## What you can compute\n")
+        .nth(1)
+        .ok_or("missing README task groups")?
+        .split("\n## ")
+        .next()
+        .ok_or("missing README tasks")?;
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().ok_or("missing link target")?;
+        if target != "index.md" {
+            assert!(index.contains(&format!("]({target})")), "{target}");
+        }
+    }
+    assert!(index.contains("## Which function do I need?"));
+    for term in ["Reynolds", "Colebrook-White", "Haaland", "mass flow", "head loss"] {
+        assert!(index.contains(term), "missing question or synonym: {term}");
+    }
+    assert!(readme.contains("](docs/guide/index.md)"));
+    Ok(())
+}
+
+// Given README and every guide, when following local links and Rust blocks, then files and tests exist.
+#[test]
+fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut paths = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|ext| ext == "md") {
+            paths.push(path);
+        }
+    }
+    let tests = include_str!("doc_examples.rs");
+    for path in paths {
+        let page = std::fs::read_to_string(&path)?;
+        let parent = path.parent().ok_or("page has no parent")?;
+        for link in page.split("](").skip(1) {
+            let target = link.split(')').next().ok_or("unclosed link")?;
+            assert!(parent.join(target).is_file(), "{}: {target}", path.display());
+        }
+        for block in page.split("```rust\n").skip(1) {
+            let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;
+            let copied: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(tests.contains(&copied), "{}: uncopied Rust block", path.display());
+        }
+    }
+    Ok(())
+}

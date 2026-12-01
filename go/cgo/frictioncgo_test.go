@@ -42,14 +42,11 @@ func checkAgreement(t *testing.T, functions [4]any, args []float64, o, k float64
 	}
 	g, ge := invoke(functions[offset], args)
 	c, ce := invoke(functions[offset+1], args)
-	if absent {
-		if !errors.Is(ge, ff.ErrNoValue) || !errors.Is(ce, ff.ErrNoValue) {
-			t.Fatalf("expected NoValue: Go=%v cgo=%v", ge, ce)
-		}
+	if absent && errors.Is(ge, ff.ErrNoValue) && errors.Is(ce, ff.ErrNoValue) {
 		return false
 	}
 	delta := math.Abs(g - c)
-	if ge != nil || ce != nil || math.IsNaN(delta) || math.IsInf(delta, 0) || delta > 2*k*eps*math.Abs(o) {
+	if absent || ge != nil || ce != nil || math.IsNaN(delta) || math.IsInf(delta, 0) || delta > 2*k*eps*math.Abs(o) {
 		t.Fatalf("args=%v Go=%g (%v) cgo=%g (%v) oracle=%g k=%g", args, g, ge, c, ce, o, k)
 	}
 	return math.Float64bits(g) == math.Float64bits(c)
@@ -107,41 +104,39 @@ func TestAgreement(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, tc := range agreementCases {
-			t.Run(file+"/"+tc.name, func(t *testing.T) {
-				pressure := tc.name == "darcy_weisbach" || tc.name == "one_phase_dp"
-				if pressure != strings.HasPrefix(file, "pressure") {
-					t.Skip("different fixture shape")
+			pressure := tc.name == "darcy_weisbach" || tc.name == "one_phase_dp"
+			if pressure != strings.HasPrefix(file, "pressure") {
+				continue
+			}
+			count, bits := 0, 0
+			for _, row := range table.Rows {
+				name := strings.TrimSuffix(tc.name, "_with")
+				if !pressure && row[0] != name {
+					continue
 				}
-				count, bits := 0, 0
-				for _, row := range table.Rows {
-					name := strings.TrimSuffix(tc.name, "_with")
-					if !pressure && row[0] != name {
-						continue
-					}
-					columns := strings.Split(tc.columns, ",")
-					args := make([]float64, len(columns))
-					for j, col := range columns {
-						args[j] = float64(ff.MethodClamond)
-						if index := table.Col(col); index >= 0 {
-							args[j] = number(t, row[index])
-						}
-					}
-					oracle := map[bool]string{true: "dp", false: "o"}[pressure]
-					o, k := row[table.Col(oracle)], number(t, row[table.Col("k")])
-					if checkAgreement(t, tc.functions, args, number(t, o), k, o == "-", strings.Contains(file, "_f32")) {
-						bits++
-					}
-					if o != "-" {
-						count++
+				columns := strings.Split(tc.columns, ",")
+				args := make([]float64, len(columns))
+				for j, col := range columns {
+					args[j] = float64(ff.MethodClamond)
+					if index := table.Col(col); index >= 0 {
+						args[j] = number(t, row[index])
 					}
 				}
-				if count == 0 {
-					t.Fatal("no value rows")
+				oracle := map[bool]string{true: "dp", false: "o"}[pressure]
+				o, k := row[table.Col(oracle)], number(t, row[table.Col("k")])
+				if checkAgreement(t, tc.functions, args, number(t, o), k, o == "-", strings.Contains(file, "_f32")) {
+					bits++
 				}
-				t.Logf("equal bits %d/%d", bits, count)
-				total += count
-				equal += bits
-			})
+				if o != "-" {
+					count++
+				}
+			}
+			if count == 0 {
+				t.Fatal("no value rows")
+			}
+			t.Logf("%s/%s equal bits %d/%d", file, tc.name, bits, count)
+			total += count
+			equal += bits
 		}
 	}
 	t.Logf("equal bits total %d/%d", equal, total)

@@ -3,13 +3,16 @@
 #include <stdio.h>
 #include <string.h>
 
-static int passed, failed, functions;
+static int passed;
+static int failed;
+static int functions;
 static int seen[34];
 
 static void check(int ok, const char *name, const char *what)
 {
-    if (ok) { ++passed; }
-    else {
+    if (ok) {
+        ++passed;
+    } else {
         fprintf(stderr, "c functions: FAILED %s: %s\n", name, what);
         failed = 1;
     }
@@ -73,7 +76,9 @@ static const struct one ed_only[] = {
 static void method_check(const char *name, int32_t method)
 {
     check(method >= 0 && method < 34, name, "method in 0..33");
-    if (method >= 0 && method < 34) { ++seen[method]; }
+    if (method >= 0 && method < 34) {
+        ++seen[method];
+    }
     check(strcmp(rm_friction_method_name(method), name) == 0, name, "method name");
 }
 
@@ -296,6 +301,8 @@ int main(void)
     check(rm_friction_version()[0] != '\0', "version", "nonempty");
     ++functions;
     check(functions == 83, "export coverage", "83 distinct functions called");
-    if (!failed) { printf("c functions: %d checks passed, %d functions called\n", passed, functions); }
+    if (!failed) {
+        printf("c functions: %d checks passed, %d functions called\n", passed, functions);
+    }
     return failed;
 }

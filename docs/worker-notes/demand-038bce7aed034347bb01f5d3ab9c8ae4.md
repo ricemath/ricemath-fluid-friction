@@ -3,3 +3,4 @@ I will update the README and package metadata within the assigned documentation 
 I will add executable tests for each README Rust block and run the declared gate.
 I will keep guide links aligned with the planned documentation tasks and record validation results.
 Read the root exports, pressure/input rules, specs and validation report; added README contract tests first and started the expected failing run.
+The initial checks failed on the missing index columns and Rust block as intended. Fixed a documentation-generation case for Moody; wrote the 38-function index, citations, metadata and ten-line example.

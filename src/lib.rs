@@ -32,6 +32,7 @@ mod float;
 mod input;
 mod lambert;
 
+pub mod batch;
 pub mod colebrook;
 pub mod dispatch;
 pub mod explicit_1947_1973;

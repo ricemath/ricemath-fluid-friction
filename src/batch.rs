@@ -1,7 +1,6 @@
 //! Batch versions of the friction factor and the Darcy-Weisbach pressure drop.
 //!
 //! Each function writes `out[k]` for lane `k`: the same bits (or [`Error`]) as the scalar function.
-//!
 //! A kernel computes only correctly rounded IEEE 754 operations (compare, `+ - * /`, `sqrt`), so
 //! a vector unit gives the libm bits. The kernels cover the input checks, the laminar branch
 //! (`64 / re`), `Method::Blasius` and `darcy_weisbach`. The correlations that call `ln`, `log10`,
@@ -42,11 +41,10 @@ impl core::error::Error for BatchError {}
 
 fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     let expected = lens.first().copied().unwrap_or(0);
-    lens.iter()
-        .find(|&&n| n != expected)
-        .map_or(Ok(()), |&found| {
-            Err(BatchError::LengthMismatch { expected, found })
-        })
+    match lens.iter().find(|&&n| n != expected) {
+        Some(&found) => Err(BatchError::LengthMismatch { expected, found }),
+        None => Ok(()),
+    }
 }
 
 /// Returns the kernel name: `"scalar"`.
@@ -54,6 +52,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }
+
 fn part<T>(x: &[T], chunk: usize, n: usize) -> &[T] {
     x.get(chunk * CHUNK..chunk * CHUNK + n).unwrap_or_default()
 }
@@ -66,8 +65,7 @@ fn friction_driver<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check_lengths(&[re.len(), ed.len(), out.len()])?;
-    let mut value = [T::ZERO; CHUNK];
-    let mut code = [kernel::SCALAR; CHUNK];
+    let (mut value, mut code) = ([T::ZERO; CHUNK], [kernel::SCALAR; CHUNK]);
     for (c, out) in out.chunks_mut(CHUNK).enumerate() {
         let part = |x| part(x, c, out.len());
         let (re, ed) = (part(re), part(ed));
@@ -156,8 +154,7 @@ pub fn darcy_weisbach_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check_lengths(&[fd.len(), l.len(), d.len(), rho.len(), v.len(), out.len()])?;
-    let mut value = [T::ZERO; CHUNK];
-    let mut code = [kernel::SCALAR; CHUNK];
+    let (mut value, mut code) = ([T::ZERO; CHUNK], [kernel::SCALAR; CHUNK]);
     for (c, out) in out.chunks_mut(CHUNK).enumerate() {
         let part = |x| part(x, c, out.len());
         let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));

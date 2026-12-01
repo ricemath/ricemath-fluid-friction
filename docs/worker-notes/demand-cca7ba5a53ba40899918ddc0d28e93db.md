@@ -3,3 +3,7 @@ I will preserve function signatures, behavior, fixtures, and the authorized bran
 I will fix the retained findings, run focused checks, and run the declared project gate.
 The retained C lint fixes are already present in the merged head; the full gate is running.
 C lint passed with no retained diagnostics. All 43 doctests passed, including the 18 functions in scope; normal Rust tests and fixture/report checks passed.
+The documented empirical ranges match their specs. Batch examples use the existing public batch module because those functions have no crate-root re-export.
+No source, signature, behavior, test, or fixture change is needed for the retained findings; remaining gate stages are running.
+Rustdoc passed with warnings denied; C tests passed (541 checks, 83 functions), and WebAssembly replay passed (18810 equal-bit calls).
+The gate stopped because the default Go build cache is read-only. I will rerun unchanged gate code with writable temporary cache paths.

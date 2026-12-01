@@ -1,4 +1,3 @@
-// Package frictioncgo calls the Rust fluid-friction code through its C library.
-// It requires cgo and the static library built from capi/. Results retain the
-// bits of the Rust code. The pure Go package fluidfriction is the default.
+// Package frictioncgo calls Rust through its C library and retains the Rust bits.
+// It needs cgo and the capi/ static library; pure Go fluidfriction is the default.
 package frictioncgo

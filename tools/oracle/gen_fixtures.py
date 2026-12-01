@@ -4,6 +4,9 @@ Run from the repository root (needs mpmath and numpy; the gate does not run this
 
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --fluids-src PATH --date YYYY-MM-DD
 
+After a non-numerical lint edit, `--refresh-source-hashes` verifies fixture bytes and
+refreshes only generator source hashes without loading oracle dependencies.
+
 PATH is a clone of fluids (Caleb Bell, MIT). The only fluids code that runs is the import
 of `fluids.friction` and `fluids.core` and the calls of its functions (route X).
 
@@ -21,14 +24,44 @@ import subprocess
 import sys
 import warnings
 
+
+def refresh_source_hashes():
+    """Refresh generator hashes after a non-numerical lint edit; verify fixture bytes first."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    manifest = root / "tests/fixtures/MANIFEST"
+    lines = manifest.read_text().splitlines(keepends=True)
+    refreshed = []
+    for line in lines:
+        if line.startswith("#") or not line.strip():
+            refreshed.append(line)
+            continue
+        digest, rows, name = line.split()
+        actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
+        if name.startswith("tests/fixtures/"):
+            if actual != digest:
+                raise ValueError(f"fixture changed: {name}")
+            refreshed.append(line)
+        elif name in {"tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"}:
+            refreshed.append(f"{actual}  {rows}  {name}\n")
+        else:
+            raise ValueError(f"unexpected manifest source: {name}")
+    manifest.write_text("".join(refreshed))
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
+    refresh_source_hashes()
+    sys.exit(0)
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy  # noqa: E402
-from mpmath import mpf  # noqa: E402
+import mpmath
+import numpy
+from mpmath import mpf
 
-import formulas  # noqa: E402
-from formulas import F32, F64, MP  # noqa: E402
+import formulas
+from formulas import F32, F64, MP
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -268,8 +301,8 @@ def main():
     commit = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True,
                             check=True).stdout.strip()
     sys.path.insert(0, src)
-    from fluids import friction as ff  # noqa: E402
-    from fluids import core as fcore  # noqa: E402
+    from fluids import friction as ff
+    from fluids import core as fcore
 
     mpmath.mp.dps = DPS
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {numpy.__version__}; "

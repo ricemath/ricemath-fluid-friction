@@ -13,8 +13,14 @@
     clippy::cast_possible_truncation,
     clippy::cast_possible_wrap,
     clippy::indexing_slicing,
-    clippy::too_many_lines,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::too_many_lines,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float, Method};

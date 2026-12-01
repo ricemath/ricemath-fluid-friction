@@ -9,7 +9,6 @@ package frictioncgo
 #include "ricemath_fluid_friction.h"
 typedef struct { double value; int32_t status; } result;
 static result call_re(void *fn, int width, double re) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float *))fn)((float)re, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double *))fn)((double)re, &out); r.value = out; } return r; }
-static result call_ed(void *fn, int width, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float *))fn)((float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double *))fn)((double)ed, &out); r.value = out; } return r; }
 static result call_pair(void *fn, int width, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float *))fn)((float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double *))fn)((double)re, (double)ed, &out); r.value = out; } return r; }
 static result call_method(void *fn, int width, int32_t method, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(int32_t, float, float, float *))fn)((int32_t)method, (float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(int32_t, double, double, double *))fn)((int32_t)method, (double)re, (double)ed, &out); r.value = out; } return r; }
 static result call_darcy(void *fn, int width, double fd, double l, double d, double rho, double v) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float, float, float, float *))fn)((float)fd, (float)l, (float)d, (float)rho, (float)v, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double, double, double, double *))fn)((double)fd, (double)l, (double)d, (double)rho, (double)v, &out); r.value = out; } return r; }
@@ -23,14 +22,9 @@ import (
 	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
 )
 
-func byRe[T ff.Float](fn unsafe.Pointer, re T) (T, error) {
+func unary[T ff.Float](fn unsafe.Pointer, re T, name string) (T, error) {
 	r := C.call_re(fn, C.int(unsafe.Sizeof(re)), C.double(re))
-	return T(r.value), statusError(r.status, "re")
-}
-
-func byEd[T ff.Float](fn unsafe.Pointer, ed T) (T, error) {
-	r := C.call_ed(fn, C.int(unsafe.Sizeof(ed)), C.double(ed))
-	return T(r.value), statusError(r.status, "ed")
+	return T(r.value), statusError(r.status, name)
 }
 
 func pair[T ff.Float](fn unsafe.Pointer, re, ed T) (T, error) {
@@ -58,23 +52,23 @@ type (
 	f32 = float32
 )
 
-func Laminar(r f64) (f64, error)         { return byRe(C.rm_friction_laminar, r) }
-func LaminarF32(r f32) (f32, error)      { return byRe(C.rm_friction_laminar_f32, r) }
+func Laminar(r f64) (f64, error)         { return unary(C.rm_friction_laminar, r, "re") }
+func LaminarF32(r f32) (f32, error)      { return unary(C.rm_friction_laminar_f32, r, "re") }
 func Colebrook(r, e f64) (f64, error)    { return pair(C.rm_friction_colebrook, r, e) }
 func ColebrookF32(r, e f32) (f32, error) { return pair(C.rm_friction_colebrook_f32, r, e) }
 func Clamond(r, e f64) (f64, error)      { return pair(C.rm_friction_clamond, r, e) }
 func ClamondF32(r, e f32) (f32, error)   { return pair(C.rm_friction_clamond_f32, r, e) }
-func Blasius(r f64) (f64, error)         { return byRe(C.rm_friction_blasius, r) }
-func BlasiusF32(r f32) (f32, error)      { return byRe(C.rm_friction_blasius_f32, r) }
+func Blasius(r f64) (f64, error)         { return unary(C.rm_friction_blasius, r, "re") }
+func BlasiusF32(r f32) (f32, error)      { return unary(C.rm_friction_blasius_f32, r, "re") }
 func PrandtlVonKarmanNikuradse(r f64) (f64, error) {
-	return byRe(C.rm_friction_prandtl_von_karman_nikuradse, r)
+	return unary(C.rm_friction_prandtl_von_karman_nikuradse, r, "re")
 }
 
 func PrandtlVonKarmanNikuradseF32(r f32) (f32, error) {
-	return byRe(C.rm_friction_prandtl_von_karman_nikuradse_f32, r)
+	return unary(C.rm_friction_prandtl_von_karman_nikuradse_f32, r, "re")
 }
-func VonKarman(e f64) (f64, error)            { return byEd(C.rm_friction_von_karman, e) }
-func VonKarmanF32(e f32) (f32, error)         { return byEd(C.rm_friction_von_karman_f32, e) }
+func VonKarman(e f64) (f64, error)            { return unary(C.rm_friction_von_karman, e, "ed") }
+func VonKarmanF32(e f32) (f32, error)         { return unary(C.rm_friction_von_karman_f32, e, "ed") }
 func Moody(r, e f64) (f64, error)             { return pair(C.rm_friction_moody, r, e) }
 func MoodyF32(r, e f32) (f32, error)          { return pair(C.rm_friction_moody_f32, r, e) }
 func Alshul1952(r, e f64) (f64, error)        { return pair(C.rm_friction_alshul_1952, r, e) }

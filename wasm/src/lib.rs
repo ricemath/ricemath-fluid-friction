@@ -5,9 +5,15 @@
 //! JavaScript receives a `WebAssembly.RuntimeError`.
 #![expect(
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::cast_possible_wrap,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
 )]
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_fluid_friction_capi as capi;

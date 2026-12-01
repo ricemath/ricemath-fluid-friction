@@ -299,6 +299,7 @@ macro_rules! dispatcher {
                 return RM_FRICTION_UNKNOWN_METHOD;
             };
             // SAFETY: the caller supplies the output pointer required by run.
+            // SAFETY: out is an aligned writable local value.
             unsafe {
                 run(&["method", "re", "ed"], out, || {
                     ricemath_fluid_friction::friction_factor_with(method, re, ed)
@@ -447,12 +448,14 @@ mod tests {
         let mut out = -123.0_f64;
         // SAFETY: out is aligned and writable.
         assert_eq!(
+            // SAFETY: out is an aligned writable local value.
             unsafe { run(&["re", "ed"], &raw mut out, || panic!("test panic")) },
             4
         );
         assert_eq!(out, -123.0);
         // SAFETY: out is aligned and writable.
         assert_eq!(
+            // SAFETY: out is an aligned writable local value.
             unsafe {
                 run(&["re", "ed"], &raw mut out, || {
                     Err(Error::InvalidInput {

@@ -23,27 +23,18 @@ fn zero<T: Float>(n: usize) -> Vec<Result<T, Error>> {
 }
 
 fn check_friction<T: Float>(re: &[T], ed: &[T]) {
+    let lanes = || re.iter().zip(ed);
     for method in Method::ALL {
         let mut out = zero::<T>(re.len());
         assert_eq!(friction_factor_with_batch(method, re, ed, &mut out), Ok(()));
-        for ((&r, &e), o) in re.iter().zip(ed).zip(&out) {
-            assert!(
-                same(*o, friction_factor_with(method, r, e)),
-                "{method:?} {:e} {:e}",
-                r.to_f64(),
-                e.to_f64()
-            );
+        for ((&r, &e), o) in lanes().zip(&out) {
+            assert!(same(*o, friction_factor_with(method, r, e)), "{method:?}");
         }
     }
     let mut out = zero::<T>(re.len());
     assert_eq!(friction_factor_batch(re, ed, &mut out), Ok(()));
-    for ((&r, &e), o) in re.iter().zip(ed).zip(&out) {
-        assert!(
-            same(*o, friction_factor(r, e)),
-            "default {:e} {:e}",
-            r.to_f64(),
-            e.to_f64()
-        );
+    for ((&r, &e), o) in lanes().zip(&out) {
+        assert!(same(*o, friction_factor(r, e)), "default");
     }
 }
 
@@ -152,33 +143,24 @@ fn chunk_edges() {
 fn length_mismatch() {
     let mut out = vec![Err(Error::NoValue { reason: "sentinel" }); 3];
     let before = out.clone();
-    let three = [1e5_f64; 3];
-    let two = [1e5_f64; 2];
+    let (three, two) = ([1e5_f64; 3], [1e5_f64; 2]);
     let e = |expected, found| Err(BatchError::LengthMismatch { expected, found });
     assert_eq!(friction_factor_batch(&three, &two, &mut out), e(3, 2));
-    assert_eq!(
-        friction_factor_with_batch(Method::Blasius, &two, &three, &mut out),
-        e(2, 3)
-    );
+    let r = friction_factor_with_batch(Method::Blasius, &two, &three, &mut out);
+    assert_eq!(r, e(2, 3));
     assert_eq!(
         friction_factor_batch(&three, &three, &mut out[..2]),
         e(3, 2)
     );
     for k in 0..5 {
-        let mut cols = [&three[..]; 5];
-        cols[k] = &two[..];
-        let [a, b, c, d, f] = cols;
-        let found = if k == 0 { 3 } else { 2 };
-        let expected = if k == 0 { 2 } else { 3 };
-        assert_eq!(
-            darcy_weisbach_batch(a, b, c, d, f, &mut out),
-            e(expected, found)
-        );
+        let mut c = [&three[..]; 5];
+        c[k] = &two[..];
+        let [a, b, x, d, f] = c;
+        let want = if k == 0 { e(2, 3) } else { e(3, 2) };
+        assert_eq!(darcy_weisbach_batch(a, b, x, d, f, &mut out), want);
     }
-    assert_eq!(
-        darcy_weisbach_batch(&three, &three, &three, &three, &three, &mut out[..1]),
-        e(3, 1)
-    );
+    let r = darcy_weisbach_batch(&three, &three, &three, &three, &three, &mut out[..1]);
+    assert_eq!(r, e(3, 1));
     assert_eq!(out, before);
 }
 

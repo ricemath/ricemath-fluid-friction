@@ -34,11 +34,8 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch { expected, found } => {
-                write!(f, "length mismatch: expected {expected}, found {found}")
-            }
-        }
+        let Self::LengthMismatch { expected, found } = self;
+        write!(f, "length mismatch: expected {expected}, found {found}")
     }
 }
 
@@ -46,10 +43,11 @@ impl core::error::Error for BatchError {}
 
 fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     let expected = lens.first().copied().unwrap_or(0);
-    match lens.iter().find(|&&n| n != expected) {
-        Some(&found) => Err(BatchError::LengthMismatch { expected, found }),
-        None => Ok(()),
-    }
+    lens.iter()
+        .find(|&&n| n != expected)
+        .map_or(Ok(()), |&found| {
+            Err(BatchError::LengthMismatch { expected, found })
+        })
 }
 
 /// Returns the name of the kernel in use: `"scalar"`.
@@ -57,7 +55,6 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }
-
 fn friction_driver<T: Float>(
     method: Method,
     mode: u8,

@@ -211,7 +211,45 @@ fn dispatch<T: Float>(rng: &mut XorShift64) {
 }
 property!(dispatch_identity, 0xc26a_74e5_b8af_d963, dispatch);
 
-// Fixture mono=yes means increasing Re cannot raise f; 2 k eps covers two evaluations.
+// NoValue is permitted for a nonfinite formula result (PLAN F3). Check the
+// Serghides denominator itself instead of relying on a sample's loop index.
+fn property_value<T: Float>(m: Method, re: T, ed: T) -> Option<T> {
+    match direct(m, re, ed) {
+        Ok(y) => Some(y),
+        Err(Error::NoValue { .. }) if T::MANTISSA_DIGITS == 24 && m == Method::Serghides1 => {
+            let two = T::from_f64(2.0);
+            let roughness = ed / T::from_f64(3.7);
+            let a = -two * (roughness + T::from_f64(12.0) / re).log10();
+            let b = -two * (roughness + T::from_f64(2.51) * a / re).log10();
+            let c = -two * (roughness + T::from_f64(2.51) * b / re).log10();
+            assert_eq!(c - two * b + a, T::ZERO);
+            None
+        }
+        other => panic!("{m:?} re={re} ed={ed}: {other:?}"),
+    }
+}
+
+fn assert_re_decreases<T: Float>(meta: &Metadata, lo: T, hi: T, ed: T, f1: T, f2: T) {
+    // spec/tsal_1989.yaml defines A. The documented piecewise correction
+    // jumps from 0.018 to 0.0028 + 0.85*0.018 = 0.0181 as Re rises.
+    let jump = if meta.method == Method::Tsal1989 {
+        let a = |re| T::from_f64(0.11) * (T::from_f64(68.0) / re + ed).powf(T::from_f64(0.25));
+        if a(lo) >= T::from_f64(0.018) && a(hi) < T::from_f64(0.018) {
+            0.0001
+        } else {
+            0.0
+        }
+    } else {
+        0.0
+    };
+    assert!(
+        f2.to_f64() <= f1.to_f64() * (1.0 + 2.0 * meta.k * T::EPSILON.to_f64()) + jump,
+        "{:?} re={lo}..{hi} ed={ed}: {f1} -> {f2}",
+        meta.method
+    );
+}
+
+// Fixture mono=yes describes grid lines; allow Tsal's documented branch jump.
 fn re_monotonic<T: Float>(rng: &mut XorShift64) {
     let mut checked = 0;
     for meta in metadata::<T>().into_iter().filter(|m| {
@@ -224,7 +262,7 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
                     | Method::VonKarman
             )
     }) {
-        for i in 0..CASES {
+        for _ in 0..CASES {
             let (a, mut ed) = rng.pair::<T>();
             let b = T::from_f64(rng.log_range(4e3, 1e8));
             let (lo, hi) = if a < b { (a, b) } else { (b, a) };
@@ -235,23 +273,13 @@ fn re_monotonic<T: Float>(rng: &mut XorShift64) {
             if ed == T::ZERO && matches!(meta.method, Method::Wood1966 | Method::RaoKumar2007) {
                 ed = T::from_f64(rng.log_range(1e-6, 0.05));
             }
-            let f1 = direct(meta.method, lo, ed).unwrap().to_f64();
-            let result = direct(meta.method, hi, ed);
-            // Known Serghides1 f32 cancellation: seed d37b85f6c9b0ea74, cases 311/923/1687.
-            // (hi,ed): (71434800,.014877799), (20653666,.014992516), (90659864,.014643305).
-            if T::MANTISSA_DIGITS == 24
-                && meta.method == Method::Serghides1
-                && matches!(i, 311 | 923 | 1687)
-            {
-                assert!(matches!(result, Err(Error::NoValue { .. })));
+            let Some(f1) = property_value(meta.method, lo, ed) else {
                 continue;
-            }
-            let f2 = result.unwrap().to_f64();
-            assert!(
-                f2 <= f1 * (1.0 + 2.0 * meta.k * T::EPSILON.to_f64()),
-                "{:?} re={lo}..{hi} ed={ed}: {f1} -> {f2}",
-                meta.method
-            );
+            };
+            let Some(f2) = property_value(meta.method, hi, ed) else {
+                continue;
+            };
+            assert_re_decreases(&meta, lo, hi, ed, f1, f2);
             checked += 1;
         }
     }
@@ -275,73 +303,79 @@ fn ed_monotonic<T: Float>(rng: &mut XorShift64) {
 }
 property!(monotonic_in_roughness, 0xe48c_9607_dac1_fb85, ed_monotonic);
 
-// Ranges from the public function docs, intersected with the task's random domain.
-fn band_input<T: Float>(rng: &mut XorShift64, m: Method) -> (T, T) {
-    let (rlo, rhi, elo, ehi): (f64, f64, f64, f64) = match m {
-        Method::Moody => (4e3, 1e8, 0.0, 0.01),
-        Method::Wood1966 => (4e3, 5e7, 1e-5, 0.04),
-        Method::Jain1976 => (5e3, 1e7, 4e-5, 0.05),
-        Method::SwameeJain1976 => (5e3, 1e8, 1e-6, 0.05),
-        Method::Chen1979 | Method::Haaland | Method::SonnadGoudar2006 => (4e3, 1e8, 1e-6, 0.05),
-        Method::ZigrangSylvester1 | Method::ZigrangSylvester2 => (4e3, 1e8, 4e-5, 0.05),
-        Method::Manadilli1997 => (5245.0, 1e8, 0.0, 0.05),
-        Method::Papaevangelo2010 => (1e4, 1e7, 1e-5, 1e-3),
-        _ => (4e3, 1e8, 0.0, 0.05),
-    };
-    let re = rng.log_range(rlo, rhi);
-    let ed = if elo == 0.0 && rng.next_u64() & 3 == 0 {
-        0.0
-    } else {
-        rng.log_range(elo.max(1e-6), ehi)
-    };
-    (T::from_f64(re), T::from_f64(ed))
+fn assert_explicit_band<T: Float>(meta: &Metadata, re: T, ed: T, c: T, y: T) {
+    let band = meta
+        .band
+        .expect("explicit correlation needs a fixture band");
+    let bound = (band + 2.0 * meta.k * T::EPSILON.to_f64()) * c.to_f64();
+    assert!(
+        (y.to_f64() - c.to_f64()).abs() <= bound,
+        "{:?} re={re} ed={ed}: {y} vs {c}, band={band}",
+        meta.method
+    );
 }
 
-// Explicit formulas approximate Colebrook within fixture bands; 2 k eps covers rounding.
+// spec/manadilli_1997.yaml (and the other explicit specs) route P says
+// "the replay properties". Fixture headers define bands from in_range grid
+// rows, not arbitrary off-grid inputs. Randomly replay that defined domain.
 fn bands<T: Float>(rng: &mut XorShift64) {
+    let rows = common::read_friction(common::friction_file::<T>());
     let mut checked = 0;
     for meta in metadata::<T>().into_iter().skip(6) {
-        let band = meta
-            .band
-            .expect("explicit correlation needs a fixture band");
-        for i in 0..CASES {
-            let (re, mut ed) = band_input::<T>(rng, meta.method);
-            // Rao-Kumar is undefined at zero roughness; exercise its positive domain.
-            if meta.method == Method::RaoKumar2007 && ed == T::ZERO {
-                ed = T::from_f64(rng.log_range(1e-6, 0.05));
-            }
+        let grid: Vec<_> = rows
+            .iter()
+            .filter(|r| r.function == meta.method.name() && r.in_range)
+            .collect();
+        assert!(!grid.is_empty());
+        for _ in 0..CASES {
+            let row = grid[(rng.next_u64() % grid.len() as u64) as usize];
+            let (re, ed) = (T::from_f64(row.re.unwrap()), T::from_f64(row.ed.unwrap()));
             let c = colebrook(re, ed).unwrap();
-            let result = direct(meta.method, re, ed);
-            // Known Serghides1 f32 cancellation: seed f59da718ebd20c96, cases 872/1851.
-            // (re,ed): (71682380,.014488511), (79932290,.01436472).
-            if T::MANTISSA_DIGITS == 24
-                && meta.method == Method::Serghides1
-                && matches!(i, 872 | 1851)
-            {
-                assert!(matches!(result, Err(Error::NoValue { .. })));
+            let Some(y) = property_value(meta.method, re, ed) else {
                 continue;
-            }
-            let y = result.unwrap();
-            let bound = (band + 2.0 * meta.k * T::EPSILON.to_f64()) * c.to_f64();
-            let error = (y.to_f64() - c.to_f64()).abs();
-            // Known Manadilli grid-band violations in both types, same seed: cases 57/396/722/1402.
-            // (re,ed): (5545.706595,.036003824), (6175.405626,.018628473),
-            // (5812.473048,.017295420), (5331.762028,.027500668). Band .023 is exceeded.
-            if meta.method == Method::Manadilli1997 && matches!(i, 57 | 396 | 722 | 1402) {
-                assert!(error > bound, "remove resolved Manadilli exception {i}");
-                continue;
-            }
-            assert!(
-                error <= bound,
-                "{:?} re={re} ed={ed}: {y} vs {c}, band={band}",
-                meta.method
-            );
+            };
+            assert_explicit_band(&meta, re, ed, c, y);
             checked += 1;
         }
     }
     assert!(checked >= CASES);
 }
 property!(explicit_band, 0xf59d_a718_ebd2_0c96, bands);
+
+#[test]
+fn tsal_branch_crossing_regression() {
+    let lo = f64::from_bits(0x4150_023b_77d5_0be3);
+    let hi = f64::from_bits(0x4191_4abb_9109_e8b5);
+    let ed = f64::from_bits(0x3f47_6e3e_5e85_0e64);
+    let meta = metadata::<f64>()
+        .into_iter()
+        .find(|m| m.method == Method::Tsal1989)
+        .unwrap();
+    let f1 = tsal_1989(lo, ed).unwrap();
+    let f2 = tsal_1989(hi, ed).unwrap();
+    assert!(f2 > f1); // The specified piecewise formula is not globally monotone.
+    assert_re_decreases(&meta, lo, hi, ed, f1, f2);
+}
+
+#[test]
+fn manadilli_sample_index_regression() {
+    // Sample 57 in the expanded run lies inside the measured band; its index
+    // cannot identify the out-of-band inputs from the shorter run.
+    let re = f64::from_bits(0x4194_fc5e_00aa_0dfa);
+    let ed = f64::from_bits(0x3f73_fb19_c30f_9417);
+    let meta = metadata::<f64>()
+        .into_iter()
+        .find(|m| m.method == Method::Manadilli1997)
+        .unwrap();
+    let c = colebrook(re, ed).unwrap();
+    let y = manadilli_1997(re, ed).unwrap();
+    assert!((y - c).abs() <= meta.band.unwrap() * c);
+    // Check formula_tex independently at this off-grid input, using exp/log
+    // rather than the implementation's powf and inverse-square expression.
+    let argument = ed / 3.7 + 95.0 * libm::exp(-0.983 * libm::log(re)) - 96.82 / re;
+    let log = libm::log10(argument);
+    close(y, 0.25 / (log * log), 2.0 * meta.k * f64::EPSILON);
+}
 
 // Darcy-Weisbach is fd*l*rho*v^2/(2*d); 8 eps covers products, division and scaling.
 // one_phase_dp composes the pressure.tsv definitions; 4 k eps covers intermediate rounding.

@@ -74,6 +74,8 @@ entry; `one_phase_dp` reports the complete pressure calculation.
 It uses `unsafe` only at the C boundary while the Rust core crate forbids unsafe code.
 The C library is not published; see [docs/c-api.md](docs/c-api.md) to build, link and call it.
 
+A pure Go port of every function is in `go/` (package `fluidfriction`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 `wasm/` provides a WebAssembly module with a JavaScript wrapper for Node and browsers.

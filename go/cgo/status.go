@@ -2,13 +2,11 @@
 
 package frictioncgo
 
-/*
-#include "ricemath_fluid_friction.h"
-*/
+// #include "ricemath_fluid_friction.h"
 import "C"
 
 import (
-	"fmt"
+	"errors"
 	"strings"
 
 	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
@@ -34,5 +32,5 @@ func statusError(status C.int32_t, parameters string) error {
 	case C.RM_FRICTION_UNKNOWN_METHOD:
 		return &ff.InvalidInputError{Name: "method", Reason: "unknown method"}
 	}
-	return fmt.Errorf("c library status %d: %s", status, C.GoString(C.rm_friction_status_name(status)))
+	return errors.New("c library status: " + C.GoString(C.rm_friction_status_name(status)))
 }

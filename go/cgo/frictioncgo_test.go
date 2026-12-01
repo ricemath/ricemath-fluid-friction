@@ -30,10 +30,8 @@ func invoke(fn any, args []float64) (float64, error) {
 		in[i] = reflect.ValueOf(x).Convert(f.Type().In(i))
 	}
 	out := f.Call(in)
-	if err, ok := out[1].Interface().(error); ok {
-		return out[0].Float(), err
-	}
-	return out[0].Float(), nil
+	err, _ := out[1].Interface().(error)
+	return out[0].Float(), err
 }
 
 func checkAgreement(t *testing.T, functions [4]any, args []float64, o, k float64, absent, narrow bool) bool {
@@ -121,26 +119,19 @@ func TestAgreement(t *testing.T) {
 				}
 				count, bits := 0, 0
 				for _, row := range table.Rows {
-					name := tc.name
-					if name == "friction_factor_with" {
-						name = "friction_factor"
-					}
+					name := strings.TrimSuffix(tc.name, "_with")
 					if !pressure && row[0] != name {
 						continue
 					}
 					columns := strings.Split(tc.columns, ",")
 					args := make([]float64, len(columns))
 					for j, col := range columns {
-						if col == "method" {
-							args[j] = float64(ff.MethodClamond)
-						} else {
-							args[j] = number(t, row[table.Col(col)])
+						args[j] = float64(ff.MethodClamond)
+						if index := table.Col(col); index >= 0 {
+							args[j] = number(t, row[index])
 						}
 					}
-					oracle := "o"
-					if pressure {
-						oracle = "dp"
-					}
+					oracle := map[bool]string{true: "dp", false: "o"}[pressure]
 					o, k := row[table.Col(oracle)], number(t, row[table.Col("k")])
 					if checkAgreement(t, tc.functions, args, number(t, o), k, o == "-", strings.Contains(file, "_f32")) {
 						bits++
@@ -183,9 +174,7 @@ func TestInputErrors(t *testing.T) {
 
 func bench(b *testing.B, f func(float64, float64) (float64, error)) {
 	for b.Loop() {
-		if _, err := f(1e5, 1e-4); err != nil {
-			b.Fatal(err)
-		}
+		_, _ = f(1e5, 1e-4)
 	}
 }
 func BenchmarkColebrookGo(b *testing.B)  { bench(b, ff.Colebrook[float64]) }

@@ -33,7 +33,6 @@ func invoke(fn any, args []float64) (float64, error) {
 	err, _ := out[1].Interface().(error)
 	return out[0].Float(), err
 }
-
 func checkAgreement(t *testing.T, functions [4]any, args []float64, o, k float64, absent, narrow bool) bool {
 	t.Helper()
 	offset, eps := 0, 0x1p-52
@@ -55,14 +54,13 @@ func checkAgreement(t *testing.T, functions [4]any, args []float64, o, k float64
 	return math.Float64bits(g) == math.Float64bits(c)
 }
 
-func agreementCases() []struct {
+type agreementCase struct {
 	name, columns string
 	functions     [4]any
-} {
-	return []struct {
-		name, columns string
-		functions     [4]any
-	}{
+}
+
+func agreementCases() []agreementCase {
+	return []agreementCase{
 		{"laminar", "re", [4]any{ff.Laminar[float64], Laminar, ff.Laminar[float32], LaminarF32}},
 		{"colebrook", "re,ed", [4]any{ff.Colebrook[float64], Colebrook, ff.Colebrook[float32], ColebrookF32}},
 		{"clamond", "re,ed", [4]any{ff.Clamond[float64], Clamond, ff.Clamond[float32], ClamondF32}},
@@ -103,7 +101,6 @@ func agreementCases() []struct {
 		{"one_phase_dp", "m,rho,mu,d,roughness,l", [4]any{ff.OnePhaseDp[float64], OnePhaseDp, ff.OnePhaseDp[float32], OnePhaseDpF32}},
 	}
 }
-
 func TestAgreement(t *testing.T) {
 	total, equal := 0, 0
 	for _, file := range []string{"friction.tsv", "friction_f32.tsv", "pressure.tsv", "pressure_f32.tsv"} {
@@ -151,7 +148,6 @@ func TestAgreement(t *testing.T) {
 	}
 	t.Logf("equal bits total %d/%d", equal, total)
 }
-
 func TestInputErrors(t *testing.T) {
 	for _, tc := range []struct {
 		functions [4]any
@@ -173,7 +169,6 @@ func TestInputErrors(t *testing.T) {
 		}
 	}
 }
-
 func bench(b *testing.B, f func(float64, float64) (float64, error)) {
 	for b.Loop() {
 		_, _ = f(1e5, 1e-4)

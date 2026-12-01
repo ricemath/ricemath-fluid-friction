@@ -18,6 +18,7 @@ inputs. The tolerance factor k, the band and the monotone flag are defined in RU
 
 import argparse
 import hashlib
+import importlib
 import math
 import os
 import subprocess
@@ -56,9 +57,10 @@ if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath
-import numpy
-from mpmath import mpf
+# Oracle dependencies are optional; the hash-only mode above needs only the standard library.
+mpmath = importlib.import_module("mpmath")
+numpy = importlib.import_module("numpy")
+mpf = mpmath.mpf
 
 import formulas
 from formulas import F32, F64, MP
@@ -301,8 +303,8 @@ def main():
     commit = subprocess.run(["git", "-C", src, "rev-parse", "HEAD"], capture_output=True, text=True,
                             check=True).stdout.strip()
     sys.path.insert(0, src)
-    from fluids import friction as ff
-    from fluids import core as fcore
+    ff = importlib.import_module("fluids.friction")
+    fcore = importlib.import_module("fluids.core")
 
     mpmath.mp.dps = DPS
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {numpy.__version__}; "

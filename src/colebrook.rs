@@ -39,6 +39,7 @@ const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 /// - [`Error::InvalidInput`]: `re` is NaN, infinite or not greater than 0 (name `"re"`), or
 ///   `ed` is NaN, infinite or less than 0 (name `"ed"`).
 /// - [`Error::NoValue`]: the equation has no solution (`ed >= 3.7`), or `ed * re` overflows.
+///   Also returned when the computed factor is not positive and finite, including tiny `re`.
 ///
 /// # Example
 ///

@@ -15,23 +15,56 @@ fn binary<T: Float>() -> Vec<(&'static str, Binary<T>)> {
         ($($f:ident),+ $(,)?) => { vec![$((stringify!($f), $f::<T> as Binary<T>)),+] };
     }
     functions![
-        colebrook, clamond, moody, alshul_1952, wood_1966, churchill_1973, eck_1973,
-        jain_1976, swamee_jain_1976, churchill_1977, chen_1979, round_1980,
-        shacham_1980, barr_1981, zigrang_sylvester_1, zigrang_sylvester_2, haaland,
-        serghides_1, serghides_2, tsal_1989, manadilli_1997, romeo_2002,
-        sonnad_goudar_2006, rao_kumar_2007, buzzelli_2008, avci_karagoz_2009,
-        papaevangelo_2010, brkic_2011_1, brkic_2011_2, fang_2011, friction_factor,
+        colebrook,
+        clamond,
+        moody,
+        alshul_1952,
+        wood_1966,
+        churchill_1973,
+        eck_1973,
+        jain_1976,
+        swamee_jain_1976,
+        churchill_1977,
+        chen_1979,
+        round_1980,
+        shacham_1980,
+        barr_1981,
+        zigrang_sylvester_1,
+        zigrang_sylvester_2,
+        haaland,
+        serghides_1,
+        serghides_2,
+        tsal_1989,
+        manadilli_1997,
+        romeo_2002,
+        sonnad_goudar_2006,
+        rao_kumar_2007,
+        buzzelli_2008,
+        avci_karagoz_2009,
+        papaevangelo_2010,
+        brkic_2011_1,
+        brkic_2011_2,
+        fang_2011,
+        friction_factor,
     ]
 }
 
 fn unary<T: Float>() -> [(&'static str, Unary<T>); 3] {
-    [("laminar", laminar::<T>), ("blasius", blasius::<T>),
-        ("prandtl_von_karman_nikuradse", prandtl_von_karman_nikuradse::<T>)]
+    [
+        ("laminar", laminar::<T>),
+        ("blasius", blasius::<T>),
+        (
+            "prandtl_von_karman_nikuradse",
+            prandtl_von_karman_nikuradse::<T>,
+        ),
+    ]
 }
 
 fn invalid<T: Float>(context: &str, result: Result<T, Error>, expected: &str) {
-    assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
-        "{context}: expected InvalidInput({expected}), got {result:?}");
+    assert!(
+        matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+        "{context}: expected InvalidInput({expected}), got {result:?}"
+    );
 }
 
 fn finite_or_no_value<T: Float>(context: &str, result: Result<T, Error>) {
@@ -45,10 +78,24 @@ fn finite_or_no_value<T: Float>(context: &str, result: Result<T, Error>) {
 // These are input categories, not reference fixture values.
 macro_rules! both {
     ($body:ident) => {{
-        $body::<f64>([f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.0,
-            f64::from_bits(1), f64::MAX, -f64::MAX]);
-        $body::<f32>([f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -0.0,
-            f32::from_bits(1), f32::MAX, -f32::MAX]);
+        $body::<f64>([
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -0.0,
+            f64::from_bits(1),
+            f64::MAX,
+            -f64::MAX,
+        ]);
+        $body::<f32>([
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            -0.0,
+            f32::from_bits(1),
+            f32::MAX,
+            -f32::MAX,
+        ]);
     }};
 }
 
@@ -72,11 +119,22 @@ fn re_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
         }
         for method in Method::ALL {
             let context = format!("friction_factor_with({method:?}, re={re:?}, ed={ed:?})");
-            check(&context, no_panic(&context, || friction_factor_with(method, re, ed)));
+            check(
+                &context,
+                no_panic(&context, || friction_factor_with(method, re, ed)),
+            );
         }
     }
-    assert!(matches!(no_panic("laminar(smallest subnormal)", || laminar(special[4])),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        no_panic("laminar(smallest subnormal)", || laminar(special[4])),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        no_panic("colebrook(re=smallest subnormal, ed=1e-4)", || colebrook(
+            special[4], ed
+        )),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -99,21 +157,33 @@ fn ed_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
         };
         for (name, f) in binary::<T>() {
             let context = format!("{name}(re={re:?}, ed={ed:?})");
-            check(&context, no_panic(&context, || f(re, ed)),
-                no_panic(&format!("{name}(re={re:?}, ed=0)"), || f(re, T::ZERO)));
+            check(
+                &context,
+                no_panic(&context, || f(re, ed)),
+                no_panic(&format!("{name}(re={re:?}, ed=0)"), || f(re, T::ZERO)),
+            );
         }
         for method in Method::ALL {
             let context = format!("friction_factor_with({method:?}, re={re:?}, ed={ed:?})");
-            check(&context, no_panic(&context, || friction_factor_with(method, re, ed)),
-                no_panic(&format!("{method:?}(re={re:?}, ed=0)"),
-                    || friction_factor_with(method, re, T::ZERO)));
+            check(
+                &context,
+                no_panic(&context, || friction_factor_with(method, re, ed)),
+                no_panic(&format!("{method:?}(re={re:?}, ed=0)"), || {
+                    friction_factor_with(method, re, T::ZERO)
+                }),
+            );
         }
         let context = format!("von_karman(ed={ed:?})");
-        check(&context, no_panic(&context, || von_karman(ed)),
-            no_panic("von_karman(ed=0)", || von_karman(T::ZERO)));
+        check(
+            &context,
+            no_panic(&context, || von_karman(ed)),
+            no_panic("von_karman(ed=0)", || von_karman(T::ZERO)),
+        );
     }
-    assert!(matches!(no_panic("von_karman(ed=0)", || von_karman(T::ZERO)),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        no_panic("von_karman(ed=0)", || von_karman(T::ZERO)),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -128,21 +198,32 @@ fn boundaries<T: Float + RefUnwindSafe>(neighbors: [T; 3]) {
         for method in Method::ALL {
             let context = format!("{method:?}, re={re:?}, ed={ed:?}");
             let expected = no_panic(&format!("direct {context}"), || {
-                if i == 0 { return laminar(re); }
+                if i == 0 {
+                    return laminar(re);
+                }
                 match method {
                     Method::Laminar => laminar(re),
                     Method::Blasius => blasius(re),
                     Method::PrandtlVonKarmanNikuradse => prandtl_von_karman_nikuradse(re),
                     Method::VonKarman => von_karman(ed),
-                    _ => direct.iter().find(|(name, _)| *name == method.name()).unwrap().1(re, ed),
+                    _ => direct
+                        .iter()
+                        .find(|(name, _)| *name == method.name())
+                        .unwrap()
+                        .1(re, ed),
                 }
             });
             let actual = no_panic(&context, || friction_factor_with(method, re, ed));
             assert_eq!(actual, expected, "{context}");
         }
-        assert_eq!(no_panic(&format!("friction_factor re={re:?}"), || friction_factor(re, ed)),
-            no_panic(&format!("default Clamond re={re:?}"),
-                || friction_factor_with(Method::Clamond, re, ed)));
+        assert_eq!(
+            no_panic(&format!("friction_factor re={re:?}"), || friction_factor(
+                re, ed
+            )),
+            no_panic(&format!("default Clamond re={re:?}"), || {
+                friction_factor_with(Method::Clamond, re, ed)
+            })
+        );
     }
     for re in [T::ONE, T::from_f64(1e15)] {
         for (name, f) in &direct {
@@ -154,15 +235,26 @@ fn boundaries<T: Float + RefUnwindSafe>(neighbors: [T; 3]) {
             finite_or_no_value(&context, no_panic(&context, || f(re)));
         }
     }
-    finite_or_no_value("von_karman boundary", no_panic("von_karman(ed=1e-4)", || von_karman(ed)));
+    finite_or_no_value(
+        "von_karman boundary",
+        no_panic("von_karman(ed=1e-4)", || von_karman(ed)),
+    );
 }
 
 #[test]
 fn reynolds_boundaries() {
     let b = LAMINAR_TRANSITION_PIPE;
-    boundaries([f64::from_bits(b.to_bits() - 1), b, f64::from_bits(b.to_bits() + 1)]);
+    boundaries([
+        f64::from_bits(b.to_bits() - 1),
+        b,
+        f64::from_bits(b.to_bits() + 1),
+    ]);
     let b = LAMINAR_TRANSITION_PIPE as f32;
-    boundaries([f32::from_bits(b.to_bits() - 1), b, f32::from_bits(b.to_bits() + 1)]);
+    boundaries([
+        f32::from_bits(b.to_bits() - 1),
+        b,
+        f32::from_bits(b.to_bits() + 1),
+    ]);
 }
 
 fn pressure_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
@@ -176,8 +268,14 @@ fn pressure_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
             for x in special.into_iter().chain([T::ZERO, T::from_f64(-1.0)]) {
                 let mut args = if one_phase { op.to_vec() } else { dw.to_vec() };
                 args[index] = x;
-                let context = format!("{}({args:?}), {name}={x:?}",
-                    if one_phase { "one_phase_dp" } else { "darcy_weisbach" });
+                let context = format!(
+                    "{}({args:?}), {name}={x:?}",
+                    if one_phase {
+                        "one_phase_dp"
+                    } else {
+                        "darcy_weisbach"
+                    }
+                );
                 let result = no_panic(&context, || {
                     if one_phase {
                         one_phase_dp(args[0], args[1], args[2], args[3], args[4], args[5])
@@ -189,9 +287,17 @@ fn pressure_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
                 if !x.is_finite() || x < T::ZERO || (!nonnegative && x == T::ZERO) {
                     invalid(&context, result, name);
                 } else if one_phase && matches!(result, Err(Error::InvalidInput { .. })) {
-                    // Valid outer inputs may overflow or underflow derived friction inputs.
-                    assert!(matches!(result, Err(Error::InvalidInput { name: "re" | "ed" | "v" | "fd", .. })),
-                        "{context}: undocumented propagated error {result:?}");
+                    // Finite outer inputs can produce an invalid derived re or ed.
+                    if *name == "roughness" && x == special[5] {
+                        invalid(&context, result, "ed");
+                    } else {
+                        assert!(
+                            (x == special[4] && matches!(*name, "m" | "rho" | "mu" | "d"))
+                                || (x == special[5] && matches!(*name, "m" | "d")),
+                            "{context}: unexpected propagation {result:?}"
+                        );
+                        invalid(&context, result, "re");
+                    }
                 } else {
                     finite_or_no_value(&context, result);
                 }
@@ -202,8 +308,12 @@ fn pressure_cases<T: Float + RefUnwindSafe>(special: [T; 7]) {
         }
     }
     let context = "one_phase_dp(roughness > d)";
-    finite_or_no_value(context, no_panic(context,
-        || one_phase_dp(op[0], op[1], op[2], op[3], T::ONE, op[5])));
+    finite_or_no_value(
+        context,
+        no_panic(context, || {
+            one_phase_dp(op[0], op[1], op[2], op[3], T::ONE, op[5])
+        }),
+    );
 }
 
 #[test]
@@ -213,10 +323,16 @@ fn pressure_special_values() {
 
 fn extreme_grid<T: Float + RefUnwindSafe>(smallest: T, max: T) {
     // Logarithmic spacing stays representable in each type; include MAX explicitly.
-    let low = if T::MANTISSA_DIGITS == 53 { -300.0 } else { -44.0 };
+    let low = if T::MANTISSA_DIGITS == 53 {
+        -300.0
+    } else {
+        -44.0
+    };
     let high = max.to_f64().log10();
     for i in 0..=128 {
-        let re = if i == 128 { max } else {
+        let re = if i == 128 {
+            max
+        } else {
             T::from_f64(10.0_f64.powf(low + (high - low) * f64::from(i) / 128.0))
         };
         assert!(re.is_finite() && re > T::ZERO);

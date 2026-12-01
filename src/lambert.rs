@@ -55,13 +55,17 @@ mod tests {
     fn known_values_f64() {
         assert!(close(w0_exp(0.0_f64), 0.567_143_290_409_783_8, 4.0));
         assert!(close(w0_exp(1.0_f64), 1.0, 4.0));
-        assert!(close(w0_exp(libm::log(10.0_f64)), 1.745528002740699, 4.0));
         assert!(close(
-            w0_exp(libm::log(1e-3_f64)),
-            0.0009990014973385309,
+            w0_exp(libm::log(10.0_f64)),
+            1.745_528_002_740_699,
             4.0
         ));
-        assert!(close(w0_exp(1000.0_f64), 993.0991694723891, 4.0));
+        assert!(close(
+            w0_exp(libm::log(1e-3_f64)),
+            0.000_999_001_497_338_530_9,
+            4.0
+        ));
+        assert!(close(w0_exp(1000.0_f64), 993.099_169_472_389_1, 4.0));
     }
 
     #[test]
@@ -136,6 +140,11 @@ mod tests {
     }
     // Bisection uses the defining equation in f64, independently of the
     // Fritsch iteration. Both bracket ends must round to the same f32.
+    #[expect(
+        clippy::manual_midpoint,
+        clippy::cast_possible_truncation,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn bisected_f32(l: f32) -> f32 {
         let l = f64::from(l);
         let mut lo = 0.0;

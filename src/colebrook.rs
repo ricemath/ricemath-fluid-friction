@@ -76,10 +76,14 @@ mod tests {
 
     #[test]
     fn docstring_example_of_fluids() {
-        let fd = colebrook(1e5_f64, 1e-4).unwrap();
-        assert!((fd - 0.018513866077471648).abs() <= 4.0 * f64::EPSILON * fd);
-        let fd = colebrook(1e5_f32, 1e-4).unwrap();
-        assert!((fd - 0.018_513_866).abs() <= 16.0 * f32::EPSILON * fd);
+        assert!(
+            colebrook(1e5_f64, 1e-4)
+                .is_ok_and(|fd| (fd - 0.018_513_866_077_471_648).abs() <= 4.0 * f64::EPSILON * fd)
+        );
+        assert!(
+            colebrook(1e5_f32, 1e-4)
+                .is_ok_and(|fd| (fd - 0.018_513_866).abs() <= 16.0 * f32::EPSILON * fd)
+        );
     }
 
     #[test]

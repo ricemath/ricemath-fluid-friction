@@ -124,6 +124,7 @@ impl Method {
     ];
 
     /// The Rust function name, also used in the reference fixtures.
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::Laminar => "laminar",

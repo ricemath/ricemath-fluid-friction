@@ -111,7 +111,6 @@ mod tests {
     #[test]
     fn errors_display() {
         use std::string::ToString;
-        use std;
         let e = Error::InvalidInput {
             name: "re",
             reason: "x",

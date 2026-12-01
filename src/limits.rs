@@ -20,7 +20,7 @@ use crate::{Error, Float};
 /// `re` is a finite dimensionless Reynolds number greater than zero; `ed` is finite
 /// dimensionless absolute roughness divided by diameter, at least zero.
 /// The spec states no numerical applicability range. Use [`crate::friction_factor`]
-/// when the flow may be laminar, or [`crate::colebrook`] for the Lambert W solution.
+/// when the flow may be laminar, or [`crate::colebrook()`] for the Lambert W solution.
 /// Pass relative roughness, not absolute roughness in metres; `ed = 0` is smooth.
 ///
 /// # Errors
@@ -40,7 +40,7 @@ use crate::{Error, Float};
 ///
 /// # See also
 ///
-/// - [`crate::colebrook`]: solves the same equation using Lambert W.
+/// - [`crate::colebrook()`]: solves the same equation using Lambert W.
 /// - [`crate::friction_factor`]: also handles laminar flow.
 /// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
 pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
@@ -98,7 +98,7 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// - [`prandtl_von_karman_nikuradse`]: the implicit smooth-pipe law.
 /// - [`clamond`]: accounts for roughness in turbulent flow.
-/// - [`crate::laminar`]: the laminar-flow formula.
+/// - [`crate::laminar()`]: the laminar-flow formula.
 pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     value(T::from_f64(0.3164) / re.sqrt().sqrt())

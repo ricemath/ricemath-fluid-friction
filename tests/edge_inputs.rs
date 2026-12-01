@@ -1,7 +1,12 @@
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #![doc = "Edge-input contracts for every public friction and pressure function, in both float types."]
 
+use core::panic::{RefUnwindSafe, UnwindSafe};
 use ricemath_fluid_friction::*;
-use std::panic::{RefUnwindSafe, UnwindSafe, catch_unwind};
+use std::panic::catch_unwind;
 
 type Binary<T> = fn(T, T) -> Result<T, Error>;
 type Unary<T> = fn(T) -> Result<T, Error>;
@@ -12,7 +17,7 @@ fn no_panic<R>(name: &str, f: impl FnOnce() -> R + UnwindSafe) -> R {
 
 fn binary<T: Float>() -> Vec<(&'static str, Binary<T>)> {
     macro_rules! functions {
-        ($($f:ident),+ $(,)?) => { vec![$((stringify!($f), $f::<T> as Binary<T>)),+] };
+        ($($f:ident),+ $(,)?) => { vec![$((stringify!($f), $f::<T>)),+] };
     }
     functions![
         colebrook,

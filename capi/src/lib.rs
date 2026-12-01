@@ -9,6 +9,13 @@
 //! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
 //! `NoValue` returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float, Method};
 /// Successful evaluation.
@@ -427,6 +434,7 @@ mod tests {
     fn runner_guards_null_panics_and_unknown_input_names() {
         // SAFETY: null is permitted, and the closure must never be called.
         assert_eq!(
+            // SAFETY: null output is rejected before the callback runs.
             unsafe { run::<f64>(&["re", "ed"], core::ptr::null_mut(), || panic!("called")) },
             3
         );
@@ -502,6 +510,7 @@ mod tests {
             assert_eq!(method_of(n), None);
             // SAFETY: the API returns a static nul-terminated string.
             assert_eq!(
+                // SAFETY: method names are static nul-terminated strings.
                 unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) },
                 c"unknown"
             );
@@ -519,7 +528,8 @@ mod tests {
                 }
                 Err(_) => {
                     assert_eq!(status, $error);
-                    assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                    let sentinel: $ty = -123.0;
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
                 }
             }
         }};

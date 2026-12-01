@@ -1,5 +1,9 @@
 //! Boundary regressions for the formula mutation audit.
 
+#![expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_fluid_friction::explicit_1976_1980::*;

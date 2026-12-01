@@ -1,5 +1,9 @@
 //! Replay the fixtures and write deterministic JSON: `validation_report` `OUTPUT_PATH`.
 
+#![expect(
+    clippy::expect_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 

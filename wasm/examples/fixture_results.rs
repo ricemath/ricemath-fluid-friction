@@ -1,4 +1,14 @@
 //! Emit native core results for the Node WebAssembly equal-bits replay.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stdout,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_fluid_friction::{self as core, Error, Float, Method};
 use ricemath_fluid_friction_capi::{
     RM_FRICTION_INVALID_INPUT, RM_FRICTION_NO_VALUE, RM_FRICTION_OK,

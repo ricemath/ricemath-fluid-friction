@@ -6,3 +6,5 @@ Read the root exports, pressure/input rules, specs and validation report; added 
 The initial checks failed on the missing index columns and Rust block as intended. Fixed a documentation-generation case for Moody; wrote the 38-function index, citations, metadata and ten-line example.
 README API/example checks passed; added bounds and spelling checks for package/search metadata and formatted the Rust test. Starting the full offline project gate.
 All four focused tests passed. The first gate found two Clippy style errors in the new test helpers; fixed them without lint exceptions and added the required README section-order check. Rerunning the gate.
+Clippy and repository lint checks now pass. Parsed both manifests with Python tomllib and confirmed description/topic/keyword/search-phrase limits; the gate is building and testing the existing language interfaces.
+The gate stopped on pre-existing Clang-Tidy errors in capi/tests/functions.c and capi/tests/smoke.c (braces and isolated declarations), outside this row's scope. No C changes made; running workspace Rust tests, no_std tests, report comparison and rustdoc directly.

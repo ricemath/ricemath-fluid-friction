@@ -12,6 +12,10 @@ impl XorShift64 {
         self.0 ^= self.0 << 17;
         self.0
     }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "lint standard v1 baseline: refactory clears it; both integers are exactly representable after the 11-bit shift"
+    )]
     fn unit(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / (1_u64 << 53) as f64
     }
@@ -22,7 +26,7 @@ impl XorShift64 {
         libm::exp(self.range(libm::log(lo), libm::log(hi)))
     }
     fn roughness(&mut self) -> f64 {
-        if self.next_u64() & 3 == 0 {
+        if self.next_u64().trailing_zeros() >= 2 {
             0.0
         } else {
             self.log_range(1e-6, 0.05)
@@ -73,7 +77,7 @@ fn close<T: Float>(y: T, expected: T, relative: f64) {
     assert!(
         y.is_finite() && expected.is_finite() && (y - expected).abs() <= relative * expected.abs(),
         "{}: {y:e} != {expected:e}, relative bound {relative:e}",
-        std::any::type_name::<T>()
+        core::any::type_name::<T>()
     );
 }
 fn same_bits<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
@@ -326,9 +330,9 @@ fn bands<T: Float>(rng: &mut XorShift64) {
             .iter()
             .filter(|r| r.function == meta.method.name() && r.in_range)
             .collect();
-        assert!(!grid.is_empty());
+        assert_ne!(grid.len(), 0);
         for _ in 0..CASES {
-            let row = grid[(rng.next_u64() % grid.len() as u64) as usize];
+            let row = grid[usize::try_from(rng.next_u64() % grid.len() as u64).unwrap()];
             let (re, ed) = (T::from_f64(row.re.unwrap()), T::from_f64(row.ed.unwrap()));
             let c = colebrook(re, ed).unwrap();
             let Some(y) = property_value(meta.method, re, ed) else {

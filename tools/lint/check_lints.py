@@ -187,18 +187,14 @@ def check(root: Path) -> int:
         if total:
             counts[name] = total
 
-
-    for _ in range(1):
-        name = "tools/lint/ruff-baseline.toml"
-        path = root / name
-        data = tomllib.loads(path.read_text()) if path.is_file() else {}
-        lint = data.get("lint", {})
-        shape = (set(data), data.get("extend"), set(lint))
-        if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
-            faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
-            break
-        if shutil.which("ruff") is None:
-            break
+    name = "tools/lint/ruff-baseline.toml"
+    path = root / name
+    data = tomllib.loads(path.read_text()) if path.is_file() else {}
+    lint = data.get("lint", {})
+    shape = (set(data), data.get("extend"), set(lint))
+    if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
+        faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
+    elif shutil.which("ruff") is not None:
         # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
         result = subprocess.run(
             [
@@ -220,15 +216,19 @@ def check(root: Path) -> int:
         )
         if result.returncode not in (0, 1):
             faults.append((name, f"ruff failed: {result.stderr.strip()}"))
-            break
-        base = root.resolve()
-        found = {
-            (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
-            for item in json.loads(result.stdout)
-        }
-        listed = {(f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes}
-        for file, code in sorted(found ^ listed):
-            faults.append((file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}"))
+        else:
+            base = root.resolve()
+            found = {
+                (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
+                for item in json.loads(result.stdout)
+            }
+            listed = {
+                (f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes
+            }
+            for file, code in sorted(found ^ listed):
+                faults.append(
+                    (file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}")
+                )
     # R4: the markers of each file equal the baseline.
     path = root / "tools/lint/baseline.txt"
     baseline = {}
@@ -295,9 +295,17 @@ def self_test() -> int:
                 fixture = copy / "tests/fixtures/friction.tsv"
                 fixture.write_bytes(fixture.read_bytes() + b"\n")
             refreshed = subprocess.run(
-                ["/usr/bin/env", "python3", "-I", "tools/oracle/gen_fixtures.py",
-                 "--refresh-source-hashes"],
-                cwd=copy, capture_output=True, text=True, check=False,
+                [
+                    "/usr/bin/env",
+                    "python3",
+                    "-I",
+                    "tools/oracle/gen_fixtures.py",
+                    "--refresh-source-hashes",
+                ],
+                cwd=copy,
+                capture_output=True,
+                text=True,
+                check=False,
             )
             if not tampered:
                 if refreshed.returncode != 0 or check(copy) != 0:

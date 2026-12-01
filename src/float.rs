@@ -9,9 +9,24 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    pub trait Sealed: Sized {
+        fn friction_lanes(re: &[Self], ed: &[Self], mode: u8, value: &mut [Self], code: &mut [u8]);
+        fn darcy_weisbach_lanes(fd: &[Self], l: &[Self], d: &[Self], rho: &[Self], v: &[Self], value: &mut [Self], code: &mut [u8]);
+    }
+    macro_rules! seal {
+        ($t:ty, $fr:ident, $dp:ident) => {
+            impl Sealed for $t {
+                fn friction_lanes(re: &[Self], ed: &[Self], mode: u8, value: &mut [Self], code: &mut [u8]) {
+                    crate::simd::$fr(re, ed, mode, value, code);
+                }
+                fn darcy_weisbach_lanes(fd: &[Self], l: &[Self], d: &[Self], rho: &[Self], v: &[Self], value: &mut [Self], code: &mut [u8]) {
+                    crate::simd::$dp(fd, l, d, rho, v, value, code);
+                }
+            }
+        };
+    }
+    seal!(f64, friction_lanes_f64, darcy_weisbach_lanes_f64);
+    seal!(f32, friction_lanes_f32, darcy_weisbach_lanes_f32);
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.

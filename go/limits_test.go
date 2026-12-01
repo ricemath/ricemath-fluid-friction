@@ -123,3 +123,44 @@ func TestW0MathHelpers(t *testing.T) {
 		t.Fatal("math helpers")
 	}
 }
+
+func TestColebrookResidualAtLimits(t *testing.T) {
+	for _, tc := range [][2]float64{{1e5, 0}, {1e12, 0.05}, {4000, 1e-4}} {
+		fd, err := Colebrook(tc[0], tc[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		y := 1 / math.Sqrt(fd)
+		residual := y + 2*math.Log10(tc[1]/3.7+2.51*y/tc[0])
+		if math.Abs(residual) > 128*0x1p-52*y {
+			t.Errorf("%v: residual %g", tc, residual)
+		}
+	}
+}
+
+func TestClamondBlasiusPrandtlVonKarmanF32(t *testing.T) {
+	for _, tc := range []struct {
+		fn     func() (float32, error)
+		lo, hi float32
+	}{
+		{func() (float32, error) { return Clamond(float32(1e5), 1e-4) }, 0.018, 0.019},
+		{func() (float32, error) { return Blasius(float32(1e5)) }, 0.017, 0.018},
+		{func() (float32, error) { return PrandtlVonKarmanNikuradse(float32(1e5)) }, 0.017, 0.019},
+		{func() (float32, error) { return VonKarman(float32(1e-4)) }, 0.011, 0.013},
+	} {
+		got, err := tc.fn()
+		if err != nil || !(got > tc.lo && got < tc.hi) {
+			t.Errorf("got %g, %v", got, err)
+		}
+	}
+	for _, fn := range []func() (float64, error){
+		func() (float64, error) { return Clamond(0.0, 0.0) },
+		func() (float64, error) { return Clamond(1e5, -1.0) },
+		func() (float64, error) { return PrandtlVonKarmanNikuradse(math.NaN()) },
+		func() (float64, error) { return VonKarman(-1.0) },
+	} {
+		if _, err := fn(); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("want invalid input, got %v", err)
+		}
+	}
+}

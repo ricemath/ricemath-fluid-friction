@@ -1,5 +1,7 @@
 package fluidfriction
 
+import "math"
+
 const (
 	lnCOver251    = -0.779397488455682  // ln(ln(10)/2/2.51).
 	ln10Over18574 = 0.12396818633541756 // ln(10)/18.574.
@@ -32,7 +34,7 @@ func Colebrook[T Float](re, ed T) (T, error) {
 	} else {
 		den = ln(w) - lnX
 	}
-	if den >= 0 || den != den {
+	if den >= 0 || math.IsNaN(float64(den)) {
 		return 0, &NoValueError{Reason: "the Colebrook equation has no solution (ed >= 3.7)"}
 	}
 	return value(fromF64[T](cSquared) / (den * den))

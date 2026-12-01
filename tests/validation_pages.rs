@@ -33,7 +33,7 @@ fn specs() -> Vec<String> {
         .expect("spec directory")
         .map(|entry| entry.expect("spec entry").path())
         .filter(|path| path.extension().is_some_and(|ext| ext == "yaml"))
-        .map(|path| read(path))
+        .map(read)
         .collect();
     specs.sort_by(|a, b| field(a, "name").cmp(field(b, "name")));
     assert!(!specs.is_empty(), "no specifications");

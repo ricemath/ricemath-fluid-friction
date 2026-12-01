@@ -70,19 +70,17 @@ fn check_pressure<T: Float>(c: [&[T]; 5]) {
     }
 }
 
+fn conv<T: Float>(x: &[f64]) -> Vec<T> {
+    x.iter().map(|&v| T::from_f64(v)).collect()
+}
+
 fn pressure_lanes<T: Float>() {
     let rows = common::read_pressure::<T>();
     let col = |f: fn(&common::PressureRow) -> f64| -> Vec<T> {
-        rows.iter().map(|r| T::from_f64(f(r))).collect()
+        conv(&rows.iter().map(f).collect::<Vec<_>>())
     };
-    let (fd, l, d, rho, v) = (
-        col(|r| r.fd),
-        col(|r| r.l),
-        col(|r| r.d),
-        col(|r| r.rho),
-        col(|r| r.v),
-    );
-    check_pressure([&fd, &l, &d, &rho, &v]);
+    let (fd, l, d) = (col(|r| r.fd), col(|r| r.l), col(|r| r.d));
+    check_pressure([&fd, &l, &d, &col(|r| r.rho), &col(|r| r.v)]);
 }
 
 #[test]
@@ -92,35 +90,31 @@ fn pressure_lanes_equal_scalar() {
 }
 
 fn edge<T: Float>() {
+    let nan = f64::NAN;
     let res = [
         0.0,
         -1.0,
-        f64::NAN,
+        nan,
         f64::INFINITY,
-        f64::from_bits(1),
+        5e-324,
         2039.9999,
         2040.0,
         1e300,
     ];
-    let eds = [-0.0, -1e-3, f64::NAN, f64::INFINITY, 4.0];
-    let (mut re, mut ed) = (Vec::new(), Vec::new());
-    for &r in &res {
-        for &e in &eds {
-            re.push(T::from_f64(r));
-            ed.push(T::from_f64(e));
-        }
-    }
-    check_friction(&re, &ed);
-    let vals = [0.0, 1.0, f64::from_bits(1), -1.0, f64::NAN, 1e200, 2.0];
-    let mut cols: [Vec<T>; 5] = Default::default();
-    for (k, c) in cols.iter_mut().enumerate() {
-        for i in 0..vals.len() * 3 {
-            let x = vals.get((i + k * 2) % vals.len()).copied().unwrap_or(1.0);
-            c.push(T::from_f64(if i % 5 == k { 1.0 } else { x }));
-        }
-    }
-    let [fd, l, d, rho, v] = &cols;
-    check_pressure([fd, l, d, rho, v]);
+    let eds = [-0.0, -1e-3, nan, f64::INFINITY, 4.0];
+    let pairs = res.iter().flat_map(|&r| eds.iter().map(move |&e| (r, e)));
+    let (re, ed): (Vec<f64>, Vec<f64>) = pairs.unzip();
+    check_friction(&conv::<T>(&re), &conv::<T>(&ed));
+    let vals = [0.0, 1.0, 5e-324, -1.0, nan, 1e200, 2.0];
+    let col = |k: usize| -> Vec<T> {
+        let at = |i: usize| vals.get((i + k * 2) % vals.len()).copied().unwrap_or(1.0);
+        conv(
+            &(0..21)
+                .map(|i| if i % 5 == k { 1.0 } else { at(i) })
+                .collect::<Vec<_>>(),
+        )
+    };
+    check_pressure([&col(0), &col(1), &col(2), &col(3), &col(4)]);
 }
 
 #[test]

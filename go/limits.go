@@ -28,7 +28,7 @@ func Clamond[T Float](re, ed T) (T, error) {
 	shifted = one + sum
 	e = (ln(sum) + f - x2) / shifted
 	b := shifted + T(e*(one+T(third*e)))
-	inverse := b / (T(b*f) - (shifted+T(half*e))*e*sum)
+	inverse := b / (T(b*f) - T((shifted+T(half*e))*e*sum))
 	return value(fromF64[T](cSquared) * (inverse * inverse))
 }
 

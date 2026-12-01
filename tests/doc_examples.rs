@@ -113,3 +113,40 @@ fn metadata_has_bounded_search_fields() {
     }
     assert!((10..=20).contains(&array(metadata, "search_phrases").len()));
 }
+
+// Given guide pages, when checked, then their sections, links and executable blocks are complete.
+#[test]
+fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let tests = include_str!("doc_examples.rs");
+    let mut count = 0;
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "md") {
+            continue;
+        }
+        let page = std::fs::read_to_string(&path)?;
+        count += 1;
+        assert!(page.lines().count() <= 70, "{}", path.display());
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "{}: {section}", path.display());
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert!(!blocks.is_empty(), "{}", path.display());
+        for block in blocks {
+            let body = block.split("```").next().unwrap_or_default().trim_end();
+            let copied: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(tests.contains(&copied), "{}: uncopied block", path.display());
+        }
+        for link in page.split("](").skip(1) {
+            let target = link.split(')').next().unwrap_or_default();
+            assert!(!target.contains("://"), "external link: {target}");
+            let Some(parent) = path.parent() else {
+                return Err("guide has no parent".into());
+            };
+            assert!(parent.join(target).is_file(), "missing link: {target}");
+        }
+    }
+    assert!((4..=6).contains(&count));
+    Ok(())
+}

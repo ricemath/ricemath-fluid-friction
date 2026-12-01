@@ -135,9 +135,8 @@ def scan_rust(source: str) -> tuple[bool, bool, int]:
     return allow, bare, count
 
 
-def check(root: Path) -> int:
-    """Run R1 to R5 on root; print the faults and return the exit status."""
-    faults: Faults = []
+def check_tables(root: Path, faults: Faults) -> None:
+    """R1 and R2: the lint tables, the manifests, src/lib.rs and the configuration files."""
     for name, path in files(root):
         if path.name != "Cargo.toml":
             continue
@@ -169,6 +168,9 @@ def check(root: Path) -> int:
     if options != TSCONFIG_OPTIONS:
         faults.append((TSCONFIG, "compilerOptions differ from lint standard v1"))
 
+
+def check_sources(root: Path, faults: Faults) -> dict[str, int]:
+    """R3: no allow, no noqa, expects carry a reason. Return the exceptions per file."""
     counts = {}
     for name, path in files(root):
         if path.suffix == ".py" and re.search(r"#\s*noqa\b", path.read_text(), re.IGNORECASE):
@@ -186,7 +188,11 @@ def check(root: Path) -> int:
                 faults.append((name, '`expect(` attribute without `reason = "`'))
         if total:
             counts[name] = total
+    return counts
 
+
+def check_ruff(root: Path, faults: Faults) -> None:
+    """R5: the ruff baseline holds exactly the present findings."""
     name = "tools/lint/ruff-baseline.toml"
     path = root / name
     data = tomllib.loads(path.read_text()) if path.is_file() else {}
@@ -194,41 +200,47 @@ def check(root: Path) -> int:
     shape = (set(data), data.get("extend"), set(lint))
     if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
         faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
-    elif shutil.which("ruff") is not None:
-        # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
-        result = subprocess.run(
-            [
-                "/usr/bin/env",
-                "ruff",
-                "check",
-                "--no-cache",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--output-format",
-                "json",
-                "tools",
-                "tests",
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.returncode not in (0, 1):
-            faults.append((name, f"ruff failed: {result.stderr.strip()}"))
-        else:
-            base = root.resolve()
-            found = {
-                (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
-                for item in json.loads(result.stdout)
-            }
-            listed = {
-                (f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes
-            }
-            for file, code in sorted(found ^ listed):
-                faults.append(
-                    (file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}")
-                )
+        return
+    if shutil.which("ruff") is None:
+        return
+    # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
+    result = subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--no-cache",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            "tools",
+            "tests",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        faults.append((name, f"ruff failed: {result.stderr.strip()}"))
+        return
+    base = root.resolve()
+    found = {
+        (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
+        for item in json.loads(result.stdout)
+    }
+    listed = {(f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes}
+    for file, code in sorted(found ^ listed):
+        faults.append((file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}"))
+
+
+def check(root: Path) -> int:
+    """Run R1 to R5 on root; print the faults and return the exit status."""
+    faults: Faults = []
+    check_tables(root, faults)
+    counts = check_sources(root, faults)
+    check_ruff(root, faults)
     # R4: the markers of each file equal the baseline.
     path = root / "tools/lint/baseline.txt"
     baseline = {}

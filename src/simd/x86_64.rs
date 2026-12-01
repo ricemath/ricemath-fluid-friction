@@ -1,10 +1,16 @@
 //! AVX2 lane operations in scalar evaluation order; rejected values remain untouched.
 use crate::batch::kernel::{self, MODE_BLASIUS, MODE_LAMINAR, OK, SCALAR};
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    _CMP_EQ_OQ, _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LT_OQ, _mm256_and_pd, _mm256_and_ps, _mm256_andnot_pd,
+    _mm256_andnot_ps, _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps,
+    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd,
+    _mm256_movemask_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps,
+    _mm256_sqrt_pd, _mm256_sqrt_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+};
 
 macro_rules! kernels {
     ($t:ty, $n:expr, $fr:ident, $dp:ident, $set:ident, $load:ident, $store:ident,
-     $cmp:ident, $and:ident, $andnot:ident, $or:ident, $blend:ident, $div:ident,
+     $cmp:ident, $and:ident, $andnot:ident, $blend:ident, $div:ident,
      $mul:ident, $sqrt:ident, $mask:ident) => {
         /// # Safety
         /// The caller must ensure that AVX2 is available.
@@ -167,7 +173,6 @@ kernels!(
     _mm256_cmp_pd,
     _mm256_and_pd,
     _mm256_andnot_pd,
-    _mm256_or_pd,
     _mm256_blendv_pd,
     _mm256_div_pd,
     _mm256_mul_pd,
@@ -185,7 +190,6 @@ kernels!(
     _mm256_cmp_ps,
     _mm256_and_ps,
     _mm256_andnot_ps,
-    _mm256_or_ps,
     _mm256_blendv_ps,
     _mm256_div_ps,
     _mm256_mul_ps,

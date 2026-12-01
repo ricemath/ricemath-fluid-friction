@@ -156,9 +156,9 @@ def check_tables(root: Path, faults: Faults) -> None:
         for _ in re.finditer(r"expect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(target_arch = "x86_64",\s*expect\(unsafe_code,\s*'
+        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
         r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
-        r'\)\)\]\s*mod simd;', library,
+        r'\s*\)\s*\)\]\s*mod simd;', library,
     )
     if "#![forbid(unsafe_code)]" not in library and not (
         "#![deny(unsafe_code)]" in library and exceptions == ["src/lib.rs"] and simd

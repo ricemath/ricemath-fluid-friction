@@ -276,8 +276,9 @@ int main(void)
     for (i = 0; i < 34; ++i) {
         check(seen[i] == 1, "method tables", "each number in 0..33 appears once");
     }
-    for (i = 0; i <= 6; ++i)
+    for (i = 0; i <= 6; ++i) {
         check(strcmp(rm_friction_status_name(i), status_names[i]) == 0, "status_name", status_names[i]);
+    }
     ++functions;
     check(strcmp(rm_friction_status_name(99), "unknown") == 0, "status_name", "unknown code");
     check(strcmp(rm_friction_status_name(513), "invalid_input") == 0, "status_name", "encoded code");
@@ -295,6 +296,6 @@ int main(void)
     check(rm_friction_version()[0] != '\0', "version", "nonempty");
     ++functions;
     check(functions == 83, "export coverage", "83 distinct functions called");
-    if (!failed) printf("c functions: %d checks passed, %d functions called\n", passed, functions);
+    if (!failed) { printf("c functions: %d checks passed, %d functions called\n", passed, functions); }
     return failed;
 }

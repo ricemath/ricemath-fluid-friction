@@ -171,7 +171,7 @@ step "Go: build, vet, standard library only (go/)"
 if have_go "build, vet, standard library only (go/)"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod || exit 1
-  (cd go && go build ./... && go vet ./...)
+  (cd go; go build ./...; go vet ./...)
 fi
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -206,10 +206,10 @@ fi
 step "Go: tests with the race detector, benchmarks once"
 if have_go "tests with the race detector, benchmarks once"; then
   if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+    (cd go; CGO_ENABLED=1 go test -race -count=1 ./...; CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
     echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+    (cd go; CGO_ENABLED=0 go test -count=1 ./...; CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
   fi
 fi
 

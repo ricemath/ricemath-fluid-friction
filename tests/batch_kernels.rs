@@ -6,12 +6,9 @@ use ricemath_fluid_friction::batch::{
 use ricemath_fluid_friction::{
     Error, Float, Method, darcy_weisbach, friction_factor, friction_factor_with,
 };
-
 fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
-    assert_eq!(
-        a.map(|x| x.to_f64().to_bits()),
-        b.map(|x| x.to_f64().to_bits())
-    );
+    let bits = |r: Result<T, Error>| r.map(|x| x.to_f64().to_bits());
+    assert_eq!(bits(a), bits(b));
 }
 fn friction<T: Float>(re: &[T], ed: &[T]) {
     let mut out = vec![Ok(T::ZERO); re.len()];
@@ -42,16 +39,12 @@ fn fixtures<T: Float>() {
         .unzip();
     friction(&re, &ed);
     let rows = common::read_pressure::<T>();
-    let col = |f: fn(&common::PressureRow) -> f64| {
-        rows.iter().map(|r| T::from_f64(f(r))).collect::<Vec<_>>()
-    };
-    pressure([
-        &col(|r| r.fd),
-        &col(|r| r.l),
-        &col(|r| r.d),
-        &col(|r| r.rho),
-        &col(|r| r.v),
-    ]);
+    let c: [Vec<T>; 5] = core::array::from_fn(|i| {
+        rows.iter()
+            .map(|r| T::from_f64([r.fd, r.l, r.d, r.rho, r.v][i]))
+            .collect()
+    });
+    pressure(c.each_ref().map(Vec::as_slice));
 }
 #[test]
 fn dispatch_matches_scalar_functions() {

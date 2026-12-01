@@ -2,7 +2,6 @@
 use crate::batch::kernel;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
-
 fn vector_enabled() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
@@ -18,7 +17,6 @@ fn vector_enabled() -> bool {
         cfg!(all(target_arch = "x86_64", target_feature = "avx2"))
     }
 }
-
 pub(crate) fn kernel_name() -> &'static str {
     if vector_enabled() {
         "x86-64-v3 avx2"
@@ -26,7 +24,6 @@ pub(crate) fn kernel_name() -> &'static str {
         "scalar"
     }
 }
-
 macro_rules! dispatch {
     ($name:ident, $scalar:ident, $($arg:ident: $ty:ty),+) => {
         pub(crate) fn $name($($arg: $ty),+) {

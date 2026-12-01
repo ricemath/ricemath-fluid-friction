@@ -1,6 +1,7 @@
-#!/usr/bin/env python3
 """Check lint standard v1 (rules R1 to R6). Run with `python3 -I`; standard library only."""
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,10 +53,15 @@ allow-print-in-tests = true
 line-length = 100
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", \
+"INP001", "S101", "T201"]
 """,
     "tools/lint/clang-tidy.yaml": """
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,\
+-bugprone-easily-swappable-parameters,-readability-identifier-length,\
+-readability-magic-numbers,-readability-math-missing-parentheses,\
+-readability-uppercase-literal-suffix,-cert-err33-c,\
+-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
 WarningsAsErrors: '*'
 HeaderFilterRegex: 'capi/'
 CheckOptions:
@@ -67,17 +74,15 @@ CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }
 """,
 }
 
+TSCONFIG = "tools/lint/tsconfig.lint.json"
 TSCONFIG_OPTIONS = {
-    "strict": True,
-    "allowJs": True,
-    "checkJs": True,
-    "noEmit": True,
-    "noUnusedLocals": True,
-    "noUnusedParameters": True,
-    "noImplicitReturns": True,
-    "noFallthroughCasesInSwitch": True,
-    "exactOptionalPropertyTypes": True,
-    "noImplicitOverride": True,
+    **dict.fromkeys(
+        (
+            "strict allowJs checkJs noEmit noUnusedLocals noUnusedParameters noImplicitReturns "
+            "noFallthroughCasesInSwitch exactOptionalPropertyTypes noImplicitOverride"
+        ).split(),
+        True,
+    ),
     "target": "es2022",
     "lib": ["es2022", "dom"],
     "module": "nodenext",
@@ -93,98 +98,80 @@ RUST_TOKEN = re.compile(
 )
 MARKER = re.compile(r"\bNOLINT(?:NEXTLINE)?\b|cppcheck-suppress|//nolint:")
 
+Faults = list[tuple[str, str]]
 
-def files(root):
-    """Yield every file under root, outside the skipped folders."""
+
+def files(root: Path) -> Iterator[tuple[str, Path]]:
+    """Yield (relative name, path) of every file under root, outside the skipped folders."""
     for folder, dirs, names in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
-            yield Path(folder, name)
+            path = Path(folder, name)
+            yield path.relative_to(root).as_posix(), path
 
 
-def attributes(source):
-    """Yield (code, blanked) for each attribute; blanked has the literals emptied."""
-
-    def keep_literal(match):
-        return " " if match.group("comment") else match.group(0)
-
-    def blank(match):
-        return '"' + "_" * (len(match.group(0)) - 2) + '"'
-
-    code = RUST_TOKEN.sub(keep_literal, source)
-    blanked = RUST_TOKEN.sub(blank, code)
-    for start in re.finditer(r"#!?\[", blanked):
-        depth = 1
-        end = start.end()
-        while end < len(blanked) and depth:
-            depth += {"[": 1, "]": -1}.get(blanked[end], 0)
-            end += 1
-        yield code[start.end() : end - 1], blanked[start.end() : end - 1]
-
-
-def scan_rust(source):
+def scan_rust(source: str) -> tuple[bool, bool, int]:
     """Return (allow found, expect without reason, number of expected lint names)."""
     allow = bare = False
     count = 0
-    for code, blanked in attributes(source):
-        head = blanked.lstrip()
-        conditional = head.startswith("cfg_attr")
-        if re.match(r"allow\s*\(", head) or (conditional and re.search(r"\ballow\s*\(", head)):
-            allow = True
-        pattern = r"\bexpect\s*\(" if conditional else r"^\s*expect\s*\("
-        for found in re.finditer(pattern, blanked):
-            inner = blanked[found.end() : blanked.find(")", found.end())]
-            reason = re.search(r"\breason\b", inner)
-            if reason is None or 'reason = "' not in code[found.end() :]:
-                bare = True
-            names = inner[: reason.start()] if reason else inner
+    code = RUST_TOKEN.sub(lambda m: " " if m["comment"] else m[0], source)
+    # The same text with the literals emptied, so that brackets and words in them do not count.
+    blanked = RUST_TOKEN.sub(lambda m: '"' + "_" * (len(m[0]) - 2) + '"', code)
+    for start in re.finditer(r"#!?\[", blanked):
+        depth, end = 1, start.end()
+        while end < len(blanked) and depth:
+            depth += {"[": 1, "]": -1}.get(blanked[end], 0)
+            end += 1
+        body = blanked[start.end() : end - 1]
+        conditional = body.lstrip().startswith("cfg_attr")
+        prefix = r"\b" if conditional else r"^\s*"
+        allow = allow or re.search(prefix + r"allow\s*\(", body) is not None
+        for found in re.finditer(prefix + r"expect\s*\(", body):
+            inner = body[found.end() : body.find(")", found.end())]
+            names, keyword, _ = inner.partition("reason")
+            tail = code[start.end() + found.end() : end]
+            bare = bare or not keyword or 'reason = "' not in tail
             count += len([n for n in names.split(",") if n.strip()])
     return allow, bare, count
 
 
-def check_tables(root, fault):
-    """R1: the workspace lint tables, the member manifests and src/lib.rs."""
-    for path in files(root):
+def check_tables(root: Path, faults: Faults) -> None:
+    """R1 and R2: the lint tables, the manifests, src/lib.rs and the configuration files."""
+    for name, path in files(root):
         if path.name != "Cargo.toml":
             continue
-        name = path.relative_to(root).as_posix()
         text = path.read_text()
-        data = tomllib.loads(text)
-        if data.get("lints") != {"workspace": True} or re.search(r"^\[lints\.", text, re.M):
-            fault(name, "needs `[lints]` `workspace = true` and no `[lints.*]` table")
+        lints = tomllib.loads(text).get("lints")
+        if lints != {"workspace": True} or re.search(r"^\[lints\.", text, re.MULTILINE):
+            faults.append((name, "needs `[lints]` `workspace = true` and no `[lints.*]` table"))
     tables = tomllib.loads((root / "Cargo.toml").read_text()).get("workspace", {}).get("lints", {})
-    ordered = {k: list(v.items()) for k, v in tables.items()}
-    if ordered != {k: list(v.items()) for k, v in LINT_TABLES.items()}:
-        fault("Cargo.toml", "[workspace.lints.*] tables differ from lint standard v1")
+    # Compare as lists of pairs: the order of the lines is part of the standard.
+    ordered = {key: list(value.items()) for key, value in tables.items()}
+    if ordered != {key: list(value.items()) for key, value in LINT_TABLES.items()}:
+        faults.append(("Cargo.toml", "[workspace.lints.*] tables differ from lint standard v1"))
     if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
-        fault("src/lib.rs", "missing #![forbid(unsafe_code)]")
-
-
-def check_texts(root, fault):
-    """R2: the lint configuration files hold the fixed texts."""
-
-    def lines(text):
-        return [s.rstrip() for s in text.splitlines() if s.strip() and not s.startswith("#")]
-
+        faults.append(("src/lib.rs", "missing #![forbid(unsafe_code)]"))
     for name, expected in TEXTS.items():
         path = root / name
-        if not path.is_file() or lines(path.read_text()) != lines(expected):
-            fault(name, "missing or differs from lint standard v1")
-    name = "tools/lint/tsconfig.lint.json"
-    path = root / name
-    if not path.is_file() or json.loads(path.read_text()).get("compilerOptions") != TSCONFIG_OPTIONS:
-        fault(name, "compilerOptions differ from lint standard v1")
+        actual = path.read_text() if path.is_file() else ""
+        wanted, got = (
+            [s.rstrip() for s in text.splitlines() if s.strip() and not s.startswith("#")]
+            for text in (expected, actual)
+        )
+        if wanted != got:
+            faults.append((name, "missing or differs from lint standard v1"))
+    path = root / TSCONFIG
+    options = json.loads(path.read_text()).get("compilerOptions") if path.is_file() else None
+    if options != TSCONFIG_OPTIONS:
+        faults.append((TSCONFIG, "compilerOptions differ from lint standard v1"))
 
 
-def check_sources(root, fault):
-    """R3 and R4: no allow, expects carry a reason, markers equal the baseline."""
+def check_sources(root: Path, faults: Faults) -> dict[str, int]:
+    """R3: no allow, no noqa, expects carry a reason. Return the exceptions per file."""
     counts = {}
-    for path in files(root):
-        name = path.relative_to(root).as_posix()
-        if path.suffix == ".py":
-            if re.search(r"#\s*noqa\b", path.read_text(), re.IGNORECASE):
-                fault(name, "a noqa comment is not permitted")
-            continue
+    for name, path in files(root):
+        if path.suffix == ".py" and re.search(r"#\s*noqa\b", path.read_text(), re.IGNORECASE):
+            faults.append((name, "a noqa comment is not permitted"))
         if path.suffix not in MARKER_SUFFIXES:
             continue
         source = path.read_text()
@@ -193,119 +180,114 @@ def check_sources(root, fault):
             allow, bare, expected = scan_rust(source)
             total += expected
             if allow:
-                fault(name, "`allow(` lint attribute is not permitted")
+                faults.append((name, "`allow(` lint attribute is not permitted"))
             if bare:
-                fault(name, '`expect(` attribute without `reason = "`')
+                faults.append((name, '`expect(` attribute without `reason = "`'))
         if total:
             counts[name] = total
-    baseline = {}
-    path = root / "tools/lint/baseline.txt"
-    if not path.is_file():
-        fault("tools/lint/baseline.txt", "missing")
-    else:
-        for line in path.read_text().splitlines():
-            if line.strip() and not line.startswith("#"):
-                name, number = line.rsplit(" ", 1)
-                baseline[name] = int(number)
-    for name in sorted(counts.keys() | baseline.keys()):
-        if counts.get(name, 0) != baseline.get(name, 0):
-            fault(name, f"{counts.get(name, 0)} exceptions, baseline {baseline.get(name, 0)}")
-    return sum(baseline.values())
+    return counts
 
 
-def check_ruff(root, fault):
+def check_ruff(root: Path, faults: Faults) -> None:
     """R5: the ruff baseline holds exactly the present findings."""
     name = "tools/lint/ruff-baseline.toml"
     path = root / name
-    if not path.is_file():
-        fault(name, "missing")
-        return
-    data = tomllib.loads(path.read_text())
+    data = tomllib.loads(path.read_text()) if path.is_file() else {}
     lint = data.get("lint", {})
-    if set(data) != {"extend", "lint"} or data["extend"] != "ruff.toml":
-        fault(name, 'must hold only `extend = "ruff.toml"` and the per-file ignores')
+    shape = (set(data), data.get("extend"), set(lint))
+    if shape != ({"extend", "lint"}, "ruff.toml", {"extend-per-file-ignores"}):
+        faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
         return
-    if set(lint) != {"extend-per-file-ignores"}:
-        fault(name, "[lint] may hold only extend-per-file-ignores")
+    if shutil.which("ruff") is None:
         return
-    ruff = shutil.which("ruff")
-    if ruff is None:
-        return
-    targets = [
-        p.relative_to(root).as_posix()
-        for top in ("tools", "tests")
-        for p in files(root / top)
-        if p.suffix == ".py"
-    ]
-    command = [ruff, "check", "--no-cache", "--config", "tools/lint/ruff.toml"]
-    command += ["--output-format", "json", *targets]
-    result = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+    # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
+    result = subprocess.run(
+        [
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--no-cache",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            "tools",
+            "tests",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if result.returncode not in (0, 1):
-        fault(name, f"ruff failed: {result.stderr.strip()}")
+        faults.append((name, f"ruff failed: {result.stderr.strip()}"))
         return
+    base = root.resolve()
     found = {
-        (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"])
+        (Path(item["filename"]).resolve().relative_to(base).as_posix(), item["code"])
         for item in json.loads(result.stdout)
     }
     listed = {(f, code) for f, codes in lint["extend-per-file-ignores"].items() for code in codes}
     for file, code in sorted(found ^ listed):
-        fault(file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}")
+        faults.append((file, f"{code} {'not in' if (file, code) in found else 'stale in'} {name}"))
 
 
-def check(root):
+def check(root: Path) -> int:
     """Run R1 to R5 on root; print the faults and return the exit status."""
-    faults = []
-
-    def fault(path, text):
-        faults.append(f"check_lints: {path}: {text}")
-
-    check_tables(root, fault)
-    check_texts(root, fault)
-    total = check_sources(root, fault)
-    check_ruff(root, fault)
+    faults: Faults = []
+    check_tables(root, faults)
+    counts = check_sources(root, faults)
+    check_ruff(root, faults)
+    # R4: the markers of each file equal the baseline.
+    path = root / "tools/lint/baseline.txt"
+    baseline = {}
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                name, number = line.rsplit(" ", 1)
+                baseline[name] = int(number)
+    else:
+        faults.append(("tools/lint/baseline.txt", "missing"))
+    for name in sorted(counts.keys() | baseline.keys()):
+        have, listed = counts.get(name, 0), baseline.get(name, 0)
+        if have != listed:
+            faults.append((name, f"{have} exceptions, baseline {listed}"))
+    for name, text in faults:
+        print(f"check_lints: {name}: {text}")
     if faults:
-        print("\n".join(faults))
         return 1
-    print(f"lint standard v1: ok, {total} baseline exceptions")
+    print(f"lint standard v1: ok, {sum(baseline.values())} baseline exceptions")
     return 0
 
 
-def self_test():
+def self_test() -> int:
     """R6: a copy passes, and each of three weakenings makes it fail."""
-
-    def append(text):
-        return lambda old: old + text
-
+    # (label, file, pattern, replacement); the pattern `\Z` appends to the file.
     mutations = [
-        ("allow attribute", "src/lib.rs", append("\n#[allow(dead_code)]\nfn a() {}\n")),
-        (
-            "weakened pedantic",
-            "Cargo.toml",
-            lambda old: re.sub(r"(?m)^pedantic = .*$", 'pedantic = "warn"', old),
-        ),
+        ("allow attribute", "src/lib.rs", r"\Z", "\n#[allow(dead_code)]\nfn a() {}\n"),
+        ("weakened pedantic", "Cargo.toml", r"(?m)^pedantic = .*$", 'pedantic = "warn"'),
         (
             "unlisted expect",
             "src/lib.rs",
-            append('\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n'),
+            r"\Z",
+            '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n',
         ),
     ]
     with tempfile.TemporaryDirectory() as temp:
         copy = Path(temp, "copy")
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP_DIRS))
-        command = [sys.executable, "-I", str(copy / "tools/lint/check_lints.py")]
-
-        def run():
-            return subprocess.run(command, capture_output=True, text=True, check=False)
-
-        clean = run()
-        if clean.returncode != 0:
-            print(clean.stdout + clean.stderr + "check_lints: self-test: the clean copy fails")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            clean = check(copy)
+        if clean != 0:
+            print(output.getvalue() + "check_lints: self-test: the clean copy fails")
             return 1
-        for label, name, change in mutations:
+        for label, name, pattern, replacement in mutations:
             path = copy / name
             old = path.read_text()
-            path.write_text(change(old))
-            status = run().returncode
+            path.write_text(re.sub(pattern, lambda _, r=replacement: r, old, count=1))
+            with contextlib.redirect_stdout(io.StringIO()):
+                status = check(copy)
             path.write_text(old)
             if status != 1:
                 print(f"check_lints: self-test: not detected: {label}")

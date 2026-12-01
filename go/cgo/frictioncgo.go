@@ -27,83 +27,83 @@ import (
 	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
 )
 
-func re(fn unsafe.Pointer, re float64) (float64, error) {
+func inputRe(fn unsafe.Pointer, re float64) (float64, error) {
 	var out C.double
-	status := C.call_re(fn, C.double(re), &out)
+	status := C.call_re((*[0]byte)(fn), C.double(re), &out)
 	return float64(out), statusError(status, "re")
 }
 
-func ed(fn unsafe.Pointer, ed float64) (float64, error) {
+func inputEd(fn unsafe.Pointer, ed float64) (float64, error) {
 	var out C.double
-	status := C.call_ed(fn, C.double(ed), &out)
+	status := C.call_ed((*[0]byte)(fn), C.double(ed), &out)
 	return float64(out), statusError(status, "ed")
 }
 
 func pair(fn unsafe.Pointer, re, ed float64) (float64, error) {
 	var out C.double
-	status := C.call_pair(fn, C.double(re), C.double(ed), &out)
+	status := C.call_pair((*[0]byte)(fn), C.double(re), C.double(ed), &out)
 	return float64(out), statusError(status, "re,ed")
 }
 
 func method(fn unsafe.Pointer, method ff.Method, re, ed float64) (float64, error) {
 	var out C.double
-	status := C.call_method(fn, C.int32_t(method), C.double(re), C.double(ed), &out)
+	status := C.call_method((*[0]byte)(fn), C.int32_t(method), C.double(re), C.double(ed), &out)
 	return float64(out), statusError(status, "re,ed")
 }
 
 func darcy(fn unsafe.Pointer, fd, l, d, rho, v float64) (float64, error) {
 	var out C.double
-	status := C.call_darcy(fn, C.double(fd), C.double(l), C.double(d), C.double(rho), C.double(v), &out)
+	status := C.call_darcy((*[0]byte)(fn), C.double(fd), C.double(l), C.double(d), C.double(rho), C.double(v), &out)
 	return float64(out), statusError(status, "fd,l,d,rho,v")
 }
 
 func pressure(fn unsafe.Pointer, m, rho, mu, d, roughness, l float64) (float64, error) {
 	var out C.double
-	status := C.call_pressure(fn, C.double(m), C.double(rho), C.double(mu), C.double(d), C.double(roughness), C.double(l), &out)
+	status := C.call_pressure((*[0]byte)(fn), C.double(m), C.double(rho), C.double(mu), C.double(d), C.double(roughness), C.double(l), &out)
 	return float64(out), statusError(status, "m,rho,mu,d,roughness,l")
 }
 
-func re32(fn unsafe.Pointer, re float32) (float32, error) {
+func inputRe32(fn unsafe.Pointer, re float32) (float32, error) {
 	var out C.float
-	status := C.call_re32(fn, C.float(re), &out)
+	status := C.call_re32((*[0]byte)(fn), C.float(re), &out)
 	return float32(out), statusError(status, "re")
 }
 
-func ed32(fn unsafe.Pointer, ed float32) (float32, error) {
+func inputEd32(fn unsafe.Pointer, ed float32) (float32, error) {
 	var out C.float
-	status := C.call_ed32(fn, C.float(ed), &out)
+	status := C.call_ed32((*[0]byte)(fn), C.float(ed), &out)
 	return float32(out), statusError(status, "ed")
 }
 
 func pair32(fn unsafe.Pointer, re, ed float32) (float32, error) {
 	var out C.float
-	status := C.call_pair32(fn, C.float(re), C.float(ed), &out)
+	status := C.call_pair32((*[0]byte)(fn), C.float(re), C.float(ed), &out)
 	return float32(out), statusError(status, "re,ed")
 }
 
 func method32(fn unsafe.Pointer, method ff.Method, re, ed float32) (float32, error) {
 	var out C.float
-	status := C.call_method32(fn, C.int32_t(method), C.float(re), C.float(ed), &out)
+	status := C.call_method32((*[0]byte)(fn), C.int32_t(method), C.float(re), C.float(ed), &out)
 	return float32(out), statusError(status, "re,ed")
 }
 
 func darcy32(fn unsafe.Pointer, fd, l, d, rho, v float32) (float32, error) {
 	var out C.float
-	status := C.call_darcy32(fn, C.float(fd), C.float(l), C.float(d), C.float(rho), C.float(v), &out)
+	status := C.call_darcy32((*[0]byte)(fn), C.float(fd), C.float(l), C.float(d), C.float(rho), C.float(v), &out)
 	return float32(out), statusError(status, "fd,l,d,rho,v")
 }
 
 func pressure32(fn unsafe.Pointer, m, rho, mu, d, roughness, l float32) (float32, error) {
 	var out C.float
-	status := C.call_pressure32(fn, C.float(m), C.float(rho), C.float(mu), C.float(d), C.float(roughness), C.float(l), &out)
+	status := C.call_pressure32((*[0]byte)(fn), C.float(m), C.float(rho), C.float(mu), C.float(d), C.float(roughness), C.float(l), &out)
 	return float32(out), statusError(status, "m,rho,mu,d,roughness,l")
 }
 
 // Laminar calls the Rust laminar function.
-func Laminar(re float64) (float64, error) { return re(C.rm_friction_laminar, re) }
+func Laminar(re float64) (float64, error) { return inputRe(C.rm_friction_laminar, re) }
 
 // LaminarF32 calls the Rust laminar function.
-func LaminarF32(re float32) (float32, error) { return re32(C.rm_friction_laminar_f32, re) }
+func LaminarF32(re float32) (float32, error) { return inputRe32(C.rm_friction_laminar_f32, re) }
 
 // Colebrook calls the Rust colebrook function.
 func Colebrook(re, ed float64) (float64, error) { return pair(C.rm_friction_colebrook, re, ed) }
@@ -120,26 +120,26 @@ func Clamond(re, ed float64) (float64, error) { return pair(C.rm_friction_clamon
 func ClamondF32(re, ed float32) (float32, error) { return pair32(C.rm_friction_clamond_f32, re, ed) }
 
 // Blasius calls the Rust blasius function.
-func Blasius(re float64) (float64, error) { return re(C.rm_friction_blasius, re) }
+func Blasius(re float64) (float64, error) { return inputRe(C.rm_friction_blasius, re) }
 
 // BlasiusF32 calls the Rust blasius function.
-func BlasiusF32(re float32) (float32, error) { return re32(C.rm_friction_blasius_f32, re) }
+func BlasiusF32(re float32) (float32, error) { return inputRe32(C.rm_friction_blasius_f32, re) }
 
 // PrandtlVonKarmanNikuradse calls the Rust prandtl_von_karman_nikuradse function.
 func PrandtlVonKarmanNikuradse(re float64) (float64, error) {
-	return re(C.rm_friction_prandtl_von_karman_nikuradse, re)
+	return inputRe(C.rm_friction_prandtl_von_karman_nikuradse, re)
 }
 
 // PrandtlVonKarmanNikuradseF32 calls the Rust prandtl_von_karman_nikuradse function.
 func PrandtlVonKarmanNikuradseF32(re float32) (float32, error) {
-	return re32(C.rm_friction_prandtl_von_karman_nikuradse_f32, re)
+	return inputRe32(C.rm_friction_prandtl_von_karman_nikuradse_f32, re)
 }
 
 // VonKarman calls the Rust von_karman function.
-func VonKarman(ed float64) (float64, error) { return ed(C.rm_friction_von_karman, ed) }
+func VonKarman(ed float64) (float64, error) { return inputEd(C.rm_friction_von_karman, ed) }
 
 // VonKarmanF32 calls the Rust von_karman function.
-func VonKarmanF32(ed float32) (float32, error) { return ed32(C.rm_friction_von_karman_f32, ed) }
+func VonKarmanF32(ed float32) (float32, error) { return inputEd32(C.rm_friction_von_karman_f32, ed) }
 
 // Moody calls the Rust moody function.
 func Moody(re, ed float64) (float64, error) { return pair(C.rm_friction_moody, re, ed) }

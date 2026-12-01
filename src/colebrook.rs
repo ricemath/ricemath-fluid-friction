@@ -34,6 +34,13 @@ const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 /// all those inputs (the equation itself is a turbulent-flow law: use it for `re` above about
 /// 4000).
 ///
+/// # Usage
+///
+/// Use the exact turbulent-flow equation; use [`crate::friction_factor()`] for automatic regime selection.
+/// `re` is dimensionless, finite and > 0; `ed` is dimensionless roughness / diameter,
+/// finite and `0 <= ed < 3.7`. Turbulent use is above about `re = 4000`.
+/// Do not pass absolute roughness or use this turbulent law for laminar flow.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`]: `re` is NaN, infinite or not greater than 0 (name `"re"`), or
@@ -41,13 +48,18 @@ const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 /// - [`Error::NoValue`]: the equation has no solution (`ed >= 3.7`), or `ed * re` overflows.
 ///   Also returned when the computed factor is not positive and finite, including tiny `re`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::colebrook::colebrook;
+/// use ricemath_fluid_friction::colebrook;
 /// let fd = colebrook(1e5_f64, 1e-4).unwrap();
 /// assert!((fd - 0.018513866077471648).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// [`crate::clamond()`] solves the same equation by a different algorithm.
+/// [`crate::friction_factor()`] also handles laminar flow.
 pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

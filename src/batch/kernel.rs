@@ -33,7 +33,7 @@ pub(crate) fn friction_lanes<T: Float>(
     let lanes = re.iter().zip(ed).zip(value.iter_mut().zip(code.iter_mut()));
     for ((&re, &ed), (value, code)) in lanes {
         *code = SCALAR;
-        if !finite_positive(re) || !ed.is_finite() || !(ed >= T::ZERO) {
+        if !finite_positive(re) || !ed.is_finite() || ed < T::ZERO {
             continue;
         }
         let v = if re < transition || mode == MODE_LAMINAR {

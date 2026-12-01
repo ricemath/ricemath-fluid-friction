@@ -68,7 +68,10 @@ fn friction_driver<T: Float>(
     check_lengths(&[re.len(), ed.len(), out.len()])?;
     let mut value = [T::ZERO; CHUNK];
     let mut code = [kernel::SCALAR; CHUNK];
-    let chunks = re.chunks(CHUNK).zip(ed.chunks(CHUNK)).zip(out.chunks_mut(CHUNK));
+    let chunks = re
+        .chunks(CHUNK)
+        .zip(ed.chunks(CHUNK))
+        .zip(out.chunks_mut(CHUNK));
     for ((re, ed), out) in chunks {
         let n = re.len();
         if let (Some(v), Some(c)) = (value.get_mut(..n), code.get_mut(..n)) {

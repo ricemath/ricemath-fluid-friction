@@ -161,6 +161,8 @@ func TestInputErrors(t *testing.T) {
 		{agreementCases()[1].functions, []float64{0, 0}, "re"},
 		{agreementCases()[37].functions, []float64{10, 1000, 0, 0.1, 0, 1}, "mu"},
 		{agreementCases()[35].functions, []float64{-1, 1e5, 0}, "method"},
+		{agreementCases()[35].functions, []float64{2, 0, 0}, "re"},
+		{agreementCases()[35].functions, []float64{2, 1e5, -1}, "ed"},
 	} {
 		for _, f := range tc.functions {
 			_, err := invoke(f, tc.args)

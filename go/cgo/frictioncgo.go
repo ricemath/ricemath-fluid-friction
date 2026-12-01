@@ -40,7 +40,7 @@ func pair[T ff.Float](fn unsafe.Pointer, re, ed T) (T, error) {
 
 func method[T ff.Float](fn unsafe.Pointer, m ff.Method, re, ed T) (T, error) {
 	r := C.call_method(fn, C.int(unsafe.Sizeof(re)), C.int32_t(m), C.double(re), C.double(ed))
-	return T(r.value), statusError(r.status, "re,ed")
+	return T(r.value), statusError(r.status, "method,re,ed")
 }
 
 func darcy[T ff.Float](fn unsafe.Pointer, fd, l, d, rho, v T) (T, error) {

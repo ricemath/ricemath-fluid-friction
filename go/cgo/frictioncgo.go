@@ -27,22 +27,27 @@ func byRe[T ff.Float](fn unsafe.Pointer, re T) (T, error) {
 	r := C.call_re(fn, C.int(unsafe.Sizeof(re)), C.double(re))
 	return T(r.value), statusError(r.status, "re")
 }
+
 func byEd[T ff.Float](fn unsafe.Pointer, ed T) (T, error) {
 	r := C.call_ed(fn, C.int(unsafe.Sizeof(ed)), C.double(ed))
 	return T(r.value), statusError(r.status, "ed")
 }
+
 func pair[T ff.Float](fn unsafe.Pointer, re, ed T) (T, error) {
 	r := C.call_pair(fn, C.int(unsafe.Sizeof(re)), C.double(re), C.double(ed))
 	return T(r.value), statusError(r.status, "re,ed")
 }
+
 func method[T ff.Float](fn unsafe.Pointer, m ff.Method, re, ed T) (T, error) {
 	r := C.call_method(fn, C.int(unsafe.Sizeof(re)), C.int32_t(m), C.double(re), C.double(ed))
 	return T(r.value), statusError(r.status, "method,re,ed")
 }
+
 func darcy[T ff.Float](fn unsafe.Pointer, fd, l, d, rho, v T) (T, error) {
 	r := C.call_darcy(fn, C.int(unsafe.Sizeof(fd)), C.double(fd), C.double(l), C.double(d), C.double(rho), C.double(v))
 	return T(r.value), statusError(r.status, "fd,l,d,rho,v")
 }
+
 func pressure[T ff.Float](fn unsafe.Pointer, m, rho, mu, d, roughness, l T) (T, error) {
 	r := C.call_pressure(fn, C.int(unsafe.Sizeof(m)), C.double(m), C.double(rho), C.double(mu), C.double(d), C.double(roughness), C.double(l))
 	return T(r.value), statusError(r.status, "m,rho,mu,d,roughness,l")
@@ -64,6 +69,7 @@ func BlasiusF32(r f32) (f32, error)      { return byRe(C.rm_friction_blasius_f32
 func PrandtlVonKarmanNikuradse(r f64) (f64, error) {
 	return byRe(C.rm_friction_prandtl_von_karman_nikuradse, r)
 }
+
 func PrandtlVonKarmanNikuradseF32(r f32) (f32, error) {
 	return byRe(C.rm_friction_prandtl_von_karman_nikuradse_f32, r)
 }
@@ -98,6 +104,7 @@ func ZigrangSylvester1(r, e f64) (f64, error) { return pair(C.rm_friction_zigran
 func ZigrangSylvester1F32(r, e f32) (f32, error) {
 	return pair(C.rm_friction_zigrang_sylvester_1_f32, r, e)
 }
+
 func ZigrangSylvester2(r, e f64) (f64, error) { return pair(C.rm_friction_zigrang_sylvester_2, r, e) }
 
 func ZigrangSylvester2F32(r, e f32) (f32, error) {
@@ -131,33 +138,35 @@ func Papaevangelo2010(r, e f64) (f64, error) { return pair(C.rm_friction_papaeva
 func Papaevangelo2010F32(r, e f32) (f32, error) {
 	return pair(C.rm_friction_papaevangelo_2010_f32, r, e)
 }
-func Brkic2011One(r, e f64) (f64, error)    { return pair(C.rm_friction_brkic_2011_1, r, e) }
-func Brkic2011OneF32(r, e f32) (f32, error) { return pair(C.rm_friction_brkic_2011_1_f32, r, e) }
-func Brkic2011Two(r, e f64) (f64, error)    { return pair(C.rm_friction_brkic_2011_2, r, e) }
-func Brkic2011TwoF32(r, e f32) (f32, error) { return pair(C.rm_friction_brkic_2011_2_f32, r, e) }
-func Fang2011(r, e f64) (f64, error)        { return pair(C.rm_friction_fang_2011, r, e) }
-func Fang2011F32(r, e f32) (f32, error)     { return pair(C.rm_friction_fang_2011_f32, r, e) }
-func FrictionFactor(r, e f64) (f64, error) {
-	return FrictionFactorWith(ff.MethodClamond, r, e)
-}
-func FrictionFactorF32(r, e f32) (f32, error) {
-	return FrictionFactorWithF32(ff.MethodClamond, r, e)
-}
+func Brkic2011One(r, e f64) (f64, error)      { return pair(C.rm_friction_brkic_2011_1, r, e) }
+func Brkic2011OneF32(r, e f32) (f32, error)   { return pair(C.rm_friction_brkic_2011_1_f32, r, e) }
+func Brkic2011Two(r, e f64) (f64, error)      { return pair(C.rm_friction_brkic_2011_2, r, e) }
+func Brkic2011TwoF32(r, e f32) (f32, error)   { return pair(C.rm_friction_brkic_2011_2_f32, r, e) }
+func Fang2011(r, e f64) (f64, error)          { return pair(C.rm_friction_fang_2011, r, e) }
+func Fang2011F32(r, e f32) (f32, error)       { return pair(C.rm_friction_fang_2011_f32, r, e) }
+func FrictionFactor(r, e f64) (f64, error)    { return FrictionFactorWith(ff.MethodClamond, r, e) }
+func FrictionFactorF32(r, e f32) (f32, error) { return FrictionFactorWithF32(ff.MethodClamond, r, e) }
+
 func FrictionFactorWith(m ff.Method, r, e f64) (f64, error) {
 	return method(C.rm_friction_friction_factor_with, m, r, e)
 }
+
 func FrictionFactorWithF32(m ff.Method, r, e f32) (f32, error) {
 	return method(C.rm_friction_friction_factor_with_f32, m, r, e)
 }
+
 func DarcyWeisbach(fd, l, d, rho, v f64) (f64, error) {
 	return darcy(C.rm_friction_darcy_weisbach, fd, l, d, rho, v)
 }
+
 func DarcyWeisbachF32(fd, l, d, rho, v f32) (f32, error) {
 	return darcy(C.rm_friction_darcy_weisbach_f32, fd, l, d, rho, v)
 }
+
 func OnePhaseDp(m, rho, mu, d, e, l f64) (f64, error) {
 	return pressure(C.rm_friction_one_phase_dp, m, rho, mu, d, e, l)
 }
+
 func OnePhaseDpF32(m, rho, mu, d, e, l f32) (f32, error) {
 	return pressure(C.rm_friction_one_phase_dp_f32, m, rho, mu, d, e, l)
 }

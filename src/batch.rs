@@ -6,7 +6,7 @@
 //! (`64 / re`), `Method::Blasius` and `darcy_weisbach`. The correlations that call `ln`, `log10`,
 //! `exp`, `powf` or `cbrt` through `libm`, and every error lane, stay scalar.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
@@ -47,10 +47,15 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     }
 }
 
-/// Returns the kernel name: `"scalar"`.
+/// Returns the selected batch kernel name.
+///
+/// ```
+/// let name = ricemath_fluid_friction::batch::batch_kernel();
+/// assert!(["scalar", "x86-64-v3 avx2", "aarch64 neon"].contains(&name));
+/// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    crate::simd::kernel_name()
 }
 
 fn part<T>(x: &[T], chunk: usize, n: usize) -> &[T] {
@@ -70,7 +75,7 @@ fn friction_driver<T: Float>(
         let part = |x| part(x, c, out.len());
         let (re, ed) = (part(re), part(ed));
         if let (Some(v), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            kernel::friction_lanes(re, ed, mode, v, k);
+            T::friction_lanes(re, ed, mode, v, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);
@@ -159,7 +164,7 @@ pub fn darcy_weisbach_batch<T: Float>(
         let part = |x| part(x, c, out.len());
         let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));
         if let (Some(r), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            kernel::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);
+            T::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);

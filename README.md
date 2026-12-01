@@ -4,7 +4,7 @@ Compute Darcy friction factors (dimensionless) and Darcy-Weisbach pressure drop 
 
 ## What you can compute
 
-These guide links reserve the page names for the next documentation tasks; the pages are forthcoming.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to find a task and its runnable example.
 
 - [Compute pipe friction factors from Reynolds number and relative roughness](docs/guide/pipe-friction-factor-from-reynolds-number.md): default method, laminar flow and Colebrook.
 - [Choose a pipe friction correlation](docs/guide/choose-pipe-friction-correlation.md): Clamond, Haaland, Swamee-Jain and the other explicit methods.

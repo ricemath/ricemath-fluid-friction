@@ -230,7 +230,10 @@ fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::e
     for entry in std::fs::read_dir(root.join("docs/guide"))? {
         let path = entry?.path();
         if path.extension().is_some_and(|ext| ext == "md") {
-            let name = path.file_name().ok_or("missing filename")?.to_string_lossy();
+            let name = path
+                .file_name()
+                .ok_or("missing filename")?
+                .to_string_lossy();
             if name != "index.md" {
                 assert!(index.contains(&format!("]({name})")), "unindexed: {name}");
             }
@@ -250,7 +253,13 @@ fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::e
         }
     }
     assert!(index.contains("## Which function do I need?"));
-    for term in ["Reynolds", "Colebrook-White", "Haaland", "mass flow", "head loss"] {
+    for term in [
+        "Reynolds",
+        "Colebrook-White",
+        "Haaland",
+        "mass flow",
+        "head loss",
+    ] {
         assert!(index.contains(term), "missing question or synonym: {term}");
     }
     assert!(readme.contains("](docs/guide/index.md)"));
@@ -274,12 +283,20 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
         let parent = path.parent().ok_or("page has no parent")?;
         for link in page.split("](").skip(1) {
             let target = link.split(')').next().ok_or("unclosed link")?;
-            assert!(parent.join(target).is_file(), "{}: {target}", path.display());
+            assert!(
+                parent.join(target).is_file(),
+                "{}: {target}",
+                path.display()
+            );
         }
         for block in page.split("```rust\n").skip(1) {
             let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;
             let copied: String = body.lines().map(|line| format!("    {line}\n")).collect();
-            assert!(tests.contains(&copied), "{}: uncopied Rust block", path.display());
+            assert!(
+                tests.contains(&copied),
+                "{}: uncopied Rust block",
+                path.display()
+            );
         }
     }
     Ok(())

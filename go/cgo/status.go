@@ -19,13 +19,11 @@ func statusError(status C.int32_t, parameters string) error {
 	case C.RM_FRICTION_INVALID_INPUT:
 		names := strings.Split(parameters, ",")
 		k := int(status)/256 - 1
-		if k < 0 || k >= len(names) {
-			break
+		name := "unknown"
+		if k >= 0 && k < len(names) {
+			name = names[k]
 		}
-		name, reason := names[k], "must be finite and greater than 0"
-		if name == "ed" || name == "roughness" || name == "v" {
-			reason = "must be finite and at least 0"
-		}
+		reason := map[bool]string{true: "must be finite and at least 0", false: "must be finite and greater than 0"}[name == "ed" || name == "roughness" || name == "v"]
 		return &ff.InvalidInputError{Name: name, Reason: reason}
 	case C.RM_FRICTION_NO_VALUE:
 		return &ff.NoValueError{Reason: "no value reported by the C library"}

@@ -64,12 +64,12 @@ def self_test() -> int:
         "/// A.\n///\n/// # Usage\n/// x\n/// # Errors\n/// x\n/// # Examples\n/// x\n"
         "/// # See also\n/// x\n#[inline]\npub fn f() -> Result<f64, E> {\n}\n"
     )
-    assert check_text(good, "g") == []
+    assert not check_text(good, "g")
     assert len(check_text("pub fn f() {}\n", "b")) == 1
     no_errors = good.replace("/// # Errors\n/// x\n", "")
     assert "# Errors" in check_text(no_errors, "e")[0]
     plain = "/// # Usage\n/// # Examples\n/// # See also\npub fn g() -> f64 {\n}\n"
-    assert check_text(plain, "p") == []
+    assert not check_text(plain, "p")
     print("check_fn_docs self-test ok")
     return 0
 

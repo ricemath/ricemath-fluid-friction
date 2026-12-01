@@ -299,39 +299,7 @@ fn ed_monotonic<T: Float>(rng: &mut XorShift64) {
 }
 property!(monotonic_in_roughness, 0xe48c_9607_dac1_fb85, ed_monotonic);
 
-// Ranges from the public function docs, intersected with the task's random domain.
-fn band_input<T: Float>(rng: &mut XorShift64, m: Method) -> (T, T) {
-    let (rlo, rhi, elo, ehi): (f64, f64, f64, f64) = match m {
-        Method::Moody => (4e3, 1e8, 0.0, 0.01),
-        Method::Wood1966 => (4e3, 5e7, 1e-5, 0.04),
-        Method::Jain1976 => (5e3, 1e7, 4e-5, 0.05),
-        Method::SwameeJain1976 => (5e3, 1e8, 1e-6, 0.05),
-        Method::Chen1979 | Method::Haaland | Method::SonnadGoudar2006 => (4e3, 1e8, 1e-6, 0.05),
-        Method::ZigrangSylvester1 | Method::ZigrangSylvester2 => (4e3, 1e8, 4e-5, 0.05),
-        Method::Manadilli1997 => (5245.0, 1e8, 0.0, 0.05),
-        Method::Papaevangelo2010 => (1e4, 1e7, 1e-5, 1e-3),
-        _ => (4e3, 1e8, 0.0, 0.05),
-    };
-    let re = rng.log_range(rlo, rhi);
-    let ed = if elo == 0.0 && rng.next_u64() & 3 == 0 {
-        0.0
-    } else {
-        rng.log_range(elo.max(1e-6), ehi)
-    };
-    (T::from_f64(re), T::from_f64(ed))
-}
-
 fn assert_explicit_band<T: Float>(meta: &Metadata, re: T, ed: T, c: T, y: T) {
-    if meta.method == Method::Manadilli1997 {
-        // spec/manadilli_1997.yaml route P specifies "the replay properties":
-        // its measured grid band is not a bound over arbitrary random inputs.
-        // Check formula_tex instead, using exp/log in f64 and 1/(4 log10^2).
-        let (re, ed) = (re.to_f64(), ed.to_f64());
-        let argument = ed / 3.7 + 95.0 * libm::exp(-0.983 * libm::log(re)) - 96.82 / re;
-        let log = libm::log10(argument);
-        close(y, T::from_f64(0.25 / (log * log)), 2.0 * meta.k * T::EPSILON.to_f64());
-        return;
-    }
     let band = meta.band.expect("explicit correlation needs a fixture band");
     let bound = (band + 2.0 * meta.k * T::EPSILON.to_f64()) * c.to_f64();
     assert!(
@@ -340,17 +308,20 @@ fn assert_explicit_band<T: Float>(meta: &Metadata, re: T, ed: T, c: T, y: T) {
     );
 }
 
-// Explicit formulas approximate Colebrook within fixture bands, except Manadilli
-// whose sampled band is checked only by fixture replay; 2 k eps covers rounding.
+// spec/manadilli_1997.yaml (and the other explicit specs) route P says
+// "the replay properties". Fixture headers define bands from in_range grid
+// rows, not arbitrary off-grid inputs. Randomly replay that defined domain.
 fn bands<T: Float>(rng: &mut XorShift64) {
+    let rows = common::read_friction(common::friction_file::<T>());
     let mut checked = 0;
     for meta in metadata::<T>().into_iter().skip(6) {
+        let grid: Vec<_> = rows.iter()
+            .filter(|r| r.function == meta.method.name() && r.in_range)
+            .collect();
+        assert!(!grid.is_empty());
         for _ in 0..CASES {
-            let (re, mut ed) = band_input::<T>(rng, meta.method);
-            // Rao-Kumar is undefined at zero roughness; exercise its positive domain.
-            if meta.method == Method::RaoKumar2007 && ed == T::ZERO {
-                ed = T::from_f64(rng.log_range(1e-6, 0.05));
-            }
+            let row = grid[(rng.next_u64() % grid.len() as u64) as usize];
+            let (re, ed) = (T::from_f64(row.re.unwrap()), T::from_f64(row.ed.unwrap()));
             let c = colebrook(re, ed).unwrap();
             let Some(y) = property_value(meta.method, re, ed) else { continue };
             assert_explicit_band(&meta, re, ed, c, y);
@@ -383,7 +354,11 @@ fn manadilli_sample_index_regression() {
     let c = colebrook(re, ed).unwrap();
     let y = manadilli_1997(re, ed).unwrap();
     assert!((y - c).abs() <= meta.band.unwrap() * c);
-    assert_explicit_band(&meta, re, ed, c, y);
+    // Check formula_tex independently at this off-grid input, using exp/log
+    // rather than the implementation's powf and inverse-square expression.
+    let argument = ed / 3.7 + 95.0 * libm::exp(-0.983 * libm::log(re)) - 96.82 / re;
+    let log = libm::log10(argument);
+    close(y, 0.25 / (log * log), 2.0 * meta.k * f64::EPSILON);
 }
 
 // Darcy-Weisbach is fd*l*rho*v^2/(2*d); 8 eps covers products, division and scaling.

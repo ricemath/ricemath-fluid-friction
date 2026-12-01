@@ -128,4 +128,73 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+
+have_go() {
+  if ! command -v go >/dev/null 2>&1; then
+    echo "SKIPPED: go is not installed; $1"
+    return 1
+  fi
+  return 0
+}
+
+step "Go: build, vet, standard library only (go/)"
+if have_go "build, vet, standard library only (go/)"; then
+  test ! -e go/go.sum
+  ! grep -q '^require' go/go.mod || exit 1
+  (cd go && go build ./... && go vet ./...)
+fi
+
+step "Go: gofumpt -l and goimports -l print nothing"
+if have_go "gofumpt and goimports"; then
+  for tool in gofumpt goimports; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      echo "SKIPPED: $tool is not installed"
+      continue
+    fi
+    out=$("$tool" -l go) || exit 1
+    if [ -n "$out" ]; then
+      printf '%s\n' "$out"
+      exit 1
+    fi
+  done
+fi
+
+step "Go: staticcheck and golangci-lint"
+if have_go "staticcheck and golangci-lint"; then
+  if ! command -v staticcheck >/dev/null 2>&1; then
+    echo "SKIPPED: staticcheck is not installed"
+  else
+    (cd go && staticcheck ./...)
+  fi
+  if ! command -v golangci-lint >/dev/null 2>&1; then
+    echo "SKIPPED: golangci-lint is not installed"
+  else
+    (cd go && golangci-lint run ./...)
+  fi
+fi
+
+step "Go: tests with the race detector, benchmarks once"
+if have_go "tests with the race detector, benchmarks once"; then
+  if command -v cc >/dev/null 2>&1; then
+    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  else
+    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+  fi
+fi
+
+step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x"; then
+  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+    os="${pair%/*}"
+    arch="${pair#*/}"
+    (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
+    if [ "$arch" = "s390x" ]; then
+      (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go vet ./...)
+    fi
+  done
+fi
+
 printf '\nGATE GREEN\n'

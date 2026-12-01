@@ -9,15 +9,22 @@ fn vector_enabled() -> bool {
         static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ENABLED.get_or_init(|| {
             std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
-                && std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma")
+                && std::is_x86_feature_detected!("avx2")
+                && std::is_x86_feature_detected!("fma")
         })
     }
     #[cfg(not(all(target_arch = "x86_64", feature = "std")))]
-    { cfg!(all(target_arch = "x86_64", target_feature = "avx2")) }
+    {
+        cfg!(all(target_arch = "x86_64", target_feature = "avx2"))
+    }
 }
 
 pub(crate) fn kernel_name() -> &'static str {
-    if vector_enabled() { "x86-64-v3 avx2" } else { "scalar" }
+    if vector_enabled() {
+        "x86-64-v3 avx2"
+    } else {
+        "scalar"
+    }
 }
 
 macro_rules! dispatch {
@@ -31,7 +38,15 @@ macro_rules! dispatch {
             }
             kernel::friction_lanes(re, ed, mode, value, code);
         }
-        pub(crate) fn $dp(fd: &[$t], l: &[$t], d: &[$t], rho: &[$t], v: &[$t], value: &mut [$t], code: &mut [u8]) {
+        pub(crate) fn $dp(
+            fd: &[$t],
+            l: &[$t],
+            d: &[$t],
+            rho: &[$t],
+            v: &[$t],
+            value: &mut [$t],
+            code: &mut [u8],
+        ) {
             #[cfg(target_arch = "x86_64")]
             if vector_enabled() {
                 // SAFETY: dispatch checked AVX2 support; kernels use bounded slice chunks.

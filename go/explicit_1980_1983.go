@@ -19,8 +19,7 @@ func Shacham1980[T Float](re, ed T) (T, error) {
 	return value(fromF64[T](4.0) / (term * term))
 }
 
-// Barr1981 returns 1/(-2 log10(a))^2 with
-// a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52/29 ed^0.7)).
+// Barr1981 returns 1/(-2 log10(a))^2 with a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29)).
 // No validity range is specified.
 // Source: fluids (MIT), fluids/friction.py, Barr_1981, as recorded in spec/barr_1981.yaml.
 // Barr's paper: read via fluids.

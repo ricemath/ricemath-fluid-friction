@@ -1,7 +1,7 @@
 # Spec of one public function; checked by tools/check_specs.py.
 name: one_phase_dp
 module: pressure
-status: planned
+status: implemented
 row: DARCY-WEISBACH-PRESSURE-DROP
 signature: "pub fn one_phase_dp<T: Float>(m: T, rho: T, mu: T, d: T, roughness: T, l: T) -> Result<T, Error>"
 summary: "Calculates single-phase pressure drop. This is a wrapper around other methods."

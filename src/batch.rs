@@ -47,29 +47,33 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     }
 }
 
-<<<<<<< HEAD
 /// Returns the selected batch kernel name.
-=======
-/// Returns the kernel name: `"scalar"`.
 ///
 /// # Usage
 ///
 /// Use this to identify the batch kernel; use [`friction_factor_batch`] to calculate values.
 /// There are no inputs or units. The label does not change with the scalar type or lane values.
-/// Do not infer that a vector kernel is active from calling a batch function.
+/// With `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
+/// Otherwise dispatch selects AVX2 on x86_64 with AVX2 and FMA; without `std`, it
+/// selects AVX2 only when that target feature is enabled at compile time.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_friction::batch::batch_kernel;
-/// assert_eq!(batch_kernel(), "scalar");
+/// #[cfg(all(feature = "std", target_arch = "x86_64"))]
+/// let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
+///     && std::is_x86_feature_detected!("avx2")
+///     && std::is_x86_feature_detected!("fma");
+/// #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+/// let vector = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
+/// assert_eq!(batch_kernel(), if vector { "x86-64-v3 avx2" } else { "scalar" });
 /// ```
 ///
 /// # See also
 ///
 /// [`friction_factor_batch`] calculates default friction factors.
 /// [`darcy_weisbach_batch`] calculates pressure drops.
->>>>>>> e7e352b502facc7c1ae0f58133174166d86d315d
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()

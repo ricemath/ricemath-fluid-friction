@@ -7,3 +7,4 @@ The documented empirical ranges match their specs. Batch examples use the existi
 No source, signature, behavior, test, or fixture change is needed for the retained findings; remaining gate stages are running.
 Rustdoc passed with warnings denied; C tests passed (541 checks, 83 functions), and WebAssembly replay passed (18810 equal-bit calls).
 The gate stopped because the default Go build cache is read-only. I will rerun unchanged gate code with writable temporary cache paths.
+An in-memory documentation audit verified ordered required headings and runnable example assertions for all 18 scoped public functions.

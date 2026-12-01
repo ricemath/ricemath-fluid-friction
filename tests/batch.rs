@@ -53,7 +53,7 @@ fn fixture_lanes<T: Float>() {
         .iter()
         .filter_map(|r| Some((T::from_f64(r.re?), T::from_f64(r.ed?))))
         .collect();
-    assert!(!pairs.is_empty());
+    assert_ne!(pairs.len(), 0);
     let (re, ed): (Vec<T>, Vec<T>) = pairs.into_iter().unzip();
     check_friction(&re, &ed);
 }
@@ -153,12 +153,14 @@ fn edge_lanes() {
 
 #[test]
 fn chunk_edges() {
-    for n in [0_usize, 1, 63, 64, 65, 200] {
-        let re: Vec<f64> = (0..n).map(|i| 500.0 + 37.0 * i as f64 * i as f64).collect();
-        let ed: Vec<f64> = (0..n).map(|i| 1e-5 * i as f64).collect();
+    for n in [0_u32, 1, 63, 64, 65, 200] {
+        let re: Vec<f64> = (0..n)
+            .map(|i| 500.0 + 37.0 * f64::from(i) * f64::from(i))
+            .collect();
+        let ed: Vec<f64> = (0..n).map(|i| 1e-5 * f64::from(i)).collect();
         check_friction(&re, &ed);
-        let ones: Vec<f64> = (0..n).map(|i| 1.0 + i as f64).collect();
-        let mut out = zero::<f64>(n);
+        let ones: Vec<f64> = (0..n).map(|i| 1.0 + f64::from(i)).collect();
+        let mut out = zero::<f64>(ones.len());
         assert_eq!(
             darcy_weisbach_batch(&ones, &ones, &ones, &ones, &ones, &mut out),
             Ok(())

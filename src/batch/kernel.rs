@@ -10,11 +10,11 @@ pub(crate) const OK: u8 = 0;
 /// The lane needs the scalar function (error, or a method the kernel does not cover).
 pub(crate) const SCALAR: u8 = 1;
 
-/// Laminar flow for every lane (`64 / re`).
+/// Mode: laminar flow for every lane (`64 / re`).
 pub(crate) const MODE_LAMINAR: u8 = 0;
-/// Blasius above the transition.
+/// Mode: Blasius above the transition.
 pub(crate) const MODE_BLASIUS: u8 = 1;
-/// Any other method above the transition: the lane stays scalar.
+/// Mode: any other method; lanes above the transition stay scalar.
 pub(crate) const MODE_OTHER: u8 = 2;
 
 fn finite_positive<T: Float>(x: T) -> bool {

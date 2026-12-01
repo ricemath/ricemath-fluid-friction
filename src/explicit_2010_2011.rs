@@ -9,7 +9,7 @@ use crate::{Error, Float};
 /// Calculates the Darcy friction factor with Papaevangelo (2010).
 ///
 /// With `q = 7 - log10(re)` and `a = log10(ed/3.615 + 7.366/re^0.9142)`,
-/// the formula is `f_D = (0.2479 - 0.0000947*q^4)/a^2`.
+/// the formula is `f_D = (0.2479 - 0.000_094_7*q^4)/a^2`.
 /// The stated range is `1e4 <= re <= 1e7`, `1e-5 <= ed <= 1e-3`.
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function `Papaevangelo_2010`;
@@ -34,7 +34,7 @@ pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let q = T::from_f64(7.0) - re.log10();
     let q2 = q * q;
     let a = (ed / T::from_f64(3.615) + T::from_f64(7.366) / re.powf(T::from_f64(0.9142))).log10();
-    let fd = (T::from_f64(0.2479) - T::from_f64(0.0000947) * q2 * q2) / (a * a);
+    let fd = (T::from_f64(0.2479) - T::from_f64(0.000_094_7) * q2 * q2) / (a * a);
     value(fd)
 }
 

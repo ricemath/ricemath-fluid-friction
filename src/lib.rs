@@ -26,6 +26,7 @@
 //! assert!((fd - 0.018513866077471648).abs() < 1e-15);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
 
 mod float;
 mod input;
@@ -69,6 +70,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

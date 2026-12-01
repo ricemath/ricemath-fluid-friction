@@ -7,15 +7,28 @@
 //! A null `out` returns 3 without calling the core. Invalid input returns
 //! `1 + 256 * (k + 1)`, where `k` is the zero-based position of the named parameter,
 //! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
-//! NoValue returns 2. Unwinding panics are caught and return 4 without writing.
+//! `NoValue` returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::too_many_lines,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float, Method};
 /// Successful evaluation.
 pub const RM_FRICTION_OK: i32 = 0;
 /// Invalid input; higher bytes may identify the parameter.
 pub const RM_FRICTION_INVALID_INPUT: i32 = 1;
-/// The core returned Error::NoValue.
+/// The core returned `Error::NoValue`.
 pub const RM_FRICTION_NO_VALUE: i32 = 2;
 /// The output pointer is null.
 pub const RM_FRICTION_NULL_POINTER: i32 = 3;
@@ -34,7 +47,7 @@ unsafe fn run<T: Float>(
     if out.is_null() {
         return RM_FRICTION_NULL_POINTER;
     }
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)) {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
         Ok(Ok(value)) => {
             // SAFETY: the caller guarantees alignment and writability; null was checked above.
             unsafe { out.write(value) };
@@ -286,6 +299,7 @@ macro_rules! dispatcher {
                 return RM_FRICTION_UNKNOWN_METHOD;
             };
             // SAFETY: the caller supplies the output pointer required by run.
+            // SAFETY: out is an aligned writable local value.
             unsafe {
                 run(&["method", "re", "ed"], out, || {
                     ricemath_fluid_friction::friction_factor_with(method, re, ed)
@@ -381,9 +395,9 @@ mod tests {
                 let mut out64 = -123.0_f64;
                 let mut out32 = -123.0_f32;
                 // SAFETY: both outputs are aligned, writable local values.
-                let status64 = unsafe { call64(re, ed, &mut out64) };
+                let status64 = unsafe { call64(re, ed, &raw mut out64) };
                 // SAFETY: out32 is aligned and writable.
-                let status32 = unsafe { call32(re as f32, ed as f32, &mut out32) };
+                let status32 = unsafe { call32(re as f32, ed as f32, &raw mut out32) };
                 for (status, expected, bits, sentinel) in [
                     (
                         status64,
@@ -427,20 +441,23 @@ mod tests {
     fn runner_guards_null_panics_and_unknown_input_names() {
         // SAFETY: null is permitted, and the closure must never be called.
         assert_eq!(
+            // SAFETY: null output is rejected before the callback runs.
             unsafe { run::<f64>(&["re", "ed"], core::ptr::null_mut(), || panic!("called")) },
             3
         );
         let mut out = -123.0_f64;
         // SAFETY: out is aligned and writable.
         assert_eq!(
-            unsafe { run(&["re", "ed"], &mut out, || panic!("test panic")) },
+            // SAFETY: out is an aligned writable local value.
+            unsafe { run(&["re", "ed"], &raw mut out, || panic!("test panic")) },
             4
         );
         assert_eq!(out, -123.0);
         // SAFETY: out is aligned and writable.
         assert_eq!(
+            // SAFETY: out is an aligned writable local value.
             unsafe {
-                run(&["re", "ed"], &mut out, || {
+                run(&["re", "ed"], &raw mut out, || {
                     Err(Error::InvalidInput {
                         name: "other",
                         reason: "test",
@@ -495,13 +512,14 @@ mod tests {
             assert_eq!(name.to_str().unwrap(), method.name());
             assert!(names.insert(name));
         }
-        for method in core_api::Method::ALL {
+        for method in Method::ALL {
             assert_eq!((0..34).filter(|&n| method_of(n) == Some(method)).count(), 1);
         }
         for n in [-1, 34, i32::MIN, i32::MAX] {
             assert_eq!(method_of(n), None);
             // SAFETY: the API returns a static nul-terminated string.
             assert_eq!(
+                // SAFETY: method names are static nul-terminated strings.
                 unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) },
                 c"unknown"
             );
@@ -519,7 +537,8 @@ mod tests {
                 }
                 Err(_) => {
                     assert_eq!(status, $error);
-                    assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                    let sentinel: $ty = -123.0;
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
                 }
             }
         }};
@@ -609,7 +628,7 @@ mod tests {
                     Err::<$ty, _>(()),
                     1
                 );
-                let null = std::ptr::null_mut();
+                let null = core::ptr::null_mut();
                 // SAFETY: null output pointers are explicitly supported by every boundary function.
                 unsafe {
                     assert_eq!($lam(1e5, null), 3);

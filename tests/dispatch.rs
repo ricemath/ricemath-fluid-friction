@@ -1,5 +1,9 @@
 //! Dispatcher replay, method coverage, and input boundary checks for both float types.
 
+#![expect(
+    clippy::float_cmp_const,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use ricemath_fluid_friction::dispatch::{

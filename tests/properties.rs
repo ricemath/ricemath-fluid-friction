@@ -328,7 +328,7 @@ fn bands<T: Float>(rng: &mut XorShift64) {
             // (re,ed): (5545.706595,.036003824), (6175.405626,.018628473),
             // (5812.473048,.017295420), (5331.762028,.027500668). Band .023 is exceeded.
             if meta.method == Method::Manadilli1997 && matches!(i, 57 | 396 | 722 | 1402) {
-                assert!(error > bound, "remove resolved Manadilli exception {i}");
+                assert!(error > bound, "remove resolved Manadilli exception {i}: re={re} ed={ed} re_bits={:016x} ed_bits={:016x}", re.to_f64().to_bits(), ed.to_f64().to_bits());
                 continue;
             }
             assert!(

@@ -45,91 +45,52 @@ Pressure functions use SI units: `m` mass flow in kg/s, `rho` density in kg/m³,
 viscosity in Pa s, `d` diameter, `l` length and `roughness` in m, `v` velocity in m/s. They
 return the pressure drop in Pa. `fd` is a Darcy friction factor.
 
-### Functions
+### Functions and methods
 
-| Rust function | Go function | Inputs |
-|---|---|---|
-| `laminar` | `Laminar` | `re` |
-| `colebrook` | `Colebrook` | `re, ed` |
-| `clamond` | `Clamond` | `re, ed` |
-| `blasius` | `Blasius` | `re` |
-| `prandtl_von_karman_nikuradse` | `PrandtlVonKarmanNikuradse` | `re` |
-| `von_karman` | `VonKarman` | `ed` |
-| `moody` | `Moody` | `re, ed` |
-| `alshul_1952` | `Alshul1952` | `re, ed` |
-| `wood_1966` | `Wood1966` | `re, ed` |
-| `churchill_1973` | `Churchill1973` | `re, ed` |
-| `eck_1973` | `Eck1973` | `re, ed` |
-| `jain_1976` | `Jain1976` | `re, ed` |
-| `swamee_jain_1976` | `SwameeJain1976` | `re, ed` |
-| `churchill_1977` | `Churchill1977` | `re, ed` |
-| `chen_1979` | `Chen1979` | `re, ed` |
-| `round_1980` | `Round1980` | `re, ed` |
-| `shacham_1980` | `Shacham1980` | `re, ed` |
-| `barr_1981` | `Barr1981` | `re, ed` |
-| `zigrang_sylvester_1` | `ZigrangSylvester1` | `re, ed` |
-| `zigrang_sylvester_2` | `ZigrangSylvester2` | `re, ed` |
-| `haaland` | `Haaland` | `re, ed` |
-| `serghides_1` | `Serghides1` | `re, ed` |
-| `serghides_2` | `Serghides2` | `re, ed` |
-| `tsal_1989` | `Tsal1989` | `re, ed` |
-| `manadilli_1997` | `Manadilli1997` | `re, ed` |
-| `romeo_2002` | `Romeo2002` | `re, ed` |
-| `sonnad_goudar_2006` | `SonnadGoudar2006` | `re, ed` |
-| `rao_kumar_2007` | `RaoKumar2007` | `re, ed` |
-| `buzzelli_2008` | `Buzzelli2008` | `re, ed` |
-| `avci_karagoz_2009` | `AvciKaragoz2009` | `re, ed` |
-| `papaevangelo_2010` | `Papaevangelo2010` | `re, ed` |
-| `brkic_2011_1` | `Brkic2011One` | `re, ed` |
-| `brkic_2011_2` | `Brkic2011Two` | `re, ed` |
-| `fang_2011` | `Fang2011` | `re, ed` |
-| `friction_factor` | `FrictionFactor` | `re, ed` |
-| `friction_factor_with` | `FrictionFactorWith` | `m, re, ed` (`m` is a `Method`) |
-| `darcy_weisbach` | `DarcyWeisbach` | `fd, l, d, rho, v` |
-| `one_phase_dp` | `OnePhaseDp` | `m, rho, mu, d, roughness, l` |
+| Rust function | Go function | Inputs | Rust `Method` value | Go constant |
+|---|---|---|---|---|
+| `laminar` | `Laminar` | `re` | `Method::Laminar` | `MethodLaminar` |
+| `colebrook` | `Colebrook` | `re, ed` | `Method::Colebrook` | `MethodColebrook` |
+| `clamond` | `Clamond` | `re, ed` | `Method::Clamond` | `MethodClamond` |
+| `blasius` | `Blasius` | `re` | `Method::Blasius` | `MethodBlasius` |
+| `prandtl_von_karman_nikuradse` | `PrandtlVonKarmanNikuradse` | `re` | `Method::PrandtlVonKarmanNikuradse` | `MethodPrandtlVonKarmanNikuradse` |
+| `von_karman` | `VonKarman` | `ed` | `Method::VonKarman` | `MethodVonKarman` |
+| `moody` | `Moody` | `re, ed` | `Method::Moody` | `MethodMoody` |
+| `alshul_1952` | `Alshul1952` | `re, ed` | `Method::Alshul1952` | `MethodAlshul1952` |
+| `wood_1966` | `Wood1966` | `re, ed` | `Method::Wood1966` | `MethodWood1966` |
+| `churchill_1973` | `Churchill1973` | `re, ed` | `Method::Churchill1973` | `MethodChurchill1973` |
+| `eck_1973` | `Eck1973` | `re, ed` | `Method::Eck1973` | `MethodEck1973` |
+| `jain_1976` | `Jain1976` | `re, ed` | `Method::Jain1976` | `MethodJain1976` |
+| `swamee_jain_1976` | `SwameeJain1976` | `re, ed` | `Method::SwameeJain1976` | `MethodSwameeJain1976` |
+| `churchill_1977` | `Churchill1977` | `re, ed` | `Method::Churchill1977` | `MethodChurchill1977` |
+| `chen_1979` | `Chen1979` | `re, ed` | `Method::Chen1979` | `MethodChen1979` |
+| `round_1980` | `Round1980` | `re, ed` | `Method::Round1980` | `MethodRound1980` |
+| `shacham_1980` | `Shacham1980` | `re, ed` | `Method::Shacham1980` | `MethodShacham1980` |
+| `barr_1981` | `Barr1981` | `re, ed` | `Method::Barr1981` | `MethodBarr1981` |
+| `zigrang_sylvester_1` | `ZigrangSylvester1` | `re, ed` | `Method::ZigrangSylvester1` | `MethodZigrangSylvester1` |
+| `zigrang_sylvester_2` | `ZigrangSylvester2` | `re, ed` | `Method::ZigrangSylvester2` | `MethodZigrangSylvester2` |
+| `haaland` | `Haaland` | `re, ed` | `Method::Haaland` | `MethodHaaland` |
+| `serghides_1` | `Serghides1` | `re, ed` | `Method::Serghides1` | `MethodSerghides1` |
+| `serghides_2` | `Serghides2` | `re, ed` | `Method::Serghides2` | `MethodSerghides2` |
+| `tsal_1989` | `Tsal1989` | `re, ed` | `Method::Tsal1989` | `MethodTsal1989` |
+| `manadilli_1997` | `Manadilli1997` | `re, ed` | `Method::Manadilli1997` | `MethodManadilli1997` |
+| `romeo_2002` | `Romeo2002` | `re, ed` | `Method::Romeo2002` | `MethodRomeo2002` |
+| `sonnad_goudar_2006` | `SonnadGoudar2006` | `re, ed` | `Method::SonnadGoudar2006` | `MethodSonnadGoudar2006` |
+| `rao_kumar_2007` | `RaoKumar2007` | `re, ed` | `Method::RaoKumar2007` | `MethodRaoKumar2007` |
+| `buzzelli_2008` | `Buzzelli2008` | `re, ed` | `Method::Buzzelli2008` | `MethodBuzzelli2008` |
+| `avci_karagoz_2009` | `AvciKaragoz2009` | `re, ed` | `Method::AvciKaragoz2009` | `MethodAvciKaragoz2009` |
+| `papaevangelo_2010` | `Papaevangelo2010` | `re, ed` | `Method::Papaevangelo2010` | `MethodPapaevangelo2010` |
+| `brkic_2011_1` | `Brkic2011One` | `re, ed` | `Method::Brkic2011One` | `MethodBrkic2011One` |
+| `brkic_2011_2` | `Brkic2011Two` | `re, ed` | `Method::Brkic2011Two` | `MethodBrkic2011Two` |
+| `fang_2011` | `Fang2011` | `re, ed` | `Method::Fang2011` | `MethodFang2011` |
+| `friction_factor` | `FrictionFactor` | `re, ed` | | |
+| `friction_factor_with` | `FrictionFactorWith` | `m, re, ed` (`m` is a `Method`) | | |
+| `darcy_weisbach` | `DarcyWeisbach` | `fd, l, d, rho, v` | | |
+| `one_phase_dp` | `OnePhaseDp` | `m, rho, mu, d, roughness, l` | | |
 
 `FrictionFactor` gives laminar flow below `re = 2040`, otherwise Clamond.
 `FrictionFactorWith` gives laminar flow below `re = 2040`, otherwise the named method. A
 `Method` value that is not known gives an `InvalidInputError` with the name `method`.
-
-### Methods
-
-| Rust `Method` value | Go constant |
-|---|---|
-| `Method::Laminar` | `MethodLaminar` |
-| `Method::Colebrook` | `MethodColebrook` |
-| `Method::Clamond` | `MethodClamond` |
-| `Method::Blasius` | `MethodBlasius` |
-| `Method::PrandtlVonKarmanNikuradse` | `MethodPrandtlVonKarmanNikuradse` |
-| `Method::VonKarman` | `MethodVonKarman` |
-| `Method::Moody` | `MethodMoody` |
-| `Method::Alshul1952` | `MethodAlshul1952` |
-| `Method::Wood1966` | `MethodWood1966` |
-| `Method::Churchill1973` | `MethodChurchill1973` |
-| `Method::Eck1973` | `MethodEck1973` |
-| `Method::Jain1976` | `MethodJain1976` |
-| `Method::SwameeJain1976` | `MethodSwameeJain1976` |
-| `Method::Churchill1977` | `MethodChurchill1977` |
-| `Method::Chen1979` | `MethodChen1979` |
-| `Method::Round1980` | `MethodRound1980` |
-| `Method::Shacham1980` | `MethodShacham1980` |
-| `Method::Barr1981` | `MethodBarr1981` |
-| `Method::ZigrangSylvester1` | `MethodZigrangSylvester1` |
-| `Method::ZigrangSylvester2` | `MethodZigrangSylvester2` |
-| `Method::Haaland` | `MethodHaaland` |
-| `Method::Serghides1` | `MethodSerghides1` |
-| `Method::Serghides2` | `MethodSerghides2` |
-| `Method::Tsal1989` | `MethodTsal1989` |
-| `Method::Manadilli1997` | `MethodManadilli1997` |
-| `Method::Romeo2002` | `MethodRomeo2002` |
-| `Method::SonnadGoudar2006` | `MethodSonnadGoudar2006` |
-| `Method::RaoKumar2007` | `MethodRaoKumar2007` |
-| `Method::Buzzelli2008` | `MethodBuzzelli2008` |
-| `Method::AvciKaragoz2009` | `MethodAvciKaragoz2009` |
-| `Method::Papaevangelo2010` | `MethodPapaevangelo2010` |
-| `Method::Brkic2011One` | `MethodBrkic2011One` |
-| `Method::Brkic2011Two` | `MethodBrkic2011Two` |
-| `Method::Fang2011` | `MethodFang2011` |
 
 `Method::ALL` is the function `Methods()`, which returns a new slice. `Method::name` is the
 method `Name()`; `String()` gives the same text. `LAMINAR_TRANSITION_PIPE` is
@@ -165,28 +126,16 @@ an FMA.
 The Go tests replay the four fixture files (`friction.tsv`, `friction_f32.tsv`, `pressure.tsv`
 and `pressure_f32.tsv` in `tests/fixtures/`) with the routes of `tests/common/mod.rs`.
 
-The Go steps of `tools/gate.sh` run these checks; a step prints `SKIPPED` when its tool is not
-installed:
+The Go steps of `tools/gate.sh` run these checks from `go/`; a step prints `SKIPPED` when its
+tool is not installed:
 
-- `go build` and `go vet`, with no `require` line and no `go.sum`;
-- `gofumpt -l` and `goimports -l`;
-- `staticcheck`;
-- `golangci-lint` with `go/.golangci.yml`;
-- `go test -race` and one run of each benchmark;
-- cross builds for linux/arm64, darwin/arm64, windows/amd64, js/wasm and big-endian
-  linux/s390x (with `go vet` for the last one).
-
-From `go/`, the main commands are:
-
-```sh
-gofumpt -l .
-goimports -l .
-go vet ./...
-staticcheck ./...
-golangci-lint run ./...
-go test -race ./...
-GOOS=linux GOARCH=s390x go build ./...
-```
+- `go build ./...` and `go vet ./...`, with no `require` line and no `go.sum`;
+- `gofumpt -l .` and `goimports -l .`;
+- `staticcheck ./...`;
+- `golangci-lint run ./...` with `go/.golangci.yml`;
+- `go test -race ./...` and one run of each benchmark;
+- cross builds (`GOOS`, `GOARCH`) for linux/arm64, darwin/arm64, windows/amd64, js/wasm and
+  big-endian linux/s390x (with `go vet` for the last one).
 
 ## Example
 

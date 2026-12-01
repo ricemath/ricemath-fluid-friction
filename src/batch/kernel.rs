@@ -1,6 +1,5 @@
 //! Scalar lane kernels: the reference that vector kernels copy lane for lane.
-//!
-//! Every operation is separate and in the order of the scalar code (no fused multiply-add).
+//! Every operation is separate and in the order of the scalar code.
 
 use crate::dispatch::LAMINAR_TRANSITION_PIPE;
 use crate::float::Float;
@@ -14,7 +13,7 @@ pub(crate) const SCALAR: u8 = 1;
 pub(crate) const MODE_LAMINAR: u8 = 0;
 /// Mode: Blasius above the transition.
 pub(crate) const MODE_BLASIUS: u8 = 1;
-/// Mode: any other method; lanes above the transition stay scalar.
+/// Mode: other method; lanes above the transition stay scalar.
 pub(crate) const MODE_OTHER: u8 = 2;
 
 fn finite_positive<T: Float>(x: T) -> bool {

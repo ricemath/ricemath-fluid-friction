@@ -1,5 +1,4 @@
 //! The batch functions give the scalar bits on every lane.
-
 mod common;
 
 use ricemath_fluid_friction::batch::{
@@ -17,7 +16,6 @@ fn same<T: Float>(x: Result<T, Error>, y: Result<T, Error>) -> bool {
 fn zero<T: Float>(n: usize) -> Vec<Result<T, Error>> {
     vec![Ok(T::ZERO); n]
 }
-
 fn check_friction<T: Float>(re: &[T], ed: &[T]) {
     for method in Method::ALL.map(Some).into_iter().chain([None]) {
         let mut out = zero::<T>(re.len());
@@ -134,10 +132,8 @@ fn length_mismatch() {
     assert_eq!(friction_factor_batch(&three, &two, &mut out), e(3, 2));
     let r = friction_factor_with_batch(Method::Blasius, &two, &three, &mut out);
     assert_eq!(r, e(2, 3));
-    assert_eq!(
-        friction_factor_batch(&three, &three, &mut out[..2]),
-        e(3, 2)
-    );
+    let r = friction_factor_batch(&three, &three, &mut out[..2]);
+    assert_eq!(r, e(3, 2));
     for k in 0..5 {
         let mut c = [&three[..]; 5];
         c[k] = &two[..];

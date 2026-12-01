@@ -289,6 +289,22 @@ def self_test() -> int:
             if status != 1:
                 print(f"check_lints: self-test: not detected: {label}")
                 return 1
+        # The generator's lint-only mode updates source hashes and rejects fixture edits.
+        generator = copy / "tools/oracle/gen_fixtures.py"
+        generator.write_text(generator.read_text() + "\n# Non-numerical self-test edit.\n")
+        command = [sys.executable, "-I", str(generator), "--refresh-source-hashes"]
+        refreshed = subprocess.run(command, capture_output=True, text=True, check=False)
+        manifest = copy / "tests/fixtures/MANIFEST"
+        if refreshed.returncode != 0 or check(copy) != 0:
+            print("check_lints: self-test: source hash refresh failed")
+            return 1
+        original = manifest.read_bytes()
+        fixture = copy / "tests/fixtures/friction.tsv"
+        fixture.write_bytes(fixture.read_bytes() + b"\n")
+        rejected = subprocess.run(command, capture_output=True, text=True, check=False)
+        if rejected.returncode == 0 or manifest.read_bytes() != original:
+            print("check_lints: self-test: fixture tampering was not rejected")
+            return 1
     print("check_lints: self-test: ok")
     return 0
 

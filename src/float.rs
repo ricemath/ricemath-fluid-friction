@@ -39,24 +39,33 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// The cube root (libm).
+    #[must_use]
     fn cbrt(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm).
+    #[must_use]
     fn log10(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `self` raised to the power `e` (libm).
+    #[must_use]
     fn powf(self, e: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -64,8 +73,16 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+fn narrow(v: f64) -> f32 {
+    v as f32
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $sqrt:path, $cbrt:path, $ln:path, $ln1p:path, $log10:path, $exp:path, $pow:path) => {
+    ($t:ty, $bits:ty, $from:path, $to:path, $sqrt:path, $cbrt:path, $ln:path, $ln1p:path, $log10:path, $exp:path, $pow:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -74,11 +91,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                $to(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -127,6 +144,8 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
+    narrow,
+    f64::from,
     libm::sqrtf,
     libm::cbrtf,
     libm::logf,
@@ -138,6 +157,8 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    core::convert::identity,
+    core::convert::identity,
     libm::sqrt,
     libm::cbrt,
     libm::log,

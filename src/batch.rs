@@ -49,11 +49,15 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
         })
 }
 
-/// Returns the name of the kernel in use: `"scalar"`.
+/// Returns the kernel name: `"scalar"`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
 }
+fn part<T>(x: &[T], chunk: usize, n: usize) -> &[T] {
+    x.get(chunk * CHUNK..chunk * CHUNK + n).unwrap_or_default()
+}
+
 fn friction_driver<T: Float>(
     method: Method,
     mode: u8,
@@ -65,8 +69,7 @@ fn friction_driver<T: Float>(
     let mut value = [T::ZERO; CHUNK];
     let mut code = [kernel::SCALAR; CHUNK];
     for (c, out) in out.chunks_mut(CHUNK).enumerate() {
-        let span = c * CHUNK..c * CHUNK + out.len();
-        let part = |x: &'_ [T]| x.get(span.clone()).unwrap_or_default();
+        let part = |x| part(x, c, out.len());
         let (re, ed) = (part(re), part(ed));
         if let (Some(v), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
             kernel::friction_lanes(re, ed, mode, v, k);
@@ -156,8 +159,7 @@ pub fn darcy_weisbach_batch<T: Float>(
     let mut value = [T::ZERO; CHUNK];
     let mut code = [kernel::SCALAR; CHUNK];
     for (c, out) in out.chunks_mut(CHUNK).enumerate() {
-        let span = c * CHUNK..c * CHUNK + out.len();
-        let part = |x: &'_ [T]| x.get(span.clone()).unwrap_or_default();
+        let part = |x| part(x, c, out.len());
         let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));
         if let (Some(r), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
             kernel::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);

@@ -18,7 +18,6 @@ check = _reference["check"]
 from_bits = _reference["from_bits"]
 to_bits = _reference["to_bits"]
 load_replay_results = _reference["load_replay_results"]
-test_results_variable_is_required = _reference["test_results_variable_is_required"]
 ERROR_TYPES = {
     1: friction.InvalidInputError,
     2: friction.NoValueError,
@@ -39,8 +38,15 @@ def replay_results() -> tuple[list[Row], int]:
     return rows, end
 
 
-def test_fixture_lines_pyo3(replay_results: tuple[list[Row], int]) -> None:
+def test_fixture_lines_pyo3(
+    replay_results: tuple[list[Row], int],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     """Given native calls, when replayed, then result bits and full statuses match."""
+    for missing in (False, True):
+        with monkeypatch.context() as patch:
+            _reference["test_results_variable_is_required"](patch, tmp_path, missing=missing)
     rows, _ = replay_results
     differences = []
     for row in rows:

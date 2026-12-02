@@ -7,16 +7,10 @@ import platform
 import sys
 import timeit
 from array import array
-from collections.abc import Callable
+from functools import partial
 
 import ricemath_fluid_friction as ctypes
 import ricemath_fluid_friction_pyo3 as pyo3
-
-
-def measure(call: Callable[[], object], count: int, lanes: int = 1) -> float:
-    """Return nanoseconds per lane from the median of five repeats."""
-    elapsed = sorted(timeit.repeat(call, number=count, repeat=5))[2]
-    return elapsed * 1e9 / (count * lanes)
 
 
 def main() -> None:
@@ -34,7 +28,7 @@ def main() -> None:
             params = (1e5, 1e-4)
             if name == "friction_factor_with":
                 params = (package.Method.BLASIUS, *params)
-            calls.append(timeit.Timer(lambda f=function, p=params: f(*p)))
+            calls.append(timeit.Timer(partial(function, *params)))
         left, right = (
             sorted(call.repeat(repeat=5, number=count))[2] * 1e9 / count for call in calls
         )
@@ -45,15 +39,19 @@ def main() -> None:
     values, statuses = array("d", [0]) * lanes, array("i", [0]) * lanes
     method = pyo3.Method.BLASIUS
 
-    def scalar_loop() -> None:
-        for lane in range(lanes):
-            values[lane] = pyo3.friction_factor_with(method, re[lane], ed[lane])
-
-    def batch() -> None:
-        pyo3.friction_factor_with_batch(method, re, ed, values, statuses)
-
+    loop = timeit.Timer(
+        "for lane in range(lanes):\n"
+        "    values[lane] = pyo3.friction_factor_with(method, re[lane], ed[lane])",
+        globals={**locals(), "pyo3": pyo3},
+    )
+    batch = timeit.Timer(
+        partial(pyo3.friction_factor_with_batch, method, re, ed, values, statuses),
+    )
     count = 2 if args.quick else 100
-    left, right = (measure(call, count, lanes) for call in (scalar_loop, batch))
+    left, right = (
+        sorted(timer.repeat(repeat=5, number=count))[2] * 1e9 / (count * lanes)
+        for timer in (loop, batch)
+    )
     sys.stdout.write(
         f"| Blasius batch (ns/lane; loop vs batch) | "
         f"{left:.3f} | {right:.3f} | {left / right:.3f} |\n",

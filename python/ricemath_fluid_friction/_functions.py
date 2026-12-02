@@ -85,8 +85,7 @@ def friction_factor_with_f32(method: Method | int, re: float, ed: float) -> floa
 def moody(re: float, ed: float) -> float:
     """Return the Darcy friction factor using moody.
 
-    `fd = 0.0055 * (1 + (20000 * ed + 1000000 / re)^(1/3))`. This is four times the Fanning
-    factor in the spec.
+    `fd = 0.0055 * (1 + (20000 * ed + 1000000 / re)^(1/3))`.
     Source: fluids/friction.py, Moody (papers read via fluids).
     """
     return _call("moody", re, ed)
@@ -287,8 +286,7 @@ def zigrang_sylvester_2_f32(re: float, ed: float) -> float:
 def haaland(re: float, ed: float) -> float:
     """Return the Darcy friction factor using haaland.
 
-    `a = (ed/3.7)^1.11 + 6.9/re`, the Darcy factor is `1/(-1.8 log10(a))^2`, evaluated as
-    `4/(-3.6 log10(a))^2` as in fluids.
+    `a = (ed/3.7)^1.11 + 6.9/re`, the Darcy factor is `1/(-1.8 log10(a))^2`.
     Source: fluids/friction.py, Haaland (papers read via fluids).
     """
     return _call("haaland", re, ed)
@@ -514,7 +512,12 @@ def one_phase_dp(m: float, rho: float, mu: float, d: float, roughness: float, l:
 
 
 def one_phase_dp_f32(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float:
     """Return :func:`one_phase_dp` evaluated in f32 precision."""
     return _call("one_phase_dp_f32", m, rho, mu, d, roughness, l)

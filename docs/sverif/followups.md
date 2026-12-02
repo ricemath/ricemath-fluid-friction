@@ -30,7 +30,7 @@ TITLE: Restore the frozen core unsafe-code prohibition
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F5. Edit src/simd/, src/lib.rs and tests/batch_kernels.rs only. Replace unsafe core implementation with a compliant safe implementation while retaining results and dispatch API; do not relax any ADR or design guardrail. No ignored SVERIF numeric test is enabled.
+F5. Edit src/simd/, src/lib.rs, tests/batch_kernels.rs and tests/sverif.rs only. Replace unsafe core implementation with a compliant safe implementation while retaining results and dispatch API; do not relax any ADR or design guardrail. No ignored SVERIF numeric test is enabled.
 CRITERIA:
 1. Given the core source, when the safety contract is checked, then unsafe code and scoped unsafe exceptions are absent; tests/sverif.rs: core_safety_contract.
 2. Given every batch method and both types, when kernels run, then result bits and lane errors equal scalar results and no-default-features builds pass; tests/batch_kernels.rs.

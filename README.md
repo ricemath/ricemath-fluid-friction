@@ -1,5 +1,26 @@
 # ricemath-fluid-friction
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-02 08:03:18 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 26
+Commits to the 500 close: 474
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 49 | 8 | 0 | 1 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `FLUIDFRICTION-SIMD-3-AARCH64-NEON-KERNELS-AND-GATE-STEPS`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute Darcy friction factors (dimensionless) and Darcy-Weisbach pressure drop (Pa) for engineers and scientists modelling single-phase flow in round pipes, using laminar flow, Colebrook, Clamond and explicit correlations in Rust.
 
 ## What you can compute

@@ -10,3 +10,4 @@ All replay and benchmark tests pass; wheel test needs maturin package stub layou
 Measured non-quick overhead and added the pyo3 section directly before Example. Ruff check and format pass; isolated pyo3 fmt/clippy/build/wheel/tests are running.
 Isolated pyo3 gate step passed: fmt, clippy, release build, offline wheel, and 32 tests in 0.57 s. Both Cargo lockfiles unchanged; full project gate started.
 Full gate has passed lint stages and entered Rust tests. Documentation comparison against dependency head confirms only Status text and the inserted pyo3 section changed.
+Rust tests, documentation, no_std build, and scalar-kernel checks passed. Full gate is validating aarch64 and remaining language bindings; scope is seven named files including worker notes, with 373 implementation/test/config lines.

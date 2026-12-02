@@ -15,3 +15,4 @@ aarch64 tests, C checks, and WebAssembly replay of all 18,810 lines passed. Go c
 Full gate stopped at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target; no project code or gate changes.
 Gate rerun continues with writable cache; watching remaining checks for completion.
 Gate rerun continues with writable cache; watching remaining checks for completion.
+Gate rerun continues with writable cache; watching remaining checks for completion.

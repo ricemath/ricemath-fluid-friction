@@ -271,7 +271,7 @@ def round_1980_f32(re: float, ed: float) -> float:
 def shacham_1980(re: float, ed: float) -> float:
     """Return the Darcy friction factor using shacham_1980.
 
-    `a = ed/3.7`, `t = -4 log10(a - (5.02/re) log10(a + 14.5/re))`,
+    `a = ed/3.7`, `t = -4 log10(a - (5.02/re) log10(a + 14.5/re))`, the Darcy factor is `4/t^2`.
     Source: fluids/friction.py, Shacham_1980 (papers read via fluids).
     """
     return _call("shacham_1980", re, ed)
@@ -280,7 +280,7 @@ def shacham_1980(re: float, ed: float) -> float:
 def shacham_1980_f32(re: float, ed: float) -> float:
     """Return the Darcy friction factor using shacham_1980.
 
-    `a = ed/3.7`, `t = -4 log10(a - (5.02/re) log10(a + 14.5/re))`,
+    `a = ed/3.7`, `t = -4 log10(a - (5.02/re) log10(a + 14.5/re))`, the Darcy factor is `4/t^2`.
     Source: fluids/friction.py, Shacham_1980 (papers read via fluids).
     """
     return _call("shacham_1980_f32", re, ed)
@@ -289,7 +289,8 @@ def shacham_1980_f32(re: float, ed: float) -> float:
 def barr_1981(re: float, ed: float) -> float:
     """Return the Darcy friction factor using barr_1981.
 
-    `a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29))`,
+    `a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29))`, the factor is `1/(-2
+    log10(a))^2`.
     Source: fluids/friction.py, Barr_1981 (papers read via fluids).
     """
     return _call("barr_1981", re, ed)
@@ -298,7 +299,8 @@ def barr_1981(re: float, ed: float) -> float:
 def barr_1981_f32(re: float, ed: float) -> float:
     """Return the Darcy friction factor using barr_1981.
 
-    `a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29))`,
+    `a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29))`, the factor is `1/(-2
+    log10(a))^2`.
     Source: fluids/friction.py, Barr_1981 (papers read via fluids).
     """
     return _call("barr_1981_f32", re, ed)

@@ -22,7 +22,7 @@ validation:
     what: "Independent mpmath 60-digit head formula; rounded inputs for both types and generated F8 k. Include cancellation-safe extreme cases."
     test: tests/head.rs
   - route: X
-    what: "Pinned fluids one_phase_dP using independently chosen rho, m=rho*pi*d^2*v/4 and mu, with a verified method mapping to fd; divide by rho*g. Resolve controllable-fd coverage before implementation."
+    what: "Pinned fluids one_phase_dP at independently chosen rho, mu and m=rho*pi*d^2*v/4; divide by its separately evaluated fluids friction_factor and multiply by supplied fd/(rho*g). Verify matching dispatch inputs first; no call to head_loss supplies expectations."
     test: tests/head.rs
   - route: P
     what: "Use independent Colebrook fd cases to compare head physics; separately test doubling l and fd, quadrupling with doubled v, halving with doubled g, zero length and errors. Never call head_loss for expectations."

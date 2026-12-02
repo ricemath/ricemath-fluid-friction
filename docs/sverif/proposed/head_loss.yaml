@@ -1,0 +1,30 @@
+# Draft only; head convention still needs source confirmation before execution.
+name: head_loss
+module: head
+status: proposed
+row: PROPOSED-HEAD-LOSS
+signature: "pub fn head_loss<T: Float>(fd: T, l: T, d: T, v: T, g: T) -> Result<T, Error>"
+summary: "Return Darcy-Weisbach head loss in metres with caller-supplied positive gravitational acceleration."
+fluids_function: "one_phase_dP (independent pressure-to-head transformation; upstream not read here)"
+fixture: proposed_head
+formula_tex: |
+  h = dp / (rho g) = fd (l/d) v^2 / (2 g)
+range_note: "fd, d, v, g finite and positive; l finite and nonnegative. Validate in signature order; l=0 returns zero. Positive-length result finite and positive. Zero velocity is deferred; empirical validity belongs to supplied fd."
+citations:
+  - source: "Repository spec/darcy_weisbach.yaml, MIT OR Apache-2.0"
+    locator: "formula_tex: pressure loss; head definition is a proposed design convention"
+    read: direct
+  - source: "Textbook pressure-head convention h=dp/(rho*g); source selection pending"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 60-digit head formula; rounded inputs for both types and generated F8 k. Include cancellation-safe extreme cases."
+    test: tests/head.rs
+  - route: X
+    what: "Pinned fluids one_phase_dP using independently chosen rho, m=rho*pi*d^2*v/4 and mu, with a verified method mapping to fd; divide by rho*g. Resolve controllable-fd coverage before implementation."
+    test: tests/head.rs
+  - route: P
+    what: "Use independent Colebrook fd cases to compare head physics; separately test doubling l and fd, quadrupling with doubled v, halving with doubled g, zero length and errors. Never call head_loss for expectations."
+    test: tests/head.rs
+types: [f32, f64]

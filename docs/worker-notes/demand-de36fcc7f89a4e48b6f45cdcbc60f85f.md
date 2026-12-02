@@ -11,3 +11,5 @@ Gate stopped at Go staticcheck because its default cache is read-only in this sa
 Rerun with writable XDG_CACHE_HOME again passed workspace clippy/tests, no_std tests, rustdoc, microcontroller build, and forced-scalar checks; aarch64 QEMU tests are running. git diff --check is clean.
 - 2026-12-02T13:54:34Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: benches/batch.rs, docs/worker-notes/demand-de36fcc7f89a4e48b6f45cdcbc60f85f.md.
 Writable-cache rerun passed aarch64 QEMU, C, WebAssembly, and Go staticcheck/golangci-lint (0 issues); Go race tests and benchmarks are running next.
+Go race tests and benchmarks passed. The unchanged gate is completing cross-platform Go builds; no additional code changes are needed.
+COMPLETE: full tools/gate.sh rerun with writable XDG_CACHE_HOME exited 0 and ended GATE GREEN, including Go cross builds and 91 Python package tests. Retained review fixed with one crate doc comment; focused document tests and quick benchmark passed; existing benchmark measurements preserved.

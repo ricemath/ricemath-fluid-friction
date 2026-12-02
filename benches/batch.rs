@@ -1,3 +1,4 @@
+//! Measures scalar and batch API throughput and verifies identical scalar result bits.
 use core::hint::black_box;
 use ricemath_fluid_friction::batch::{
     batch_kernel, darcy_weisbach_batch, friction_factor_batch, friction_factor_with_batch,

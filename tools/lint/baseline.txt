@@ -1,5 +1,4 @@
 # Only shrinks; a new exception adds its line in the same change.
-capi/tests/replay.rs 8
 capi/tests/threads.rs 2
 examples/validation_report.rs 1
 go/cgo/frictioncgo.go 1

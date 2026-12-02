@@ -8,7 +8,7 @@ After a non-numerical lint edit, `--refresh-source-hashes` verifies fixture byte
 refreshes only generator source hashes without loading oracle dependencies.
 
 PATH is a clone of fluids (Caleb Bell, MIT). The only fluids code that runs is the import
-of `fluids.friction` and `fluids.core` and the calls of its functions (route X).
+of `fluids.friction` and the calls of its functions (route X).
 
 Route O: each formula of tools/oracle/formulas.py in mpmath at DPS digits (Colebrook and
 Prandtl-von Karman-Nikuradse: the implicit equation solved by bisection at that precision,
@@ -19,17 +19,18 @@ inputs. The tolerance factor k, the band and the monotone flag are defined in RU
 import argparse
 import hashlib
 import importlib
+import itertools
 import math
-import os
+import shutil
 import subprocess
 import sys
 import warnings
+from pathlib import Path
+from typing import Any, TextIO
 
 
-def refresh_source_hashes():
+def refresh_source_hashes() -> None:
     """Refresh generator hashes after a non-numerical lint edit; verify fixture bytes first."""
-    from pathlib import Path
-
     root = Path(__file__).resolve().parents[2]
     manifest = root / "tests/fixtures/MANIFEST"
     lines = manifest.read_text().splitlines(keepends=True)
@@ -42,12 +43,14 @@ def refresh_source_hashes():
         actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
         if name.startswith("tests/fixtures/"):
             if actual != digest:
-                raise ValueError(f"fixture changed: {name}")
+                message = f"fixture changed: {name}"
+                raise ValueError(message)
             refreshed.append(line)
         elif name in {"tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"}:
             refreshed.append(f"{actual}  {rows}  {name}\n")
         else:
-            raise ValueError(f"unexpected manifest source: {name}")
+            message = f"unexpected manifest source: {name}"
+            raise ValueError(message)
     manifest.write_text("".join(refreshed))
 
 
@@ -55,15 +58,15 @@ if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
     refresh_source_hashes()
     sys.exit(0)
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 # Oracle dependencies are optional; the hash-only mode above needs only the standard library.
 mpmath = importlib.import_module("mpmath")
 numpy = importlib.import_module("numpy")
 mpf = mpmath.mpf
 
-import formulas
-from formulas import F32, F64, MP
+formulas = importlib.import_module("formulas")
+F32, F64, MP = formulas.F32, formulas.F64, formulas.MP
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -74,24 +77,39 @@ X_DROP = 1e-9
 COLUMNS = ["function", "re", "ed", "in_range", "o", "o_dec", "x", "k", "band", "mono"]
 P_COLUMNS = ["m", "rho", "mu", "d", "roughness", "l", "v", "re", "fd", "dp", "dp_dec", "x", "k"]
 RULES = [
-    "o: the route O value rounded to the nearest binary64 value ('-': the formula has no positive "
-    "finite value there, and the function must return an error); o_dec: 30 digits",
-    "x: the fluids value (float64) at the same inputs ('-': fluids gave no positive finite value, "
-    f"or it is more than {X_DROP} (relative) from o; such rows are listed below)",
-    "route O check: |y - o| <= k * eps * |o|; route X check: |y - x| <= k * eps * |x| + |x - o|; "
-    "eps = 2^-52 (f64 file) or 2^-23 (f32 file)",
-    f"k (per function and file): the smallest power of two >= 4 * (largest error of a float "
-    f"evaluation of the formula in this type, numpy, in units of eps * |o|; f64 file: also of fluids), "
-    f"at least {K_MIN} ({K_MIN_IMPLICIT} for colebrook and prandtl_von_karman_nikuradse)",
-    "in_range: 1 when the inputs are in the stated range of the function (the fluids table "
-    "fmethods or the docstring; a correlation with no stated range uses 4e3 <= Re <= 1e8, "
-    "0 <= eD <= 0.05)",
-    "band (route P): the largest |o - c| / c over the in_range rows, c = the Colebrook oracle at the "
-    "same inputs, times 1.1, rounded up to 2 digits ('-': no band check); check: "
-    "|y - colebrook(re, ed)| <= band * c + 2 * k * eps * c",
-    "mono (route P): yes when o falls strictly as Re rises along each eD line of the grid; check: "
-    "along each eD line the computed value y does not rise by more than 2 * k * eps * y from one Re "
-    "to the next larger Re ('-': not checked)",
+    (
+        "o: the route O value rounded to the nearest binary64 value ('-': the formula has no "
+        "positive finite value there, and the function must return an error); o_dec: 30 digits"
+    ),
+    (
+        "x: the fluids value (float64) at the same inputs ('-': fluids gave no positive finite "
+        f"value, or it is more than {X_DROP} (relative) from o; such rows are listed below)"
+    ),
+    (
+        "route O check: |y - o| <= k * eps * |o|; route X check: |y - x| <= k * eps * |x| + "
+        "|x - o|; eps = 2^-52 (f64 file) or 2^-23 (f32 file)"
+    ),
+    (
+        "k (per function and file): the smallest power of two >= 4 * (largest error of a float "
+        "evaluation of the formula in this type, numpy, in units of eps * |o|; f64 file: also "
+        f"of fluids), at least {K_MIN} ({K_MIN_IMPLICIT} for colebrook and "
+        "prandtl_von_karman_nikuradse)"
+    ),
+    (
+        "in_range: 1 when the inputs are in the stated range of the function (the fluids table "
+        "fmethods or the docstring; a correlation with no stated range uses 4e3 <= Re <= 1e8, "
+        "0 <= eD <= 0.05)"
+    ),
+    (
+        "band (route P): the largest |o - c| / c over the in_range rows, c = the Colebrook "
+        "oracle at the same inputs, times 1.1, rounded up to 2 digits ('-': no band check); "
+        "check: |y - colebrook(re, ed)| <= band * c + 2 * k * eps * c"
+    ),
+    (
+        "mono (route P): yes when o falls strictly as Re rises along each eD line of the grid; "
+        "check: along each eD line the computed value y does not rise by more than "
+        "2 * k * eps * y from one Re to the next larger Re ('-': not checked)"
+    ),
 ]
 
 

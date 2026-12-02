@@ -3,13 +3,31 @@ use crate::{errors, functions};
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
+use pyo3::types::PyMemoryView;
 use ricemath_fluid_friction::{Error, Float, batch as api};
+use std::ffi::CString;
 
 fn buffer<T: Element>(
     object: &Bound<'_, PyAny>,
     name: &str,
     output: bool,
-) -> PyResult<PyBuffer<T>> {
+) -> PyResult<Option<PyBuffer<T>>> {
+    // Empty array buffers may have a null pointer that PyBuffer rejects as unaligned.
+    let view =
+        PyMemoryView::from(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
+    if view.getattr("nbytes")?.extract::<usize>()? == 0 {
+        let format = CString::new(view.getattr("format")?.extract::<String>()?)
+            .map_err(|_| PyBufferError::new_err(format!("{name}: invalid format")))?;
+        if !T::is_compatible_format(&format)
+            || !view.getattr("c_contiguous")?.extract::<bool>()?
+            || (output && view.getattr("readonly")?.extract::<bool>()?)
+        {
+            return Err(PyBufferError::new_err(format!(
+                "{name}: invalid empty buffer"
+            )));
+        }
+        return Ok(None);
+    }
     let buf = PyBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
     if !buf.is_c_contiguous() || (output && buf.readonly()) {
         return Err(PyBufferError::new_err(format!(
@@ -17,7 +35,7 @@ fn buffer<T: Element>(
             if output { " that is writable" } else { "" }
         )));
     }
-    Ok(buf)
+    Ok(Some(buf))
 }
 
 fn run<T: Element + Float + Send + Sync>(
@@ -30,16 +48,17 @@ fn run<T: Element + Float + Send + Sync>(
 ) -> PyResult<()> {
     let inputs = inputs
         .iter()
-        .map(|(name, obj)| buffer::<T>(obj, name, false)?.to_vec(py))
+        .map(|(name, obj)| {
+            buffer::<T>(obj, name, false)?.map_or_else(|| Ok(Vec::new()), |buf| buf.to_vec(py))
+        })
         .collect::<PyResult<Vec<_>>>()?;
     let values = buffer::<T>(out_value, "out_value", true)?;
     let statuses = buffer::<i32>(out_status, "out_status", true)?;
     let expected = inputs.first().map_or(0, Vec::len);
-    for found in inputs
-        .iter()
-        .map(Vec::len)
-        .chain([values.item_count(), statuses.item_count()])
-    {
+    for found in inputs.iter().map(Vec::len).chain([
+        values.as_ref().map_or(0, |buf| buf.item_count()),
+        statuses.as_ref().map_or(0, |buf| buf.item_count()),
+    ]) {
         if found != expected {
             return Err(errors::length(expected, found));
         }
@@ -57,23 +76,28 @@ fn run<T: Element + Float + Send + Sync>(
             Err(error) => (T::from_f64(f64::NAN), errors::status(error, args)),
         })
         .unzip();
-    values.copy_from_slice(py, &values_out)?;
-    statuses.copy_from_slice(py, &status_out)
+    if let Some(values) = values {
+        values.copy_from_slice(py, &values_out)?;
+    }
+    if let Some(statuses) = statuses {
+        statuses.copy_from_slice(py, &status_out)?;
+    }
+    Ok(())
 }
 
 macro_rules! bind {
-                ($ty:ident; $name:ident($($arg:ident),+); $($method:ident)?) => {
-                    /// Writes scalar-equivalent values and C statuses to contiguous output buffers.
-                    #[pyfunction]
-                    pub(super) fn $name($($method: &Bound<'_, PyAny>,)? $($arg: &Bound<'_, PyAny>,)+ out_value: &Bound<'_, PyAny>, out_status: &Bound<'_, PyAny>) -> PyResult<()> {
-                        $(let $method = functions::method($method)?;)?
-                        run::<$ty>(out_value.py(), &[$((stringify!($arg), $arg)),+], out_value, out_status, move |inputs, out| {
-                            let [$($arg),+] = inputs else { return Ok(()); };
-                            api::$name($($method,)? $($arg,)+ out)
-                        }, &[$(stringify!($method),)? $(stringify!($arg)),+])
-                    }
-                };
-            }
+    ($ty:ident; $name:ident($($arg:ident),+); $($method:ident)?) => {
+        /// Writes scalar-equivalent values and C statuses to contiguous output buffers.
+        #[pyfunction]
+        pub(super) fn $name($($method: &Bound<'_, PyAny>,)? $($arg: &Bound<'_, PyAny>,)+ out_value: &Bound<'_, PyAny>, out_status: &Bound<'_, PyAny>) -> PyResult<()> {
+            $(let $method = functions::method($method)?;)?
+            run::<$ty>(out_value.py(), &[$((stringify!($arg), $arg)),+], out_value, out_status, move |inputs, out| {
+                let [$($arg),+] = inputs else { return Ok(()); };
+                api::$name($($method,)? $($arg,)+ out)
+            }, &[$(stringify!($method),)? $(stringify!($arg)),+])
+        }
+    };
+}
 macro_rules! batches {
     ($ty:ident) => {
         mod $ty {

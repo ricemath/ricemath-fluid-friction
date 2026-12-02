@@ -105,16 +105,34 @@ def brkic_2011_2(re: float, ed: float) -> float: ...
 def fang_2011(re: float, ed: float) -> float: ...
 def darcy_weisbach(fd: float, l: float, d: float, rho: float, v: float) -> float: ...
 def one_phase_dp(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float: ...
 def friction_factor_batch(
-    re: Buffer, ed: Buffer, out_value: Buffer, out_status: Buffer
+    re: Buffer,
+    ed: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...
 def friction_factor_with_batch(
-    method: Method | int, re: Buffer, ed: Buffer, out_value: Buffer, out_status: Buffer
+    method: Method | int,
+    re: Buffer,
+    ed: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...
 def darcy_weisbach_batch(
-    fd: Buffer, l: Buffer, d: Buffer, rho: Buffer, v: Buffer, out_value: Buffer, out_status: Buffer
+    fd: Buffer,
+    l: Buffer,
+    d: Buffer,
+    rho: Buffer,
+    v: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...
 def moody_f32(re: float, ed: float) -> float: ...
 def alshul_1952_f32(re: float, ed: float) -> float: ...
@@ -146,14 +164,32 @@ def brkic_2011_2_f32(re: float, ed: float) -> float: ...
 def fang_2011_f32(re: float, ed: float) -> float: ...
 def darcy_weisbach_f32(fd: float, l: float, d: float, rho: float, v: float) -> float: ...
 def one_phase_dp_f32(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float: ...
 def friction_factor_batch_f32(
-    re: Buffer, ed: Buffer, out_value: Buffer, out_status: Buffer
+    re: Buffer,
+    ed: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...
 def friction_factor_with_batch_f32(
-    method: Method | int, re: Buffer, ed: Buffer, out_value: Buffer, out_status: Buffer
+    method: Method | int,
+    re: Buffer,
+    ed: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...
 def darcy_weisbach_batch_f32(
-    fd: Buffer, l: Buffer, d: Buffer, rho: Buffer, v: Buffer, out_value: Buffer, out_status: Buffer
+    fd: Buffer,
+    l: Buffer,
+    d: Buffer,
+    rho: Buffer,
+    v: Buffer,
+    out_value: Buffer,
+    out_status: Buffer,
 ) -> None: ...

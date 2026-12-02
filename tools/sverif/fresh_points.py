@@ -25,7 +25,8 @@ def fluids_value(ff: object, name: str, signature: str, re: float | None, ed: fl
         return "-"
 
 
-def oracle_value( fn: Callable[..., Any], backend: object, mp: ModuleType, re: float | None, ed: float | None
+def oracle_value(
+    fn: Callable[..., Any], backend: object, mp: ModuleType, re: float | None, ed: float | None
 ) -> str:
     """Evaluate the oracle after rounding inputs, with explicit domain failures."""
     try:

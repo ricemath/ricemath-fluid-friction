@@ -341,12 +341,6 @@ def pressure_rows(kind: str, ff: Dyn) -> tuple[list[Dyn], list[str]]:
     return [[*r, k] for r in rows], notes
 
 
-def sha256(path: Path) -> str:
-    """Return the sha256 hex digest of a file."""
-    with path.open("rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
-
-
 def _write_table(path: Path, head: tuple[Dyn, ...], columns: list[str], rows: list[Dyn]) -> None:
     """Write one fixture file: the header, the column line and the rows."""
     with path.open("w", encoding="utf-8", newline="\n") as fh:
@@ -434,7 +428,8 @@ def main() -> None:
             "tools/check_fixtures.py.\n"
         )
         for path, n in tracked:
-            fh.write(f"{sha256(path)}  {n}  {path.resolve().relative_to(root)}\n")
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            fh.write(f"{digest}  {n}  {path.resolve().relative_to(root)}\n")
 
 
 if __name__ == "__main__":

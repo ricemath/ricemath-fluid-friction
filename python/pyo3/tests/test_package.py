@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Given an installed wheel, verify its public types, signatures and lockfile."""
 
 import ast
@@ -6,6 +8,7 @@ import tomllib
 from pathlib import Path
 
 import ricemath_fluid_friction_pyo3 as native
+from test_dispatch import check
 
 PACKAGE = Path(__file__).resolve().parents[1]
 
@@ -23,18 +26,20 @@ def test_package() -> None:
             getattr(native, name)
         ):
             continue
-        assert name in declarations
+        check(name in declarations)
         declaration = declarations[name]
         if isinstance(declaration, ast.FunctionDef):
-            assert list(inspect.signature(getattr(native, name)).parameters) == [
-                arg.arg for arg in declaration.args.args
-            ]
+            check(
+                list(inspect.signature(getattr(native, name)).parameters)
+                == [arg.arg for arg in declaration.args.args]
+            )
         elif name == "Method":
-            assert {
-                node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)
-            } == {name for name in dir(native.Method) if name.isupper()}
+            check(
+                {node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)}
+                == {name for name in dir(native.Method) if name.isupper()}
+            )
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
-    assert native.__version__ == native.VERSION == manifest["package"]["version"]
+    check(native.__version__ == native.VERSION == manifest["package"]["version"])
 
 
 def test_lockfile() -> None:
@@ -44,4 +49,4 @@ def test_lockfile() -> None:
         "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
     )
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text())
-    assert {p["name"] for p in lock["package"] if "source" in p} == set(approved.split())
+    check({p["name"] for p in lock["package"] if "source" in p} == set(approved.split()))

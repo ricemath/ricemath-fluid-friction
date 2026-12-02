@@ -214,10 +214,10 @@ its ratio is loop / batch. A run without `--quick` measured:
 
 | function | ctypes ns/call | pyo3 ns/call | ratio |
 |---|---:|---:|---:|
-| colebrook | 1809.196 | 231.017 | 7.831 |
-| haaland | 1757.133 | 206.020 | 8.529 |
-| friction_factor_with (Blasius) | 1907.941 | 93.171 | 20.478 |
-| Blasius batch (ns/lane; loop vs batch) | 181.430 | 9.694 | 18.716 |
+| colebrook | 1987.830 | 214.984 | 9.246 |
+| haaland | 1995.544 | 191.641 | 10.413 |
+| friction_factor_with (Blasius) | 2016.052 | 113.416 | 17.776 |
+| Blasius batch (ns/lane; loop vs batch) | 211.305 | 9.826 | 21.505 |
 
 Machine: x86_64, Python 3.12.3, x86-64-v3 avx2
 

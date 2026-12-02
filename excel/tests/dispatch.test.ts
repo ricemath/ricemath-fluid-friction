@@ -17,22 +17,34 @@ await test("Given no engine, when accessed, then a plain unloaded error is throw
 await test("Given wasm, when Excel functions run, then f64 results have equal bits", (): void => {
   assert.equal(frictionFactor(1e5, 1e-4), ff.f64.friction_factor(1e5, 1e-4));
   for (const method of METHODS) {
-    assert.equal(frictionFactorWith(method.toUpperCase(), 1e5, 1e-4),
-      ff.f64.friction_factor_with(method, 1e5, 1e-4));
+    assert.equal(
+      frictionFactorWith(method.toUpperCase(), 1e5, 1e-4),
+      ff.f64.friction_factor_with(method, 1e5, 1e-4),
+    );
   }
-  assert.equal(frictionFactorWith("Colebrook", 1e5, 1e-4),
-    frictionFactorWith("colebrook", 1e5, 1e-4));
-  assert.equal(darcyWeisbach(0.02, 10, 0.1, 1000, 2),
-    ff.f64.darcy_weisbach(0.02, 10, 0.1, 1000, 2));
-  assert.equal(onePhaseDp(1, 1000, 0.001, 0.1, 1e-5, 10),
-    ff.f64.one_phase_dp(1, 1000, 0.001, 0.1, 1e-5, 10));
+  assert.equal(
+    frictionFactorWith("Colebrook", 1e5, 1e-4),
+    frictionFactorWith("colebrook", 1e5, 1e-4),
+  );
+  assert.equal(
+    darcyWeisbach(0.02, 10, 0.1, 1000, 2),
+    ff.f64.darcy_weisbach(0.02, 10, 0.1, 1000, 2),
+  );
+  assert.equal(
+    onePhaseDp(1, 1000, 0.001, 0.1, 1e-5, 10),
+    ff.f64.one_phase_dp(1, 1000, 0.001, 0.1, 1e-5, 10),
+  );
 });
 
 await test("Given invalid inputs, when dispatched, then Excel errors name the failure", (): void => {
   assert.throws(() => frictionFactor(-1, 0), { code: "#NUM!", message: "invalid input re" });
   assert.throws(() => frictionFactor(1e5, -1), { code: "#NUM!", message: "invalid input ed" });
   assert.throws(() => frictionFactorWith("nope", 1e5, 0), { code: "#VALUE!" });
-  assert.throws(() => darcyWeisbach(0.02, 10, 0, 1000, 2), { code: "#NUM!", message: "invalid input d" });
+  assert.throws(() => darcyWeisbach(0.02, 10, 0, 1000, 2), {
+    code: "#NUM!",
+    message: "invalid input d",
+  });
+  assert.throws(() => darcyWeisbach(0.02, 10, 0.1, 1000, 0), { code: "#NUM!", message: "no value" });
 });
 
 await test("Given wrapper errors, when mapped, then status kinds and other exceptions survive", (): void => {
@@ -41,13 +53,21 @@ await test("Given wrapper errors, when mapped, then status kinds and other excep
     [6, "unknown_method", "#VALUE!", "unknown_method"],
     [4, "panic", "#VALUE!", "panic"],
   ] as const) {
-    assert.throws(() => call(() => { throw new FrictionError(status, code, null); }),
-      { constructor: ExcelFunctionError, code: expected, message });
+    assert.throws(
+      () => call(() => { throw new FrictionError(status, code, null); }),
+      { constructor: ExcelFunctionError, code: expected, message },
+    );
   }
   const original = new Error("unchanged");
-  assert.throws(() => call(() => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    () => call(() => { throw original; }),
+    (error: unknown): boolean => error === original,
+  );
   assert.equal(call(() => 42), 42);
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
-  assert.throws(() => frictionFactor(-1, 0), { constructor: TypeError, message: "#NUM!: invalid input re" });
+  assert.throws(() => frictionFactor(-1, 0), {
+    constructor: TypeError,
+    message: "#NUM!: invalid input re",
+  });
   setErrorFactory((code, message): Error => new ExcelFunctionError(code, message));
 });

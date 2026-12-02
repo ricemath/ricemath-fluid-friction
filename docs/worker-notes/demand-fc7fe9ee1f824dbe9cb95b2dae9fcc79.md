@@ -2,3 +2,4 @@ Will inspect the authorized SIMD sources and repository rules, then implement AR
 Will add the three requested gate steps and verify dispatch expectations without changing the task plan.
 Will run focused batch tests and the repository gate, recording unavailable ARM checks explicitly.
 ARM parity tests first failed because the kernels were absent; implemented NEON operations, dispatch, name expectations, and gate steps. ARM validation tools are installed; next run clippy and parity checks.
+ARM clippy passed (14.18 s); QEMU parity/fixture tests and ARM no_std build are running. Kernel-name test and doctest now account for NEON and scalar override.

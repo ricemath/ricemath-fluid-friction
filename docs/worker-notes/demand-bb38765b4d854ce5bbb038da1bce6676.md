@@ -2,3 +2,4 @@ Repair the pyo3 replay post-check findings by reusing existing ctypes replay hel
 Keep scalar and batch bit-for-bit coverage and required environment failures.
 Check function budget, run focused Python checks and the project gate.
 Replaced five duplicate replay definitions with path-loaded ctypes helpers; kept native error mapping and batch coverage. Next: ruff and focused replay tests.
+Ruff checks pass; all 32 pyo3 tests pass in 0.78 s, including reused missing-input tests. Task function definitions reduced from 15 to 10 (limit 12); running the exact pyo3 gate block, then the full gate.

@@ -15,7 +15,7 @@ NAMES = (
 NAMES = NAMES.split()
 
 
-def check(value: bool) -> None:
+def check(value: object) -> None:
     """Fail explicitly so checks also run when Python assertions are disabled."""
     if not value:
         pytest.fail("binding parity or package contract mismatch")

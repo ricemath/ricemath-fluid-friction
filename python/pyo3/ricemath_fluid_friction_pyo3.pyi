@@ -112,28 +112,11 @@ def one_phase_dp(
     roughness: float,
     l: float,
 ) -> float: ...
-def friction_factor_batch(
-    re: B
-    ed: B
-    out_value: B
-    out_status: B
-) -> None: ...
+def friction_factor_batch(re: B, ed: B, out_value: B, out_status: B) -> None: ...
 def friction_factor_with_batch(
-    method: Method | int,
-    re: B
-    ed: B
-    out_value: B
-    out_status: B
+    method: Method | int, re: B, ed: B, out_value: B, out_status: B
 ) -> None: ...
-def darcy_weisbach_batch(
-    fd: B
-    l: B
-    d: B
-    rho: B
-    v: B
-    out_value: B
-    out_status: B
-) -> None: ...
+def darcy_weisbach_batch(fd: B, l: B, d: B, rho: B, v: B, out_value: B, out_status: B) -> None: ...
 def moody_f32(re: float, ed: float) -> float: ...
 def alshul_1952_f32(re: float, ed: float) -> float: ...
 def wood_1966_f32(re: float, ed: float) -> float: ...
@@ -171,25 +154,10 @@ def one_phase_dp_f32(
     roughness: float,
     l: float,
 ) -> float: ...
-def friction_factor_batch_f32(
-    re: B
-    ed: B
-    out_value: B
-    out_status: B
-) -> None: ...
+def friction_factor_batch_f32(re: B, ed: B, out_value: B, out_status: B) -> None: ...
 def friction_factor_with_batch_f32(
-    method: Method | int,
-    re: B
-    ed: B
-    out_value: B
-    out_status: B
+    method: Method | int, re: B, ed: B, out_value: B, out_status: B
 ) -> None: ...
 def darcy_weisbach_batch_f32(
-    fd: B
-    l: B
-    d: B
-    rho: B
-    v: B
-    out_value: B
-    out_status: B
+    fd: B, l: B, d: B, rho: B, v: B, out_value: B, out_status: B
 ) -> None: ...

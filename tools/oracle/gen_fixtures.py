@@ -4,9 +4,6 @@ Run from the repository root (needs mpmath and numpy; the gate does not run this
 
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --fluids-src PATH --date YYYY-MM-DD
 
-After a non-numerical lint edit, `--refresh-source-hashes` verifies fixture bytes and
-refreshes only generator source hashes without loading oracle dependencies.
-
 PATH is a clone of fluids (Caleb Bell, MIT). The only fluids code that runs is the import
 of `fluids.friction` and the calls of its functions (route X).
 
@@ -29,38 +26,8 @@ from typing import Any
 Dyn = Any  # a number of a route (mpmath, numpy or float), or a module of the oracle
 
 
-def refresh_source_hashes() -> None:
-    """Refresh generator hashes after a non-numerical lint edit; verify fixture bytes first."""
-    root = Path(__file__).resolve().parents[2]
-    manifest = root / "tests/fixtures/MANIFEST"
-    lines = manifest.read_text().splitlines(keepends=True)
-    refreshed = []
-    for line in lines:
-        if line.startswith("#") or not line.strip():
-            refreshed.append(line)
-            continue
-        digest, rows, name = line.split()
-        actual = hashlib.sha256((root / name).read_bytes()).hexdigest()
-        if name.startswith("tests/fixtures/"):
-            if actual != digest:
-                message = f"fixture changed: {name}"
-                raise ValueError(message)
-            refreshed.append(line)
-        elif name in {"tools/oracle/formulas.py", "tools/oracle/gen_fixtures.py"}:
-            refreshed.append(f"{actual}  {rows}  {name}\n")
-        else:
-            message = f"unexpected manifest source: {name}"
-            raise ValueError(message)
-    manifest.write_text("".join(refreshed))
-
-
-if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
-    refresh_source_hashes()
-    sys.exit(0)
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# Oracle dependencies are optional; the hash-only mode above needs only the standard library.
 mpmath = importlib.import_module("mpmath")
 numpy = importlib.import_module("numpy")
 mpf = mpmath.mpf
@@ -189,20 +156,6 @@ def round_up_2(v: float) -> float:
     return math.ceil(v / 10.0**e) * 10.0**e
 
 
-def _route_x(
-    kind: str, at: tuple[Dyn, ...], o: Dyn, x: float | None, notes: list[str]
-) -> tuple[float | None, float]:
-    """Compare the fluids value x with o; return x (None when dropped) and its error in eps."""
-    if x is None:
-        return None, 0.0
-    name, re, ed = at
-    xe = float(abs(mpf(x) - o) / o)
-    if xe > X_DROP:
-        notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
-        return None, 0.0
-    return x, (xe / EPS[kind] if kind == "f64" else 0.0)
-
-
 def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[list[Dyn], float]:
     """Evaluate the points of one function; return its rows and the largest error (in eps)."""
     name, fn, fl, args, rng, points, evaluable = entry
@@ -235,8 +188,11 @@ def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[li
                 notes.append(f"{name} Re={re} eD={ed}: dropped, the float evaluation has no value")
                 continue
             max_err = max(max_err, float(abs(mpf(float(fv)) - o) / abs(o)) / EPS[kind])
-        x, xerr = _route_x(kind, (name, re, ed), o, x, notes)
-        max_err = max(max_err, xerr)
+        xe = float(abs(mpf(x) - o) / o) if x is not None else 0.0
+        if xe > X_DROP:
+            notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
+            x, xe = None, 0.0
+        max_err = max(max_err, xe / EPS[kind]) if kind == "f64" else max_err
         rows.append([name, re, ed, o, x, in_range(band_rng, re, ed)])
     return rows, max_err
 

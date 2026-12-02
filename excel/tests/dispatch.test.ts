@@ -55,6 +55,8 @@ await test("Given wrapper errors, when mapped, then codes and other errors survi
     [2, "no_value", "#NUM!", "no value"],
     [6, "unknown_method", "#VALUE!", "unknown_method"],
     [4, "panic", "#VALUE!", "panic"],
+    [3, "null_pointer", "#VALUE!", "null_pointer"],
+    [5, "unknown_error", "#VALUE!", "unknown_error"],
   ] as const) {
     assert.throws(
       () =>

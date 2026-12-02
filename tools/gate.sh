@@ -199,7 +199,12 @@ step "Excel: tsc --strict --noEmit (src and tests)"
 if have tsc; then
   tsc -p excel/tsconfig.json --noEmit
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc -p excel/tsconfig.test.json --noEmit --typeRoots "$JS_TOOLS/node_modules/@types"
+    tsc -p <(python3 -I -c '
+import json, pathlib
+root = pathlib.Path("excel").resolve()
+print(json.dumps({"extends": str(root / "tsconfig.json"),
+                  "include": [str(root / "src/**/*.ts"), str(root / "tests/**/*.ts")]}))
+') --noEmit --types node --typeRoots "$JS_TOOLS/node_modules/@types"
   else
     echo "SKIPPED: @types/node is not installed under $JS_TOOLS; test types"
   fi
@@ -234,7 +239,7 @@ fi
 if have prettier; then
   EXCEL_FORMAT=(excel/src excel/tests)
   if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
-  prettier --config excel/.prettierrc.json --check "${EXCEL_FORMAT[@]}"
+  prettier --config excel/package.json --check "${EXCEL_FORMAT[@]}"
 fi
 excel_time
 

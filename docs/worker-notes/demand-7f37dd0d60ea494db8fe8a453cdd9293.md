@@ -13,3 +13,4 @@ First full gate stopped at unchanged Go staticcheck: default cache is read-only.
 Checked unset RICEMATH_FF_WASM: test fails explicitly, never skips. Shell/config syntax checks pass. Reviewing final diff against initial checkout while the cache-safe gate runs.
 Final scope check passed against initial commit using raw git: existing gate steps and other AGENTS text unchanged; only eight Excel files, named edits, and required notes changed.
 Cache-safe gate passed Rust, C, wasm and Excel again (148 ms Node; tsc 2 s). Waiting for unchanged Go checks with fresh writable caches; implementation is complete.
+Go staticcheck/golangci-lint and race tests passed with target-local caches. Gate now runs cross builds; git diff --check passed. No additional code changes needed.

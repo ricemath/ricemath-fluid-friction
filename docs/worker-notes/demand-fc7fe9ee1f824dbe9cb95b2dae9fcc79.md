@@ -6,3 +6,4 @@ ARM clippy passed (14.18 s); QEMU parity/fixture tests and ARM no_std build are 
 ARM no_std build passed (6.38 s); forced-scalar host batch suites passed (7 + 3 tests). Full repository gate started; waiting for QEMU parity results.
 Full gate stopped at check_lints: existing checker recognizes only the x86 SIMD cfg spelling. Investigating an allowed lib.rs spelling; ARM QEMU random parity checks are still pending.
 Confirmed gate blocker: tools/lint/check_lints.py hard-codes the old x86-only cfg and is explicitly forbidden by this row. Will request narrow owner scope authorization after finishing independent validation. QEMU exposed excessive repeated random-corpus allocation; retain all 100000 inputs once and exercise widths 1–9 on 512 mixed special/random lanes.
+Independent ARM validation continues; protected lint checker prevents GATE GREEN. Verified scope diff has only authorized sources/tests/gate and required worker notes, with no Cargo.lock change.

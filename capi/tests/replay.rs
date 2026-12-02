@@ -1,15 +1,4 @@
 //! Replays all C fixture values, dispatcher methods, and invalid inputs.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stdout,
-    clippy::too_many_lines,
-    clippy::unwrap_used,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_fluid_friction::{self as core, Error, Float, Method};
 use ricemath_fluid_friction_capi::*;
 use std::{collections::BTreeSet, ffi::CStr, fs, time::Instant};

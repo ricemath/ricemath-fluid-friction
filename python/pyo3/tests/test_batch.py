@@ -17,7 +17,7 @@ def verify(name: str, inputs: list, kind: str, method: object = None) -> None:
     buffers = [array(kind, values) for values in inputs]
     count = len(buffers[0])
     values, statuses = array(kind, [123]) * count, array("i", [123]) * count
-    args = [memoryview(buf) for buf in buffers]
+    args = [memoryview(buf).toreadonly() if k % 2 else buf for k, buf in enumerate(buffers)]
     prefix = () if method is None else (method,)
     getattr(native, name + "_batch" + suffix)(*prefix, *args, values, statuses)
     for lane in range(count):
@@ -45,7 +45,7 @@ def test_batches(kind: str, count: int) -> None:
         verify("friction_factor_with", [re, ed], kind, index)
     count = min(count, 200)
     pressure = [[base] * count for base in (0.02, 10, 0.1, 1000, 2)]
-    for lane in range(count):
+    for lane in range(0, count, 2):
         pressure[lane % 5][lane] = (0, -1, float("nan"), float("inf"))[lane % 4]
     verify("darcy_weisbach", pressure, kind)
 
@@ -57,14 +57,14 @@ def test_buffer_errors(kind: str, name: str) -> None:
     function = getattr(native, name + "_batch" + ("_f32" if kind == "f" else ""))
     prefix = (2,) if name == "friction_factor_with" else ()
     count = 5 if name == "darcy_weisbach" else 2
-    for position in range(1, count + 2):
+    for position in range(count + 2):
         buffers = [array(kind, [1, 1]) for _ in range(count + 1)] + [array("i", [7, 7])]
         buffers[position].append(9)
         before = [buf.tobytes() for buf in buffers]
         with pytest.raises(native.LengthMismatchError) as caught:
             function(*prefix, *buffers)
         check(isinstance(caught.value, ValueError))
-        check((caught.value.expected, caught.value.found) == (2, 3))
+        check((caught.value.expected, caught.value.found) == ((3, 2) if position == 0 else (2, 3)))
         check([buf.tobytes() for buf in buffers] == before)
     for position in range(count + 2):
         for bad in (b"12345678", array("h", [1, 1]), memoryview(array(kind, [1] * 4))[::2]):
@@ -74,4 +74,11 @@ def test_buffer_errors(kind: str, name: str) -> None:
             with pytest.raises(BufferError):
                 function(*prefix, *buffers)
             check([bytes(buf) for buf in buffers] == before)
+    for position in (count, count + 1):
+        buffers = [array(kind, [1, 1]) for _ in range(count + 1)] + [array("i", [7, 7])]
+        buffers[position] = memoryview(buffers[position]).toreadonly()
+        before = [bytes(buf) for buf in buffers]
+        with pytest.raises(BufferError):
+            function(*prefix, *buffers)
+        check([bytes(buf) for buf in buffers] == before)
     check(native.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon"))

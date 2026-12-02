@@ -56,6 +56,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// With `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
 /// Otherwise dispatch selects AVX2 on `x86_64` with AVX2 and FMA; without `std`, it
 /// selects AVX2 only when that target feature is enabled at compile time.
+/// On `aarch64`, dispatch selects NEON when enabled at compile time (also without `std`).
 ///
 /// # Examples
 ///
@@ -65,9 +66,18 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
 ///     && std::is_x86_feature_detected!("avx2")
 ///     && std::is_x86_feature_detected!("fma");
-/// #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
-/// let vector = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
-/// assert_eq!(batch_kernel(), if vector { "x86-64-v3 avx2" } else { "scalar" });
+/// #[cfg(all(feature = "std", target_arch = "aarch64"))]
+/// let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
+///     && cfg!(target_feature = "neon");
+/// #[cfg(not(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64"))))]
+/// let vector = cfg!(any(
+///     all(target_arch = "x86_64", target_feature = "avx2"),
+///     all(target_arch = "aarch64", target_feature = "neon")
+/// ));
+/// let expected = if !vector { "scalar" } else if cfg!(target_arch = "aarch64") {
+///     "aarch64 neon"
+/// } else { "x86-64-v3 avx2" };
+/// assert_eq!(batch_kernel(), expected);
 /// ```
 ///
 /// # See also

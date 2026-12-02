@@ -22,8 +22,12 @@ def test_wheel() -> None:
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
         module = "ricemath_fluid_friction_pyo3"
-        check(any(Path(name).name.startswith(module) and name.endswith((".so", ".pyd"))
-                  for name in names))
+        check(
+            any(
+                Path(name).name.startswith(module) and name.endswith((".so", ".pyd"))
+                for name in names
+            )
+        )
         check(any(Path(name).name == module + ".pyi" for name in names))
         check(any(Path(name).name == "py.typed" for name in names))
         metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]

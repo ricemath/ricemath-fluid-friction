@@ -1,13 +1,7 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": [
-      "node"
-    ]
+    "types": ["node"]
   },
-  "include": [
-    "src/**/*.ts",
-    "tests/**/*.ts",
-    "../wasm/js/fluid-friction.d.ts"
-  ]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "../wasm/js/fluid-friction.d.ts"]
 }

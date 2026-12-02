@@ -31,8 +31,8 @@ export function call<T>(fn: () => T): T {
     if (!(error instanceof FrictionError)) throw error;
     const kind = error.status & 255;
     const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-    const message = kind === 1 ? `invalid input ${error.input ?? "unknown"}` :
-      kind === 2 ? "no value" : error.code;
+    const message =
+      kind === 1 ? `invalid input ${error.input ?? "unknown"}` : kind === 2 ? "no value" : error.code;
     throw errorFactory(code, message);
   }
 }

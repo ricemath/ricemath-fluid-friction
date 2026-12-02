@@ -149,8 +149,21 @@ def check_tables(root: Path, faults: Faults) -> None:
     ordered = {key: list(value.items()) for key, value in tables.items()}
     if ordered != {key: list(value.items()) for key, value in LINT_TABLES.items()}:
         faults.append(("Cargo.toml", "[workspace.lints.*] tables differ from lint standard v1"))
-    if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
-        faults.append(("src/lib.rs", "missing #![forbid(unsafe_code)]"))
+    library = (root / "src/lib.rs").read_text()
+    exceptions = [
+        name for name, path in files(root)
+        if name.startswith("src/") and path.suffix == ".rs"
+        for _ in re.finditer(r"expect\s*\(\s*unsafe_code\b", path.read_text())
+    ]
+    simd = re.search(
+        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
+        r'\s*\)\s*\)\]\s*mod simd;', library,
+    )
+    if "#![forbid(unsafe_code)]" not in library and not (
+        "#![deny(unsafe_code)]" in library and exceptions == ["src/lib.rs"] and simd
+    ):
+        faults.append(("src/lib.rs", "requires forbid or deny with the single SIMD exception"))
     gate = (root / "tools/gate.sh").read_text()
     if 'export CLIPPY_CONF_DIR="$(pwd)/tools/lint"' not in gate:
         faults.append(("tools/gate.sh", "missing CLIPPY_CONF_DIR export to tools/lint"))
@@ -267,6 +280,8 @@ def self_test() -> int:
     """R6: a copy passes, and each of three weakenings makes it fail."""
     # (label, file, pattern, replacement); the pattern `\Z` appends to the file.
     mutations = [
+        ("second unsafe exception", "src/batch.rs", r"\Z",
+         '\n#[expect(unsafe_code, reason = "x")]\nfn extra() {}\n'),
         ("allow attribute", "src/lib.rs", r"\Z", "\n#[allow(dead_code)]\nfn a() {}\n"),
         ("weakened pedantic", "Cargo.toml", r"(?m)^pedantic = .*$", 'pedantic = "warn"'),
         (

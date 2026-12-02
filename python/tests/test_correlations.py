@@ -8,35 +8,12 @@ import pytest
 import ricemath_fluid_friction as friction
 from test_package import ROOT, require
 
-NAMES = (
-    "moody",
-    "alshul_1952",
-    "wood_1966",
-    "churchill_1973",
-    "eck_1973",
-    "jain_1976",
-    "swamee_jain_1976",
-    "churchill_1977",
-    "chen_1979",
-    "round_1980",
-    "shacham_1980",
-    "barr_1981",
-    "zigrang_sylvester_1",
-    "zigrang_sylvester_2",
-    "haaland",
-    "serghides_1",
-    "serghides_2",
-    "tsal_1989",
-    "manadilli_1997",
-    "romeo_2002",
-    "sonnad_goudar_2006",
-    "rao_kumar_2007",
-    "buzzelli_2008",
-    "avci_karagoz_2009",
-    "papaevangelo_2010",
-    "brkic_2011_1",
-    "brkic_2011_2",
-    "fang_2011",
+NAMES = tuple(
+    "moody alshul_1952 wood_1966 churchill_1973 eck_1973 jain_1976 swamee_jain_1976 "
+    "churchill_1977 chen_1979 round_1980 shacham_1980 barr_1981 zigrang_sylvester_1 "
+    "zigrang_sylvester_2 haaland serghides_1 serghides_2 tsal_1989 manadilli_1997 "
+    "romeo_2002 sonnad_goudar_2006 rao_kumar_2007 buzzelli_2008 avci_karagoz_2009 "
+    "papaevangelo_2010 brkic_2011_1 brkic_2011_2 fang_2011".split(),
 )
 OUTPUT = (ROOT / "docs/c-api.md").read_text().split("<!-- expected output")[1]
 OUTPUT = OUTPUT.split("```text\n")[1].splitlines()

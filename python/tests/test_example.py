@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check the runnable Python example and the documented public API."""
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -34,9 +35,11 @@ def test_example_matches_python_and_c_documents() -> None:
     """Given the example, when run, then its output equals both documented blocks."""
     expected = expected_output(ROOT / "docs/python.md", "python/examples/example.py")
     require(expected == expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c"))
-    command = [sys.executable, str(ROOT / "python/examples/example.py")]
+    command = [sys.executable, "python/examples/example.py"]
     result = subprocess.run(
         command,
+        cwd=ROOT,
+        env=os.environ.copy(),
         capture_output=True,
         text=True,
         check=True,

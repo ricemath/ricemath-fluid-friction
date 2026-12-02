@@ -16,3 +16,4 @@ Full gate stopped at staticcheck because its default cache is read-only. I will 
 Gate rerun continues with writable cache; watching remaining checks for completion.
 Gate rerun continues with writable cache; watching remaining checks for completion.
 Gate rerun continues with writable cache; watching remaining checks for completion.
+Completed: full gate exited 0 with final line GATE GREEN using XDG_CACHE_HOME under target. All 32 pyo3 tests passed in 0.92 s; 18,810 replay lines matched. Final files remain for launcher commit; nothing published.

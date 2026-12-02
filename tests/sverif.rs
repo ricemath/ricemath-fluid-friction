@@ -26,23 +26,38 @@ fn direct<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
 fn contracts<T: Float>() {
     let t = T::from_f64;
     for method in Method::ALL {
-        for re in [127.25, 2039.75, 2040.0, 2040.25, 2500.0, 3000.0, 3999.0, 4000.0, 73123.25] {
-            let want = if re < 2040.0 { ff::laminar(t(re)) } else { direct(method.name(), t(re), t(0.000237)) };
+        for re in [
+            127.25, 2039.75, 2040.0, 2040.25, 2500.0, 3000.0, 3999.0, 4000.0, 73123.25,
+        ] {
+            let want = if re < 2040.0 {
+                ff::laminar(t(re))
+            } else {
+                direct(method.name(), t(re), t(0.000237))
+            };
             assert_eq!(ff::friction_factor_with(method, t(re), t(0.000237)), want);
         }
         for re in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             if method != Method::VonKarman {
-                assert!(matches!(direct(method.name(), t(re), t(0.000237)), Err(Error::InvalidInput { name: "re", .. })));
+                assert!(matches!(
+                    direct(method.name(), t(re), t(0.000237)),
+                    Err(Error::InvalidInput { name: "re", .. })
+                ));
             }
         }
         for ed in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             for re in [127.25, 2040.0, 73123.25] {
-                assert!(matches!(ff::friction_factor_with(method, t(re), t(ed)), Err(Error::InvalidInput { name: "ed", .. })));
+                assert!(matches!(
+                    ff::friction_factor_with(method, t(re), t(ed)),
+                    Err(Error::InvalidInput { name: "ed", .. })
+                ));
             }
         }
     }
     for re in [2040.0, 2500.0, 3000.0, 3999.0, 4000.0] {
-        assert_eq!(ff::friction_factor(t(re), t(0.000237)), ff::clamond(t(re), t(0.000237)));
+        assert_eq!(
+            ff::friction_factor(t(re), t(0.000237)),
+            ff::clamond(t(re), t(0.000237))
+        );
     }
     for re in [127.25, 73123.25, 987654.5] {
         let y = ff::laminar(t(re)).unwrap().to_f64();
@@ -51,7 +66,10 @@ fn contracts<T: Float>() {
 }
 
 #[test]
-fn public_contracts_both_types() { contracts::<f64>(); contracts::<f32>(); }
+fn public_contracts_both_types() {
+    contracts::<f64>();
+    contracts::<f32>();
+}
 
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -59,24 +77,51 @@ fn fresh<T: Float>(kind: &str) {
     let mut count = 0;
     for line in text.lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind { continue; }
+        if f[1] != kind {
+            continue;
+        }
         let re = f[2].parse::<f64>().unwrap_or(1.0);
         let ed = f[3].parse::<f64>().unwrap_or(0.0);
         let k = fixtures.iter().find(|r| r.function == f[0]).unwrap().k;
         let result = direct(f[0], T::from_f64(re), T::from_f64(ed));
-        if f[4] == "-" { assert!(matches!(result, Err(Error::NoValue { .. })), "{line}: {result:?}"); continue; }
+        if f[4] == "-" {
+            assert!(
+                matches!(result, Err(Error::NoValue { .. })),
+                "{line}: {result:?}"
+            );
+            continue;
+        }
         let o: f64 = f[4].parse().unwrap();
         let y = result.unwrap().to_f64();
-        assert!((y-o).abs() <= k*T::EPSILON.to_f64()*o.abs(), "{line}: actual={y:.17e}, k={k}");
+        assert!(
+            (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+            "{line}: actual={y:.17e}, k={k}"
+        );
         if f[5] != "-" {
             let x: f64 = f[5].parse().unwrap();
-            assert!((y-x).abs() <= k*T::EPSILON.to_f64()*x.abs()+(x-o).abs());
+            assert!((y - x).abs() <= k * T::EPSILON.to_f64() * x.abs() + (x - o).abs());
         }
         count += 1;
     }
     assert!(count >= 175);
 }
 #[test]
-fn fresh_f64() { fresh::<f64>("f64"); }
+fn fresh_f64() {
+    fresh::<f64>("f64");
+}
 #[test]
-fn fresh_f32() { fresh::<f32>("f32"); }
+fn fresh_f32() {
+    fresh::<f32>("f32");
+}
+
+#[test]
+fn probe_colebrook_edges() {
+    for ed in [3.7_f64, f64::from_bits(3.7_f64.to_bits()-1), f64::from_bits(3.7_f64.to_bits()+1)] {
+        println!("colebrook64 1e5 {ed:.17e}: {:?}", ff::colebrook(1e5, ed));
+    }
+    for ed in [3.7_f32, f32::from_bits(3.7_f32.to_bits()-1), f32::from_bits(3.7_f32.to_bits()+1)] {
+        println!("colebrook32 1e5 {ed:.17e}: {:?}", ff::colebrook(1e5, ed));
+    }
+    println!("overflow64 {:?}", ff::colebrook(f64::MAX, 2.0));
+    println!("overflow32 {:?}", ff::colebrook(f32::MAX, 2.0));
+}

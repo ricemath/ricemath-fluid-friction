@@ -35,6 +35,7 @@ fn readme_indexes_every_root_function() {
             "## Interpret accuracy and validation",
             "## Batch API and SIMD",
             "## Use C, JavaScript, WebAssembly or Go",
+            "## Python",
             "## Citations and licence",
         ]
     );

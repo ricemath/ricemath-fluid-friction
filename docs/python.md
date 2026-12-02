@@ -9,9 +9,9 @@
 | 3 | Fixture replay with equal bits | done |
 | 4 | Threads, checked example and documentation | done |
 
-The package is not published. There is no wheel. A compiled pyo3 package comes
-in later rows. This package requires Python 3.10 or newer and a compatible
-shared C library.
+Neither package is published. The ctypes package requires Python 3.10 or newer
+and a compatible shared C library. The pyo3 package builds an abi3 wheel for
+Python 3.11 and newer; see [pyo3 package](#pyo3-package).
 
 ## Why ctypes
 
@@ -162,6 +162,66 @@ This checks that the binding preserves native behavior for fixture inputs.
 The independent formula accuracy checks remain the core fixture tests and
 [validation report](validation-report.json); equal bits are not an accuracy
 bound across the entire domain.
+
+## pyo3 package
+
+The compiled binding lives in `python/pyo3/` and imports as
+`ricemath_fluid_friction_pyo3`. It has its own `Cargo.lock` and is not in the
+Cargo workspace. Build from the repository root with maturin and cached Rust
+dependencies:
+
+```sh
+maturin build --offline --release -m python/pyo3/Cargo.toml
+```
+
+The resulting `cp311-abi3` wheel supports Python 3.11 and newer. Install the
+wheel from the build output to import the module. It includes type stubs and
+`py.typed`; NumPy is not required.
+
+Scalar functions use the same names, parameters and calculation exception
+classes as the ctypes package described above, including the `_f32` variants
+and the `Method` constants. Calculation exceptions carry `status`, `code` and
+`input`, plus a `reason` string. The compiled module loads directly from its
+wheel and does not use the ctypes library loader.
+
+`friction_factor_batch(re, ed, out_value, out_status)`,
+`friction_factor_with_batch(method, re, ed, out_value, out_status)` and
+`darcy_weisbach_batch(fd, l, d, rho, v, out_value, out_status)` fill caller-owned
+output buffers. Their `_f32` variants have the same parameters. Inputs and
+outputs use the Python buffer protocol: contiguous one-dimensional buffers
+with format `d` for f64, `f` for f32, and `i` for status integers. All buffers
+have the same length; outputs must be writable. Standard-library `array.array`
+buffers work, as do NumPy arrays through the buffer protocol. NumPy is not
+needed. The Python lock is released during a batch. Each lane receives its
+result and status; failed lanes receive NaN and their complete error status.
+Incompatible buffers raise `BufferError`; mismatched lengths raise
+`LengthMismatchError`, with `expected` and `found` attributes.
+
+`python/pyo3/tests/test_replay.py` replays the same native Rust fixture results
+as the ctypes tests, supplied by `RICEMATH_FLUID_FRICTION_RESULTS`. Scalar
+calls cover all `F`, `W`, `P` and `Q` lines in f64 and f32, with equal result
+bits or matching exception classes and complete statuses. Batch calls replay
+every method's `W` lines, the default dispatcher's `F` lines, and the `Q`
+pressure lines, requiring equal bits and statuses in every successful lane
+and equal statuses in failed lanes. The replay contains 18,810 native lines.
+
+Run `python/pyo3/bench/overhead.py` with both packages importable and the
+ctypes shared library built. It reports the median of five repeats at
+`re = 1e5`, `ed = 1e-4`. `--quick` uses fewer calls. The first three rows give
+nanoseconds per call and the ratio ctypes / pyo3. The final row compares a
+pyo3 scalar loop with a 10,000-lane Blasius batch, in nanoseconds per lane;
+its ratio is loop / batch. A run without `--quick` measured:
+
+| function | ctypes ns/call | pyo3 ns/call | ratio |
+|---|---:|---:|---:|
+| colebrook | 1987.830 | 214.984 | 9.246 |
+| haaland | 1995.544 | 191.641 | 10.413 |
+| friction_factor_with (Blasius) | 2016.052 | 113.416 | 17.776 |
+| Blasius batch (ns/lane; loop vs batch) | 211.305 | 9.826 | 21.505 |
+
+Machine: x86_64, Python 3.12.3, x86-64-v3 avx2
+
+The numbers vary per machine and the gate does not compare them.
 
 ## Example
 

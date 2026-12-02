@@ -39,7 +39,7 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
     for position, parameter in enumerate(parameters):
         bad_values = (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
         for bad in bad_values:
-            args = list(cases[-1])
+            args = list(cases[51])
             args[position] = bad
             cases.append(tuple(args))
     return cases
@@ -66,6 +66,8 @@ def test_threads_equal_serial_bits() -> None:
     require(len(functions) == FUNCTION_COUNT)
     work = [(function, inputs(function)) for function in functions]
     serial = [outcomes(function, cases) for function, cases in work]
+    for results in serial:
+        require(all(isinstance(result, tuple) for result in results[200:]))
     # docs/c-api.md: no mutable global state; calls may run at the same time.
     # ctypes.CDLL releases the Python lock during the C call.
     with ThreadPoolExecutor(max_workers=8) as pool:

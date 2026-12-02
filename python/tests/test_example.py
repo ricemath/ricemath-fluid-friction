@@ -35,9 +35,8 @@ def test_example_matches_python_and_c_documents() -> None:
     """Given the example, when run, then its output equals both documented blocks."""
     expected = expected_output(ROOT / "docs/python.md", "python/examples/example.py")
     require(expected == expected_output(ROOT / "docs/c-api.md", "capi/examples/example.c"))
-    command = [sys.executable, "python/examples/example.py"]
     result = subprocess.run(
-        command,
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         env=os.environ.copy(),
         capture_output=True,

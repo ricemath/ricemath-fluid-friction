@@ -199,12 +199,16 @@ step "Excel: tsc --strict --noEmit (src and tests)"
 if have tsc; then
   tsc -p excel/tsconfig.json --noEmit
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc -p <(python3 -I -c '
-import json, pathlib
-root = pathlib.Path("excel").resolve()
-print(json.dumps({"extends": str(root / "tsconfig.json"),
-                  "include": [str(root / "src/**/*.ts"), str(root / "tests/**/*.ts")]}))
-') --noEmit --types node --typeRoots "$JS_TOOLS/node_modules/@types"
+    mapfile -t EXCEL_FLAGS < <(python3 -I -c '
+import json
+with open("excel/tsconfig.json") as source:
+    options = json.load(source)["compilerOptions"]
+for key, value in options.items():
+    if key != "types":
+        print("--" + key)
+        print(",".join(value) if isinstance(value, list) else str(value).lower())
+')
+    tsc "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
   else
     echo "SKIPPED: @types/node is not installed under $JS_TOOLS; test types"
   fi

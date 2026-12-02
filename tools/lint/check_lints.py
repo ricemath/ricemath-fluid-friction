@@ -363,7 +363,7 @@ def simd_exception_self_test(copy: Path) -> bool:
     )
     match = pattern.search(original)
     assert match is not None
-    x86, = (match.group(0),)
+    (x86,) = (match.group(0),)
     dual = x86.replace('target_arch = "x86_64"',
                        'any(target_arch = "x86_64", target_arch = "aarch64")', 1)
     accepted = (x86, dual)

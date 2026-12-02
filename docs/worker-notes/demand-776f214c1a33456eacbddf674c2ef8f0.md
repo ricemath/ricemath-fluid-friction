@@ -5,3 +5,5 @@ Confirmed all 237 lint findings. The existing generator supports hash-only refre
 Added backend/scalar annotations and formula docstrings, preserved argument names, and cleared all 237 findings without ignores. Oracle dependencies are absent, so arithmetic preservation will also be checked structurally.
 Focused Ruff, fixture integrity and lint-standard checks pass; generator refreshed only its source hash. Full gate started. Baseline retrieval was truncated by the git wrapper; checking raw git for arithmetic comparison.
 - 2026-12-02T23:20:36Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-776f214c1a33456eacbddf674c2ef8f0.md, tests/fixtures/MANIFEST, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
+Structural checks against initial base 9efec1a7a6e9 verify all 45 original function/class computations and complete input tables are unchanged; public API files and Rust exception baseline are unchanged.
+Gate passed Rust and no_std replays, ARM tests under QEMU, 541 C checks, and 18,810 WebAssembly replay calls with equal bits. Remaining Excel and language checks are running.

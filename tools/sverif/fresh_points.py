@@ -7,7 +7,10 @@ import math
 import struct
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 
 def fluids_value(ff: object, name: str, signature: str, re: float | None, ed: float | None) -> str:
@@ -22,7 +25,7 @@ def fluids_value(ff: object, name: str, signature: str, re: float | None, ed: fl
         return "-"
 
 
-def oracle_value( fn: object, backend: object, mp: object, re: float | None, ed: float | None
+def oracle_value( fn: Callable[..., Any], backend: object, mp: ModuleType, re: float | None, ed: float | None
 ) -> str:
     """Evaluate the oracle after rounding inputs, with explicit domain failures."""
     try:
@@ -33,7 +36,7 @@ def oracle_value( fn: object, backend: object, mp: object, re: float | None, ed:
         return "-"
 
 
-def pressure_points(lines: list[str], formulas: object, mp: object) -> None:
+def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType) -> None:
     """Append fresh pressure values from independently composed SI formulas."""
     generator = importlib.import_module("gen_fixtures")
     for kind in ("f64", "f32"):
@@ -75,6 +78,7 @@ def main() -> None:
         raise RuntimeError
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
+    assert mp.mp.dps == 60
     ff, commit = None, "none"
     if args.fluids_src:
         commit = subprocess.check_output(

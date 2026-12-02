@@ -20,7 +20,7 @@ macro_rules! exceptions {
 exceptions!(InvalidInputError: PyValueError; NoValueError: PyArithmeticError;
     UnknownMethodError: PyValueError);
 
-fn tagged(error: PyErr, status: usize, code: &str, input: Option<&str>, reason: &str) -> PyErr {
+fn tagged(error: PyErr, (status, code, input, reason): (usize, &str, Option<&str>, &str)) -> PyErr {
     Python::attach(|py| {
         let value = error.value(py);
         value.setattr("status", status)?;
@@ -41,26 +41,24 @@ pub(crate) fn map(error: Error, parameters: &[&str]) -> PyErr {
             .map_or(0, |k| k + 1)
     };
     match error {
-        Error::InvalidInput { name, reason } => tagged(
-            InvalidInputError::new_err(reason),
-            1 + 256 * position(name),
-            "invalid_input",
-            Some(name),
-            reason,
-        ),
+        Error::InvalidInput { name, reason } => {
+            let status = 1 + 256 * position(name);
+            tagged(
+                InvalidInputError::new_err(reason),
+                (status, "invalid_input", Some(name), reason),
+            )
+        }
         Error::NoValue { reason } => {
-            tagged(NoValueError::new_err(reason), 2, "no_value", None, reason)
+            tagged(NoValueError::new_err(reason), (2, "no_value", None, reason))
         }
         _ => FrictionError::new_err(error.to_string()),
     }
 }
 
 pub(crate) fn unknown() -> PyErr {
+    let reason = "unknown method";
     tagged(
-        UnknownMethodError::new_err("unknown method"),
-        6,
-        "unknown_method",
-        None,
-        "unknown method",
+        UnknownMethodError::new_err(reason),
+        (6, "unknown_method", None, reason),
     )
 }

@@ -8,11 +8,15 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from unittest import TestCase
 
 import ricemath_fluid_friction as friction
 
-CHECK = TestCase()
+def require(condition: bool) -> None:
+    """Fail a regression check with an observable assertion failure."""
+    if not condition:
+        message = "Package contract failed"
+        raise AssertionError(message)
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -28,14 +32,12 @@ def test_package_contract() -> None:
         for alias in node.names
     )
     for name in friction.__all__:
-        CHECK.assertIn(name, names | declarations.keys())
+        require(name in names | declarations.keys())
         if name in declarations:
-            CHECK.assertEqual(
-                list(inspect.signature(getattr(friction, name)).parameters),
-                [arg.arg for arg in declarations[name].args.args],
-            )
-    CHECK.assertIn(f'version = "{friction.__version__}"', (ROOT / "Cargo.toml").read_text())
-    CHECK.assertEqual(friction.LAMINAR_TRANSITION_PIPE, 2040.0)
+            require(list(inspect.signature(getattr(friction, name)).parameters)
+                    == [arg.arg for arg in declarations[name].args.args])
+    require(f'version = "{friction.__version__}"' in (ROOT / "Cargo.toml").read_text())
+    require(friction.LAMINAR_TRANSITION_PIPE == 2040.0)
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -49,6 +51,6 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    CHECK.assertNotEqual(result.returncode, 0)
+    require(result.returncode != 0)
     for text in ("LibraryNotFoundError", missing, "repository library:"):
-        CHECK.assertIn(text, result.stderr)
+        require(text in result.stderr)

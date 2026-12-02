@@ -45,7 +45,7 @@ def pressure_points(lines: list[str], formulas: object, mp: object) -> None:
             expected = mp.mpf(dw[0]) * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2
             for name, inputs, value in (("one_phase_dp", p, dp), ("darcy_weisbach", dw, expected)):
                 lines.append( "\t".join( [ name, kind, ",".join(map(repr, inputs)), "-",
-                            format(float(value), ".17g"), "-", ] ) )
+                            format(float(value), ".17g"), "-" ] ) )
 
 
 def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple[float, float]]:
@@ -54,10 +54,10 @@ def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple
     points = [ (73123.25, 0.000237), ((lo or 7312.5) * 1.00031, 0.000237),
         ((hi or 7.31e8) * 0.99969, 0.000237), (82731.5, max(elo or 0, 1e-9) * 1.0031),
         (82731.5, (ehi or 0.031) * 0.99969),
-        (2039.75 if name == "friction_factor" else 2040.25, 0.000237), ]
+        (2039.75 if name == "friction_factor" else 2040.25, 0.000237) ]
     if name == "tsal_1989":
         threshold = 68 / ((0.018 / 0.11) ** 4 - 0.000237)
-        points[-2:] = [ (threshold * 0.9999, 0.000237), (threshold * 1.0001, 0.000237), ]
+        points[-2:] = [ (threshold * 0.9999, 0.000237), (threshold * 1.0001, 0.000237) ]
     if signature == "ed":
         points = [(1.0, e) for e in (0.000237, 1e-9, 0.0499845, 0.00371, 0.0000371, 0.01731)]
     return points
@@ -84,7 +84,7 @@ def main() -> None:
         sys.path.insert(0, str(args.fluids_src))
         ff = importlib.import_module("fluids.friction")
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-            f"mpmath {mp.__version__} fluids {commit}" ), "function\tkind\tre\ted\to\tx", ]
+            f"mpmath {mp.__version__} fluids {commit}" ), "function\tkind\tre\ted\to\tx" ]
     for kind in ("f64", "f32"):
         rounded = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         old = set()

@@ -514,12 +514,7 @@ def one_phase_dp(m: float, rho: float, mu: float, d: float, roughness: float, l:
 
 
 def one_phase_dp_f32(
-    m: float,
-    rho: float,
-    mu: float,
-    d: float,
-    roughness: float,
-    l: float,
+    m: float, rho: float, mu: float, d: float, roughness: float, l: float
 ) -> float:
     """Return :func:`one_phase_dp` evaluated in f32 precision."""
     return _call("one_phase_dp_f32", m, rho, mu, d, roughness, l)

@@ -146,8 +146,11 @@ def check_tables(root: Path, faults: Faults) -> None:
             continue
         text = path.read_text()
         lints = tomllib.loads(text).get("lints")
-        if lints != {"workspace": True} or re.search(r"^\[lints\.", text, re.MULTILINE):
-            faults.append((name, "needs `[lints]` `workspace = true` and no `[lints.*]` table"))
+        expected = {"rust": {"unsafe_code": "forbid", **LINT_TABLES["rust"]},
+                    "clippy": LINT_TABLES["clippy"]} if name == "python/pyo3/Cargo.toml" else {
+                        "workspace": True}
+        if lints != expected:
+            faults.append((name, "lint tables differ from lint standard v1"))
     tables = tomllib.loads((root / "Cargo.toml").read_text()).get("workspace", {}).get("lints", {})
     # Compare as lists of pairs: the order of the lines is part of the standard.
     ordered = {key: list(value.items()) for key, value in tables.items()}
@@ -286,6 +289,8 @@ def self_test() -> int:
     """R6: a copy passes, and each of three weakenings makes it fail."""
     # (label, file, pattern, replacement); the pattern `\Z` appends to the file.
     mutations = [
+        ("weakened pyo3 pedantic", "python/pyo3/Cargo.toml",
+         r"(?m)^pedantic = .*$", 'pedantic = "warn"'),
         ("second unsafe exception", "src/batch.rs", r"\Z",
          '\n#[expect(unsafe_code, reason = "x")]\nfn extra() {}\n'),
         ("allow attribute", "src/lib.rs", r"\Z", "\n#[allow(dead_code)]\nfn a() {}\n"),

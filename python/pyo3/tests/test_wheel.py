@@ -48,12 +48,16 @@ def test_wheel() -> None:
                 for name in names
             ),
         )
-        check(any(Path(name).name == module + ".pyi" for name in names))
-        check(any(Path(name).name == "py.typed" for name in names))
+        check(
+            archive.read(module + "/__init__.pyi")
+            == (ROOT / "python/pyo3/ricemath_fluid_friction_pyo3.pyi").read_bytes(),
+        )
+        check(module + "/py.typed" in names)
         metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]
         check(len(metadata_files) == 1)
         metadata = BytesParser().parsebytes(archive.read(metadata_files[0]))
         check(metadata["Version"] == manifest["package"]["version"])
+        check(metadata["Requires-Python"] == ">=3.11")
         wheel_metadata = next(name for name in names if name.endswith(".dist-info/WHEEL"))
         tags = BytesParser().parsebytes(archive.read(wheel_metadata)).get_all("Tag", [])
         check(bool(tags) and all(tag.startswith("cp311-abi3-") for tag in tags))

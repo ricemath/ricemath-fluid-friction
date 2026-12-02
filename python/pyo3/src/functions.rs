@@ -2,7 +2,6 @@
 use crate::errors;
 use pyo3::prelude::*;
 use ricemath_fluid_friction as core_api;
-
 macro_rules! methods {
     ($($variant:ident = $number:literal => $name:literal);+ $(;)?) => {
         #[pyclass(eq, eq_int)]
@@ -20,7 +19,6 @@ methods!(
     Manadilli1997 = 24 => "MANADILLI_1997"; Romeo2002 = 25 => "ROMEO_2002"; SonnadGoudar2006 = 26 => "SONNAD_GOUDAR_2006"; RaoKumar2007 = 27 => "RAO_KUMAR_2007"; Buzzelli2008 = 28 => "BUZZELLI_2008"; AvciKaragoz2009 = 29 => "AVCI_KARAGOZ_2009";
     Papaevangelo2010 = 30 => "PAPAEVANGELO_2010"; Brkic20111 = 31 => "BRKIC_2011_1"; Brkic20112 = 32 => "BRKIC_2011_2"; Fang2011 = 33 => "FANG_2011";
 );
-
 fn method(value: &Bound<'_, PyAny>) -> PyResult<core_api::Method> {
     let index = if let Ok(member) = value.extract::<PyRef<'_, Method>>() {
         usize::try_from(*member as i32).ok()
@@ -31,7 +29,6 @@ fn method(value: &Bound<'_, PyAny>) -> PyResult<core_api::Method> {
         .and_then(|i| core_api::Method::ALL.get(i).copied())
         .ok_or_else(errors::unknown)
 }
-
 macro_rules! scalar {
     ($module:ident; $($name:ident($($arg:ident),+));+ $(;)?) => {
         pub(crate) mod $module {
@@ -64,7 +61,6 @@ scalar!(f64; laminar(re); blasius(re); prandtl_von_karman_nikuradse(re);
     von_karman(ed); colebrook(re, ed); clamond(re, ed); friction_factor(re, ed));
 scalar!(f32; laminar(re); blasius(re); prandtl_von_karman_nikuradse(re);
     von_karman(ed); colebrook(re, ed); clamond(re, ed); friction_factor(re, ed));
-
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Method>()?;
     m.add("LAMINAR_TRANSITION_PIPE", core_api::LAMINAR_TRANSITION_PIPE)?;

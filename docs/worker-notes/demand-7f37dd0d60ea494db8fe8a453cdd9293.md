@@ -6,3 +6,5 @@ Dispatch tests written first and confirmed failing on missing engine.ts; wrapper
 Engine, four functions, strict configs, and all six Excel gate steps added. Initial tests failed as expected; checking types and building wasm for focused tests.
 Source typecheck and wasm release build passed. Checking Node dispatch tests and test declarations; missing host lint tools will use explicit skip paths.
 Four Node tests pass (168 ms), including all methods and mappings. Full gate running. ESLint programs use host-prefix type roots so test imports resolve without repository node_modules.
+Gate progressing through existing Rust/C checks. System Node declarations are incompatible with tsc 5.9; supplemental test source check uses skipLibCheck, without weakening checked-in configs.
+Suppression checker passed eight in-memory cases: bare, missing-rule, missing-reason and block exceptions rejected with file/line; valid named exceptions accepted. No fixture files created.

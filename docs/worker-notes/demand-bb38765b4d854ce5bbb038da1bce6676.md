@@ -5,3 +5,4 @@ Reused the existing missing-input test directly and removed three benchmark help
 Focused pyo3 suite passes: 30 tests in 0.84 seconds; all Python ruff checks and configured formatting pass. Rebuilding the wheel and measuring the updated benchmark.
 The standalone pyo3 gate step builds the abi3 wheel and passes all 30 tests in 0.70 seconds. Vulture reports no findings. Updated the documented full benchmark; running tools/gate.sh. Replay END count: 18,810.
 The full gate has passed Rust tests, no_std checks, scalar and aarch64 SIMD tests, and C checks. The task files total 293 lines; continuing the remaining language gates.
+Full gate reached Go staticcheck, which failed because its default cache is read-only. Rerunning with writable cache environment variables; no source changes needed.

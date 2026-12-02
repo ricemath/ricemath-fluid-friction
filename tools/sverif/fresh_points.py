@@ -130,18 +130,9 @@ def main() -> None:
                     raise RuntimeError
                 oracle = oracle_value(fn, formulas.MP, mp, re, ed)
                 x = fluids_value(ff, upstream, signature, re, ed)
-                lines.append(
-                    "\t".join(
-                        [
-                            name,
-                            kind,
-                            "-" if re is None else repr(re),
-                            "-" if ed is None else repr(ed),
-                            oracle,
-                            x,
-                        ]
-                    )
-                )
+                fields = [name, kind, "-" if re is None else repr(re),
+                          "-" if ed is None else repr(ed), oracle, x]
+                lines.append("\t".join(fields))
     lines.extend(
         line.replace("friction_factor\t", "friction_factor_with\t", 1)
         for line in tuple(lines)

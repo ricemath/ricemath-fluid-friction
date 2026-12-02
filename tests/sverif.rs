@@ -1,7 +1,6 @@
 //! Independent release verification and targeted public-contract checks.
 mod common;
 use ricemath_fluid_friction::{self as ff, Error, Float, Method};
-
 fn direct<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
     macro_rules! pairs {
         ($($f:ident;)*) => { match name {
@@ -23,7 +22,6 @@ fn direct<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
         zigrang_sylvester_2;
     }
 }
-
 fn contracts<T: Float>() {
     let t = T::from_f64;
     for method in Method::ALL {
@@ -65,13 +63,11 @@ fn contracts<T: Float>() {
         assert!((y * t(re).to_f64() - 64.0).abs() <= 2.0 * T::EPSILON.to_f64() * 64.0);
     }
 }
-
 #[test]
 fn public_contracts_both_types() {
     contracts::<f64>();
     contracts::<f32>();
 }
-
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
@@ -132,7 +128,6 @@ fn fresh_f64() {
 fn fresh_f32() {
     fresh::<f32>("f32");
 }
-
 #[test]
 #[ignore = "SVERIF F1: Colebrook rejects a finite root just below ed=3.7"]
 fn colebrook_below_domain_limit() {
@@ -143,7 +138,6 @@ fn colebrook_below_domain_limit() {
         "ed={ed:.17e}: {result:?}"
     );
 }
-
 fn pressure_properties<T: Float>() {
     let t = T::from_f64;
     let dp = |fd, l, d, rho, v| {

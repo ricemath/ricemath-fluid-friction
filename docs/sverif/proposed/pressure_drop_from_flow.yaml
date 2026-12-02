@@ -1,0 +1,32 @@
+# Draft only; not an active public-function spec.
+name: pressure_drop_from_flow
+module: flow_pressure
+status: proposed
+row: PROPOSED-FLOW-PRESSURE
+signature: "pub fn pressure_drop_from_flow<T: Float>(q: T, rho: T, mu: T, d: T, roughness: T, l: T) -> Result<T, Error>"
+summary: "Return pipe pressure loss in Pa from volumetric flow in cubic metres per second and SI fluid/pipe inputs."
+fluids_function: "one_phase_dP (m=rho*q; upstream not read here)"
+fixture: proposed_flow_pressure
+formula_tex: |
+  V = 4 q / (pi d^2); Re = rho V d / mu; ed = roughness / d
+  fd = 64 / Re if Re < 2040; otherwise fd = Clamond(Re, ed)
+  dp = fd (l/d) rho V^2 / 2
+range_note: "q, rho, mu, d finite and positive; roughness, l finite and nonnegative. Validate in signature order before returning zero for l=0. Positive-length result must be finite and positive. See expansion.md for stable evaluation policy."
+citations:
+  - source: "Repository spec/one_phase_dp.yaml, MIT OR Apache-2.0"
+    locator: "formula_tex: mass-flow velocity, Re, ed and pressure composition"
+    read: direct
+  - source: "Repository spec/darcy_weisbach.yaml, MIT OR Apache-2.0"
+    locator: "formula_tex"
+    read: direct
+validation:
+  - route: O
+    what: "Independent 60-digit geometry, dispatch formula and pressure evaluation; generate both-type fixtures and F8 k, including inputs where rho*q overflows but dp is representable."
+    test: tests/flow_pressure.rs
+  - route: X
+    what: "Pinned fluids one_phase_dP with independently formed m=rho*q on representable X cases; classify upstream overflow separately, never silently pass missing X coverage."
+    test: tests/flow_pressure.rs
+  - route: P
+    what: "Independent geometry with crate Colebrook predicts turbulent pressure within generated band; laminar analytic scaling, length linearity and invalid/extreme inputs are separate properties. Test 2040 switch explicitly."
+    test: tests/flow_pressure.rs
+types: [f32, f64]

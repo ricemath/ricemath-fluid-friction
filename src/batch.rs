@@ -6,7 +6,7 @@
 //! (`64 / re`), `Method::Blasius` and `darcy_weisbach`. The correlations that call `ln`, `log10`,
 //! `exp`, `powf` or `cbrt` through `libm`, and every error lane, stay scalar.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
@@ -47,19 +47,27 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
     }
 }
 
-/// Returns the kernel name: `"scalar"`.
+/// Returns the selected batch kernel name.
 ///
 /// # Usage
 ///
 /// Use this to identify the batch kernel; use [`friction_factor_batch`] to calculate values.
 /// There are no inputs or units. The label does not change with the scalar type or lane values.
-/// Do not infer that a vector kernel is active from calling a batch function.
+/// With `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
+/// Otherwise dispatch selects AVX2 on `x86_64` with AVX2 and FMA; without `std`, it
+/// selects AVX2 only when that target feature is enabled at compile time.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_fluid_friction::batch::batch_kernel;
-/// assert_eq!(batch_kernel(), "scalar");
+/// #[cfg(all(feature = "std", target_arch = "x86_64"))]
+/// let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
+///     && std::is_x86_feature_detected!("avx2")
+///     && std::is_x86_feature_detected!("fma");
+/// #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+/// let vector = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
+/// assert_eq!(batch_kernel(), if vector { "x86-64-v3 avx2" } else { "scalar" });
 /// ```
 ///
 /// # See also
@@ -68,7 +76,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// [`darcy_weisbach_batch`] calculates pressure drops.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    crate::simd::kernel_name()
 }
 
 fn part<T>(x: &[T], chunk: usize, n: usize) -> &[T] {
@@ -88,7 +96,7 @@ fn friction_driver<T: Float>(
         let part = |x| part(x, c, out.len());
         let (re, ed) = (part(re), part(ed));
         if let (Some(v), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            kernel::friction_lanes(re, ed, mode, v, k);
+            T::friction_lanes([re, ed], mode, v, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);
@@ -230,7 +238,7 @@ pub fn darcy_weisbach_batch<T: Float>(
         let part = |x| part(x, c, out.len());
         let (fd, l, d, rho, v) = (part(fd), part(l), part(d), part(rho), part(v));
         if let (Some(r), Some(k)) = (value.get_mut(..out.len()), code.get_mut(..out.len())) {
-            kernel::darcy_weisbach_lanes(fd, l, d, rho, v, r, k);
+            T::darcy_weisbach_lanes([fd, l, d, rho, v], r, k);
         }
         for (j, slot) in out.iter_mut().enumerate() {
             let at = |x: &[T]| x.get(j).copied().unwrap_or(T::ZERO);

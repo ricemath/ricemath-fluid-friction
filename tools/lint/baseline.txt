@@ -8,6 +8,7 @@ go/fluidfriction_test.go 1
 go/internal/fixture/fixture.go 1
 src/float.rs 1
 src/lambert.rs 2
+src/lib.rs 1
 tests/common/mod.rs 6
 tests/dispatch.rs 1
 tests/edge_inputs.rs 1

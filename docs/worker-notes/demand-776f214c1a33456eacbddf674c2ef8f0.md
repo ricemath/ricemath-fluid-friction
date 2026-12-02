@@ -8,3 +8,4 @@ Focused Ruff, fixture integrity and lint-standard checks pass; generator refresh
 Structural checks against initial base 9efec1a7a6e9 verify all 45 original function/class computations and complete input tables are unchanged; public API files and Rust exception baseline are unchanged.
 Gate passed Rust and no_std replays, ARM tests under QEMU, 541 C checks, and 18,810 WebAssembly replay calls with equal bits. Remaining Excel and language checks are running.
 Gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME under target/; no project configuration changes.
+Retry with a writable cache passed fixture integrity, lint, Rust, ARM, C and WebAssembly checks again; waiting for the remaining gate stages.

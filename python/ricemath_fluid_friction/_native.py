@@ -4,8 +4,8 @@
 import ctypes as ct
 import os
 import sys
-from pathlib import Path
 from enum import IntEnum
+from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
@@ -88,11 +88,16 @@ class Method(IntEnum):
 
 
 PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
-PARAMETERS.update({
-    "laminar": ("re",), "blasius": ("re",),
-    "prandtl_von_karman_nikuradse": ("re",), "von_karman": ("ed",),
-    "friction_factor": ("re", "ed"), "friction_factor_with": ("method", "re", "ed"),
-    "darcy_weisbach": ("fd", "l", "d", "rho", "v"),
-    "one_phase_dp": ("m", "rho", "mu", "d", "roughness", "l"),
-})
+PARAMETERS.update(
+    {
+        "laminar": ("re",),
+        "blasius": ("re",),
+        "prandtl_von_karman_nikuradse": ("re",),
+        "von_karman": ("ed",),
+        "friction_factor": ("re", "ed"),
+        "friction_factor_with": ("method", "re", "ed"),
+        "darcy_weisbach": ("fd", "l", "d", "rho", "v"),
+        "one_phase_dp": ("m", "rho", "mu", "d", "roughness", "l"),
+    }
+)
 LIB = load()

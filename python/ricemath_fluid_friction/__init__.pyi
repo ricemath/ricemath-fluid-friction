@@ -84,8 +84,18 @@ def fang_2011_f32(re: float, ed: float) -> float: ...
 def darcy_weisbach(fd: float, l: float, d: float, rho: float, v: float) -> float: ...
 def darcy_weisbach_f32(fd: float, l: float, d: float, rho: float, v: float) -> float: ...
 def one_phase_dp(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float: ...
 def one_phase_dp_f32(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float: ...

@@ -752,7 +752,12 @@ def one_phase_dp(m: float, rho: float, mu: float, d: float, roughness: float, l:
 
 
 def one_phase_dp_f32(
-    m: float, rho: float, mu: float, d: float, roughness: float, l: float
+    m: float,
+    rho: float,
+    mu: float,
+    d: float,
+    roughness: float,
+    l: float,
 ) -> float:
     """Return single-phase pressure drop in Pa using the default friction factor.
 

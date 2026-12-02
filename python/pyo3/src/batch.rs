@@ -4,18 +4,11 @@ use pyo3::buffer::{Element, PyBuffer, PyUntypedBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
 use ricemath_fluid_friction::{Error, Float, batch as api};
-fn buffer<T: Element>(
-    object: &Bound<'_, PyAny>,
-    name: &str,
-    output: bool,
-) -> PyResult<PyUntypedBuffer> {
+fn get<T: Element>(obj: &Bound<'_, PyAny>, name: &str, out: bool) -> PyResult<PyUntypedBuffer> {
     // Validate empty arrays without imposing alignment on their null data pointer.
     let raw =
-        PyUntypedBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
-    if !T::is_compatible_format(raw.format())
-        || !raw.is_c_contiguous()
-        || (output && raw.readonly())
-    {
+        PyUntypedBuffer::get(obj).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
+    if !T::is_compatible_format(raw.format()) || !raw.is_c_contiguous() || (out && raw.readonly()) {
         return Err(PyBufferError::new_err(format!(
             "{name}: incompatible buffer"
         )));
@@ -32,10 +25,10 @@ fn run<T: Element + Float + Send + Sync>(
 ) -> PyResult<()> {
     let buffers = inputs
         .iter()
-        .map(|(name, obj)| buffer::<T>(obj, name, false))
+        .map(|(name, obj)| get::<T>(obj, name, false))
         .collect::<PyResult<Vec<_>>>()?;
-    let values = buffer::<T>(out_value, "out_value", true)?;
-    let statuses = buffer::<i32>(out_status, "out_status", true)?;
+    let values = get::<T>(out_value, "out_value", true)?;
+    let statuses = get::<i32>(out_status, "out_status", true)?;
     let expected = buffers.first().map_or(0, PyUntypedBuffer::item_count);
     for found in buffers
         .iter()

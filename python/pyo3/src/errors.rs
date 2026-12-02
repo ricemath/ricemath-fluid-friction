@@ -59,13 +59,11 @@ pub(crate) fn length(expected: usize, found: usize) -> PyErr {
 }
 pub(crate) fn status(error: Error, args: &[&str]) -> i32 {
     match error {
-        Error::InvalidInput { name, .. } => {
-            let mut positions = args.iter().zip(1..);
-            1 + 256
-                * positions
-                    .find_map(|(arg, pos)| (*arg == name).then_some(pos))
-                    .unwrap_or(0)
-        }
+        Error::InvalidInput { name, .. } => args
+            .iter()
+            .zip(1..)
+            .find_map(|(arg, pos)| (*arg == name).then_some(1 + 256 * pos))
+            .unwrap_or(1),
         _ => 2,
     }
 }

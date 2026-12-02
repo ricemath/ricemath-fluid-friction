@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-02 08:03:18 UTC
+Updated: 2026-12-02 14:10:15 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 26
-Commits to the 500 close: 474
+Commits main..dev-002: 34
+Commits to the 500 close: 466
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 49 | 8 | 0 | 1 |
+| 57 | 4 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `FLUIDFRICTION-SIMD-3-AARCH64-NEON-KERNELS-AND-GATE-STEPS`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->

@@ -1,0 +1,3 @@
+- Plan: update only README.md factory-progress block (replace or insert after first heading).
+- Task asks for exact block from packet intent; no code change; gate via tools/gate.sh if present.
+- Replaced progress block in README.md; next: run tools/gate.sh and commit.

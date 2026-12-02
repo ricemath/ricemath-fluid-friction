@@ -28,9 +28,9 @@ def test_package() -> None:
                 arg.arg for arg in declaration.args.args
             ]
         elif name == "Method":
-            assert {node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)} == {
-                name for name in dir(native.Method) if name.isupper()
-            }
+            assert {
+                node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)
+            } == {name for name in dir(native.Method) if name.isupper()}
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     assert native.__version__ == native.VERSION == manifest["package"]["version"]
 
@@ -38,9 +38,21 @@ def test_package() -> None:
 def test_lockfile() -> None:
     """Given the isolated lock, then only the approved registry crates are used."""
     approved = {
-        "libm", "heck", "libc", "once_cell", "portable-atomic", "proc-macro2", "pyo3",
-        "pyo3-build-config", "pyo3-ffi", "pyo3-macros", "pyo3-macros-backend",
-        "quote", "syn", "target-lexicon", "unicode-ident",
+        "libm",
+        "heck",
+        "libc",
+        "once_cell",
+        "portable-atomic",
+        "proc-macro2",
+        "pyo3",
+        "pyo3-build-config",
+        "pyo3-ffi",
+        "pyo3-macros",
+        "pyo3-macros-backend",
+        "quote",
+        "syn",
+        "target-lexicon",
+        "unicode-ident",
     }
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text())
     assert {p["name"] for p in lock["package"] if "source" in p} == approved

@@ -1,17 +1,19 @@
-"""Typed scalar friction factors for Python 3.11 and newer."""
 from typing import ClassVar
 
 VERSION: str
 __version__: str
 LAMINAR_TRANSITION_PIPE: float
+
 class FrictionError(Exception):
     status: int
     code: str
     input: str | None
     reason: str
+
 class InvalidInputError(FrictionError, ValueError): ...
 class NoValueError(FrictionError, ArithmeticError): ...
 class UnknownMethodError(FrictionError, ValueError): ...
+
 class Method:
     LAMINAR: ClassVar[Method]
     COLEBROOK: ClassVar[Method]
@@ -48,6 +50,7 @@ class Method:
     BRKIC_2011_2: ClassVar[Method]
     FANG_2011: ClassVar[Method]
     def __int__(self) -> int: ...
+
 def laminar(re: float) -> float: ...
 def blasius(re: float) -> float: ...
 def prandtl_von_karman_nikuradse(re: float) -> float: ...

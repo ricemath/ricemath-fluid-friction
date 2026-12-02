@@ -3,45 +3,29 @@ use crate::errors;
 use pyo3::prelude::*;
 use ricemath_fluid_friction as core_api;
 
-/// Stable method identifiers shared with the C API.
-#[pyclass(eq, eq_int)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) enum Method {
-    LAMINAR = 0,
-    COLEBROOK = 1,
-    CLAMOND = 2,
-    BLASIUS = 3,
-    PRANDTL_VON_KARMAN_NIKURADSE = 4,
-    VON_KARMAN = 5,
-    MOODY = 6,
-    ALSHUL_1952 = 7,
-    WOOD_1966 = 8,
-    CHURCHILL_1973 = 9,
-    ECK_1973 = 10,
-    JAIN_1976 = 11,
-    SWAMEE_JAIN_1976 = 12,
-    CHURCHILL_1977 = 13,
-    CHEN_1979 = 14,
-    ROUND_1980 = 15,
-    SHACHAM_1980 = 16,
-    BARR_1981 = 17,
-    ZIGRANG_SYLVESTER_1 = 18,
-    ZIGRANG_SYLVESTER_2 = 19,
-    HAALAND = 20,
-    SERGHIDES_1 = 21,
-    SERGHIDES_2 = 22,
-    TSAL_1989 = 23,
-    MANADILLI_1997 = 24,
-    ROMEO_2002 = 25,
-    SONNAD_GOUDAR_2006 = 26,
-    RAO_KUMAR_2007 = 27,
-    BUZZELLI_2008 = 28,
-    AVCI_KARAGOZ_2009 = 29,
-    PAPAEVANGELO_2010 = 30,
-    BRKIC_2011_1 = 31,
-    BRKIC_2011_2 = 32,
-    FANG_2011 = 33,
+macro_rules! methods {
+    ($($variant:ident = $number:literal => $name:literal);+ $(;)?) => {
+        #[pyclass(eq, eq_int)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub(crate) enum Method {
+            $(#[pyo3(name = $name)] $variant = $number,)+
+        }
+    };
 }
+methods!(
+    Laminar = 0 => "LAMINAR"; Colebrook = 1 => "COLEBROOK"; Clamond = 2 => "CLAMOND";
+    Blasius = 3 => "BLASIUS"; PrandtlVonKarmanNikuradse = 4 => "PRANDTL_VON_KARMAN_NIKURADSE"; VonKarman = 5 => "VON_KARMAN";
+    Moody = 6 => "MOODY"; Alshul1952 = 7 => "ALSHUL_1952"; Wood1966 = 8 => "WOOD_1966";
+    Churchill1973 = 9 => "CHURCHILL_1973"; Eck1973 = 10 => "ECK_1973"; Jain1976 = 11 => "JAIN_1976";
+    SwameeJain1976 = 12 => "SWAMEE_JAIN_1976"; Churchill1977 = 13 => "CHURCHILL_1977"; Chen1979 = 14 => "CHEN_1979";
+    Round1980 = 15 => "ROUND_1980"; Shacham1980 = 16 => "SHACHAM_1980"; Barr1981 = 17 => "BARR_1981";
+    ZigrangSylvester1 = 18 => "ZIGRANG_SYLVESTER_1"; ZigrangSylvester2 = 19 => "ZIGRANG_SYLVESTER_2"; Haaland = 20 => "HAALAND";
+    Serghides1 = 21 => "SERGHIDES_1"; Serghides2 = 22 => "SERGHIDES_2"; Tsal1989 = 23 => "TSAL_1989";
+    Manadilli1997 = 24 => "MANADILLI_1997"; Romeo2002 = 25 => "ROMEO_2002"; SonnadGoudar2006 = 26 => "SONNAD_GOUDAR_2006";
+    RaoKumar2007 = 27 => "RAO_KUMAR_2007"; Buzzelli2008 = 28 => "BUZZELLI_2008"; AvciKaragoz2009 = 29 => "AVCI_KARAGOZ_2009";
+    Papaevangelo2010 = 30 => "PAPAEVANGELO_2010"; Brkic20111 = 31 => "BRKIC_2011_1"; Brkic20112 = 32 => "BRKIC_2011_2";
+    Fang2011 = 33 => "FANG_2011";
+);
 
 fn method(value: &Bound<'_, PyAny>) -> PyResult<core_api::Method> {
     let index = if let Ok(member) = value.extract::<PyRef<'_, Method>>() {

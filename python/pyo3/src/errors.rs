@@ -3,18 +3,22 @@ use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
 use ricemath_fluid_friction::Error;
 
-pyo3::create_exception!(ricemath_fluid_friction_pyo3, FrictionError, PyException);
-pyo3::create_exception!(
-    ricemath_fluid_friction_pyo3,
-    InvalidInputError,
-    FrictionError
-);
-pyo3::create_exception!(ricemath_fluid_friction_pyo3, NoValueError, FrictionError);
-pyo3::create_exception!(
-    ricemath_fluid_friction_pyo3,
-    UnknownMethodError,
-    FrictionError
-);
+macro_rules! exceptions {
+    ($($name:ident: $base:ty);+ $(;)?) => {
+        pyo3::create_exception!(ricemath_fluid_friction_pyo3, FrictionError, PyException);
+        $(pyo3::create_exception!(ricemath_fluid_friction_pyo3, $name, FrictionError);)+
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            let py = m.py();
+            let base = py.get_type::<FrictionError>();
+            $(let class = py.get_type::<$name>();
+            class.setattr("__bases__", (base.clone(), py.get_type::<$base>()))?;
+            m.add(stringify!($name), class)?;)+
+            m.add("FrictionError", base)
+        }
+    };
+}
+exceptions!(InvalidInputError: PyValueError; NoValueError: PyArithmeticError;
+    UnknownMethodError: PyValueError);
 
 fn attributes(error: PyErr, status: usize, code: &str, input: Option<&str>, reason: &str) -> PyErr {
     Python::attach(|py| {
@@ -30,31 +34,22 @@ fn attributes(error: PyErr, status: usize, code: &str, input: Option<&str>, reas
 }
 
 pub(crate) fn map(error: Error, parameters: &[&str]) -> PyErr {
-    match error {
-        Error::InvalidInput { name, reason } => {
-            let position = parameters
-                .iter()
-                .position(|p| *p == name)
-                .map_or(0, |k| k + 1);
-            attributes(
-                InvalidInputError::new_err(reason),
-                1 + 256 * position,
-                "invalid_input",
-                Some(name),
-                reason,
-            )
-        }
-        Error::NoValue { reason } => {
-            attributes(NoValueError::new_err(reason), 2, "no_value", None, reason)
-        }
-        _ => attributes(
-            FrictionError::new_err(error.to_string()),
-            2,
-            "no_value",
-            None,
-            &error.to_string(),
+    let (exception, status, code, input, reason) = match error {
+        Error::InvalidInput { name, reason } => (
+            InvalidInputError::new_err(reason),
+            1 + 256
+                * parameters
+                    .iter()
+                    .position(|p| *p == name)
+                    .map_or(0, |k| k + 1),
+            "invalid_input",
+            Some(name),
+            reason,
         ),
-    }
+        Error::NoValue { reason } => (NoValueError::new_err(reason), 2, "no_value", None, reason),
+        _ => return FrictionError::new_err(error.to_string()),
+    };
+    attributes(exception, status, code, input, reason)
 }
 
 pub(crate) fn unknown() -> PyErr {
@@ -65,30 +60,4 @@ pub(crate) fn unknown() -> PyErr {
         None,
         "unknown method",
     )
-}
-
-pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    let py = m.py();
-    let base = py.get_type::<FrictionError>();
-    for (name, class, builtin) in [
-        (
-            "InvalidInputError",
-            py.get_type::<InvalidInputError>(),
-            py.get_type::<PyValueError>(),
-        ),
-        (
-            "NoValueError",
-            py.get_type::<NoValueError>(),
-            py.get_type::<PyArithmeticError>(),
-        ),
-        (
-            "UnknownMethodError",
-            py.get_type::<UnknownMethodError>(),
-            py.get_type::<PyValueError>(),
-        ),
-    ] {
-        class.setattr("__bases__", (base.clone(), builtin))?;
-        m.add(name, class)?;
-    }
-    m.add("FrictionError", base)
 }

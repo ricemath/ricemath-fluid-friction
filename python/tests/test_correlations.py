@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check explicit correlation wrappers against C examples and dispatcher bits."""
 

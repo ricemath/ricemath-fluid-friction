@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Check pressure units, input errors, precision, and complete C value exports."""
 
@@ -33,7 +34,8 @@ def test_pressure(
     elif name == "one_phase_dp":
         require(f"{result:.12g} Pa" == OUTPUT[-3])
     else:
-        require(result == 400.0)
+        fd, length, diameter, density, velocity = values
+        require(result == fd * length / diameter * (0.5 * density * velocity * velocity))
     for parameter in parameters:
         for bad in (0.0, -1.0, float("nan"), float("inf"), -float("inf")):
             if bad == 0.0 and parameter in {"roughness", "v"}:
@@ -54,7 +56,8 @@ def test_all_c_value_functions_exported() -> None:
     """Given the header, when exports are compared, then all 76 value functions exist."""
     header = (ROOT / "capi/include/ricemath_fluid_friction.h").read_text()
     names = re.findall(r"^int32_t rm_friction_(\w+)\([^;]*\*out\);", header, re.MULTILINE)
-    require(len(names) == 76)
+    expected_count = 76
+    require(len(names) == expected_count)
     exports = {name for name in friction.__all__ if callable(getattr(friction, name))}
     exports -= {
         "Method",

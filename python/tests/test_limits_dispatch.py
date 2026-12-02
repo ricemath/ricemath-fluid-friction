@@ -37,7 +37,9 @@ def test_core_bits_and_invalid_inputs(row: str) -> None:
     function = getattr(friction, name + ("_f32" if precision == "f32" else ""))
     parameters = inspect.signature(function).parameters
     for (reynolds, roughness), bits in zip(
-        ((3000.0, 1e-4), (1e5, 1e-3), (1e7, 0.02)), expected, strict=True
+        ((3000.0, 1e-4), (1e5, 1e-3), (1e7, 0.02)),
+        expected,
+        strict=True,
     ):
         values = {"method": friction.Method.CLAMOND, "re": reynolds, "ed": roughness}
         result = function(**{p: values[p] for p in parameters})
@@ -70,7 +72,7 @@ def test_dispatch_errors(suffix: str) -> None:
         require(error.value.code == code and error.value.status > 0)
     require(
         getattr(friction, "friction_factor_with" + suffix)(friction.Method.MOODY, 1000.0, 0.0)
-        == getattr(friction, "laminar" + suffix)(1000.0)
+        == getattr(friction, "laminar" + suffix)(1000.0),
     )
 
 
@@ -80,19 +82,13 @@ def test_methods_and_documented_output() -> None:
     methods = re.findall(r"#define RM_FRICTION_METHOD_(\w+) (\d+)", header)
     require(
         [(m.name, m.value) for m in friction.Method]
-        == [(n, int(v)) for n, v in methods if n != "COUNT"]
+        == [(n, int(v)) for n, v in methods if n != "COUNT"],
     )
-    output = (
-        (ROOT / "docs/c-api.md")
-        .read_text()
-        .split("<!-- expected output of capi/examples/example.c -->")[1]
-        .split("```text\n")[1]
-        .split("```")[0]
-        .splitlines()
-    )
+    document = (ROOT / "docs/c-api.md").read_text()
+    output = document.split("<!-- expected output")[1].split("```text\n")[1].splitlines()
     require(format(friction.colebrook(1e5, 1e-4), ".15g") == output[0])
     for method in friction.Method:
         require(
             f"{method.name.lower()} {friction.friction_factor_with(method, 1e5, 1e-4):.12g}"
-            == output[method.value + 2]
+            == output[method.value + 2],
         )

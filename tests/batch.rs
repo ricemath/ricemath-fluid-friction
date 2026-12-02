@@ -152,10 +152,20 @@ fn kernel_name() {
     let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
         && std::is_x86_feature_detected!("avx2")
         && std::is_x86_feature_detected!("fma");
-    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
-    let vector = cfg!(all(target_arch = "x86_64", target_feature = "avx2"));
-    assert_eq!(
-        batch_kernel(),
-        if vector { "x86-64-v3 avx2" } else { "scalar" }
-    );
+    #[cfg(all(feature = "std", target_arch = "aarch64"))]
+    let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
+        && cfg!(target_feature = "neon");
+    #[cfg(not(all(feature = "std", any(target_arch = "x86_64", target_arch = "aarch64"))))]
+    let vector = cfg!(any(
+        all(target_arch = "x86_64", target_feature = "avx2"),
+        all(target_arch = "aarch64", target_feature = "neon")
+    ));
+    let expected = if !vector {
+        "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "aarch64 neon"
+    } else {
+        "x86-64-v3 avx2"
+    };
+    assert_eq!(batch_kernel(), expected);
 }

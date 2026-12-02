@@ -38,6 +38,7 @@ macro_rules! kernels {
                     // SAFETY: each exact chunk contains a full vector of readable elements.
                     unsafe { arch::$load(chunk.as_ptr()) }
                 });
+                // NEON absolute value clears the sign bit, including for NaNs.
                 let finite = |x| arch::$lt(arch::$abs(x), inf);
                 let positive = |x| arch::$and(finite(x), arch::$gt(x, zero));
                 let (valid, result) = if mode == PRESSURE {
@@ -57,7 +58,11 @@ macro_rules! kernels {
                     };
                     let lam = arch::$div(arch::$set(64.0), a);
                     let blasius = mode == MODE_BLASIUS;
-                    let valid = if blasius { valid } else { arch::$and(valid, laminar) };
+                    let valid = if blasius {
+                        valid
+                    } else {
+                        arch::$and(valid, laminar)
+                    };
                     let result = if blasius {
                         let turbulent = arch::$div(arch::$set(0.3164), arch::$sqrt(arch::$sqrt(a)));
                         arch::$blend(laminar, lam, turbulent)
@@ -70,7 +75,9 @@ macro_rules! kernels {
                 // SAFETY: the output chunk contains a full vector of initialized elements.
                 let previous = unsafe { arch::$load(value.as_ptr()) };
                 // SAFETY: the output chunk contains a full vector of writable elements.
-                unsafe { arch::$store(value.as_mut_ptr(), arch::$blend(accepted, result, previous)) };
+                unsafe {
+                    arch::$store(value.as_mut_ptr(), arch::$blend(accepted, result, previous))
+                };
                 for (flag, code) in ($flags)(accepted).into_iter().zip(code) {
                     *code = if flag != 0 { OK } else { SCALAR };
                 }
@@ -113,6 +120,9 @@ mod tests {
                 let t = <$t as crate::Float>::from_f64(2040.0).to_bits();
                 let special = [
                     -0.0,
+                    0.0,
+                    -1.0,
+                    <$t>::NEG_INFINITY,
                     <$t>::from_bits(1),
                     <$t>::MAX,
                     <$t>::NAN,

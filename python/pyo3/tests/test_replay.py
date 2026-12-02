@@ -2,10 +2,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay native Rust fixture results through every Python value function."""
 
-from array import array
 import os
 import re
 import struct
+from array import array
 from pathlib import Path
 from typing import NamedTuple
 
@@ -191,6 +191,6 @@ def test_fixture_lines_batch(replay_results: tuple[list[Row], int], precision: s
                 differences.append(
                     f"line {row.line}: {kind} {name} {precision}: "
                     f"expected status {row.status}, bits {row.bits}; "
-                    f"actual status {status}, bits {actual}"
+                    f"actual status {status}, bits {actual}",
                 )
     check(not differences, f"{len(differences)} batch differences:\n" + "\n".join(differences[:10]))

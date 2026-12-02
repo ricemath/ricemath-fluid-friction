@@ -15,19 +15,27 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_build_metadata() -> None:
     """Given pyproject metadata, then the offline build uses the specified maturin backend."""
     config = tomllib.loads((ROOT / "python/pyo3/pyproject.toml").read_text())
-    check(config["build-system"] == {
-        "requires": ["maturin>=1.16,<2"], "build-backend": "maturin",
-    })
-    check(config["project"] == {
-        "name": "ricemath-fluid-friction-pyo3", "requires-python": ">=3.11",
-        "dynamic": ["version"],
-    })
+    check(
+        config["build-system"]
+        == {
+            "requires": ["maturin>=1.16,<2"],
+            "build-backend": "maturin",
+        }
+    )
+    check(
+        config["project"]
+        == {
+            "name": "ricemath-fluid-friction-pyo3",
+            "requires-python": ">=3.11",
+            "dynamic": ["version"],
+        }
+    )
 
 
 def test_wheel() -> None:
     """When the sole wheel is inspected, then ABI, module, typing and version match."""
     wheels = list((ROOT / "target/pyo3/wheels").glob("*.whl"))
-    check(len(wheels) == 1, f"Expected one wheel, found {len(wheels)}")
+    check(len(wheels) == 1)
     wheel = wheels[0]
     check(wheel.name.split("-")[-3:-1] == ["cp311", "abi3"])
     manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text())
@@ -38,7 +46,7 @@ def test_wheel() -> None:
             any(
                 Path(name).name.startswith(module) and name.endswith((".so", ".pyd"))
                 for name in names
-            )
+            ),
         )
         check(any(Path(name).name == module + ".pyi" for name in names))
         check(any(Path(name).name == "py.typed" for name in names))

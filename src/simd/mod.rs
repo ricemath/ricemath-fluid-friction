@@ -10,8 +10,8 @@ fn vector_enabled() -> bool {
         static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ENABLED.get_or_init(|| {
             #[cfg(target_arch = "x86_64")]
-            let supported = std::is_x86_feature_detected!("avx2")
-                && std::is_x86_feature_detected!("fma");
+            let supported =
+                std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma");
             #[cfg(target_arch = "aarch64")]
             let supported = cfg!(target_feature = "neon");
             std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
@@ -28,7 +28,11 @@ fn vector_enabled() -> bool {
 }
 pub(crate) fn kernel_name() -> &'static str {
     if vector_enabled() {
-        if cfg!(target_arch = "aarch64") { "aarch64 neon" } else { "x86-64-v3 avx2" }
+        if cfg!(target_arch = "aarch64") {
+            "aarch64 neon"
+        } else {
+            "x86-64-v3 avx2"
+        }
     } else {
         "scalar"
     }

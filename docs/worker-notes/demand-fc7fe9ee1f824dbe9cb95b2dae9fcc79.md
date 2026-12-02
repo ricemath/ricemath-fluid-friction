@@ -1,3 +1,4 @@
 Will inspect the authorized SIMD sources and repository rules, then implement ARM NEON lane kernels and dispatch.
 Will add the three requested gate steps and verify dispatch expectations without changing the task plan.
 Will run focused batch tests and the repository gate, recording unavailable ARM checks explicitly.
+ARM parity tests first failed because the kernels were absent; implemented NEON operations, dispatch, name expectations, and gate steps. ARM validation tools are installed; next run clippy and parity checks.

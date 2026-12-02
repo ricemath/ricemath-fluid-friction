@@ -81,25 +81,18 @@ fn measure<T: Float>(set: &str, n: u32, runs: usize, batch: bool) -> Fallible<f6
     let mut out = vec![Ok(T::ZERO); inputs.re.len()];
     let mut expected = out.clone();
     inputs.scalar(set, &mut expected);
-    let mut calculate = || -> Fallible<()> {
-        if batch {
-            black_box(&inputs).batch(black_box(set), black_box(&mut out))?;
-        } else {
-            black_box(&inputs).scalar(black_box(set), black_box(&mut out));
-        }
-        black_box(&out);
-        Ok(())
-    };
-    calculate()?;
-    let mut times = Vec::with_capacity(runs);
-    // The warm-up above is validated before the timed calls below.
-    drop(calculate);
+    if batch {
+        black_box(&inputs).batch(black_box(set), black_box(&mut out))?;
+    } else {
+        black_box(&inputs).scalar(black_box(set), black_box(&mut out));
+    }
     for (lane, (&actual, &expected)) in out.iter().zip(&expected).enumerate() {
         let bits = |x: Result<T, Error>| x.map(|v| v.to_f64().to_bits());
         if bits(actual) != bits(expected) || actual.is_err() {
             return Err(format!("{set}: unequal scalar bits at lane {lane}").into());
         }
     }
+    let mut times = Vec::with_capacity(runs);
     for _ in 0..runs {
         let start = Instant::now();
         if batch {

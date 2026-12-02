@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
+"""Compare all Python value functions on eight threads against serial calls."""
+
+import inspect
+import struct
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from time import monotonic
+
+import ricemath_fluid_friction as friction
+from test_package import require
+
+
+def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
+    """Build a 200-point grid and invalid cases for every signature parameter."""
+    parameters = tuple(inspect.signature(function).parameters)
+    cases = []
+    for i in range(20):
+        for j in range(10):
+            re, ed = 10 ** (3 + 5 * i / 19), 0.05 * j / 9
+            values = {
+                "re": re,
+                "ed": ed,
+                "method": (i * 10 + j) % len(friction.Method),
+                "fd": 0.02,
+                "l": 1.0,
+                "d": 0.1,
+                "rho": 1000.0,
+                "v": re * 1e-7,
+                "m": re * 1e-6,
+                "mu": 1e-5,
+                "roughness": ed * 0.1,
+            }
+            cases.append(tuple(values[p] for p in parameters))
+    for position, parameter in enumerate(parameters):
+        bad_values = (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
+        for bad in bad_values:
+            args = list(cases[-1])
+            args[position] = bad
+            cases.append(tuple(args))
+    return cases
+
+
+def outcomes(function: Callable[..., float], cases: list[tuple[float, ...]]) -> list[object]:
+    """Capture exact native result bits or the complete structured error."""
+    results = []
+    for args in cases:
+        try:
+            value = function(*args)
+        except friction.FrictionError as error:
+            results.append((type(error), error.status, error.code, error.input))
+        else:
+            results.append(struct.pack(">d", value))
+    return results
+
+
+def test_threads_equal_serial_bits() -> None:
+    """Given eight threads, when all functions repeat four times, then serial bits match."""
+    started = monotonic()
+    functions = [getattr(friction, name) for name in friction.__all__]
+    functions = [function for function in functions if inspect.isfunction(function)]
+    require(len(functions) == 76)
+    work = [(function, inputs(function)) for function in functions]
+    serial = [outcomes(function, cases) for function, cases in work]
+    # docs/c-api.md: no mutable global state; calls may run at the same time.
+    # ctypes.CDLL releases the Python lock during the C call.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        jobs = [
+            (index, pool.submit(outcomes, function, cases))
+            for _ in range(4)
+            for index, (function, cases) in enumerate(work)
+        ]
+        for index, job in jobs:
+            require(job.result() == serial[index])
+    require(monotonic() - started < 20.0)

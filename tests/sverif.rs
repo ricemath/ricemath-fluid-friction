@@ -115,13 +115,12 @@ fn fresh_f32() {
 }
 
 #[test]
-fn probe_colebrook_edges() {
-    for ed in [3.7_f64, f64::from_bits(3.7_f64.to_bits()-1), f64::from_bits(3.7_f64.to_bits()+1)] {
-        println!("colebrook64 1e5 {ed:.17e}: {:?}", ff::colebrook(1e5, ed));
-    }
-    for ed in [3.7_f32, f32::from_bits(3.7_f32.to_bits()-1), f32::from_bits(3.7_f32.to_bits()+1)] {
-        println!("colebrook32 1e5 {ed:.17e}: {:?}", ff::colebrook(1e5, ed));
-    }
-    println!("overflow64 {:?}", ff::colebrook(f64::MAX, 2.0));
-    println!("overflow32 {:?}", ff::colebrook(f32::MAX, 2.0));
+#[ignore = "SVERIF F1: Colebrook rejects a finite root just below ed=3.7"]
+fn colebrook_below_domain_limit() {
+    let ed = f64::from_bits(3.7_f64.to_bits() - 1);
+    let result = ff::colebrook(1e5_f64, ed);
+    assert!(
+        result.is_ok_and(|y| y.is_finite() && y > 0.0),
+        "ed={ed:.17e}: {result:?}"
+    );
 }

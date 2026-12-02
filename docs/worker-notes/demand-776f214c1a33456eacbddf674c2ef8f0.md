@@ -7,3 +7,4 @@ Focused Ruff, fixture integrity and lint-standard checks pass; generator refresh
 - 2026-12-02T23:20:36Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-776f214c1a33456eacbddf674c2ef8f0.md, tests/fixtures/MANIFEST, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
 Structural checks against initial base 9efec1a7a6e9 verify all 45 original function/class computations and complete input tables are unchanged; public API files and Rust exception baseline are unchanged.
 Gate passed Rust and no_std replays, ARM tests under QEMU, 541 C checks, and 18,810 WebAssembly replay calls with equal bits. Remaining Excel and language checks are running.
+Gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME under target/; no project configuration changes.

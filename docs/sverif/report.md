@@ -2,7 +2,7 @@ SVERIF report, 2026-12-02; evaluated base 723467a39511e533e837466c789a308dd05681
 
 Commands: `cargo test --offline -j 2 --test sverif`: 4 passed, 0 failed, 1 ignored, 0.01s. `cargo test --offline -j 2 --test sverif -- --ignored`: exit 101, 0 passed, 1 failed, 0.00s; `colebrook_below_domain_limit` reports `ed=3.69999999999999973e0: Err(NoValue { reason: "the Colebrook equation has no solution (ed >= 3.7)" })`.
 
-F1 (C, D3.1): at Re=100000 and ed=f64 predecessor of 3.7, mathematical ed<3.7 has a positive finite root. `formulas.colebrook_mp(100000., float.fromhex('0x1.d999999999999p+1'), 60)` gives 255594101762889844818382361194498.1331161; actual is NoValue as above. Ignored Rust test proves the contradiction without hard-coded reference digits.
+F1 (C, D2.2): at Re=100000 and ed=f64 predecessor of 3.7, mathematical ed<3.7 has a positive finite root. `formulas.colebrook_mp(100000., float.fromhex('0x1.d999999999999p+1'), 60)` gives 255594101762889844818382361194498.1331161; actual is NoValue as above. Ignored Rust test proves the contradiction without hard-coded reference digits.
 F2 (B, D2.13): `spec/clamond.yaml:formula_tex` literally contains `missing`; the other three notation defects are specified in the table. Correct scalar samples do not repair these contracts.
 F3 (B, D6.3/D6.4/D6.7): `src/limits.rs:blasius` has no f32 accuracy statement; per-item provenance and binding/release scope remain incomplete.
 F4 (B, SKIPPED rows): fresh X, full upstream inventory and exhaustive boundary/property/tolerance verification remain incomplete. This row adds available O and contract tests; no unseen result is claimed correct.
@@ -21,12 +21,13 @@ Tools: cached mpmath 1.3.0/numpy 2.3.5 enabled generation without downloads. SKI
 | D1.43 | SKIPPED | Pinned fluids source unavailable; full upstream inventory cannot be independently classified. F4. |
 | D1.44 | yes | rg -n 'todo!|unimplemented!|panic!' src/ finds no stubs; check_specs: 38 specs, 38 public functions implemented. |
 | D1.45 | no | F5: src/lib.rs:29–40 permits unsafe SIMD despite the stated core prohibition. libm-only manifest and no-default-features checks pass; test-only Vec does not imply library allocation. |
-| D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11 | SKIPPED | O passes for all 38 functions, six samples per friction function/type and five per pressure function/type; X unavailable. TSV has 452 rows. Fresh pressure uses independent gen_fixtures.dp_formula and exact Darcy composition. F4. |
+| D2.1, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11 | SKIPPED | O passes for all 38 functions, six samples per friction function/type and five per pressure function/type; X unavailable. TSV has 452 rows. Fresh pressure uses independent gen_fixtures.dp_formula and exact Darcy composition. F4. |
+| D2.2 | no | F1: fresh valid-domain input immediately below 3.7 has a finite independent oracle root, but returns NoValue; ignored colebrook_below_domain_limit fails. Ordinary generated O samples pass. |
 | D2.12 | SKIPPED | Existing tests/colebrook.rs checks residuals and fixture extremes; fresh high-argument closed-form/bisection comparison not completed. F4. |
 | D2.13 | no | F2: Clamond formula_tex is missing; Colebrook closed form lacks denominator square, smooth numerator is incomplete, Zigrang 1 leaves A5 undefined. formulas.py defines A5=ed/3.7+13/Re and independent Colebrook root; no silent spec edit. |
 | D2.14 | yes | Fresh O matches Darcy formulas; formulas.py explicitly multiplies Fanning formulas by four. All outputs pass fixture k allowances, ruling out a factor-of-four mismatch at these points. |
 | D2.15 | SKIPPED | formulas.py uses ln(5.02/ln(10)); smooth oracle solves the equation with 2.51, never rounded 0.8. Wrong-constant alternatives not explicitly replayed. F4. |
-| D3.1 | no | F1: Colebrook valid-domain predecessor of 3.7 returns NoValue despite finite root. Complete empirical adjacent-endpoint matrix remains unproved (F4). |
+| D3.1 | SKIPPED | Full empirical adjacent-endpoint matrix remains unproved (F4); the separate valid-domain endpoint failure is F1, D2.2. |
 | D3.2 | SKIPPED | public_contracts_both_types covers 2039.75, 2040, 2040.25; adjacent representable neighbors are not newly covered. F4. |
 | D3.3, D3.4, D3.5, D3.6 | yes | tests/sverif.rs: public_contracts_both_types adds all-method invalid ed below/above transition and negative infinities. Existing tests/edge_inputs.rs: re_special_values, ed_special_values cover direct functions, signed zeros and NoValue singularities. |
 | D3.7, D3.8 | SKIPPED | Existing edge_inputs covers smallest subnormal and common roughness cases, not every empirical maximum and largest subnormal with independent O. F4. |

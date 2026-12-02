@@ -355,18 +355,17 @@ def simd_exception_self_test(copy: Path) -> bool:
     library = copy / "src/lib.rs"
     original = library.read_text()
     pattern = re.compile(
-        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
+        r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\)),\s*'
+        r'expect\(\s*unsafe_code,\s*'
         r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
         r'\s*\)\s*\)\]\s*mod simd;'
     )
     match = pattern.search(original)
     assert match is not None
-    x86 = match.group(0)
-    dual = x86.replace(
-        'target_arch = "x86_64"',
-        'any(target_arch = "x86_64", target_arch = "aarch64")',
-        1,
-    )
+    x86, = (match.group(0),)
+    dual = x86.replace('target_arch = "x86_64"',
+                       'any(target_arch = "x86_64", target_arch = "aarch64")', 1)
     accepted = (x86, dual)
     rejected = (
         x86.replace('target_arch = "x86_64"', 'target_arch = "aarch64"', 1),

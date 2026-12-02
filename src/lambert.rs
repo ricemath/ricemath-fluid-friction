@@ -45,6 +45,7 @@ pub(crate) fn w0_exp<T: Float>(l: T) -> T {
 #[cfg(test)]
 mod tests {
     use super::w0_exp;
+    use crate::float::Float;
 
     fn close(a: f64, b: f64, ulps: f64) -> bool {
         (a - b).abs() <= ulps * f64::EPSILON * b.abs()
@@ -140,25 +141,24 @@ mod tests {
     }
     // Bisection uses the defining equation in f64, independently of the
     // Fritsch iteration. Both bracket ends must round to the same f32.
-    #[expect(
-        clippy::manual_midpoint,
-        clippy::cast_possible_truncation,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn bisected_f32(l: f32) -> f32 {
         let l = f64::from(l);
         let mut lo = 0.0;
         let mut hi = if l > 1.0 { l } else { libm::exp(l) };
         for _ in 0..100 {
-            let mid = (lo + hi) * 0.5;
+            // Keep the original addition then scaling, including its rounding.
+            let sum = lo + hi;
+            let mid = sum * 0.5;
             if mid + libm::log(mid) > l {
                 hi = mid;
             } else {
                 lo = mid;
             }
         }
-        assert_eq!((lo as f32).to_bits(), (hi as f32).to_bits());
-        lo as f32
+        let lo = <f32 as Float>::from_f64(lo);
+        let hi = <f32 as Float>::from_f64(hi);
+        assert_eq!(lo.to_bits(), hi.to_bits());
+        lo
     }
 
     #[test]

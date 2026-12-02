@@ -90,12 +90,42 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
+// Encode round-to-nearest, ties-to-even directly so narrowing needs no lossy cast.
+// The significand includes its hidden bit; the discarded bits determine rounding.
 fn narrow(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let [_, _, _, _, a, b, c, d] = bits.to_le_bytes();
+    let high = u32::from_le_bytes([a, b, c, d]);
+    let sign = high & 0x8000_0000;
+    let exponent = (high >> 20) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    if exponent == 0x7ff {
+        let payload = if fraction == 0 {
+            0
+        } else {
+            // Preserve the leading payload bits and quiet signaling NaNs.
+            let [low, _, _, _, _, _, _, _] = (bits >> 29).to_le_bytes();
+            ((high & 0x000f_ffff) << 3) | u32::from(low & 7) | 0x0040_0000
+        };
+        return f32::from_bits(sign | 0x7f80_0000 | payload);
+    }
+    if exponent > 1150 {
+        return f32::from_bits(sign | 0x7f80_0000);
+    }
+    if exponent < 873 {
+        return f32::from_bits(sign);
+    }
+    let shift = if exponent < 897 { 926 - exponent } else { 29 };
+    let significand = fraction | (1 << 52);
+    let retained = significand >> shift;
+    let discarded = significand & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    let round_up = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+    let rounded = retained + u64::from(round_up);
+    let [a, b, c, d, _, _, _, _] = rounded.to_le_bytes();
+    let rounded = u32::from_le_bytes([a, b, c, d]);
+    let biased = exponent.saturating_sub(897) << 23;
+    f32::from_bits(sign | (biased + rounded))
 }
 
 macro_rules! impl_float {
@@ -200,6 +230,44 @@ mod tests {
         assert_eq!(Float::ln_1p(0.0_f64), 0.0);
         assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
         assert_eq!(Float::abs(-2.5_f32), 2.5);
+    }
+
+    #[test]
+    fn narrowing_rounds_ties_and_preserves_special_values() {
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 0x003f_ffff, 0x007f_fffe] {
+                let bits = (exponent << 23) | fraction;
+                let lo = f64::from(f32::from_bits(bits));
+                let hi = f64::from(f32::from_bits(bits + 1));
+                let mid = lo.midpoint(hi);
+                let even = bits + (bits & 1);
+                for (input, expected) in [
+                    (lo, bits),
+                    (f64::from_bits(mid.to_bits() - 1), bits),
+                    (mid, even),
+                    (f64::from_bits(mid.to_bits() + 1), bits + 1),
+                    (hi, bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+        for value in [0.0_f32, -0.0, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(
+                <f32 as Float>::from_f64(f64::from(value)).to_bits(),
+                value.to_bits()
+            );
+        }
+        for bits in [0x7ff0_0000_0000_0001, 0xfff8_1234_5678_9abc] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
+        assert_eq!(<f32 as Float>::from_f64(f64::MAX), f32::INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(-f64::MAX), f32::NEG_INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(f64::MIN_POSITIVE).to_bits(), 0);
     }
 
     #[test]

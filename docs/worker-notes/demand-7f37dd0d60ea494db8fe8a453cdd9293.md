@@ -14,3 +14,6 @@ Checked unset RICEMATH_FF_WASM: test fails explicitly, never skips. Shell/config
 Final scope check passed against initial commit using raw git: existing gate steps and other AGENTS text unchanged; only eight Excel files, named edits, and required notes changed.
 Cache-safe gate passed Rust, C, wasm and Excel again (148 ms Node; tsc 2 s). Waiting for unchanged Go checks with fresh writable caches; implementation is complete.
 Go staticcheck/golangci-lint and race tests passed with target-local caches. Gate now runs cross builds; git diff --check passed. No additional code changes needed.
+Waiting for remaining full-gate cross-platform and package checks. Excel implementation, focused tests, suppression checks, scope checks, and no-output-file checks remain complete.
+COMPLETE: full tools/gate.sh exited 0 with last line GATE GREEN using target-local Go caches. Four Excel Node tests passed in 148 ms; source tsc passed; ESLint, Prettier, and host-prefix @types/node were absent and explicitly skipped.
+Launcher commit timing text: Excel seconds: functions.json 0; tsc 2; lint 0 (tools absent); manifest 0; Node 0 (148 ms); add-in build 0. No git writes, publishing, or remote actions performed.

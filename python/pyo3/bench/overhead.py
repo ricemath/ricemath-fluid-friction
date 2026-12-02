@@ -25,8 +25,8 @@ def main() -> None:
     parser.add_argument("--quick", action="store_true", help="use fewer timed calls")
     args = parser.parse_args()
     count = 1000 if args.quick else 100_000
-    print("| function | ctypes ns/call | pyo3 ns/call | ratio |")
-    print("|---|---:|---:|---:|")
+    sys.stdout.write("| function | ctypes ns/call | pyo3 ns/call | ratio |\n")
+    sys.stdout.write("|---|---:|---:|---:|\n")
     for name in ("colebrook", "haaland", "friction_factor_with"):
         calls = []
         for package in (ctypes, pyo3):
@@ -39,7 +39,7 @@ def main() -> None:
             sorted(call.repeat(repeat=5, number=count))[2] * 1e9 / count for call in calls
         )
         label = name + " (Blasius)" if name == "friction_factor_with" else name
-        print(f"| {label} | {left:.3f} | {right:.3f} | {left / right:.3f} |")
+        sys.stdout.write(f"| {label} | {left:.3f} | {right:.3f} | {left / right:.3f} |\n")
     lanes = 10_000
     re, ed = array("d", [1e5]) * lanes, array("d", [1e-4]) * lanes
     values, statuses = array("d", [0]) * lanes, array("i", [0]) * lanes
@@ -54,10 +54,13 @@ def main() -> None:
 
     count = 2 if args.quick else 100
     left, right = (measure(call, count, lanes) for call in (scalar_loop, batch))
-    print(
-        f"| Blasius batch (ns/lane; loop vs batch) | {left:.3f} | {right:.3f} | {left / right:.3f} |"
+    sys.stdout.write(
+        f"| Blasius batch (ns/lane; loop vs batch) | "
+        f"{left:.3f} | {right:.3f} | {left / right:.3f} |\n",
     )
-    print(f"Machine: {platform.machine()}, Python {sys.version.split()[0]}, {pyo3.batch_kernel()}")
+    sys.stdout.write(
+        f"Machine: {platform.machine()}, Python {sys.version.split()[0]}, {pyo3.batch_kernel()}\n"
+    )
 
 
 if __name__ == "__main__":

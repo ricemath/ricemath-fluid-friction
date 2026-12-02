@@ -1,0 +1,61 @@
+"""Given scalar inputs, verify native dispatch and failures against ctypes."""
+
+import struct
+
+import pytest
+import ricemath_fluid_friction as reference
+import ricemath_fluid_friction_pyo3 as native
+
+NAMES = (
+    "laminar", "blasius", "prandtl_von_karman_nikuradse", "von_karman",
+    "colebrook", "clamond", "friction_factor", "friction_factor_with",
+)
+
+
+def compare(name: str, args: tuple) -> None:
+    """When both bindings run, then result bits or structured failures agree."""
+    try:
+        expected = getattr(reference, name)(*args)
+    except reference.FrictionError as error:
+        with pytest.raises(getattr(native, type(error).__name__)) as caught:
+            getattr(native, name)(*args)
+        actual = caught.value
+        assert (actual.status, actual.code, actual.input) == (error.status, error.code, error.input)
+        assert isinstance(actual.reason, str) and actual.reason
+        assert isinstance(actual, native.FrictionError)
+        assert isinstance(actual, ArithmeticError if error.code == "no_value" else ValueError)
+    else:
+        assert struct.pack("d", getattr(native, name)(*args)) == struct.pack("d", expected)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_dispatch(suffix: str) -> None:
+    """Given 60 inputs, when all methods run, then f64 and f32 agree bitwise."""
+    for index in range(60):
+        re, ed = 10 ** (2 + 6 * index / 59), 0.05 * (index % 10) / 9
+        for name in NAMES:
+            if name == "friction_factor_with":
+                for method in reference.Method:
+                    member = getattr(native.Method, method.name)
+                    assert member == int(method)
+                    for choice in (method, int(method), member):
+                        compare(name + suffix, (choice, re, ed))
+            else:
+                args = (ed,) if name == "von_karman" else (re,) if name in NAMES[:3] else (re, ed)
+                compare(name + suffix, args)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_errors(suffix: str) -> None:
+    """Given invalid domains or method IDs, then exception metadata agrees."""
+    for name in NAMES:
+        for re, ed in [(x, 0.001) for x in (0, -1, float("nan"), float("inf"))] + [
+            (1e5, x) for x in (-1e-3, float("nan"), float("inf"))
+        ]:
+            args = (ed,) if name == "von_karman" else (re,) if name in NAMES[:3] else (re, ed)
+            compare(name + suffix, (0, *args) if name == "friction_factor_with" else args)
+        if name == "friction_factor_with":
+            for method in (-1, 34, 99, 2**100):
+                compare(name + suffix, (method, 1e5, 0.001))
+            compare(name + suffix, (1, 1e5, -0.001))
+    compare("colebrook" + suffix, (1e5, 4.0))

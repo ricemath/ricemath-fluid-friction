@@ -22,7 +22,9 @@ from test_package import ROOT, require
         ),
     ],
 )
-def test_pressure(name: str, parameters: tuple[str, ...], values: tuple[float, ...], suffix: str) -> None:
+def test_pressure(
+    name: str, parameters: tuple[str, ...], values: tuple[float, ...], suffix: str
+) -> None:
     """Given SI inputs, when pressure runs, then units, precision and errors match."""
     function = getattr(friction, name + suffix)
     result = function(*values)
@@ -54,5 +56,12 @@ def test_all_c_value_functions_exported() -> None:
     names = re.findall(r"^int32_t rm_friction_(\w+)\([^;]*\*out\);", header, re.MULTILINE)
     require(len(names) == 76)
     exports = {name for name in friction.__all__ if callable(getattr(friction, name))}
-    exports -= {"Method", "LibraryNotFoundError", "FrictionError", "InvalidInputError", "NoValueError", "UnknownMethodError"}
+    exports -= {
+        "Method",
+        "LibraryNotFoundError",
+        "FrictionError",
+        "InvalidInputError",
+        "NoValueError",
+        "UnknownMethodError",
+    }
     require(exports == set(names))

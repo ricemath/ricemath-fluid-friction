@@ -182,6 +182,91 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+PATH="$PATH:$JS_TOOLS/node_modules/.bin"
+EXCEL_START=$SECONDS
+excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_START=$SECONDS; }
+
+step "Excel: functions.json matches the JSDoc of excel/src/functions.ts"
+if [ ! -f excel/tools/gen-functions-json.mjs ]; then
+  echo "SKIPPED: generator not added yet"
+elif have node; then
+  node excel/tools/gen-functions-json.mjs --check
+fi
+excel_time
+
+step "Excel: tsc --strict --noEmit (src and tests)"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc -p excel/tsconfig.test.json --noEmit --typeRoots "$JS_TOOLS/node_modules/@types"
+  else
+    echo "SKIPPED: @types/node is not installed under $JS_TOOLS; test types"
+  fi
+fi
+excel_time
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+python3 -I - <<'PYLINT'
+from pathlib import Path
+import re
+import sys
+valid = re.compile(r"// eslint-disable-next-line [@\w/.-]+(?:,\s*[@\w/.-]+)* -- \S.*")
+failed = False
+for root in ("excel/src", "excel/tests", "excel/tools"):
+    for path in sorted(Path(root).rglob("*")):
+        if path.suffix not in (".ts", ".js", ".mjs"):
+            continue
+        for line, text in enumerate(path.read_text().splitlines(), 1):
+            for comment in re.finditer(r"(?://|/\*)\s*eslint-disable\b.*", text):
+                if not valid.fullmatch(comment.group()):
+                    print(f"{path}:{line}: eslint-disable requires a rule and -- <reason>")
+                    failed = True
+sys.exit(1 if failed else 0)
+PYLINT
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    RICEMATH_JS_TOOLS="$JS_TOOLS" eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else
+    echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
+  fi
+fi
+if have prettier; then
+  EXCEL_FORMAT=(excel/src excel/tests)
+  if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
+  prettier --config excel/.prettierrc.json --check "${EXCEL_FORMAT[@]}"
+fi
+excel_time
+
+step "Excel: manifest checks"
+if [ ! -f excel/manifest.xml ]; then
+  echo "SKIPPED: manifest not added yet"
+else
+  if have node; then node excel/tools/check-manifest.mjs excel/manifest.xml; fi
+  if have xmllint; then xmllint --noout excel/manifest.xml; fi
+fi
+excel_time
+
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then
+  :
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"
+else
+  RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" \
+    RICEMATH_FF_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+    node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+excel_time
+
+step "Excel: add-in build into target/excel/dist"
+if [ ! -f excel/tools/build-addin.mjs ]; then
+  echo "SKIPPED: add-in builder not added yet"
+elif have tsc && have node; then
+  node excel/tools/build-addin.mjs target/excel/dist
+fi
+excel_time
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

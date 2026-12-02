@@ -24,7 +24,7 @@ import math
 import sys
 import warnings
 from pathlib import Path
-from typing import Any, TextIO
+from typing import Any
 
 Dyn = Any  # a number of a route (mpmath, numpy or float), or a module of the oracle
 
@@ -189,6 +189,20 @@ def round_up_2(v: float) -> float:
     return math.ceil(v / 10.0**e) * 10.0**e
 
 
+def _route_x(
+    kind: str, at: tuple[Dyn, ...], o: Dyn, x: float | None, notes: list[str]
+) -> tuple[float | None, float]:
+    """Compare the fluids value x with o; return x (None when dropped) and its error in eps."""
+    if x is None:
+        return None, 0.0
+    name, re, ed = at
+    xe = float(abs(mpf(x) - o) / o)
+    if xe > X_DROP:
+        notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
+        return None, 0.0
+    return x, (xe / EPS[kind] if kind == "f64" else 0.0)
+
+
 def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[list[Dyn], float]:
     """Evaluate the points of one function; return its rows and the largest error (in eps)."""
     name, fn, fl, args, rng, points, evaluable = entry
@@ -221,13 +235,8 @@ def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[li
                 notes.append(f"{name} Re={re} eD={ed}: dropped, the float evaluation has no value")
                 continue
             max_err = max(max_err, float(abs(mpf(float(fv)) - o) / abs(o)) / EPS[kind])
-        if x is not None:
-            xe = float(abs(mpf(x) - o) / o)
-            if xe > X_DROP:
-                notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
-                x = None
-            elif kind == "f64":
-                max_err = max(max_err, xe / EPS[kind])
+        x, xerr = _route_x(kind, (name, re, ed), o, x, notes)
+        max_err = max(max_err, xerr)
         rows.append([name, re, ed, o, x, in_range(band_rng, re, ed)])
     return rows, max_err
 
@@ -343,17 +352,6 @@ def pressure_rows(kind: str, ff: Dyn) -> tuple[list[Dyn], list[str]]:
     return [[*r, k] for r in rows], notes
 
 
-def header(
-    fh: TextIO, versions: str, what: tuple[str, int], notes: list[str], rules: list[str]
-) -> None:
-    """Write the comment header of a fixture file; what = (description, number of rows)."""
-    fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
-    fh.write(f"# file: {what[0]}; {what[1]} rows\n")
-    fh.write(f"# route O: the formulas of tools/oracle/formulas.py in mpmath at {DPS} digits\n")
-    fh.writelines(f"# {r}\n" for r in rules)
-    fh.writelines(f"# note: {note}\n" for note in notes)
-
-
 def sha256(path: Path) -> str:
     """Return the sha256 hex digest of a file."""
     with path.open("rb") as fh:
@@ -363,7 +361,12 @@ def sha256(path: Path) -> str:
 def _write_table(path: Path, head: tuple[Dyn, ...], columns: list[str], rows: list[Dyn]) -> None:
     """Write one fixture file: the header, the column line and the rows."""
     with path.open("w", encoding="utf-8", newline="\n") as fh:
-        header(fh, *head)
+        versions, (what, count), notes, rules = head
+        fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
+        fh.write(f"# file: {what}; {count} rows\n")
+        fh.write(f"# route O: the formulas of tools/oracle/formulas.py in mpmath at {DPS} digits\n")
+        fh.writelines(f"# {r}\n" for r in rules)
+        fh.writelines(f"# note: {note}\n" for note in notes)
         fh.write("\t".join(columns) + "\n")
         fh.writelines("\t".join(r) + "\n" for r in rows)
 

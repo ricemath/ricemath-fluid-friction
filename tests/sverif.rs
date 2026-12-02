@@ -6,6 +6,7 @@ fn direct<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
     macro_rules! pairs {
         ($($f:ident;)*) => { match name {
             $(stringify!($f) => ff::$f(re, ed),)*
+            "friction_factor_with" => ff::friction_factor_with(Method::Clamond, re, ed),
             "laminar" => ff::laminar(re), "blasius" => ff::blasius(re),
             "prandtl_von_karman_nikuradse" => ff::prandtl_von_karman_nikuradse(re),
             "von_karman" => ff::von_karman(ed),
@@ -82,7 +83,12 @@ fn fresh<T: Float>(kind: &str) {
         }
         let re = f[2].parse::<f64>().unwrap_or(1.0);
         let ed = f[3].parse::<f64>().unwrap_or(0.0);
-        let k = fixtures.iter().find(|r| r.function == f[0]).unwrap().k;
+        let name = if f[0] == "friction_factor_with" {
+            "friction_factor"
+        } else {
+            f[0]
+        };
+        let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
         let result = direct(f[0], T::from_f64(re), T::from_f64(ed));
         if f[4] == "-" {
             assert!(
@@ -123,4 +129,28 @@ fn colebrook_below_domain_limit() {
         result.is_ok_and(|y| y.is_finite() && y > 0.0),
         "ed={ed:.17e}: {result:?}"
     );
+}
+
+fn pressure_properties<T: Float>() {
+    let t = T::from_f64;
+    let dp = |fd, l, d, rho, v| {
+        ff::darcy_weisbach(t(fd), t(l), t(d), t(rho), t(v))
+            .unwrap()
+            .to_f64()
+    };
+    let base = dp(0.03125, 7.5, 0.125, 992.0, 1.25);
+    for (got, ratio) in [
+        (dp(0.03125, 15.0, 0.125, 992.0, 1.25), 2.0),
+        (dp(0.03125, 7.5, 0.125, 992.0, 2.5), 4.0),
+        (dp(0.0625, 7.5, 0.125, 992.0, 1.25), 2.0),
+        (dp(0.03125, 7.5, 0.125, 1984.0, 1.25), 2.0),
+        (dp(0.03125, 7.5, 0.25, 992.0, 1.25), 0.5),
+    ] {
+        assert!((got - base * ratio).abs() <= 2.0 * T::EPSILON.to_f64() * base * ratio);
+    }
+}
+#[test]
+fn pressure_scaling_both_types() {
+    pressure_properties::<f64>();
+    pressure_properties::<f32>();
 }

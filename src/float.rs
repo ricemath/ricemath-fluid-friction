@@ -233,6 +233,44 @@ mod tests {
     }
 
     #[test]
+    fn narrowing_rounds_ties_and_preserves_special_values() {
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 0x003f_ffff, 0x007f_fffe] {
+                let bits = (exponent << 23) | fraction;
+                let lo = f64::from(f32::from_bits(bits));
+                let hi = f64::from(f32::from_bits(bits + 1));
+                let mid = lo.midpoint(hi);
+                let even = bits + (bits & 1);
+                for (input, expected) in [
+                    (lo, bits),
+                    (f64::from_bits(mid.to_bits() - 1), bits),
+                    (mid, even),
+                    (f64::from_bits(mid.to_bits() + 1), bits + 1),
+                    (hi, bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+        for value in [0.0_f32, -0.0, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(
+                <f32 as Float>::from_f64(f64::from(value)).to_bits(),
+                value.to_bits()
+            );
+        }
+        for bits in [0x7ff0_0000_0000_0001, 0xfff8_1234_5678_9abc] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
+        assert_eq!(<f32 as Float>::from_f64(f64::MAX), f32::INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(-f64::MAX), f32::NEG_INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(f64::MIN_POSITIVE).to_bits(), 0);
+    }
+
+    #[test]
     fn conversions_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);

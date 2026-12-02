@@ -7,21 +7,17 @@ import ricemath_fluid_friction as reference
 import ricemath_fluid_friction_pyo3 as native
 
 NAMES = (
-    "laminar",
-    "blasius",
-    "prandtl_von_karman_nikuradse",
-    "von_karman",
-    "colebrook",
-    "clamond",
-    "friction_factor",
-    "friction_factor_with",
-)
+    "laminar blasius prandtl_von_karman_nikuradse von_karman colebrook clamond "
+    "friction_factor friction_factor_with"
+).split()
 
 
 def compare(name: str, args: tuple) -> None:
     """When both bindings run, then result bits or structured failures agree."""
     try:
-        expected = getattr(reference, name)(*args)
+        expected = getattr(reference, name)(
+            *(int(x) if isinstance(x, native.Method) else x for x in args),
+        )
     except reference.FrictionError as error:
         metadata = (error.status, error.code, error.input)
         builtin = ArithmeticError if error.code == "no_value" else ValueError

@@ -8,7 +8,7 @@ fn buffer<T: Element>(
     object: &Bound<'_, PyAny>,
     name: &str,
     output: bool,
-) -> PyResult<Option<PyBuffer<T>>> {
+) -> PyResult<PyUntypedBuffer> {
     // Validate empty arrays without imposing alignment on their null data pointer.
     let raw =
         PyUntypedBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
@@ -20,11 +20,7 @@ fn buffer<T: Element>(
             "{name}: incompatible buffer"
         )));
     }
-    if raw.item_count() == 0 {
-        return Ok(None);
-    }
-    let buf = PyBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
-    Ok(Some(buf))
+    Ok(raw)
 }
 fn run<T: Element + Float + Send + Sync>(
     py: Python<'_>,
@@ -34,23 +30,31 @@ fn run<T: Element + Float + Send + Sync>(
     compute: impl FnOnce(&[Vec<T>], &mut [Result<T, Error>]) -> Result<(), api::BatchError> + Send,
     args: &[&str],
 ) -> PyResult<()> {
-    let inputs = inputs
+    let buffers = inputs
         .iter()
-        .map(|(name, obj)| {
-            buffer::<T>(obj, name, false)?.map_or_else(|| Ok(Vec::new()), |buf| buf.to_vec(py))
-        })
+        .map(|(name, obj)| buffer::<T>(obj, name, false))
         .collect::<PyResult<Vec<_>>>()?;
     let values = buffer::<T>(out_value, "out_value", true)?;
     let statuses = buffer::<i32>(out_status, "out_status", true)?;
-    let expected = inputs.first().map_or(0, Vec::len);
-    for found in inputs.iter().map(Vec::len).chain([
-        values.as_ref().map_or(0, |buf| buf.item_count()),
-        statuses.as_ref().map_or(0, |buf| buf.item_count()),
-    ]) {
+    let expected = buffers.first().map_or(0, PyUntypedBuffer::item_count);
+    for found in buffers
+        .iter()
+        .map(PyUntypedBuffer::item_count)
+        .chain([values.item_count(), statuses.item_count()])
+    {
         if found != expected {
             return Err(errors::length(expected, found));
         }
     }
+    if expected == 0 {
+        return Ok(());
+    }
+    let inputs = inputs
+        .iter()
+        .map(|(_, obj)| PyBuffer::<T>::get(obj)?.to_vec(py))
+        .collect::<PyResult<Vec<_>>>()?;
+    let values = PyBuffer::<T>::get(out_value)?;
+    let statuses = PyBuffer::<i32>::get(out_status)?;
     let mut results = vec![Ok(T::ZERO); expected];
     py.detach(|| compute(&inputs, &mut results))
         .map_err(|error| match error {
@@ -64,13 +68,8 @@ fn run<T: Element + Float + Send + Sync>(
             Err(error) => (T::from_f64(f64::NAN), errors::status(error, args)),
         })
         .unzip();
-    if let Some(values) = values {
-        values.copy_from_slice(py, &values_out)?;
-    }
-    if let Some(statuses) = statuses {
-        statuses.copy_from_slice(py, &status_out)?;
-    }
-    Ok(())
+    values.copy_from_slice(py, &values_out)?;
+    statuses.copy_from_slice(py, &status_out)
 }
 macro_rules! bind {
     ($ty:ident; $name:ident($($arg:ident),+); $($method:ident)?) => {

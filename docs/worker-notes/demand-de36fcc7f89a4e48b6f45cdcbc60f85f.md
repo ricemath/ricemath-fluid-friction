@@ -9,3 +9,4 @@ Workspace tests, no_std host tests, rustdoc, microcontroller build, forced-scala
 All aarch64 QEMU tests passed, including NEON parity and batch kernels; C smoke/functions/examples and WebAssembly smoke/types/fixture replay passed. Gate is now checking the Go package.
 Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. No source failure was reported; rerun the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.
 Rerun with writable XDG_CACHE_HOME again passed workspace clippy/tests, no_std tests, rustdoc, microcontroller build, and forced-scalar checks; aarch64 QEMU tests are running. git diff --check is clean.
+- 2026-12-02T13:54:34Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: benches/batch.rs, docs/worker-notes/demand-de36fcc7f89a4e48b6f45cdcbc60f85f.md.

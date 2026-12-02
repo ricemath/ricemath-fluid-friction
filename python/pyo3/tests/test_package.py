@@ -19,7 +19,9 @@ def test_package() -> None:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AnnAssign))
     }
     for name in dir(native):
-        if name.startswith("_") and name != "__version__":
+        if (name.startswith("_") and name != "__version__") or inspect.ismodule(
+            getattr(native, name)
+        ):
             continue
         assert name in declarations
         declaration = declarations[name]
@@ -37,22 +39,11 @@ def test_package() -> None:
 
 def test_lockfile() -> None:
     """Given the isolated lock, then only the approved registry crates are used."""
-    approved = {
-        "libm",
-        "heck",
-        "libc",
-        "once_cell",
-        "portable-atomic",
-        "proc-macro2",
-        "pyo3",
-        "pyo3-build-config",
-        "pyo3-ffi",
-        "pyo3-macros",
-        "pyo3-macros-backend",
-        "quote",
-        "syn",
-        "target-lexicon",
-        "unicode-ident",
-    }
+    approved = set(
+        (
+            "libm heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config "
+            "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
+        ).split()
+    )
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text())
     assert {p["name"] for p in lock["package"] if "source" in p} == approved

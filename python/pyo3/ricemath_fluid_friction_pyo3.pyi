@@ -121,7 +121,13 @@ def friction_factor_with_batch(
     out_status: Buf,
 ) -> None: ...
 def darcy_weisbach_batch(
-    fd: Buf, l: Buf, d: Buf, rho: Buf, v: Buf, out_value: Buf, out_status: Buf
+    fd: Buf,
+    l: Buf,
+    d: Buf,
+    rho: Buf,
+    v: Buf,
+    out_value: Buf,
+    out_status: Buf,
 ) -> None: ...
 def moody_f32(re: float, ed: float) -> float: ...
 def alshul_1952_f32(re: float, ed: float) -> float: ...

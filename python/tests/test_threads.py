@@ -6,6 +6,7 @@ import inspect
 import struct
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from itertools import starmap
 from time import monotonic
 
 import ricemath_fluid_friction as friction
@@ -61,11 +62,11 @@ def outcomes(function: Callable[..., float], cases: list[tuple[float, ...]]) -> 
 def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when all functions repeat four times, then serial bits match."""
     started = monotonic()
-    functions = [getattr(friction, name) for name in friction.__all__]
+    functions = [getattr(friction, name) for name in vars(friction)["__all__"]]
     functions = [function for function in functions if inspect.isfunction(function)]
     require(len(functions) == FUNCTION_COUNT)
     work = [(function, inputs(function)) for function in functions]
-    serial = [outcomes(function, cases) for function, cases in work]
+    serial = list(starmap(outcomes, work))
     for results in serial:
         require(all(isinstance(result, tuple) for result in results[200:]))
     # docs/c-api.md: no mutable global state; calls may run at the same time.

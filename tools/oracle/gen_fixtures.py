@@ -21,8 +21,6 @@ import hashlib
 import importlib
 import itertools
 import math
-import shutil
-import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -217,9 +215,7 @@ def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[li
     seen: set[Dyn] = set()
     for re0, ed0 in points:
         re, ed = to_type(re0, kind), to_type(ed0, kind)
-        if (re is not None and not math.isfinite(re)) or (
-            ed is not None and not math.isfinite(ed)
-        ):
+        if (re is not None and not math.isfinite(re)) or (ed is not None and not math.isfinite(ed)):
             notes.append(f"{name} Re={re0} eD={ed0}: input not finite in {kind}")
             continue
         if (re, ed) in seen:
@@ -400,15 +396,22 @@ _PRESSURE_RULE = (
 
 
 def _git_head(repo: Path) -> str:
-    """Return the commit id of HEAD in a git clone (the fixed arguments only; no shell)."""
-    git = shutil.which("git")
-    if git is None:
-        message = "git not found"
-        raise FileNotFoundError(message)
-    done = subprocess.run(
-        [git, "rev-parse", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
-    )
-    return done.stdout.strip()
+    """Return the commit id of HEAD of a git clone, read from its .git folder (no process)."""
+    git_dir = repo / ".git"
+    if git_dir.is_file():  # a linked work tree: "gitdir: PATH"
+        git_dir = (repo / git_dir.read_text().split(":", 1)[1].strip()).resolve()
+    head = (git_dir / "HEAD").read_text().strip()
+    if not head.startswith("ref: "):
+        return head
+    ref = head[5:]
+    ref_file = git_dir / ref
+    if ref_file.is_file():
+        return ref_file.read_text().strip()
+    for line in (git_dir / "packed-refs").read_text().splitlines():
+        if line.endswith(f" {ref}"):
+            return line.split()[0]
+    message = f"cannot resolve {ref} in {git_dir}"
+    raise ValueError(message)
 
 
 def main() -> None:

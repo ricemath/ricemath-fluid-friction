@@ -156,7 +156,9 @@ def check_tables(root: Path, faults: Faults) -> None:
         for _ in re.finditer(r"expect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
+        r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\)),\s*'
+        r'expect\(\s*unsafe_code,\s*'
         r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
         r'\s*\)\s*\)\]\s*mod simd;', library,
     )
@@ -312,6 +314,8 @@ def self_test() -> int:
             if status != 1:
                 print(f"check_lints: self-test: not detected: {label}")
                 return 1
+        if not simd_exception_self_test(copy):
+            return 1
         # The generator's lint-only mode updates source hashes and rejects fixture edits.
         generator = copy / "tools/oracle/gen_fixtures.py"
         generator.write_text(generator.read_text() + "\n# Non-numerical self-test edit.\n")
@@ -344,6 +348,71 @@ def self_test() -> int:
                 return 1
     print("check_lints: self-test: ok")
     return 0
+
+
+def simd_exception_self_test(copy: Path) -> bool:
+    """R6: accept only the two specified SIMD exception forms in src/lib.rs."""
+    library = copy / "src/lib.rs"
+    original = library.read_text()
+    x86 = ('#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, reason = '
+           '"SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\nmod simd;')
+    dual = ('#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+            'expect(unsafe_code, reason = '
+            '"SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\nmod simd;')
+    pattern = re.compile(
+        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
+        r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\)),\s*'
+        r'expect\(\s*unsafe_code,\s*'
+        r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
+        r'\s*\)\s*\)\]\s*mod simd;'
+    )
+    match = pattern.search(original)
+    assert match is not None
+    accepted = (x86, dual)
+    rejected = (
+        x86.replace('target_arch = "x86_64"', 'target_arch = "aarch64"', 1),
+        dual.replace('target_arch = "aarch64"', 'target_arch = "riscv64"', 1),
+        dual.replace(
+            'target_arch = "x86_64", target_arch = "aarch64"',
+            'target_arch = "aarch64", target_arch = "x86_64"', 1,
+        ),
+        x86.replace('target_arch = "x86_64",', "", 1),
+        x86 + '\n#[cfg_attr(target_arch = "aarch64", expect(unsafe_code, reason = "x"))]',
+        x86.replace(
+            "SIMD kernels: std::arch intrinsics, scalar kernels are the reference",
+            "other reason",
+        ),
+        x86.replace("mod simd;", "mod other;"),
+    )
+    other_file = copy / "src/simd/mod.rs"
+    other_original = other_file.read_text()
+    cases = [(f"accepted {index}", value, True) for index, value in enumerate(accepted)]
+    cases += [(f"rejected {index}", value, False) for index, value in enumerate(rejected)]
+    for label, exception, expected in cases:
+        library.write_text(original[:match.start()] + exception + original[match.end():])
+        with contextlib.redirect_stdout(io.StringIO()):
+            passed = check(copy) == 0
+        if passed != expected:
+            library.write_text(original)
+            print(f"check_lints: self-test: wrong result for SIMD case: {label}")
+            return False
+    library.write_text(original[:match.start()] + "mod simd;" + original[match.end():])
+    other_file.write_text(x86)
+    with contextlib.redirect_stdout(io.StringIO()):
+        passed = check(copy) == 0
+    library.write_text(original)
+    other_file.write_text(other_original)
+    if passed:
+        print("check_lints: self-test: exception outside src/lib.rs accepted")
+        return False
+    # Re-run with the other accepted form as the repository's starting form.
+    library.write_text(original[:match.start()] + dual + original[match.end():])
+    result = simd_exception_self_test(copy) if dual != match.group(0) else True
+    library.write_text(original)
+    if not result:
+        print("check_lints: self-test: failed with dual-target source form")
+        return False
+    return True
 
 
 if __name__ == "__main__":

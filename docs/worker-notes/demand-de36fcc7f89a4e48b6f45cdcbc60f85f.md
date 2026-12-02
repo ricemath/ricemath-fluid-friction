@@ -6,3 +6,5 @@ Reproduced cargo clippy failure (exit 101): missing crate documentation in bench
 Both benchmarks_doc tests passed in 0.00 s; the quick benchmark passed all sixteen cases and bit-equality checks in under 60 s. Full gate now passes workspace/all-target clippy and is proceeding through the remaining checks.
 Full gate passed formatting, workspace clippy, lint checks, and C/JavaScript/Python/shell lint stages; workspace Rust tests are running. Existing measured benchmark document is preserved because the fix changes documentation only.
 Workspace tests, no_std host tests, rustdoc, microcontroller build, forced-scalar batch tests, and aarch64 clippy/no_std build passed. Gate is now running aarch64 batch tests under qemu-user.
+All aarch64 QEMU tests passed, including NEON parity and batch kernels; C smoke/functions/examples and WebAssembly smoke/types/fixture replay passed. Gate is now checking the Go package.
+Gate stopped at Go staticcheck because its default cache is read-only in this sandbox. No source failure was reported; rerun the unchanged gate with XDG_CACHE_HOME in a writable temporary directory.

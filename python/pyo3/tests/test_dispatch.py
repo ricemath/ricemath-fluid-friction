@@ -6,12 +6,11 @@ import pytest
 import ricemath_fluid_friction as reference
 import ricemath_fluid_friction_pyo3 as native
 
-NAMES = ("laminar", "blasius", "prandtl_von_karman_nikuradse", "von_karman") + (
-    "colebrook",
-    "clamond",
-    "friction_factor",
-    "friction_factor_with",
+NAMES = (
+    "laminar blasius prandtl_von_karman_nikuradse von_karman colebrook clamond "
+    "friction_factor friction_factor_with"
 )
+NAMES = NAMES.split()
 
 
 def compare(name: str, args: tuple) -> None:

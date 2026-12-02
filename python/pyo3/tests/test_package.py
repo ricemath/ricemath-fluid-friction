@@ -39,11 +39,9 @@ def test_package() -> None:
 
 def test_lockfile() -> None:
     """Given the isolated lock, then only the approved registry crates are used."""
-    approved = set(
-        (
-            "libm heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config "
-            "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
-        ).split()
+    approved = (
+        "libm heck libc once_cell portable-atomic proc-macro2 pyo3 pyo3-build-config "
+        "pyo3-ffi pyo3-macros pyo3-macros-backend quote syn target-lexicon unicode-ident"
     )
     lock = tomllib.loads((PACKAGE / "Cargo.lock").read_text())
-    assert {p["name"] for p in lock["package"] if "source" in p} == approved
+    assert {p["name"] for p in lock["package"] if "source" in p} == set(approved.split())

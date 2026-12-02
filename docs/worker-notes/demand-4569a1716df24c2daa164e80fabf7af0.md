@@ -2,3 +2,4 @@
 - Task asks for exact block from packet intent; no code change; gate via tools/gate.sh if present.
 - Replaced progress block in README.md; next: run tools/gate.sh and commit.
 - 2026-12-02T14:16:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4569a1716df24c2daa164e80fabf7af0.md.
+- 2026-12-02T14:17:22Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4569a1716df24c2daa164e80fabf7af0.md.

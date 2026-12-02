@@ -16,6 +16,8 @@ LAMINAR_TRANSITION_PIPE: float = LIB.rm_friction_laminar_transition_pipe()
 
 
 def _call(name: str, *args: float) -> float:
+    if name.startswith("friction_factor_with") and not -(2**31) <= args[0] < 2**31:
+        args = (-1, *args[1:])
     output = ct.c_float() if name.endswith("_f32") else ct.c_double()
     status = getattr(LIB, "rm_friction_" + name)(*args, ct.byref(output))
     if status:

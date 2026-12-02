@@ -65,6 +65,7 @@ def test_dispatch_errors(suffix: str) -> None:
     for function, args, error_type, code in (
         ("colebrook", (1e5, 4.0), friction.NoValueError, "no_value"),
         ("friction_factor_with", (99, 1e5, 1e-4), friction.UnknownMethodError, "unknown_method"),
+        ("friction_factor_with", (2**64, 1e5, 1e-4), friction.UnknownMethodError, "unknown_method"),
     ):
         with pytest.raises(error_type) as error:
             getattr(friction, function + suffix)(*args)

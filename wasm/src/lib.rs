@@ -125,12 +125,16 @@ fn status_text(status: i32) -> *const c_char {
 fn version_text() -> *const c_char {
     capi::rm_friction_version()
 }
+// Native tests preserve the low 32 address bits, matching the wasm32 ABI.
+fn wasm_address<T>(pointer: *const T) -> u32 {
+    u32::try_from(pointer as usize & 0xffff_ffff).unwrap_or_default()
+}
 macro_rules! pointer_exports {
     ($($name:ident($($arg:ident: $ty:ty),*) = $call:ident;)*) => {
         $(
             #[doc = concat!("Return the wasm32 address from `", stringify!($call), "`.")]
             #[unsafe(no_mangle)]
-            pub extern "C" fn $name($($arg: $ty),*) -> u32 { $call($($arg),*) as usize as u32 }
+            pub extern "C" fn $name($($arg: $ty),*) -> u32 { wasm_address($call($($arg),*)) }
         )*
     };
 }
@@ -144,7 +148,7 @@ pointer_exports! {
 /// Return the number of stable C method identifiers.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_method_count() -> u32 {
-    capi::rm_friction_method_count() as u32
+    u32::try_from(capi::rm_friction_method_count()).unwrap_or_default()
 }
 /// Return the Reynolds number below which the dispatcher selects laminar flow.
 #[unsafe(no_mangle)]
@@ -203,7 +207,12 @@ mod tests {
                     assert_eq!($direct(n, re, ed), status, "{name}");
                     assert_eq!(read().to_bits(), expected.to_bits(), "{name}");
                     for re in [1000.0, 1e5] {
-                        parity!($ty, read, $with(n, re, ed), $cwith(n as i32, re, ed));
+                        parity!(
+                            $ty,
+                            read,
+                            $with(n, re, ed),
+                            $cwith(i32::try_from(n).unwrap(), re, ed)
+                        );
                         parity!($ty, read, $auto(re, ed), $cauto(re, ed));
                     }
                 }
@@ -220,7 +229,7 @@ mod tests {
                     $cdarcy(0.02, 10.0, 0.1, 1000.0, 2.0)
                 );
                 let before = read().to_bits();
-                for n in [34, i32::MAX as u32 + 1, u32::MAX] {
+                for n in [34, u32::try_from(i32::MAX).unwrap() + 1, u32::MAX] {
                     assert_eq!($direct(n, 1e5, 1e-4), 6);
                     assert_eq!($with(n, 1e5, 1e-4), 6);
                     assert_eq!(read().to_bits(), before);
@@ -297,14 +306,14 @@ mod tests {
             assert_eq!(text(method_text(n)), name);
             assert_eq!(
                 rm_friction_wasm_method_name(n),
-                method_text(n) as usize as u32
+                wasm_address(method_text(n))
             );
         }
         for (n, name) in [(0, c"ok"), (1, c"invalid_input"), (6, c"unknown_method")] {
             assert_eq!(text(status_text(n)), name);
             assert_eq!(
                 rm_friction_wasm_status_name(n),
-                status_text(n) as usize as u32
+                wasm_address(status_text(n))
             );
         }
         assert_eq!(rm_friction_wasm_laminar_transition_pipe(), 2040.0);
@@ -312,8 +321,8 @@ mod tests {
             text(version_text()).to_str().unwrap(),
             ricemath_fluid_friction::VERSION
         );
-        assert_eq!(rm_friction_wasm_version(), version_text() as usize as u32);
-        assert_eq!(rm_friction_wasm_out_ptr(), f64_ptr() as usize as u32);
-        assert_eq!(rm_friction_wasm_out_ptr_f32(), f32_ptr() as usize as u32);
+        assert_eq!(rm_friction_wasm_version(), wasm_address(version_text()));
+        assert_eq!(rm_friction_wasm_out_ptr(), wasm_address(f64_ptr()));
+        assert_eq!(rm_friction_wasm_out_ptr_f32(), wasm_address(f32_ptr()));
     }
 }

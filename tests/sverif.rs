@@ -33,14 +33,14 @@ fn contracts<T: Float>() {
             let want = if re < 2040.0 {
                 ff::laminar(t(re))
             } else {
-                direct(method.name(), t(re), t(0.000237))
+                direct(method.name(), t(re), t(0.000_237))
             };
-            assert_eq!(ff::friction_factor_with(method, t(re), t(0.000237)), want);
+            assert_eq!(ff::friction_factor_with(method, t(re), t(0.000_237)), want);
         }
         for re in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
             if method != Method::VonKarman {
                 assert!(matches!(
-                    direct(method.name(), t(re), t(0.000237)),
+                    direct(method.name(), t(re), t(0.000_237)),
                     Err(Error::InvalidInput { name: "re", .. })
                 ));
             }
@@ -56,11 +56,11 @@ fn contracts<T: Float>() {
     }
     for re in [2040.0, 2500.0, 3000.0, 3999.0, 4000.0] {
         assert_eq!(
-            ff::friction_factor(t(re), t(0.000237)),
-            ff::clamond(t(re), t(0.000237))
+            ff::friction_factor(t(re), t(0.000_237)),
+            ff::clamond(t(re), t(0.000_237))
         );
     }
-    for re in [127.25, 73123.25, 987654.5] {
+    for re in [127.25, 73123.25, 987_654.5] {
         let y = ff::laminar(t(re)).unwrap().to_f64();
         assert!((y * t(re).to_f64() - 64.0).abs() <= 2.0 * T::EPSILON.to_f64() * 64.0);
     }
@@ -81,15 +81,28 @@ fn fresh<T: Float>(kind: &str) {
         if f[1] != kind {
             continue;
         }
-        let re = f[2].parse::<f64>().unwrap_or(1.0);
-        let ed = f[3].parse::<f64>().unwrap_or(0.0);
-        let name = if f[0] == "friction_factor_with" {
-            "friction_factor"
+        let (result, k) = if f[2].contains(',') {
+            let v: Vec<_> = f[2]
+                .split(',')
+                .map(|s| T::from_f64(s.parse().unwrap()))
+                .collect();
+            let y = if f[0] == "darcy_weisbach" {
+                ff::darcy_weisbach(v[0], v[1], v[2], v[3], v[4])
+            } else {
+                ff::one_phase_dp(v[0], v[1], v[2], v[3], v[4], v[5])
+            };
+            (y, common::read_pressure::<T>()[0].k)
         } else {
-            f[0]
+            let re = f[2].parse::<f64>().unwrap_or(1.0);
+            let ed = f[3].parse::<f64>().unwrap_or(0.0);
+            let name = if f[0] == "friction_factor_with" {
+                "friction_factor"
+            } else {
+                f[0]
+            };
+            let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
+            (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
         };
-        let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
-        let result = direct(f[0], T::from_f64(re), T::from_f64(ed));
         if f[4] == "-" {
             assert!(
                 matches!(result, Err(Error::NoValue { .. })),

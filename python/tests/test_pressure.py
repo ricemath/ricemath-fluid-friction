@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Check pressure units, input errors, precision, and complete C value exports."""
 
+import inspect
 import re
 import struct
 
@@ -61,13 +62,5 @@ def test_all_c_value_functions_exported() -> None:
     names = re.findall(r"^int32_t rm_friction_(\w+)\([^;]*\*out\);", header, re.MULTILINE)
     expected_count = 76
     require(len(names) == expected_count)
-    exports = {name for name in friction.__all__ if callable(getattr(friction, name))}
-    exports -= {
-        "Method",
-        "LibraryNotFoundError",
-        "FrictionError",
-        "InvalidInputError",
-        "NoValueError",
-        "UnknownMethodError",
-    }
+    exports = {name for name in friction.__all__ if inspect.isfunction(getattr(friction, name))}
     require(exports == set(names))

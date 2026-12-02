@@ -8,3 +8,5 @@ Source typecheck and wasm release build passed. Checking Node dispatch tests and
 Four Node tests pass (168 ms), including all methods and mappings. Full gate running. ESLint programs use host-prefix type roots so test imports resolve without repository node_modules.
 Gate progressing through existing Rust/C checks. System Node declarations are incompatible with tsc 5.9; supplemental test source check uses skipLibCheck, without weakening checked-in configs.
 Suppression checker passed eight in-memory cases: bare, missing-rule, missing-reason and block exceptions rejected with file/line; valid named exceptions accepted. No fixture files created.
+Excel gate passed: generator 0 s, tsc 2 s, lint 0 s (ESLint/Prettier absent), manifest 0 s, Node 0 s (145 ms), build 0 s. Simulated missing-tool path also passes; hashes prove no files created or changed under excel/.
+First full gate stopped at unchanged Go staticcheck: default cache is read-only. Rerunning with XDG_CACHE_HOME, GOCACHE, and GOLANGCI_LINT_CACHE under target/gate-cache; no source workaround.

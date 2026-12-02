@@ -156,7 +156,9 @@ def check_tables(root: Path, faults: Faults) -> None:
         for _ in re.finditer(r"expect\s*\(\s*unsafe_code\b", path.read_text())
     ]
     simd = re.search(
-        r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+        r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
+        r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\)),\s*'
+        r'expect\(\s*unsafe_code,\s*'
         r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
         r'\s*\)\s*\)\]\s*mod simd;', library,
     )
@@ -312,6 +314,54 @@ def self_test() -> int:
             if status != 1:
                 print(f"check_lints: self-test: not detected: {label}")
                 return 1
+        library_path = copy / "src/lib.rs"
+        original_library = library_path.read_text()
+        exception_pattern = re.compile(
+            r'#\[cfg_attr\(\s*target_arch = "x86_64",\s*expect\(\s*unsafe_code,\s*'
+            r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
+            r'\s*\)\s*\)\]\s*mod simd;'
+        )
+        original_exception = exception_pattern.search(original_library)
+        assert original_exception is not None
+        x86_exception = original_exception.group(0)
+        dual_exception = x86_exception.replace(
+            'target_arch = "x86_64"',
+            'any(target_arch = "x86_64", target_arch = "aarch64")',
+            1,
+        )
+
+        def accepts_exception(exception: str, file_name: str = "src/lib.rs") -> bool:
+            library_path.write_text(original_library[:original_exception.start()] + exception + original_library[original_exception.end():])
+            if file_name != "src/lib.rs":
+                library_path.write_text(original_library[:original_exception.start()] + "mod simd;" + original_library[original_exception.end():])
+                other_path = copy / file_name
+                other_path.write_text(exception)
+            with contextlib.redirect_stdout(io.StringIO()):
+                status = check(copy)
+            library_path.write_text(original_library)
+            if file_name != "src/lib.rs":
+                other_path.unlink()
+            return status == 0
+
+        accepted = [x86_exception, dual_exception]
+        if not all(accepts_exception(exception) for exception in accepted):
+            print("check_lints: self-test: accepted SIMD exception form failed")
+            return 1
+        rejected_exceptions = [
+            x86_exception.replace('target_arch = "x86_64"', 'target_arch = "aarch64"', 1),
+            dual_exception.replace('target_arch = "aarch64"', 'target_arch = "riscv64"', 1),
+            dual_exception.replace('target_arch = "x86_64", target_arch = "aarch64"', 'target_arch = "aarch64", target_arch = "x86_64"', 1),
+            x86_exception.replace('target_arch = "x86_64",', '', 1),
+            x86_exception + '\n#[cfg_attr(target_arch = "aarch64", expect(unsafe_code, reason = "x"))]',
+            x86_exception.replace('SIMD kernels: std::arch intrinsics, scalar kernels are the reference', 'other reason'),
+            x86_exception.replace('mod simd;', 'mod other;'),
+        ]
+        if any(accepts_exception(exception) for exception in rejected_exceptions):
+            print("check_lints: self-test: invalid SIMD exception form accepted")
+            return 1
+        if accepts_exception(x86_exception, "src/simd/mod.rs"):
+            print("check_lints: self-test: exception outside src/lib.rs accepted")
+            return 1
         # The generator's lint-only mode updates source hashes and rejects fixture edits.
         generator = copy / "tools/oracle/gen_fixtures.py"
         generator.write_text(generator.read_text() + "\n# Non-numerical self-test edit.\n")

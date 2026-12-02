@@ -70,6 +70,8 @@
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
 7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 
+8. The Excel add-in `excel/` holds Office.js custom functions in TypeScript over the wasm build (erasable syntax, no runtime dependency, namespace `FLUIDFRICTION`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), may add up to 8 new files, keep the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+
 ## 6. Where things are
 
 | Path | Content |

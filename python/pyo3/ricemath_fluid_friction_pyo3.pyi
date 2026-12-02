@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-from collections.abc import Buffer
+from collections.abc import Buffer as B
 from typing import ClassVar
 
 VERSION: str
@@ -113,26 +113,26 @@ def one_phase_dp(
     l: float,
 ) -> float: ...
 def friction_factor_batch(
-    re: Buffer,
-    ed: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    re: B
+    ed: B
+    out_value: B
+    out_status: B
 ) -> None: ...
 def friction_factor_with_batch(
     method: Method | int,
-    re: Buffer,
-    ed: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    re: B
+    ed: B
+    out_value: B
+    out_status: B
 ) -> None: ...
 def darcy_weisbach_batch(
-    fd: Buffer,
-    l: Buffer,
-    d: Buffer,
-    rho: Buffer,
-    v: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    fd: B
+    l: B
+    d: B
+    rho: B
+    v: B
+    out_value: B
+    out_status: B
 ) -> None: ...
 def moody_f32(re: float, ed: float) -> float: ...
 def alshul_1952_f32(re: float, ed: float) -> float: ...
@@ -172,24 +172,24 @@ def one_phase_dp_f32(
     l: float,
 ) -> float: ...
 def friction_factor_batch_f32(
-    re: Buffer,
-    ed: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    re: B
+    ed: B
+    out_value: B
+    out_status: B
 ) -> None: ...
 def friction_factor_with_batch_f32(
     method: Method | int,
-    re: Buffer,
-    ed: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    re: B
+    ed: B
+    out_value: B
+    out_status: B
 ) -> None: ...
 def darcy_weisbach_batch_f32(
-    fd: Buffer,
-    l: Buffer,
-    d: Buffer,
-    rho: Buffer,
-    v: Buffer,
-    out_value: Buffer,
-    out_status: Buffer,
+    fd: B
+    l: B
+    d: B
+    rho: B
+    v: B
+    out_value: B
+    out_status: B
 ) -> None: ...

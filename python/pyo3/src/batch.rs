@@ -1,40 +1,31 @@
 //! Typed buffer batches with validation before output writes.
 use crate::{errors, functions};
-use pyo3::buffer::{Element, PyBuffer};
+use pyo3::buffer::{Element, PyBuffer, PyUntypedBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
-use pyo3::types::PyMemoryView;
 use ricemath_fluid_friction::{Error, Float, batch as api};
-use std::ffi::CString;
 
 fn buffer<T: Element>(
     object: &Bound<'_, PyAny>,
     name: &str,
     output: bool,
 ) -> PyResult<Option<PyBuffer<T>>> {
-    // Empty array buffers may have a null pointer that PyBuffer rejects as unaligned.
-    let view =
-        PyMemoryView::from(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
-    if view.getattr("nbytes")?.extract::<usize>()? == 0 {
-        let format = CString::new(view.getattr("format")?.extract::<String>()?)
-            .map_err(|_| PyBufferError::new_err(format!("{name}: invalid format")))?;
-        if !T::is_compatible_format(&format)
-            || !view.getattr("c_contiguous")?.extract::<bool>()?
-            || (output && view.getattr("readonly")?.extract::<bool>()?)
-        {
-            return Err(PyBufferError::new_err(format!(
-                "{name}: invalid empty buffer"
-            )));
-        }
+    // Validate empty arrays without imposing alignment on their null data pointer.
+    let raw =
+        PyUntypedBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
+    if !T::is_compatible_format(raw.format())
+        || !raw.is_c_contiguous()
+        || (output && raw.readonly())
+    {
+        return Err(PyBufferError::new_err(format!(
+            "{name}: expected a compatible contiguous{} buffer",
+            if output { " writable" } else { "" }
+        )));
+    }
+    if raw.item_count() == 0 {
         return Ok(None);
     }
     let buf = PyBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
-    if !buf.is_c_contiguous() || (output && buf.readonly()) {
-        return Err(PyBufferError::new_err(format!(
-            "{name}: expected a C-contiguous buffer{}",
-            if output { " that is writable" } else { "" }
-        )));
-    }
     Ok(Some(buf))
 }
 

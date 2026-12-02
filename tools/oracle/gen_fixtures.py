@@ -167,15 +167,13 @@ def fluids_value(ff: Dyn, name: str, args: str, re: Dyn, ed: Dyn) -> float | Non
     return float(r) if valid(r) else None
 
 
-def _within(v: Dyn, lo: Dyn, hi: Dyn) -> bool:
-    """Return True when v is unset or between the set bounds."""
-    return v is None or ((lo is None or v >= lo) and (hi is None or v <= hi))
-
-
 def in_range(rng: Dyn, re: Dyn, ed: Dyn) -> bool:
     """Return True when Re and eD are in the stated range of the function."""
     lo_re, hi_re, lo_ed, hi_ed = rng
-    return _within(re, lo_re, hi_re) and _within(ed, lo_ed, hi_ed)
+    return all(
+        v is None or ((lo is None or v >= lo) and (hi is None or v <= hi))
+        for v, lo, hi in ((re, lo_re, hi_re), (ed, lo_ed, hi_ed))
+    )
 
 
 def pow2ceil(v: float) -> int:
@@ -189,20 +187,6 @@ def round_up_2(v: float) -> float:
         return 0.0
     e = math.floor(math.log10(v)) - 1
     return math.ceil(v / 10.0**e) * 10.0**e
-
-
-def _route_x(
-    kind: str, at: tuple[Dyn, ...], o: Dyn, x: float | None, notes: list[str]
-) -> tuple[float | None, float]:
-    """Compare the fluids value x with o; return x (None when dropped) and its error in eps."""
-    if x is None:
-        return None, 0.0
-    name, re, ed = at
-    xe = float(abs(mpf(x) - o) / o)
-    if xe > X_DROP:
-        notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
-        return None, 0.0
-    return x, (xe / EPS[kind] if kind == "f64" else 0.0)
 
 
 def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[list[Dyn], float]:
@@ -237,35 +221,33 @@ def _function_rows(kind: str, ff: Dyn, entry: Dyn, notes: list[str]) -> tuple[li
                 notes.append(f"{name} Re={re} eD={ed}: dropped, the float evaluation has no value")
                 continue
             max_err = max(max_err, float(abs(mpf(float(fv)) - o) / abs(o)) / EPS[kind])
-        x, xerr = _route_x(kind, (name, re, ed), o, x, notes)
-        max_err = max(max_err, xerr)
+        if x is not None:
+            xe = float(abs(mpf(x) - o) / o)
+            if xe > X_DROP:
+                notes.append(f"{name} Re={re} eD={ed}: route X dropped, fluids {x} is {xe:.2e} from o")
+                x = None
+            elif kind == "f64":
+                max_err = max(max_err, xe / EPS[kind])
         rows.append([name, re, ed, o, x, in_range(band_rng, re, ed)])
     return rows, max_err
 
 
-def _band(rows: list[Dyn]) -> str:
-    """Return the route P band of a function from its in-range rows."""
+def _flags(rows: list[Dyn], *, want_band: bool, want_mono: bool) -> tuple[str, str]:
+    """Return the route P band (from the in-range rows) and the monotone flag of a function."""
     dev = 0.0
+    lines: dict[Dyn, list[Dyn]] = {}
     for _, re, ed, o, _, inr in rows:
-        if o is not None and inr:
+        if o is None:
+            continue
+        lines.setdefault(ed, []).append((re, o))
+        if want_band and inr:
             c = formulas.colebrook_mp(re, 0.0 if ed is None else ed, DPS)
             dev = max(dev, float(abs(o - c) / c))
-    return format(round_up_2(dev * 1.1), ".2g")
-
-
-def _mono(rows: list[Dyn]) -> str:
-    """Return yes when o falls strictly as Re rises along each eD line, else no."""
-    lines: dict[Dyn, list[Dyn]] = {}
-    for _, re, ed, o, _, _ in rows:
-        if o is not None:
-            lines.setdefault(ed, []).append((re, o))
     mono = "yes"
     for pts in lines.values():
         pts.sort()
-        for (_, o1), (_, o2) in itertools.pairwise(pts):
-            if not o2 < o1:
-                mono = "no"
-    return mono
+        mono = "no" if any(not o2 < o1 for (_, o1), (_, o2) in itertools.pairwise(pts)) else mono
+    return format(round_up_2(dev * 1.1), ".2g"), mono if want_mono else "-"
 
 
 def make_rows(kind: str, ff: Dyn, bands: dict[str, str]) -> tuple[list[Dyn], list[str]]:
@@ -282,11 +264,9 @@ def make_rows(kind: str, ff: Dyn, bands: dict[str, str]) -> tuple[list[Dyn], lis
         )
         rows, max_err = _function_rows(kind, ff, entry, notes)
         k = max(K_MIN if evaluable else K_MIN_IMPLICIT, pow2ceil(4 * max_err))
-        # band (from the f64 rows; the f32 file uses the same value)
-        if kind == "f64":
-            bands[name] = _band(rows) if explicit_like else "-"
-        # monotone flag
-        mono = "-" if args == "ed" else _mono(rows)
+        band, mono = _flags(rows, want_band=kind == "f64" and explicit_like, want_mono=args != "ed")
+        if kind == "f64":  # the f32 file uses the f64 band
+            bands[name] = band if explicit_like else "-"
         for name_, re, ed, o, x, inr in rows:
             out.append(
                 [

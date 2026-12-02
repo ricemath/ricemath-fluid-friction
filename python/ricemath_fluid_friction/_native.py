@@ -1,3 +1,4 @@
+# Copyright (c) Kevin J. Rice
 """Load and describe the complete C ABI using only ctypes."""
 
 import ctypes as ct
@@ -29,7 +30,7 @@ def load() -> ct.CDLL:
         for name, parameters in PARAMETERS.items():
             function = getattr(library, "rm_friction_" + name + suffix)
             function.argtypes = [ct.c_int32 if p == "method" else scalar for p in parameters] + [
-                ct.POINTER(scalar)
+                ct.POINTER(scalar),
             ]
             function.restype = ct.c_int32
     for name, arguments, result in (
@@ -53,37 +54,44 @@ PARAMETERS = {
     "blasius": ("re",),
     "prandtl_von_karman_nikuradse": ("re",),
     "von_karman": ("ed",),
-    "moody": ("re", "ed"),
-    "alshul_1952": ("re", "ed"),
-    "wood_1966": ("re", "ed"),
-    "churchill_1973": ("re", "ed"),
-    "eck_1973": ("re", "ed"),
-    "jain_1976": ("re", "ed"),
-    "swamee_jain_1976": ("re", "ed"),
-    "churchill_1977": ("re", "ed"),
-    "chen_1979": ("re", "ed"),
-    "round_1980": ("re", "ed"),
-    "shacham_1980": ("re", "ed"),
-    "barr_1981": ("re", "ed"),
-    "zigrang_sylvester_1": ("re", "ed"),
-    "zigrang_sylvester_2": ("re", "ed"),
-    "haaland": ("re", "ed"),
-    "serghides_1": ("re", "ed"),
-    "serghides_2": ("re", "ed"),
-    "tsal_1989": ("re", "ed"),
-    "manadilli_1997": ("re", "ed"),
-    "romeo_2002": ("re", "ed"),
-    "sonnad_goudar_2006": ("re", "ed"),
-    "rao_kumar_2007": ("re", "ed"),
-    "buzzelli_2008": ("re", "ed"),
-    "avci_karagoz_2009": ("re", "ed"),
-    "papaevangelo_2010": ("re", "ed"),
-    "brkic_2011_1": ("re", "ed"),
-    "brkic_2011_2": ("re", "ed"),
-    "fang_2011": ("re", "ed"),
     "friction_factor": ("re", "ed"),
     "friction_factor_with": ("method", "re", "ed"),
     "darcy_weisbach": ("fd", "l", "d", "rho", "v"),
     "one_phase_dp": ("m", "rho", "mu", "d", "roughness", "l"),
 }
+PARAMETERS.update(
+    dict.fromkeys(
+        [
+            "moody",
+            "alshul_1952",
+            "wood_1966",
+            "churchill_1973",
+            "eck_1973",
+            "jain_1976",
+            "swamee_jain_1976",
+            "churchill_1977",
+            "chen_1979",
+            "round_1980",
+            "shacham_1980",
+            "barr_1981",
+            "zigrang_sylvester_1",
+            "zigrang_sylvester_2",
+            "haaland",
+            "serghides_1",
+            "serghides_2",
+            "tsal_1989",
+            "manadilli_1997",
+            "romeo_2002",
+            "sonnad_goudar_2006",
+            "rao_kumar_2007",
+            "buzzelli_2008",
+            "avci_karagoz_2009",
+            "papaevangelo_2010",
+            "brkic_2011_1",
+            "brkic_2011_2",
+            "fang_2011",
+        ],
+        ("re", "ed"),
+    )
+)
 LIB = load()

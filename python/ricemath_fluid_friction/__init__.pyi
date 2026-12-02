@@ -1,5 +1,4 @@
-"""Typed public ctypes API."""
-
+# Copyright (c) Kevin J. Rice
 from ._errors import FrictionError as FrictionError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError

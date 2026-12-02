@@ -18,7 +18,7 @@ the type in F64 and F32 (through binary64, as `Float::from_f64` does in the crat
 from __future__ import annotations
 
 import math
-from typing import Protocol, TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 import mpmath
 import numpy as np

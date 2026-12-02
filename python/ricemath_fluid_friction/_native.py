@@ -1,10 +1,11 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Load and describe the complete C ABI using only ctypes."""
 
 import ctypes as ct
 import os
 import sys
 from pathlib import Path
+from enum import IntEnum
 
 
 class LibraryNotFoundError(OSError):
@@ -47,51 +48,51 @@ def load() -> ct.CDLL:
     return library
 
 
-PARAMETERS = {
-    "laminar": ("re",),
-    "colebrook": ("re", "ed"),
-    "clamond": ("re", "ed"),
-    "blasius": ("re",),
-    "prandtl_von_karman_nikuradse": ("re",),
-    "von_karman": ("ed",),
-    "friction_factor": ("re", "ed"),
-    "friction_factor_with": ("method", "re", "ed"),
+class Method(IntEnum):
+    """Stable C method numbers."""
+
+    LAMINAR = 0
+    COLEBROOK = 1
+    CLAMOND = 2
+    BLASIUS = 3
+    PRANDTL_VON_KARMAN_NIKURADSE = 4
+    VON_KARMAN = 5
+    MOODY = 6
+    ALSHUL_1952 = 7
+    WOOD_1966 = 8
+    CHURCHILL_1973 = 9
+    ECK_1973 = 10
+    JAIN_1976 = 11
+    SWAMEE_JAIN_1976 = 12
+    CHURCHILL_1977 = 13
+    CHEN_1979 = 14
+    ROUND_1980 = 15
+    SHACHAM_1980 = 16
+    BARR_1981 = 17
+    ZIGRANG_SYLVESTER_1 = 18
+    ZIGRANG_SYLVESTER_2 = 19
+    HAALAND = 20
+    SERGHIDES_1 = 21
+    SERGHIDES_2 = 22
+    TSAL_1989 = 23
+    MANADILLI_1997 = 24
+    ROMEO_2002 = 25
+    SONNAD_GOUDAR_2006 = 26
+    RAO_KUMAR_2007 = 27
+    BUZZELLI_2008 = 28
+    AVCI_KARAGOZ_2009 = 29
+    PAPAEVANGELO_2010 = 30
+    BRKIC_2011_1 = 31
+    BRKIC_2011_2 = 32
+    FANG_2011 = 33
+
+
+PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
+PARAMETERS.update({
+    "laminar": ("re",), "blasius": ("re",),
+    "prandtl_von_karman_nikuradse": ("re",), "von_karman": ("ed",),
+    "friction_factor": ("re", "ed"), "friction_factor_with": ("method", "re", "ed"),
     "darcy_weisbach": ("fd", "l", "d", "rho", "v"),
     "one_phase_dp": ("m", "rho", "mu", "d", "roughness", "l"),
-}
-PARAMETERS.update(
-    dict.fromkeys(
-        [
-            "moody",
-            "alshul_1952",
-            "wood_1966",
-            "churchill_1973",
-            "eck_1973",
-            "jain_1976",
-            "swamee_jain_1976",
-            "churchill_1977",
-            "chen_1979",
-            "round_1980",
-            "shacham_1980",
-            "barr_1981",
-            "zigrang_sylvester_1",
-            "zigrang_sylvester_2",
-            "haaland",
-            "serghides_1",
-            "serghides_2",
-            "tsal_1989",
-            "manadilli_1997",
-            "romeo_2002",
-            "sonnad_goudar_2006",
-            "rao_kumar_2007",
-            "buzzelli_2008",
-            "avci_karagoz_2009",
-            "papaevangelo_2010",
-            "brkic_2011_1",
-            "brkic_2011_2",
-            "fang_2011",
-        ],
-        ("re", "ed"),
-    )
-)
+})
 LIB = load()

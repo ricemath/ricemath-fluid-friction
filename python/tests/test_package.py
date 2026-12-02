@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Check package metadata and the public typing contract."""
 
 import ricemath_fluid_friction as friction

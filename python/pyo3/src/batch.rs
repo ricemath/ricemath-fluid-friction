@@ -65,9 +65,9 @@ macro_rules! bind {
                 ($ty:ident; $name:ident($($arg:ident),+); $($method:ident)?) => {
                     /// Writes scalar-equivalent values and C statuses to contiguous output buffers.
                     #[pyfunction]
-                    pub(super) fn $name(py: Python<'_>, $($method: &Bound<'_, PyAny>,)? $($arg: &Bound<'_, PyAny>,)+ out_value: &Bound<'_, PyAny>, out_status: &Bound<'_, PyAny>) -> PyResult<()> {
+                    pub(super) fn $name($($method: &Bound<'_, PyAny>,)? $($arg: &Bound<'_, PyAny>,)+ out_value: &Bound<'_, PyAny>, out_status: &Bound<'_, PyAny>) -> PyResult<()> {
                         $(let $method = functions::method($method)?;)?
-                        run::<$ty>(py, &[$((stringify!($arg), $arg)),+], out_value, out_status, move |inputs, out| {
+                        run::<$ty>(out_value.py(), &[$((stringify!($arg), $arg)),+], out_value, out_status, move |inputs, out| {
                             let [$($arg),+] = inputs else { return Ok(()); };
                             api::$name($($method,)? $($arg,)+ out)
                         }, &[$(stringify!($method),)? $(stringify!($arg)),+])

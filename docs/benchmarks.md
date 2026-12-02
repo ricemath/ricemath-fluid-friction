@@ -18,23 +18,23 @@ Forced scalar child kernel: scalar. SIMD speed-up is batch scalar kernel / batch
 
 | set | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| blasius | f64 | 1000 | 26.567000 | 18.991000 | 28.059000 | 0.6768x |
-| blasius | f64 | 100000 | 21.113790 | 19.980790 | 35.023860 | 0.5705x |
-| blasius | f32 | 1000 | 15.712000 | 16.698000 | 19.464000 | 0.8579x |
-| blasius | f32 | 100000 | 15.994360 | 25.624430 | 19.685930 | 1.3017x |
-| laminar | f64 | 1000 | 13.702000 | 21.262000 | 16.432000 | 1.2939x |
-| laminar | f64 | 100000 | 13.913110 | 22.184770 | 18.060670 | 1.2283x |
-| laminar | f32 | 1000 | 13.290000 | 20.911000 | 14.631000 | 1.4292x |
-| laminar | f32 | 100000 | 13.460050 | 15.169350 | 12.031750 | 1.2608x |
-| clamond | f64 | 1000 | 126.516000 | 134.051000 | 153.461000 | 0.8735x |
-| clamond | f64 | 100000 | 128.257870 | 135.715360 | 159.711370 | 0.8498x |
-| clamond | f32 | 1000 | 102.831000 | 104.414000 | 162.761000 | 0.6415x |
-| clamond | f32 | 100000 | 103.697200 | 108.344130 | 120.656030 | 0.8980x |
-| darcy_weisbach | f64 | 1000 | 17.811000 | 18.106000 | 10.382000 | 1.7440x |
-| darcy_weisbach | f64 | 100000 | 19.397740 | 19.201400 | 11.022430 | 1.7420x |
-| darcy_weisbach | f32 | 1000 | 23.420000 | 15.962000 | 7.283000 | 2.1917x |
-| darcy_weisbach | f32 | 100000 | 15.785860 | 16.489600 | 7.517350 | 2.1935x |
+| blasius | f64 | 1000 | 18.986000 | 30.814000 | 16.738000 | 1.8410x |
+| blasius | f64 | 100000 | 21.390690 | 32.110320 | 22.237290 | 1.4440x |
+| blasius | f32 | 1000 | 15.723000 | 27.268000 | 12.691000 | 2.1486x |
+| blasius | f32 | 100000 | 16.618900 | 18.147380 | 15.112170 | 1.2008x |
+| laminar | f64 | 1000 | 13.709000 | 13.773000 | 11.196000 | 1.2302x |
+| laminar | f64 | 100000 | 14.826240 | 14.408850 | 13.183030 | 1.0930x |
+| laminar | f32 | 1000 | 13.290000 | 14.309000 | 9.996000 | 1.4315x |
+| laminar | f32 | 100000 | 19.083950 | 22.908500 | 23.893390 | 0.9588x |
+| clamond | f64 | 1000 | 126.408000 | 145.663000 | 298.818000 | 0.4875x |
+| clamond | f64 | 100000 | 170.488680 | 286.936370 | 168.536400 | 1.7025x |
+| clamond | f32 | 1000 | 144.743000 | 217.485000 | 117.217000 | 1.8554x |
+| clamond | f32 | 100000 | 115.758780 | 107.788690 | 227.869900 | 0.4730x |
+| darcy_weisbach | f64 | 1000 | 28.059000 | 18.056000 | 10.374000 | 1.7405x |
+| darcy_weisbach | f64 | 100000 | 19.385530 | 19.880620 | 11.119050 | 1.7880x |
+| darcy_weisbach | f32 | 1000 | 15.078000 | 26.870000 | 7.204000 | 3.7299x |
+| darcy_weisbach | f32 | 100000 | 28.584360 | 18.851300 | 13.875940 | 1.3586x |
 
-The SIMD kernel is slower than the scalar kernel for: blasius f64 (1000 lanes), blasius f64 (100000 lanes), blasius f32 (1000 lanes), clamond f64 (1000 lanes), clamond f64 (100000 lanes), clamond f32 (1000 lanes), clamond f32 (100000 lanes).
+The SIMD kernel is slower than the scalar kernel for: laminar f32 (100000 lanes), clamond f64 (1000 lanes), clamond f32 (100000 lanes).
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.

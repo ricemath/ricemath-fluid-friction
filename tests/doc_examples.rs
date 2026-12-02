@@ -33,6 +33,7 @@ fn readme_indexes_every_root_function() {
             "## Find a function and its units",
             "## Handle errors and choose float or no_std support",
             "## Interpret accuracy and validation",
+            "## Batch API and SIMD",
             "## Use C, JavaScript, WebAssembly or Go",
             "## Citations and licence",
         ]

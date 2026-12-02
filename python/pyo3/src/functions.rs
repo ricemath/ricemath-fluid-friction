@@ -1,7 +1,7 @@
 //! Scalar bindings with the native arithmetic precision.
+use crate::errors;
 use pyo3::prelude::*;
 use ricemath_fluid_friction as core_api;
-use crate::errors;
 
 /// Stable method identifiers shared with the C API.
 #[pyclass(eq, eq_int)]
@@ -49,7 +49,8 @@ fn method(value: &Bound<'_, PyAny>) -> PyResult<core_api::Method> {
     } else {
         value.extract::<usize>().ok()
     };
-    index.and_then(|i| core_api::Method::ALL.get(i).copied())
+    index
+        .and_then(|i| core_api::Method::ALL.get(i).copied())
         .ok_or_else(errors::unknown)
 }
 

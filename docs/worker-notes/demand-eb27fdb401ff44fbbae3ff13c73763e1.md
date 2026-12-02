@@ -1,2 +1,0 @@
-- Plan: find the root function missing from README table, fix README only, keep progress block; run doc_examples test.
-- Found cause: test readme_indexes_every_root_function fails on heading list: block adds '## Factory progress' (all 38 function rows present). Fix needs test edit or block change; both out of scope. Asked owner via NEEDS_OWNER.json.

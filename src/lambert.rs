@@ -140,11 +140,6 @@ mod tests {
     }
     // Bisection uses the defining equation in f64, independently of the
     // Fritsch iteration. Both bracket ends must round to the same f32.
-    #[expect(
-        clippy::manual_midpoint,
-        clippy::cast_possible_truncation,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn bisected_f32(l: f32) -> f32 {
         let l = f64::from(l);
         let mut lo = 0.0;

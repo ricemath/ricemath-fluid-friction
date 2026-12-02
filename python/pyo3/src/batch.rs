@@ -17,8 +17,7 @@ fn buffer<T: Element>(
         || (output && raw.readonly())
     {
         return Err(PyBufferError::new_err(format!(
-            "{name}: expected a compatible contiguous{} buffer",
-            if output { " writable" } else { "" }
+            "{name}: incompatible buffer"
         )));
     }
     if raw.item_count() == 0 {

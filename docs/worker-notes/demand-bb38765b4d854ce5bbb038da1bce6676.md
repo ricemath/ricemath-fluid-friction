@@ -9,3 +9,4 @@ Scalar and batch replay pass. Metadata test failed as expected before pyproject 
 All replay and benchmark tests pass; wheel test needs maturin package stub layout (__init__.pyi). Full benchmark measured; next document results and run gates.
 Measured non-quick overhead and added the pyo3 section directly before Example. Ruff check and format pass; isolated pyo3 fmt/clippy/build/wheel/tests are running.
 Isolated pyo3 gate step passed: fmt, clippy, release build, offline wheel, and 32 tests in 0.57 s. Both Cargo lockfiles unchanged; full project gate started.
+Full gate has passed lint stages and entered Rust tests. Documentation comparison against dependency head confirms only Status text and the inserted pyo3 section changed.

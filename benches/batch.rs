@@ -150,11 +150,8 @@ fn child(quick: bool, scalar: bool) -> Fallible<(String, Vec<f64>)> {
     }
     let output = command.output()?;
     if !output.status.success() {
-        return Err(format!(
-            "benchmark child failed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        )
-        .into());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("benchmark child failed: {stderr}").into());
     }
     let stdout = String::from_utf8(output.stdout)?;
     let mut lines = stdout.lines();

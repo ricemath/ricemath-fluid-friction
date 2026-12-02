@@ -11,11 +11,13 @@ from pathlib import Path
 
 import ricemath_fluid_friction as friction
 
+
 def require(condition: bool) -> None:
     """Fail a regression check with an observable assertion failure."""
     if not condition:
         message = "Package contract failed"
         raise AssertionError(message)
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -34,8 +36,10 @@ def test_package_contract() -> None:
     for name in friction.__all__:
         require(name in names | declarations.keys())
         if name in declarations:
-            require(list(inspect.signature(getattr(friction, name)).parameters)
-                    == [arg.arg for arg in declarations[name].args.args])
+            require(
+                list(inspect.signature(getattr(friction, name)).parameters)
+                == [arg.arg for arg in declarations[name].args.args]
+            )
     require(f'version = "{friction.__version__}"' in (ROOT / "Cargo.toml").read_text())
     require(friction.LAMINAR_TRANSITION_PIPE == 2040.0)
 

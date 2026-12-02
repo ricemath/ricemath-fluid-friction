@@ -58,8 +58,8 @@ Method = IntEnum(
     "HAALAND SERGHIDES_1 SERGHIDES_2 TSAL_1989 "
     "MANADILLI_1997 ROMEO_2002 SONNAD_GOUDAR_2006 RAO_KUMAR_2007 "
     "BUZZELLI_2008 AVCI_KARAGOZ_2009 PAPAEVANGELO_2010 BRKIC_2011_1 "
-    "BRKIC_2011_2 FANG_2011 "
-    , start=0,
+    "BRKIC_2011_2 FANG_2011 ",
+    start=0,
 )
 
 PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
@@ -73,6 +73,6 @@ PARAMETERS.update(
         "friction_factor_with": ("method", "re", "ed"),
         "darcy_weisbach": ("fd", "l", "d", "rho", "v"),
         "one_phase_dp": ("m", "rho", "mu", "d", "roughness", "l"),
-    }
+    },
 )
 LIB = load()

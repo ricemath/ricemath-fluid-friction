@@ -3,3 +3,4 @@ Fix the reported unused test and reuse shared replay helpers to reduce function 
 Run focused checks and the declared project gate without changing Rust or Cargo files.
 Reused the existing missing-input test directly and removed three benchmark helper functions; the bit decoder already delegates to ctypes.
 Focused pyo3 suite passes: 30 tests in 0.84 seconds; all Python ruff checks and configured formatting pass. Rebuilding the wheel and measuring the updated benchmark.
+The standalone pyo3 gate step builds the abi3 wheel and passes all 30 tests in 0.70 seconds. Vulture reports no findings. Updated the documented full benchmark; running tools/gate.sh. Replay END count: 18,810.

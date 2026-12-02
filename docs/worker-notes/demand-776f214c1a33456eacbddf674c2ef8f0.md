@@ -10,3 +10,4 @@ Gate passed Rust and no_std replays, ARM tests under QEMU, 541 C checks, and 18,
 Gate stopped at Go staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME under target/; no project configuration changes.
 Retry with a writable cache passed fixture integrity, lint, Rust, ARM, C and WebAssembly checks again; waiting for the remaining gate stages.
 - 2026-12-02T23:23:36Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: docs/worker-notes/demand-776f214c1a33456eacbddf674c2ef8f0.md, tests/fixtures/MANIFEST, tools/lint/ruff-baseline.toml, tools/oracle/formulas.py.
+The gate retry continues through its remaining platform checks; no source changes since validation.

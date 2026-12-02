@@ -9,12 +9,12 @@ const source = process.env.RICEMATH_FF_WASM;
 assert.ok(source, "RICEMATH_FF_WASM must name the built wasm module");
 const ff = await load(readFileSync(source));
 
-test("Given no engine, when accessed, then a plain unloaded error is thrown", (): void => {
+await test("Given no engine, when accessed, then a plain unloaded error is thrown", (): void => {
   assert.throws(engine, { constructor: Error, message: "engine not loaded" });
   setEngine(ff);
 });
 
-test("Given wasm, when Excel functions run, then f64 results have equal bits", (): void => {
+await test("Given wasm, when Excel functions run, then f64 results have equal bits", (): void => {
   assert.equal(frictionFactor(1e5, 1e-4), ff.f64.friction_factor(1e5, 1e-4));
   for (const method of METHODS) {
     assert.equal(frictionFactorWith(method.toUpperCase(), 1e5, 1e-4),
@@ -28,14 +28,14 @@ test("Given wasm, when Excel functions run, then f64 results have equal bits", (
     ff.f64.one_phase_dp(1, 1000, 0.001, 0.1, 1e-5, 10));
 });
 
-test("Given invalid inputs, when dispatched, then Excel errors name the failure", (): void => {
+await test("Given invalid inputs, when dispatched, then Excel errors name the failure", (): void => {
   assert.throws(() => frictionFactor(-1, 0), { code: "#NUM!", message: "invalid input re" });
   assert.throws(() => frictionFactor(1e5, -1), { code: "#NUM!", message: "invalid input ed" });
   assert.throws(() => frictionFactorWith("nope", 1e5, 0), { code: "#VALUE!" });
   assert.throws(() => darcyWeisbach(0.02, 10, 0, 1000, 2), { code: "#NUM!", message: "invalid input d" });
 });
 
-test("Given wrapper errors, when mapped, then status kinds and other exceptions survive", (): void => {
+await test("Given wrapper errors, when mapped, then status kinds and other exceptions survive", (): void => {
   for (const [status, code, expected, message] of [
     [2, "no_value", "#NUM!", "no value"],
     [6, "unknown_method", "#VALUE!", "unknown_method"],

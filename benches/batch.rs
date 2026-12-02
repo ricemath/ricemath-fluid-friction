@@ -1,4 +1,3 @@
-//! Dependency-free batch measurements; each kernel runs in a fresh process.
 use core::hint::black_box;
 use ricemath_fluid_friction::batch::{
     batch_kernel, darcy_weisbach_batch, friction_factor_batch, friction_factor_with_batch,
@@ -250,7 +249,6 @@ fn main() -> Fallible<()> {
             "--child" => is_child = true,
             "--write" => path = Some(args.next().ok_or("--write needs a path")?),
             "--note" => note = args.next().ok_or("--note needs text")?,
-            // Cargo can pass this flag to harness-free benchmarks.
             "--bench" => {}
             _ => return Err(format!("unknown argument: {arg}").into()),
         }

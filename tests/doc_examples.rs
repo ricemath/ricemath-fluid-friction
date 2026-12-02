@@ -27,6 +27,7 @@ fn readme_indexes_every_root_function() {
     assert_eq!(
         headings,
         [
+            "## Factory progress",
             "## What you can compute",
             "## Install and compute a pipe friction factor",
             "## Find a function and its units",

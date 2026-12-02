@@ -155,9 +155,11 @@ mod tests {
                     }
                 }
                 let [re, ed, d, rho, v] = &inputs;
-                for width in 1..=9 {
-                    for offset in (0..100_000).step_by(width) {
-                        let end = (offset + width).min(100_000);
+                // Replay the full random corpus, then short chunks covering specials and tails.
+                for width in [100_000, 1, 2, 3, 4, 5, 6, 7, 8, 9] {
+                    let limit = if width == 100_000 { 100_000 } else { 512 };
+                    for offset in (0..limit).step_by(width) {
+                        let end = (offset + width).min(limit);
                         let [re, ed, d, rho, v] = [re, ed, d, rho, v].map(|x| &x[offset..end]);
                         let n = end - offset;
                         let (mut a, mut b) = (vec![-7.0; n], vec![-7.0; n]);

@@ -10,23 +10,30 @@ import sys
 from pathlib import Path
 
 
-def fluids_value(
-    ff: object, name: str, signature: str, re: float | None, ed: float | None
-) -> str:
+def fluids_value(ff: object, name: str, signature: str, re: float | None, ed: float | None) -> str:
     """Return a float64 upstream reference, or an explicit missing marker."""
     if ff is None:
         return "-"
     try:
         call = getattr(ff, name)
-        value = (
-            call(ed)
-            if signature == "ed"
-            else call(re)
-            if signature == "re"
-            else call(re, ed)
-        )
+        value = call(ed) if signature == "ed" else call(re) if signature == "re" else call(re, ed)
         return format(value, ".17g") if math.isfinite(value) and value > 0 else "-"
     except (ValueError, ZeroDivisionError, OverflowError):
+        return "-"
+
+
+def oracle_value(
+    fn: object, backend: object, mp: object, re: float | None, ed: float | None
+) -> str:
+    """Evaluate the oracle after rounding inputs, with explicit domain failures."""
+    try:
+        value = fn(backend, mp.mpf(re or 1), mp.mpf(0 if ed is None else ed))
+        return (
+            format(float(value), ".17g")
+            if value is not None and mp.isfinite(value) and value > 0
+            else "-"
+        )
+    except (ValueError, ZeroDivisionError, TypeError):
         return "-"
 
 
@@ -52,15 +59,12 @@ def main() -> None:
         sys.path.insert(0, str(args.fluids_src))
         ff = importlib.import_module("fluids.friction")
     lines = [
-        f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} fluids {commit}",
+        f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+        f"mpmath {mp.__version__} fluids {commit}",
         "function\tkind\tre\ted\to\tx",
     ]
     for kind in ("f64", "f32"):
-        rounded = (
-            float
-            if kind == "f64"
-            else lambda x: struct.unpack("f", struct.pack("f", x))[0]
-        )
+        rounded = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         old = set()
         for line in (
             (root / f"tests/fixtures/friction{'_f32' if kind == 'f32' else ''}.tsv")
@@ -92,16 +96,7 @@ def main() -> None:
                 ed = None if signature == "re" else rounded(ed0)
                 if (name, re, ed) in old:
                     raise RuntimeError
-                r, e = mp.mpf(re or 1), mp.mpf(0 if ed is None else ed)
-                try:
-                    value = fn(formulas.MP, r, e)
-                    oracle = (
-                        format(float(value), ".17g")
-                        if value is not None and mp.isfinite(value) and value > 0
-                        else "-"
-                    )
-                except (ValueError, ZeroDivisionError, TypeError):
-                    oracle = "-"
+                oracle = oracle_value(fn, formulas.MP, mp, re, ed)
                 x = fluids_value(ff, upstream, signature, re, ed)
                 lines.append(
                     "\t".join(
@@ -115,6 +110,11 @@ def main() -> None:
                         ]
                     )
                 )
+    lines.extend(
+        line.replace("friction_factor\t", "friction_factor_with\t", 1)
+        for line in tuple(lines)
+        if line.startswith("friction_factor\t")
+    )
     target = root / "tests/sverif/generated/fresh_points.tsv"
     target.write_text("\n".join(lines) + "\n")
 

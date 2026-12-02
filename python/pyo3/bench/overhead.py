@@ -59,7 +59,7 @@ def main() -> None:
         f"{left:.3f} | {right:.3f} | {left / right:.3f} |\n",
     )
     sys.stdout.write(
-        f"Machine: {platform.machine()}, Python {sys.version.split()[0]}, {pyo3.batch_kernel()}\n"
+        f"Machine: {platform.machine()}, Python {sys.version.split()[0]}, {pyo3.batch_kernel()}\n",
     )
 
 

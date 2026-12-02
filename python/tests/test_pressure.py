@@ -24,7 +24,10 @@ from test_package import ROOT, require
     ],
 )
 def test_pressure(
-    name: str, parameters: tuple[str, ...], values: tuple[float, ...], suffix: str
+    name: str,
+    parameters: tuple[str, ...],
+    values: tuple[float, ...],
+    suffix: str,
 ) -> None:
     """Given SI inputs, when pressure runs, then units, precision and errors match."""
     function = getattr(friction, name + suffix)

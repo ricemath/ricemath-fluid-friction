@@ -22,21 +22,18 @@ def test_package() -> None:
         if isinstance(node, (ast.FunctionDef, ast.ClassDef, ast.AnnAssign))
     }
     for name in dir(native):
-        if (name.startswith("_") and name != "__version__") or inspect.ismodule(
-            getattr(native, name)
-        ):
+        value = getattr(native, name)
+        if (name.startswith("_") and name != "__version__") or inspect.ismodule(value):
             continue
         check(name in declarations)
         declaration = declarations[name]
         if isinstance(declaration, ast.FunctionDef):
-            check(
-                list(inspect.signature(getattr(native, name)).parameters)
-                == [arg.arg for arg in declaration.args.args]
-            )
+            parameters = list(inspect.signature(value).parameters)
+            check(parameters == [arg.arg for arg in declaration.args.args])
         elif name == "Method":
             check(
                 {node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)}
-                == {name for name in dir(native.Method) if name.isupper()}
+                == {name for name in dir(native.Method) if name.isupper()},
             )
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     check(native.__version__ == native.VERSION == manifest["package"]["version"])

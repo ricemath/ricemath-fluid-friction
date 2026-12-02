@@ -18,14 +18,14 @@ the type in F64 and F32 (through binary64, as `Float::from_f64` does in the crat
 import math
 
 import mpmath
-import numpy
+import numpy as np
 from mpmath import mpf
 
 
 class MP:
     name = "mp"
-    c = staticmethod(lambda s: mpf(s))
-    v = staticmethod(lambda x: mpf(x))
+    c = staticmethod(mpf)
+    v = staticmethod(mpf)
     log = staticmethod(mpmath.log)
     log10 = staticmethod(mpmath.log10)
     exp = staticmethod(mpmath.exp)
@@ -39,21 +39,21 @@ class MP:
 
 def _np(t):
     class B:
-        name = numpy.dtype(t).name
+        name = np.dtype(t).name
         c = staticmethod(lambda s: t(float(s)))
-        v = staticmethod(lambda x: t(x))
-        log = staticmethod(numpy.log)
-        log10 = staticmethod(numpy.log10)
-        exp = staticmethod(numpy.exp)
-        sqrt = staticmethod(numpy.sqrt)
-        cbrt = staticmethod(numpy.cbrt)
-        pw = staticmethod(numpy.power)
+        v = staticmethod(t)
+        log = staticmethod(np.log)
+        log10 = staticmethod(np.log10)
+        exp = staticmethod(np.exp)
+        sqrt = staticmethod(np.sqrt)
+        cbrt = staticmethod(np.cbrt)
+        pw = staticmethod(np.power)
 
     return B
 
 
-F64 = _np(numpy.float64)
-F32 = _np(numpy.float32)
+F64 = _np(np.float64)
+F32 = _np(np.float32)
 
 
 # ---- formulas (Darcy friction factor fd) -------------------------------------------------
@@ -303,7 +303,8 @@ _COLEBROOK = {}
 
 def colebrook_mp(re, ed, dps):
     """Route O of Colebrook: bisection in y on the implicit equation at `dps` digits, then the
-    residual is checked at that precision. Returns fd = 1/y^2, or None (no solution)."""
+    residual is checked at that precision. Returns fd = 1/y^2, or None (no solution).
+    """
     key = (re, ed)
     if key in _COLEBROOK:
         return _COLEBROOK[key]
@@ -344,7 +345,8 @@ def prandtl_von_karman_nikuradse(M, re, ed):
 
 def friction_factor(M, re, ed):
     """The dispatcher: laminar below Re = 2040 (fluids LAMINAR_TRANSITION_PIPE), else Clamond
-    (the default method of fluids `friction_factor`)."""
+    (the default method of fluids `friction_factor`).
+    """
     return laminar(M, re, ed) if re < M.c("2040") else clamond(M, re, ed)
 
 
@@ -404,7 +406,7 @@ def grid(res, eds):
 
 
 def half_decades(lo, hi):
-    return [10.0 ** (k / 2) for k in range(int(round(2 * math.log10(lo))), int(round(2 * math.log10(hi))) + 1)]
+    return [10.0 ** (k / 2) for k in range(round(2 * math.log10(lo)), round(2 * math.log10(hi)) + 1)]
 
 
 FUNCTIONS = []
@@ -414,21 +416,19 @@ for _name, _fl, _rng in EXPLICIT:
 FUNCTIONS += [
     # Docstring of fluids Clamond: confirmed for 10 < Re < 1E12 and 0 < eD < 0.01.
     ("clamond", clamond, "Clamond", "re_ed", (10.0, 1e12, 0.0, 0.01),
-     grid([10.0, 100.0, 1e3] + RE_GRID + [1e10, 1e12], ED_GRID), True),
+     grid([10.0, 100.0, 1000.0, *RE_GRID, 10000000000.0, 1000000000000.0], ED_GRID), True),
     # Docstring of fluids Blasius: developed for 3000 < Re < 200000.
     ("blasius", blasius, "Blasius", "re", (3e3, 2e5, None, None),
      [(r, None) for r in [1e3, 3e3, 4e3, 1e4, 3e4, 1e5, 2e5, 1e6, 1e8]], True),
     ("prandtl_von_karman_nikuradse", prandtl_von_karman_nikuradse, "Prandtl_von_Karman_Nikuradse", "re",
      (4e3, 1e8, None, None), [(r, None) for r in half_decades(1.0, 1e12)], False),
     ("von_karman", von_karman, "von_Karman", "ed", (None, None, 0.0, 0.05),
-     [(None, e) for e in ED_GRID + [0.1]], True),
+     [(None, e) for e in [*ED_GRID, 0.1]], True),
     # Docstring of fluids friction_laminar: valid for Re < 2040 in a round pipe.
     ("laminar", laminar, "friction_laminar", "re", (None, 2040.0, None, None),
      [(r, None) for r in [1e-3, 0.1, 1.0, 10.0, 64.0, 128.0, 1e3, 2e3, 2039.0, 2040.0, 1e4, 1e8]], True),
     ("colebrook", colebrook, "Colebrook", "re_ed", (None, None, 0.0, None),
-     grid(half_decades(1.0, 1e12) + [2040.0, 4e3], [0.0, 1e-12, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 0.05, 0.1])
-     + [(104800000000.0, 2.55e-08), (1e15, 0.0), (1e15, 1e-4), (1e20, 1e-4), (1e50, 0.0), (1e50, 1e-4),
-        (1e12, 0.5), (1e8, 1.0)], False),
+     [*grid([*half_decades(1.0, 1000000000000.0), 2040.0, 4000.0], [0.0, 1e-12, 1e-08, 1e-06, 1e-05, 0.0001, 0.001, 0.01, 0.05, 0.1]), (104800000000.0, 2.55e-08), (1000000000000000.0, 0.0), (1000000000000000.0, 0.0001), (1e+20, 0.0001), (1e+50, 0.0), (1e+50, 0.0001), (1000000000000.0, 0.5), (100000000.0, 1.0)], False),
     ("friction_factor", friction_factor, "friction_factor", "re_ed", (None, None, 0.0, None),
      grid([1.0, 100.0, 2000.0, 2039.0, 2040.0, 2041.0, 4e3, 1e5, 1e8], [0.0, 1e-4, 1e-2]), True),
 ]

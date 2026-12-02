@@ -53,16 +53,16 @@ def to_bits(value: float, precision: str) -> str:
     return struct.pack(FORMATS[precision], value).hex()
 
 
-@pytest.fixture(scope="module")
-def replay_results() -> tuple[list[Row], int]:
-    """Require and read the gate's native results exactly once per module."""
+def load_replay_results() -> tuple[list[Row], int]:
+    """Require and read the gate's native results."""
     filename = os.environ.get(RESULTS_VARIABLE)
-    check(filename, f"{RESULTS_VARIABLE} must name the native replay results file")
+    if not filename:
+        pytest.fail(f"{RESULTS_VARIABLE} must name the native replay results file")
     try:
         lines = Path(filename).read_text(encoding="ascii").splitlines()
     except OSError as error:
         pytest.fail(f"{RESULTS_VARIABLE}: {error}")
-    rows = []
+    rows: list[Row] = []
     end = None
     for number, line in enumerate(lines, 1):
         fields = line.split("\t")
@@ -90,8 +90,15 @@ def replay_results() -> tuple[list[Row], int]:
         else:
             check(fields[-1] == "-", f"{context}: error value must be '-'")
         rows.append(Row(number, kind, precision, name, inputs, status, fields[-1]))
-    check(end is not None, "Native replay results have no END count")
+    if end is None:
+        pytest.fail("Native replay results have no END count")
     return rows, end
+
+
+@pytest.fixture(scope="module")
+def replay_results() -> tuple[list[Row], int]:
+    """Read the gate's native results exactly once per module."""
+    return load_replay_results()
 
 
 def test_fixture_calls_equal_bits(replay_results: tuple[list[Row], int]) -> None:
@@ -136,7 +143,9 @@ def test_every_function_is_replayed(replay_results: tuple[list[Row], int]) -> No
         + ("_f32" if row.precision == "f32" else "")
         for row in rows
     }
-    exports = {name for name in friction.__all__ if inspect.isfunction(getattr(friction, name))}
+    exports = {
+        name for name in vars(friction)["__all__"] if inspect.isfunction(getattr(friction, name))
+    }
     check(seen == exports, f"Missing functions: {exports - seen}; unexpected: {seen - exports}")
     for precision in FORMATS:
         kinds = {row.kind for row in rows if row.precision == precision}
@@ -156,4 +165,4 @@ def test_results_variable_is_required(
     else:
         monkeypatch.delenv(RESULTS_VARIABLE, raising=False)
     with pytest.raises(pytest.fail.Exception, match=RESULTS_VARIABLE):
-        replay_results.__wrapped__()
+        load_replay_results()

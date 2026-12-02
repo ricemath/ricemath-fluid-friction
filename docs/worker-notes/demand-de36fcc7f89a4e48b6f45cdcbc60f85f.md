@@ -2,3 +2,5 @@ Continue the existing SIMD benchmark implementation and preserve its acceptance 
 Read the repository plan and provenance before inspecting the owned files.
 Resolve the retained missing crate documentation finding with a minimal source change.
 Run the focused benchmark/document checks and the full project gate; record outcomes here.
+Reproduced cargo clippy failure (exit 101): missing crate documentation in benches/batch.rs; added a crate doc comment and started focused document tests plus the quick benchmark.
+Both benchmarks_doc tests passed in 0.00 s; the quick benchmark passed all sixteen cases and bit-equality checks in under 60 s. Full gate now passes workspace/all-target clippy and is proceeding through the remaining checks.

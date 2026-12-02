@@ -12,3 +12,4 @@ Isolated pyo3 gate step passed: fmt, clippy, release build, offline wheel, and 3
 Full gate has passed lint stages and entered Rust tests. Documentation comparison against dependency head confirms only Status text and the inserted pyo3 section changed.
 Rust tests, documentation, no_std build, and scalar-kernel checks passed. Full gate is validating aarch64 and remaining language bindings; scope is seven named files including worker notes, with 373 implementation/test/config lines.
 aarch64 tests, C checks, and WebAssembly replay of all 18,810 lines passed. Go checks are running; no changes needed.
+Full gate stopped at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME under target; no project code or gate changes.

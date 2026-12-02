@@ -6,3 +6,4 @@ Checked replay format, batch buffer signatures, wheel metadata, and gate command
 Added wheel and benchmark tests first; initial collection lacks the native package. Added strict scalar and grouped batch replay; next build native dependencies and finish benchmark.
 Native builds underway; strict lint found executable flags and output/subprocess style issues, which I will fix without lint exceptions.
 Scalar and batch replay pass. Metadata test failed as expected before pyproject creation; corrected a wheel-test helper mismatch. Next finish lint and rebuild wheel with metadata.
+All replay and benchmark tests pass; wheel test needs maturin package stub layout (__init__.pyi). Full benchmark measured; next document results and run gates.

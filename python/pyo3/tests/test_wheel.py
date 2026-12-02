@@ -20,7 +20,7 @@ def test_build_metadata() -> None:
         == {
             "requires": ["maturin>=1.16,<2"],
             "build-backend": "maturin",
-        }
+        },
     )
     check(
         config["project"]
@@ -28,7 +28,7 @@ def test_build_metadata() -> None:
             "name": "ricemath-fluid-friction-pyo3",
             "requires-python": ">=3.11",
             "dynamic": ["version"],
-        }
+        },
     )
 
 

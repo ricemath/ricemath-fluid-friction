@@ -7,3 +7,4 @@
 - 2026-12-02T14:19:23Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4569a1716df24c2daa164e80fabf7af0.md.
 - 2026-12-02T14:20:23Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4569a1716df24c2daa164e80fabf7af0.md.
 - 2026-12-02T14:21:23Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-4569a1716df24c2daa164e80fabf7af0.md.
+- Gate exited 0; README block replaced and committed by launcher snapshot. Stopping.

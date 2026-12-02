@@ -11,6 +11,9 @@ from time import monotonic
 import ricemath_fluid_friction as friction
 from test_package import require
 
+FUNCTION_COUNT = 76
+TIME_LIMIT = 20.0
+
 
 def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
     """Build a 200-point grid and invalid cases for every signature parameter."""
@@ -60,7 +63,7 @@ def test_threads_equal_serial_bits() -> None:
     started = monotonic()
     functions = [getattr(friction, name) for name in friction.__all__]
     functions = [function for function in functions if inspect.isfunction(function)]
-    require(len(functions) == 76)
+    require(len(functions) == FUNCTION_COUNT)
     work = [(function, inputs(function)) for function in functions]
     serial = [outcomes(function, cases) for function, cases in work]
     # docs/c-api.md: no mutable global state; calls may run at the same time.
@@ -73,4 +76,4 @@ def test_threads_equal_serial_bits() -> None:
         ]
         for index, job in jobs:
             require(job.result() == serial[index])
-    require(monotonic() - started < 20.0)
+    require(monotonic() - started < TIME_LIMIT)

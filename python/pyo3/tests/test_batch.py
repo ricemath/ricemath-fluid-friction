@@ -67,18 +67,14 @@ def test_buffer_errors(kind: str, name: str) -> None:
         check((caught.value.expected, caught.value.found) == ((3, 2) if position == 0 else (2, 3)))
         check([buf.tobytes() for buf in buffers] == before)
     for position in range(count + 2):
-        for bad in (b"12345678", array("h", [1, 1]), memoryview(array(kind, [1] * 4))[::2]):
+        invalid = [b"12345678", array("h", [1, 1]), memoryview(array(kind, [1] * 4))[::2]]
+        if position >= count:
+            invalid.append(memoryview(array(kind, [1, 1])).toreadonly())
+        for bad in invalid:
             buffers = [array(kind, [1, 1]) for _ in range(count + 1)] + [array("i", [7, 7])]
             buffers[position] = bad
             before = [bytes(buf) for buf in buffers]
             with pytest.raises(BufferError):
                 function(*prefix, *buffers)
             check([bytes(buf) for buf in buffers] == before)
-    for position in (count, count + 1):
-        buffers = [array(kind, [1, 1]) for _ in range(count + 1)] + [array("i", [7, 7])]
-        buffers[position] = memoryview(buffers[position]).toreadonly()
-        before = [bytes(buf) for buf in buffers]
-        with pytest.raises(BufferError):
-            function(*prefix, *buffers)
-        check([bytes(buf) for buf in buffers] == before)
     check(native.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon"))

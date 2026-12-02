@@ -36,7 +36,7 @@ await test("Given wasm, when Excel functions run, then f64 results have equal bi
   );
 });
 
-await test("Given invalid inputs, when dispatched, then Excel errors name the failure", (): void => {
+await test("Given bad inputs, when dispatched, then Excel errors name the failure", (): void => {
   assert.throws(() => frictionFactor(-1, 0), { code: "#NUM!", message: "invalid input re" });
   assert.throws(() => frictionFactor(1e5, -1), { code: "#NUM!", message: "invalid input ed" });
   assert.throws(() => frictionFactorWith("nope", 1e5, 0), { code: "#VALUE!" });
@@ -44,23 +44,32 @@ await test("Given invalid inputs, when dispatched, then Excel errors name the fa
     code: "#NUM!",
     message: "invalid input d",
   });
-  assert.throws(() => darcyWeisbach(0.02, 10, 0.1, 1000, 0), { code: "#NUM!", message: "no value" });
+  assert.throws(() => darcyWeisbach(0.02, 10, 0.1, 1000, 0), {
+    code: "#NUM!",
+    message: "no value",
+  });
 });
 
-await test("Given wrapper errors, when mapped, then status kinds and other exceptions survive", (): void => {
+await test("Given wrapper errors, when mapped, then codes and other errors survive", (): void => {
   for (const [status, code, expected, message] of [
     [2, "no_value", "#NUM!", "no value"],
     [6, "unknown_method", "#VALUE!", "unknown_method"],
     [4, "panic", "#VALUE!", "panic"],
   ] as const) {
     assert.throws(
-      () => call(() => { throw new FrictionError(status, code, null); }),
+      () =>
+        call(() => {
+          throw new FrictionError(status, code, null);
+        }),
       { constructor: ExcelFunctionError, code: expected, message },
     );
   }
   const original = new Error("unchanged");
   assert.throws(
-    () => call(() => { throw original; }),
+    () =>
+      call(() => {
+        throw original;
+      }),
     (error: unknown): boolean => error === original,
   );
   assert.equal(call(() => 42), 42);

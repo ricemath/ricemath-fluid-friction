@@ -1,9 +1,10 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given typed buffers, verify lane parity and atomic validation failures."""
 
-from array import array
 import math
 import struct
+from array import array
 
 import pytest
 import ricemath_fluid_friction_pyo3 as native

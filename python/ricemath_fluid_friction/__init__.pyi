@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 from ._errors import FrictionError as FrictionError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError

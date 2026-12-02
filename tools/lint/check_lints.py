@@ -354,6 +354,11 @@ def simd_exception_self_test(copy: Path) -> bool:
     """R6: accept only the two specified SIMD exception forms in src/lib.rs."""
     library = copy / "src/lib.rs"
     original = library.read_text()
+    x86 = ('#[cfg_attr(target_arch = "x86_64", expect(unsafe_code, reason = '
+           '"SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\nmod simd;')
+    dual = ('#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+            'expect(unsafe_code, reason = '
+            '"SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\nmod simd;')
     pattern = re.compile(
         r'#\[cfg_attr\(\s*(?:target_arch = "x86_64"|'
         r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\)),\s*'
@@ -363,9 +368,6 @@ def simd_exception_self_test(copy: Path) -> bool:
     )
     match = pattern.search(original)
     assert match is not None
-    (x86,) = (match.group(0),)
-    dual = x86.replace('target_arch = "x86_64"',
-                       'any(target_arch = "x86_64", target_arch = "aarch64")', 1)
     accepted = (x86, dual)
     rejected = (
         x86.replace('target_arch = "x86_64"', 'target_arch = "aarch64"', 1),
@@ -384,14 +386,15 @@ def simd_exception_self_test(copy: Path) -> bool:
     )
     other_file = copy / "src/simd/mod.rs"
     other_original = other_file.read_text()
-    for exception, expected in [(value, True) for value in accepted] + [
-        (value, False) for value in rejected
-    ]:
+    cases = [(f"accepted {index}", value, True) for index, value in enumerate(accepted)]
+    cases += [(f"rejected {index}", value, False) for index, value in enumerate(rejected)]
+    for label, exception, expected in cases:
         library.write_text(original[:match.start()] + exception + original[match.end():])
         with contextlib.redirect_stdout(io.StringIO()):
             passed = check(copy) == 0
         if passed != expected:
             library.write_text(original)
+            print(f"check_lints: self-test: wrong result for SIMD case: {label}")
             return False
     library.write_text(original[:match.start()] + "mod simd;" + original[match.end():])
     other_file.write_text(x86)
@@ -401,6 +404,13 @@ def simd_exception_self_test(copy: Path) -> bool:
     other_file.write_text(other_original)
     if passed:
         print("check_lints: self-test: exception outside src/lib.rs accepted")
+        return False
+    # Re-run with the other accepted form as the repository's starting form.
+    library.write_text(original[:match.start()] + dual + original[match.end():])
+    result = simd_exception_self_test(copy) if dual != match.group(0) else True
+    library.write_text(original)
+    if not result:
+        print("check_lints: self-test: failed with dual-target source form")
         return False
     return True
 

@@ -1,5 +1,103 @@
-//! NEON lane operations in scalar evaluation order.
-use crate::batch::kernel::{self, MODE_BLASIUS, MODE_LAMINAR};
+//! NEON lane operations in scalar evaluation order; rejected values remain untouched.
+use crate::batch::kernel::{self, MODE_BLASIUS, MODE_LAMINAR, OK, SCALAR};
+use core::arch::aarch64 as arch;
+const PRESSURE: u8 = 3;
+macro_rules! wrapper {
+    ($name:ident, $run:ident, $input:expr, $mode:expr, $value:ident, $code:ident, $($arg:ident: $ty:ty),+) => {
+        /// # Safety
+        /// The caller must ensure that NEON is available.
+        #[target_feature(enable = "neon")]
+        pub(super) unsafe fn $name($($arg: $ty),+) {
+            // SAFETY: the caller guarantees NEON; all arguments are bounded slices.
+            unsafe { $run($input, $mode, $value, $code) };
+        }
+    };
+}
+macro_rules! kernels {
+    ($t:ty, $n:expr, $run:ident, $fr:ident, $dp:ident, $set:ident, $load:ident, $store:ident,
+     $gt:ident, $ge:ident, $lt:ident, $and:ident, $abs:ident, $blend:ident, $div:ident,
+     $mul:ident, $sqrt:ident, $flags:expr) => {
+        wrapper! { $fr, $run, [re, ed, re, re, re], mode, value, code,
+        re: &[$t], ed: &[$t], mode: u8, value: &mut [$t], code: &mut [u8] }
+        wrapper! { $dp, $run, [fd, l, d, rho, v], PRESSURE, value, code,
+        fd: &[$t], l: &[$t], d: &[$t], rho: &[$t], v: &[$t], value: &mut [$t], code: &mut [u8] }
+        /// # Safety
+        /// The caller must ensure that NEON is available.
+        #[target_feature(enable = "neon")]
+        unsafe fn $run(input: [&[$t]; 5], mode: u8, value: &mut [$t], code: &mut [u8]) {
+            let (zero, inf) = (arch::$set(0.0), arch::$set(<$t>::INFINITY));
+            let mut chunks = input.map(|x| x.chunks_exact($n));
+            let mut done = 0;
+            for (value, code) in value.chunks_exact_mut($n).zip(code.chunks_exact_mut($n)) {
+                let [Some(a), Some(b), Some(c), Some(d), Some(e)] =
+                    chunks.each_mut().map(Iterator::next)
+                else {
+                    break;
+                };
+                let [a, b, c, d, e] = [a, b, c, d, e].map(|chunk| {
+                    // SAFETY: each exact chunk contains a full vector of readable elements.
+                    unsafe { arch::$load(chunk.as_ptr()) }
+                });
+                let finite = |x| arch::$lt(arch::$abs(x), inf);
+                let positive = |x| arch::$and(finite(x), arch::$gt(x, zero));
+                let (valid, result) = if mode == PRESSURE {
+                    let mut valid = arch::$and(finite(e), arch::$ge(e, zero));
+                    for x in [a, b, c, d] {
+                        valid = arch::$and(valid, positive(x));
+                    }
+                    let result = arch::$div(arch::$mul(a, b), c);
+                    let result = arch::$mul(arch::$mul(arch::$mul(result, d), e), e);
+                    (valid, arch::$div(result, arch::$set(2.0)))
+                } else {
+                    let valid = arch::$and(positive(a), arch::$and(finite(b), arch::$ge(b, zero)));
+                    let laminar = if mode == MODE_LAMINAR {
+                        arch::$ge(zero, zero)
+                    } else {
+                        arch::$lt(a, arch::$set(2040.0))
+                    };
+                    let lam = arch::$div(arch::$set(64.0), a);
+                    let blasius = mode == MODE_BLASIUS;
+                    let valid = if blasius { valid } else { arch::$and(valid, laminar) };
+                    let result = if blasius {
+                        let turbulent = arch::$div(arch::$set(0.3164), arch::$sqrt(arch::$sqrt(a)));
+                        arch::$blend(laminar, lam, turbulent)
+                    } else {
+                        lam
+                    };
+                    (valid, result)
+                };
+                let accepted = arch::$and(valid, positive(result));
+                // SAFETY: the output chunk contains a full vector of initialized elements.
+                let previous = unsafe { arch::$load(value.as_ptr()) };
+                // SAFETY: the output chunk contains a full vector of writable elements.
+                unsafe { arch::$store(value.as_mut_ptr(), arch::$blend(accepted, result, previous)) };
+                for (flag, code) in ($flags)(accepted).into_iter().zip(code) {
+                    *code = if flag != 0 { OK } else { SCALAR };
+                }
+                done += $n;
+            }
+            let [a, b, c, d, e] = input.map(|x| x.get(done..).unwrap_or_default());
+            let (value, code) = (
+                value.get_mut(done..).unwrap_or_default(),
+                code.get_mut(done..).unwrap_or_default(),
+            );
+            if mode == PRESSURE {
+                kernel::darcy_weisbach_lanes(a, b, c, d, e, value, code);
+            } else {
+                kernel::friction_lanes(a, b, mode, value, code);
+            }
+        }
+    };
+}
+kernels! { f64, 2, run_f64, friction_lanes_f64, darcy_weisbach_lanes_f64,
+vdupq_n_f64, vld1q_f64, vst1q_f64, vcgtq_f64, vcgeq_f64, vcltq_f64, vandq_u64,
+vabsq_f64, vbslq_f64, vdivq_f64, vmulq_f64, vsqrtq_f64,
+|m| [arch::vgetq_lane_u64::<0>(m), arch::vgetq_lane_u64::<1>(m)] }
+kernels! { f32, 4, run_f32, friction_lanes_f32, darcy_weisbach_lanes_f32,
+vdupq_n_f32, vld1q_f32, vst1q_f32, vcgtq_f32, vcgeq_f32, vcltq_f32, vandq_u32,
+vabsq_f32, vbslq_f32, vdivq_f32, vmulq_f32, vsqrtq_f32,
+|m| [arch::vgetq_lane_u32::<0>(m), arch::vgetq_lane_u32::<1>(m),
+     arch::vgetq_lane_u32::<2>(m), arch::vgetq_lane_u32::<3>(m)] }
 #[cfg(test)]
 mod tests {
     #[cfg(not(feature = "std"))]

@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Typed calculation failures preserving the C status and input name."""
 
 

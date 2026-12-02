@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Typed friction factors and stable native method identifiers."""
 
 import ctypes as ct
@@ -6,7 +6,6 @@ from collections.abc import Callable
 
 from ._errors import FrictionError, InvalidInputError, NoValueError, UnknownMethodError
 from ._native import LIB, PARAMETERS, Method
-
 
 if LIB.rm_friction_method_count() != len(Method) or any(
     LIB.rm_friction_method_name(m).decode() != m.name.lower() for m in Method

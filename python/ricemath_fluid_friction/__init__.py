@@ -1,4 +1,4 @@
-# Copyright (c) Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice
 """Darcy friction factors over the native C library; Python 3.10 or newer."""
 
 from ._errors import FrictionError, InvalidInputError, NoValueError, UnknownMethodError

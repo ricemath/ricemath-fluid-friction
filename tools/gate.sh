@@ -222,13 +222,13 @@ import re
 import sys
 valid = re.compile(r"// eslint-disable-next-line [@\w/.-]+(?:,\s*[@\w/.-]+)* -- \S.*")
 failed = False
-for root in ("excel/src", "excel/tests", "excel/tools"):
+for root in ("excel",):
     for path in sorted(Path(root).rglob("*")):
         if path.suffix not in (".ts", ".js", ".mjs"):
             continue
         for line, text in enumerate(path.read_text().splitlines(), 1):
-            for comment in re.finditer(r"(?://|/\*)\s*eslint-disable\b.*", text):
-                if not valid.fullmatch(comment.group()):
+            if re.search(r"\beslint-disable\b", text):
+                if not valid.fullmatch(text.strip()):
                     print(f"{path}:{line}: eslint-disable requires a rule and -- <reason>")
                     failed = True
 sys.exit(1 if failed else 0)

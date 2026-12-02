@@ -147,7 +147,7 @@ const fn version_bytes() -> [u8; 32] {
     assert!(bytes.len() <= 31);
     let mut result = [0; 32];
     let mut source = bytes;
-    let mut destination = result.as_mut_slice();
+    let mut destination: &mut [u8] = &mut result;
     while let (Some((byte, rest)), Some((slot, remaining))) =
         (source.split_first(), destination.split_first_mut())
     {

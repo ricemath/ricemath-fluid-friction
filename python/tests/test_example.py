@@ -54,5 +54,5 @@ def test_python_document_covers_public_api() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         require(f"\n## {section}\n" in document)
     api = document.split("\n## API\n")[1].split("\n## Threads\n")[0]
-    for name in friction.__all__:
+    for name in vars(friction)["__all__"]:
         require(f"`{name}`" in api)

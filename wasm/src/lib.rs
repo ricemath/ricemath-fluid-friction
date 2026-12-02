@@ -294,6 +294,26 @@ mod tests {
     );
 
     #[test]
+    fn addresses_preserve_low_32_bits() {
+        for (address, expected) in [
+            (0_usize, 0_u32),
+            (0x7fff_ffff, 0x7fff_ffff),
+            (0x8000_0000, 0x8000_0000),
+            (0xffff_ffff, u32::MAX),
+        ] {
+            assert_eq!(wasm_address(address as *const u8), expected);
+        }
+        #[cfg(target_pointer_width = "64")]
+        for (address, expected) in [
+            (0x0000_0001_0000_0000_usize, 0_u32),
+            (0x1234_5678_9abc_def0, 0x9abc_def0),
+            (usize::MAX, u32::MAX),
+        ] {
+            assert_eq!(wasm_address(address as *const u8), expected);
+        }
+    }
+
+    #[test]
     fn metadata() {
         let _guard = LOCK.lock().unwrap();
         assert_eq!(rm_friction_wasm_method_count(), 34);

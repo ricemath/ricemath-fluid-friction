@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Given scalar inputs, verify native dispatch and failures against ctypes."""
 
 import struct
@@ -13,6 +15,12 @@ NAMES = (
 NAMES = NAMES.split()
 
 
+def check(value: bool) -> None:
+    """Fail explicitly so checks also run when Python assertions are disabled."""
+    if not value:
+        pytest.fail("binding parity or package contract mismatch")
+
+
 def compare(name: str, args: tuple) -> None:
     """When both bindings run, then result bits or structured failures agree."""
     try:
@@ -25,13 +33,13 @@ def compare(name: str, args: tuple) -> None:
         with pytest.raises(getattr(native, type(error).__name__)) as caught:
             getattr(native, name)(*args)
         actual = caught.value
-        assert (actual.status, actual.code, actual.input) == metadata
-        assert isinstance(actual.reason, str)
-        assert actual.reason
-        assert isinstance(actual, native.FrictionError)
-        assert isinstance(actual, builtin)
+        check((actual.status, actual.code, actual.input) == metadata)
+        check(isinstance(actual.reason, str))
+        check(actual.reason)
+        check(isinstance(actual, native.FrictionError))
+        check(isinstance(actual, builtin))
     else:
-        assert struct.pack("d", getattr(native, name)(*args)) == struct.pack("d", expected)
+        check(struct.pack("d", getattr(native, name)(*args)) == struct.pack("d", expected))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -43,7 +51,7 @@ def test_dispatch_and_errors(suffix: str) -> None:
             if name == "friction_factor_with":
                 for method in reference.Method:
                     member = getattr(native.Method, method.name)
-                    assert member == int(method)
+                    check(member == int(method))
                     for choice in (method, int(method), member):
                         compare(name + suffix, (choice, re, ed))
             else:

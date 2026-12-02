@@ -111,6 +111,19 @@ Route X compares with fluids in float64; its tolerance also accounts for the flu
 Route P checks properties, including measured bands around Colebrook: 2,891 band rows for `f64` and 2,540 for `f32`; these are subsets of the reported rows.
 These measurements describe fixture inputs, not an error bound over the full domain; `friction_factor_with` is covered per method and `darcy_weisbach` has no separate report entry.
 
+## Batch API and SIMD
+
+`friction_factor_with_batch`, `friction_factor_batch` and `darcy_weisbach_batch`
+compute many inputs in one call: slices in, slices out, with
+`BatchError::LengthMismatch` for unequal slice lengths. Results have the same bits
+as the scalar functions. Vector code handles laminar, Blasius and Darcy-Weisbach
+lanes; the other methods call libm and stay scalar per lane.
+
+Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
+and in `no_std` without the target feature.
+`RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
+See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun them.
+
 ## Use C, JavaScript, WebAssembly or Go
 
 - [C library](docs/c-api.md): static and shared libraries in `capi/`.

@@ -49,9 +49,7 @@ pub(crate) fn unknown() -> PyErr {
     tagged(error, (6, "unknown_method", None, reason))
 }
 pub(crate) fn length(expected: usize, found: usize) -> PyErr {
-    let error = LengthMismatchError::new_err(format!(
-        "length mismatch: expected {expected}, found {found}"
-    ));
+    let error = LengthMismatchError::new_err("buffer length mismatch");
     Python::attach(|py| {
         error.value(py).setattr("expected", expected)?;
         error.value(py).setattr("found", found)
@@ -62,10 +60,9 @@ pub(crate) fn length(expected: usize, found: usize) -> PyErr {
 pub(crate) fn status(error: Error, args: &[&str]) -> i32 {
     match error {
         Error::InvalidInput { name, .. } => {
+            let mut positions = args.iter().zip(1..);
             1 + 256
-                * args
-                    .iter()
-                    .zip(1..)
+                * positions
                     .find_map(|(arg, pos)| (*arg == name).then_some(pos))
                     .unwrap_or(0)
         }

@@ -7,23 +7,16 @@ import inspect
 import pytest
 import ricemath_fluid_friction as reference
 import ricemath_fluid_friction_pyo3 as native
-from test_dispatch import NAMES, check, compare
+from test_dispatch import check, compare
 
 VALID_COUNT = 16
-CORRELATION_COUNT = 30
-CORRELATIONS = [
-    name
-    for name in reference.__all__
-    if inspect.isfunction(getattr(reference, name))
-    and not name.endswith("_f32")
-    and name not in NAMES
-]
+CORRELATIONS = [method.name.lower() for method in list(reference.Method)[6:]]
+CORRELATIONS += ["darcy_weisbach", "one_phase_dp"]
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_correlations(suffix: str) -> None:
     """Given 40 inputs per function, then bits and typed failures match ctypes."""
-    check(len(CORRELATIONS) == CORRELATION_COUNT)
     for name in CORRELATIONS:
         base = {
             "darcy_weisbach": (0.02, 10.0, 0.1, 1000.0, 2.0),

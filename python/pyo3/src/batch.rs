@@ -4,7 +4,6 @@ use pyo3::buffer::{Element, PyBuffer, PyUntypedBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
 use ricemath_fluid_friction::{Error, Float, batch as api};
-
 fn buffer<T: Element>(
     object: &Bound<'_, PyAny>,
     name: &str,
@@ -28,7 +27,6 @@ fn buffer<T: Element>(
     let buf = PyBuffer::get(object).map_err(|e| PyBufferError::new_err(format!("{name}: {e}")))?;
     Ok(Some(buf))
 }
-
 fn run<T: Element + Float + Send + Sync>(
     py: Python<'_>,
     inputs: &[(&str, &Bound<'_, PyAny>)],
@@ -75,7 +73,6 @@ fn run<T: Element + Float + Send + Sync>(
     }
     Ok(())
 }
-
 macro_rules! bind {
     ($ty:ident; $name:ident($($arg:ident),+); $($method:ident)?) => {
         /// Writes scalar-equivalent values and C statuses to contiguous output buffers.

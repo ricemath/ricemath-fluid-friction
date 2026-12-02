@@ -25,13 +25,10 @@ def test_correlations(suffix: str) -> None:
     """Given 40 inputs per function, then bits and typed failures match ctypes."""
     check(len(CORRELATIONS) == CORRELATION_COUNT)
     for name in CORRELATIONS:
-        base = (
-            (0.02, 10.0, 0.1, 1000.0, 2.0)
-            if name == "darcy_weisbach"
-            else (
-                (1.0, 1000.0, 0.001, 0.1, 0.0001, 10.0) if name == "one_phase_dp" else (1e5, 0.001)
-            )
-        )
+        base = {
+            "darcy_weisbach": (0.02, 10.0, 0.1, 1000.0, 2.0),
+            "one_phase_dp": (1.0, 1000.0, 0.001, 0.1, 0.0001, 10.0),
+        }.get(name, (1e5, 0.001))
         for index in range(40):
             args = list(base)
             if index < VALID_COUNT:

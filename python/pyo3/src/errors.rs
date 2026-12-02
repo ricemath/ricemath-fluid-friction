@@ -18,7 +18,7 @@ macro_rules! exceptions {
 }
 exceptions!(InvalidInputError: PyValueError; NoValueError: PyArithmeticError;
     UnknownMethodError: PyValueError; LengthMismatchError: PyValueError);
-fn tagged(error: PyErr, (status, code, input, reason): (usize, &str, Option<&str>, &str)) -> PyErr {
+fn tagged(error: PyErr, (status, code, input, reason): (i32, &str, Option<&str>, &str)) -> PyErr {
     Python::attach(|py| {
         let value = error.value(py);
         value.setattr("status", status)?;
@@ -31,10 +31,9 @@ fn tagged(error: PyErr, (status, code, input, reason): (usize, &str, Option<&str
     .unwrap_or(error)
 }
 pub(crate) fn map(error: Error, args: &[&str]) -> PyErr {
-    let position = |n| args.iter().position(|p| *p == n).map_or(0, |k| k + 1);
+    let status = status(error, args);
     match error {
         Error::InvalidInput { name, reason } => {
-            let status = 1 + 256 * position(name);
             let error = InvalidInputError::new_err(reason);
             tagged(error, (status, "invalid_input", Some(name), reason))
         }

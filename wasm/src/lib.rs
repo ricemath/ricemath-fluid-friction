@@ -3,18 +3,6 @@
 //! One instance is for one thread; calls and buffer reads must be serialized.
 //! Rust panics trap: `catch_unwind` catches nothing on wasm32-unknown-unknown;
 //! JavaScript receives a `WebAssembly.RuntimeError`.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![cfg_attr(
-    test,
-    expect(
-        clippy::cast_possible_wrap,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 use core::{cell::UnsafeCell, ffi::c_char};
 use ricemath_fluid_friction_capi as capi;
 

@@ -9,19 +9,6 @@
 //! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
 //! `NoValue` returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![cfg_attr(
-    test,
-    expect(
-        clippy::too_many_lines,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float, Method};
 /// Successful evaluation.

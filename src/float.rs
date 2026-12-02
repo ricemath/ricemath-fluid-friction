@@ -90,10 +90,6 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn narrow(v: f64) -> f32 {
     v as f32
 }

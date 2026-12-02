@@ -1,0 +1,31 @@
+# Draft only; not an active public-function spec.
+name: friction_factor_from_flow
+module: flow
+status: proposed
+row: PROPOSED-FLOW-FRICTION
+signature: "pub fn friction_factor_from_flow<T: Float>(q: T, d: T, roughness: T, nu: T) -> Result<T, Error>"
+summary: "Return the Darcy factor from volumetric flow, diameter, absolute roughness and kinematic viscosity."
+fluids_function: "friction_factor (independent input transformation; upstream not read here)"
+fixture: proposed_flow_friction
+formula_tex: |
+  V = 4 q / (pi d^2); Re = V d / nu; ed = roughness / d
+  fd = 64 / Re if Re < 2040; otherwise fd = Clamond(Re, ed)
+range_note: "q, d, nu finite and positive; roughness finite and nonnegative. Reject invalid inputs in signature order. Positive representable Re required; no empirical range rejection. See expansion.md for overflow policy."
+citations:
+  - source: "Repository spec/one_phase_dp.yaml, MIT OR Apache-2.0"
+    locator: "formula_tex: velocity, Reynolds number and relative roughness"
+    read: direct
+  - source: "Repository PLAN.md, MIT OR Apache-2.0"
+    locator: "Scope of release 0.1: dispatcher; design points F3-F4"
+    read: direct
+validation:
+  - route: O
+    what: "Independent mpmath 60-digit geometry, Re and laminar/Clamond formulas, with inputs first rounded to each type; generate k per F8."
+    test: tests/flow.rs
+  - route: X
+    what: "Pinned fluids friction_factor with independently computed Re and ed in Python; verify upstream signature first. Use generated X allowance."
+    test: tests/flow.rs
+  - route: P
+    what: "Use crate Colebrook at independently computed turbulent Re/ed with generated Clamond band; below 2040 test fd*Re=64. Cover q/d/nu scaling, boundary, invalid inputs and extremes without calling this wrapper for expectations."
+    test: tests/flow.rs
+types: [f32, f64]

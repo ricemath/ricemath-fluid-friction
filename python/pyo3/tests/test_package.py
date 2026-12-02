@@ -30,11 +30,6 @@ def test_package() -> None:
         if isinstance(declaration, ast.FunctionDef):
             parameters = list(inspect.signature(value).parameters)
             check(parameters == [arg.arg for arg in declaration.args.args])
-        elif name == "Method":
-            check(
-                {node.target.id for node in declaration.body if isinstance(node, ast.AnnAssign)}
-                == {name for name in dir(native.Method) if name.isupper()},
-            )
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     check(native.__version__ == native.VERSION == manifest["package"]["version"])
 

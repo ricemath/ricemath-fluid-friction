@@ -6,6 +6,7 @@ from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._functions import LAMINAR_TRANSITION_PIPE as LAMINAR_TRANSITION_PIPE
+from ._functions import Method as Method
 from ._functions import blasius as blasius
 from ._functions import blasius_f32 as blasius_f32
 from ._functions import clamond as clamond

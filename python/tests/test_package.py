@@ -9,14 +9,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import ricemath_fluid_friction as friction
 
 
 def require(condition: object) -> None:
     """Fail a regression check with an observable assertion failure."""
     if not condition:
-        message = "Package contract failed"
-        raise AssertionError(message)
+        pytest.fail("Package contract failed")
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,10 +52,6 @@ def test_missing_library(tmp_path: Path) -> None:
         check=False,
         timeout=10,
     )
-    require(
-        result.returncode != 0
-        and all(
-            text in result.stderr
-            for text in ("LibraryNotFoundError", missing, "repository library:")
-        ),
-    )
+    require(result.returncode != 0)
+    for text in ("LibraryNotFoundError", missing, "repository library:"):
+        require(text in result.stderr)

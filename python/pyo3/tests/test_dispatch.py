@@ -35,8 +35,8 @@ def compare(name: str, args: tuple) -> None:
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_dispatch(suffix: str) -> None:
-    """Given 60 inputs, when all methods run, then f64 and f32 agree bitwise."""
+def test_dispatch_and_errors(suffix: str) -> None:
+    """Given a grid and invalid inputs, then both precisions match ctypes bits and errors."""
     for index in range(60):
         re, ed = 10 ** (2 + 6 * index / 59), 0.05 * (index % 10) / 9
         for name in NAMES:
@@ -49,11 +49,6 @@ def test_dispatch(suffix: str) -> None:
             else:
                 args = (ed,) if name == "von_karman" else (re,) if name in NAMES[:3] else (re, ed)
                 compare(name + suffix, args)
-
-
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-def test_errors(suffix: str) -> None:
-    """Given invalid domains or method IDs, then exception metadata agrees."""
     for name in NAMES:
         for re, ed in [(x, 0.001) for x in (0, -1, float("nan"), float("inf"))] + [
             (1e5, x) for x in (-1e-3, float("nan"), float("inf"))

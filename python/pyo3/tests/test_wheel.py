@@ -12,6 +12,18 @@ from test_dispatch import check
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def test_build_metadata() -> None:
+    """Given pyproject metadata, then the offline build uses the specified maturin backend."""
+    config = tomllib.loads((ROOT / "python/pyo3/pyproject.toml").read_text())
+    check(config["build-system"] == {
+        "requires": ["maturin>=1.16,<2"], "build-backend": "maturin",
+    })
+    check(config["project"] == {
+        "name": "ricemath-fluid-friction-pyo3", "requires-python": ">=3.11",
+        "dynamic": ["version"],
+    })
+
+
 def test_wheel() -> None:
     """When the sole wheel is inspected, then ABI, module, typing and version match."""
     wheels = list((ROOT / "target/pyo3/wheels").glob("*.whl"))

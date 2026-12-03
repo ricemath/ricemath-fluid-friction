@@ -1,16 +1,20 @@
 /* Windows console harness: plays the Excel host for the XLL and checks registration and UDFs.
- * Usage: harness.exe <xll> [<results.tsv> <fixtures dir>] (the last two are for later rows). */
+ * Usage: harness.exe <xll> <results.tsv> <fixtures dir>. */
 #include <windows.h>
 
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ricemath_fluid_friction.h"
 #include "udf_table.h"
 #include "xll_abi.h"
 
-#define MAX_CALLS 16
+#define MAX_CALLS 64
+#define EXPECTED_ROWS 38
+#define JSON_CAP 65536
 #define TEXT_CAP 256
 
 struct reg_call {
@@ -89,6 +93,45 @@ static void check_registration(void) {
   }
 }
 
+/* The set of Excel ids equals the ids of excel/generated/functions.json (read as text). */
+static void check_ids(const char *dir) {
+  static char text[JSON_CAP];
+  char path[TEXT_CAP];
+  FILE *fp;
+  size_t len;
+  int ids = 0;
+  const char *p = text;
+  (void)snprintf(path, sizeof path, "%s/../../excel/generated/functions.json", dir);
+  fp = fopen(path, "r");
+  if (fp == NULL) {
+    check(0, "functions.json readable");
+    return;
+  }
+  len = fread(text, 1, sizeof text - 1, fp);
+  text[len] = '\0';
+  (void)fclose(fp);
+  while ((p = strstr(p, "\"id\": \"")) != NULL) {
+    char id[TEXT_CAP];
+    char full[TEXT_CAP];
+    size_t n = strcspn(p + 7, "\"");
+    int found = 0;
+    if (n >= sizeof id) {
+      n = sizeof id - 1;
+    }
+    memcpy(id, p + 7, n);
+    id[n] = '\0';
+    (void)snprintf(full, sizeof full, "FLUIDFRICTION.%s", id);
+    for (int j = 0; j < reg_total; j++) {
+      found += strcmp(reg_calls[j].name, full) == 0;
+    }
+    check(found == 1, "id of functions.json registered once");
+    ids++;
+    p += 7;
+  }
+  check(ids == EXPECTED_ROWS, "functions.json has 38 ids");
+  check(reg_total == ids, "registered functions equal the ids of functions.json");
+}
+
 static void *find_proc(HMODULE xll, const char *name) {
   FARPROC proc = GetProcAddress(xll, name);
   void *fn = NULL;
@@ -130,6 +173,8 @@ static void check_udfs(HMODULE xll) {
   check(r->xltype == xltypeNum, "method Haaland gives a number");
 }
 
+#include "replay.c"
+
 int main(int argc, char **argv) {
   HMODULE xll;
   typedef int(__stdcall * open_fn)(void);
@@ -151,6 +196,13 @@ int main(int argc, char **argv) {
     check(open_proc() == 1, "xlAutoOpen returns 1");
     check_registration();
     check_udfs(xll);
+    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 38 rows");
+    if (argc < 4) {
+      check(0, "results file and fixtures directory given");
+    } else {
+      check_ids(argv[3]);
+      rp_run(xll, argv[2], argv[3]);
+    }
   }
   (void)printf("harness: %zu rows, %d registered, %d failures\n", UDF_ROW_COUNT, reg_total,
                failures);

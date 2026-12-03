@@ -1,3 +1,5 @@
 I will inspect the existing Excel add-in implementation and reproduce the retained gate failure.
 I will preserve the task scope and acceptance criteria while fixing the demonstrated cause.
 I will run focused Excel checks and the repository gate, and record the results here.
+The default PATH selects ESLint 6.4.0; the installed tool bundle has ESLint 9.39.5 and passes strict lint. Prettier found dispatch.test.ts formatting. The focused runtime test needs the gate's wasm build first.
+Corrected the existing dispatch test's Prettier formatting. Metadata and manifest checks pass; the initial full gate is still building prerequisites before reproducing the default ESLint failure.

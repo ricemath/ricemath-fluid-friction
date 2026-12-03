@@ -65,11 +65,7 @@ await test("every method has a custom function", (): void => {
 await test("equal bits", (): void => {
   const lines = readResults(results);
   assert.ok(lines.length > 0, "no f64 lines");
-  report(
-    "equal bits",
-    lines.length,
-    lines.map(check).filter((d) => d !== undefined),
-  );
+  report("equal bits", lines.length, lines.map(check).filter((d) => d !== undefined));
 });
 
 await test("routes: friction.tsv through route O", (): void => {
@@ -95,7 +91,9 @@ await test("routes: pressure.tsv through route O", (): void => {
   const diffs: string[] = [];
   const rows = readFixture(new URL("../../tests/fixtures/pressure.tsv", import.meta.url));
   for (const { no, f } of rows) {
-    const [m = 0, rho = 0, mu = 0, d = 0, rough = 0, l = 0, , , , dp = 0, , , k = 0] = f.map(Number);
+    const n = f.map(Number);
+    const [m = 0, rho = 0, mu = 0, d = 0, rough = 0, l = 0] = n;
+    const [dp = 0, k = 0] = [n[9], n[12]];
     const y = fns.onePhaseDp(m, rho, mu, d, rough, l);
     if (!(Math.abs(y - dp) <= k * eps * Math.abs(dp)))
       diffs.push(`line ${str(no)} one_phase_dp: ${str(y)} vs ${str(dp)}`);

@@ -93,89 +93,54 @@ C<cargo build --release -p ricemath-fluid-friction-capi>.
 
 =head1 FUNCTIONS
 
-=head2 colebrook(re, ed)
+Each function takes (C<re>, C<ed>) and has an C<_f32> twin. The functions are:
 
-The exact Colebrook solution. Also C<colebrook_f32>.
+=over 4
 
-=head2 moody(re, ed)
+=item C<colebrook(re, ed)> and C<colebrook_f32(re, ed)>
 
-The Moody correlation. Also C<moody_f32>.
+=item C<moody(re, ed)> and C<moody_f32(re, ed)>
 
-=head2 alshul_1952(re, ed)
+=item C<alshul_1952(re, ed)> and C<alshul_1952_f32(re, ed)>
 
-The Alshul correlation of 1952. Also C<alshul_1952_f32>.
+=item C<wood_1966(re, ed)> and C<wood_1966_f32(re, ed)>
 
-=head2 wood_1966(re, ed)
+=item C<churchill_1973(re, ed)> and C<churchill_1973_f32(re, ed)>
 
-The Wood correlation of 1966. Also C<wood_1966_f32>.
+=item C<eck_1973(re, ed)> and C<eck_1973_f32(re, ed)>
 
-=head2 churchill_1973(re, ed)
+=item C<jain_1976(re, ed)> and C<jain_1976_f32(re, ed)>
 
-The Churchill correlation of 1973. Also C<churchill_1973_f32>.
+=item C<swamee_jain_1976(re, ed)> and C<swamee_jain_1976_f32(re, ed)>
 
-=head2 eck_1973(re, ed)
+=item C<churchill_1977(re, ed)> and C<churchill_1977_f32(re, ed)>
 
-The Eck correlation of 1973. Also C<eck_1973_f32>.
+=item C<chen_1979(re, ed)> and C<chen_1979_f32(re, ed)>
 
-=head2 jain_1976(re, ed)
+=item C<round_1980(re, ed)> and C<round_1980_f32(re, ed)>
 
-The Jain correlation of 1976. Also C<jain_1976_f32>.
+=item C<shacham_1980(re, ed)> and C<shacham_1980_f32(re, ed)>
 
-=head2 swamee_jain_1976(re, ed)
+=item C<barr_1981(re, ed)> and C<barr_1981_f32(re, ed)>
 
-The Swamee-Jain correlation of 1976. Also C<swamee_jain_1976_f32>.
+=item C<zigrang_sylvester_1(re, ed)> and C<zigrang_sylvester_1_f32(re, ed)>
 
-=head2 churchill_1977(re, ed)
+=item C<zigrang_sylvester_2(re, ed)> and C<zigrang_sylvester_2_f32(re, ed)>
 
-The Churchill correlation of 1977. Also C<churchill_1977_f32>.
+=item C<haaland(re, ed)> and C<haaland_f32(re, ed)>
 
-=head2 chen_1979(re, ed)
+=item C<serghides_1(re, ed)> and C<serghides_1_f32(re, ed)>
 
-The Chen correlation of 1979. Also C<chen_1979_f32>.
+=item C<serghides_2(re, ed)> and C<serghides_2_f32(re, ed)>
 
-=head2 round_1980(re, ed)
+=item C<tsal_1989(re, ed)> and C<tsal_1989_f32(re, ed)>
 
-The Round correlation of 1980. Also C<round_1980_f32>.
+=item C<manadilli_1997(re, ed)> and C<manadilli_1997_f32(re, ed)>
 
-=head2 shacham_1980(re, ed)
+=item C<romeo_2002(re, ed)> and C<romeo_2002_f32(re, ed)>
 
-The Shacham correlation of 1980. Also C<shacham_1980_f32>.
+=back
 
-=head2 barr_1981(re, ed)
-
-The Barr correlation of 1981. Also C<barr_1981_f32>.
-
-=head2 zigrang_sylvester_1(re, ed)
-
-The first Zigrang-Sylvester correlation. Also C<zigrang_sylvester_1_f32>.
-
-=head2 zigrang_sylvester_2(re, ed)
-
-The second Zigrang-Sylvester correlation. Also C<zigrang_sylvester_2_f32>.
-
-=head2 haaland(re, ed)
-
-The Haaland correlation. Also C<haaland_f32>.
-
-=head2 serghides_1(re, ed)
-
-The first Serghides correlation. Also C<serghides_1_f32>.
-
-=head2 serghides_2(re, ed)
-
-The second Serghides correlation. Also C<serghides_2_f32>.
-
-=head2 tsal_1989(re, ed)
-
-The Tsal correlation of 1989. Also C<tsal_1989_f32>.
-
-=head2 manadilli_1997(re, ed)
-
-The Manadilli correlation of 1997. Also C<manadilli_1997_f32>.
-
-=head2 romeo_2002(re, ed)
-
-The Romeo correlation of 2002. Also C<romeo_2002_f32>.
 
 =head1 ERRORS
 

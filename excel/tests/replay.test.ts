@@ -65,7 +65,12 @@ await test("every method has a custom function", (): void => {
 await test("equal bits", (): void => {
   const lines = readResults(results);
   assert.ok(lines.length > 0, "no f64 lines");
-  report("equal bits", lines.length, lines.map(check).filter((d) => d !== undefined));
+  const found = lines.map(check);
+  report(
+    "equal bits",
+    lines.length,
+    found.filter((d) => d !== undefined),
+  );
 });
 
 await test("routes: friction.tsv through route O", (): void => {

@@ -16,7 +16,12 @@ function run(tool: string, ...args: string[]): string {
 }
 function copy(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "ff-addin-"));
-  for (const file of ["src/functions.ts", "generated/functions.json", "manifest.xml", "package.json"]) {
+  for (const file of [
+    "src/functions.ts",
+    "generated/functions.json",
+    "manifest.xml",
+    "package.json",
+  ]) {
     mkdirSync(path.dirname(path.join(dir, "excel", file)), { recursive: true });
     writeFileSync(path.join(dir, "excel", file), read(file));
   }
@@ -25,7 +30,10 @@ function copy(): string {
 await test("Given changed param text, when metadata is checked, then the function is named", (): void => {
   const dir = copy();
   const file = path.join(dir, "excel/src/functions.ts");
-  writeFileSync(file, read("src/functions.ts").replace("@param re Reynolds", "@param re Changed Reynolds"));
+  writeFileSync(
+    file,
+    read("src/functions.ts").replace("@param re Reynolds", "@param re Changed Reynolds"),
+  );
   assert.match(run("gen-functions-json.mjs", "--check", dir), /FRICTION_FACTOR.*line/);
 });
 await test("Given missing JSDoc text, when generated, then the function is named", (): void => {
@@ -34,7 +42,10 @@ await test("Given missing JSDoc text, when generated, then the function is named
     ["@param re Reynolds number (dimensionless), finite and positive.", "@param re"],
   ]) {
     const dir = copy();
-    writeFileSync(path.join(dir, "excel/src/functions.ts"), read("src/functions.ts").replace(replacement[0]!, replacement[1]!));
+    writeFileSync(
+      path.join(dir, "excel/src/functions.ts"),
+      read("src/functions.ts").replace(replacement[0]!, replacement[1]!),
+    );
     assert.match(run("gen-functions-json.mjs", dir), /FRICTION_FACTOR/);
   }
 });

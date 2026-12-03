@@ -10,3 +10,4 @@ Workspace Rust tests, C bit-parity fixture replays and validation-report compari
 No-default-features fixture and behavior tests are passing; the remaining gate stages are still running. No code changes have been needed after the initial JSDoc fix.
 Cross-target checks and aarch64 tests passed. C smoke/function checks passed; wasm replay matched Rust bits for all 18810 calls across f64/f32. Remaining Excel and downstream gate stages are running.
 Gate reached Go staticcheck, then failed because its default cache is read-only. All preceding checks passed; rerunning with XDG_CACHE_HOME directed to writable temporary storage.
+The full-gate rerun uses writable temporary cache storage; lint and workspace tests have passed again. Waiting for the repeated integration stages and Go checks.

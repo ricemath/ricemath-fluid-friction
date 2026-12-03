@@ -9,8 +9,7 @@ use Math::RiceMath::FluidFriction::FFI;
 
 our $VERSION = '0.1.0';
 
-# One line per public function: name, C name, argument names.
-# Each line makes the f64 function and the _f32 twin.
+# Row: name, C name, argument names; makes the function and its _f32 twin.
 my @TABLE = (
     [ colebrook           => 'colebrook',           [qw(re ed)] ],
     [ moody               => 'moody',               [qw(re ed)] ],
@@ -93,54 +92,19 @@ C<cargo build --release -p ricemath-fluid-friction-capi>.
 
 =head1 FUNCTIONS
 
-Each function takes (C<re>, C<ed>) and has an C<_f32> twin. The functions are:
-
-=over 4
-
-=item C<colebrook(re, ed)> and C<colebrook_f32(re, ed)>
-
-=item C<moody(re, ed)> and C<moody_f32(re, ed)>
-
-=item C<alshul_1952(re, ed)> and C<alshul_1952_f32(re, ed)>
-
-=item C<wood_1966(re, ed)> and C<wood_1966_f32(re, ed)>
-
-=item C<churchill_1973(re, ed)> and C<churchill_1973_f32(re, ed)>
-
-=item C<eck_1973(re, ed)> and C<eck_1973_f32(re, ed)>
-
-=item C<jain_1976(re, ed)> and C<jain_1976_f32(re, ed)>
-
-=item C<swamee_jain_1976(re, ed)> and C<swamee_jain_1976_f32(re, ed)>
-
-=item C<churchill_1977(re, ed)> and C<churchill_1977_f32(re, ed)>
-
-=item C<chen_1979(re, ed)> and C<chen_1979_f32(re, ed)>
-
-=item C<round_1980(re, ed)> and C<round_1980_f32(re, ed)>
-
-=item C<shacham_1980(re, ed)> and C<shacham_1980_f32(re, ed)>
-
-=item C<barr_1981(re, ed)> and C<barr_1981_f32(re, ed)>
-
-=item C<zigrang_sylvester_1(re, ed)> and C<zigrang_sylvester_1_f32(re, ed)>
-
-=item C<zigrang_sylvester_2(re, ed)> and C<zigrang_sylvester_2_f32(re, ed)>
-
-=item C<haaland(re, ed)> and C<haaland_f32(re, ed)>
-
-=item C<serghides_1(re, ed)> and C<serghides_1_f32(re, ed)>
-
-=item C<serghides_2(re, ed)> and C<serghides_2_f32(re, ed)>
-
-=item C<tsal_1989(re, ed)> and C<tsal_1989_f32(re, ed)>
-
-=item C<manadilli_1997(re, ed)> and C<manadilli_1997_f32(re, ed)>
-
-=item C<romeo_2002(re, ed)> and C<romeo_2002_f32(re, ed)>
-
-=back
-
+Each function takes C<re> and C<ed>. Each has an C<_f32> twin. The functions
+are C<colebrook>, C<moody>, C<alshul_1952>, C<wood_1966>, C<churchill_1973>,
+C<eck_1973>, C<jain_1976>, C<swamee_jain_1976>, C<churchill_1977>,
+C<chen_1979>, C<round_1980>, C<shacham_1980>, C<barr_1981>,
+C<zigrang_sylvester_1>, C<zigrang_sylvester_2>, C<haaland>, C<serghides_1>,
+C<serghides_2>, C<tsal_1989>, C<manadilli_1997> and C<romeo_2002>. The twins
+are C<colebrook_f32>, C<moody_f32>, C<alshul_1952_f32>, C<wood_1966_f32>,
+C<churchill_1973_f32>, C<eck_1973_f32>, C<jain_1976_f32>,
+C<swamee_jain_1976_f32>, C<churchill_1977_f32>, C<chen_1979_f32>,
+C<round_1980_f32>, C<shacham_1980_f32>, C<barr_1981_f32>,
+C<zigrang_sylvester_1_f32>, C<zigrang_sylvester_2_f32>, C<haaland_f32>,
+C<serghides_1_f32>, C<serghides_2_f32>, C<tsal_1989_f32>,
+C<manadilli_1997_f32> and C<romeo_2002_f32>.
 
 =head1 ERRORS
 

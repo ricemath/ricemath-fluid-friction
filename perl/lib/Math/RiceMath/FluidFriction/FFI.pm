@@ -85,21 +85,6 @@ C<target/release/libricemath_fluid_friction_capi.so> (C<.dylib> on macOS)
 under the repository root. When neither exists, it throws
 C<Math::RiceMath::FluidFriction::Error::LibraryNotFound>. The C library has
 no record types: a value function returns a status and writes one number.
-
-=head2 library_path
-
-The path of the C library.
-
-=head2 platypus
-
-The shared L<FFI::Platypus> object.
-
-=head2 value_function
-
-Binds a value function of the C library.
-
-=head2 throw_status
-
-Throws the error class of a non-zero status.
+The subs are C<library_path>, C<platypus>, C<value_function> and C<throw_status>.
 
 =cut

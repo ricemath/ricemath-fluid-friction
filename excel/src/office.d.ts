@@ -1,4 +1,3 @@
-// Minimal surface used here, based on the Microsoft Office JavaScript API documentation.
 declare namespace Office {
   function onReady(callback: () => void): Promise<unknown>;
 }

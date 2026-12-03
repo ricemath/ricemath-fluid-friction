@@ -98,30 +98,183 @@ static int32_t rp_method_number(const char *name) {
 }
 
 /* One results line: status 0 needs the same bits, another status the mapped error. */
-static void rp_result_line(HMODULE xll, char **f, int nf) {
+static double rp_bits_to_double(const char *hex) {
+  uint64_t bits = rp_hex(hex);
+  double d;
+  memcpy(&d, &bits, sizeof d);
+  return d;
+}
+
+static long rp_result_line(HMODULE xll, char **f, int nf) {
   const char *kind = f[0];
-  const char *proc;
+  const char *proc = "friction_factor_with";
   double a[6];
-  int first;
-  int n;
+  int n = 0;
+  int first = 2; /* index of the first input field */
   const XLOPER12 *r;
-  int32_t status = (int32_t)strtol(f[nf - 2], NULL, 10);
-  if (strcmp(f[1], "f64") != 0) {
-    return;
+  int32_t status;
+  int32_t want_err;
+  char func[TEXT_CAP];
+  if (nf < 7 || strcmp(f[1], "f64") != 0) {
+    return 0;
   }
+  status = (int32_t)strtol(f[nf - 2], NULL, 10);
   if (kind[0] == 'F') {
     proc = f[2];
-    a[0] = rp_hex(f[3]) == 0 && strcmp(f[3], "-") == 0 ? 0.0 : 0.0;
-    n = 0;
-    if (strcmp(f[3], "-") != 0) {
-      a[n++] = rp_hex(f[3]) ? 0.0 : 0.0;
-    }
-    first = 0;
-    (void)first;
+    first = 3;
+  } else if (kind[0] == 'W') {
+    a[n++] = (double)rp_method_number(f[2]);
+    first = 3;
+  } else if (kind[0] == 'P') {
+    proc = "one_phase_dp";
+  } else if (kind[0] == 'Q') {
+    proc = "darcy_weisbach";
+  } else {
+    return 0;
   }
-  (void)proc;
-  (void)n;
-  (void)r;
-  (void)status;
-  (void)a;
+  for (int i = first; i < nf - 2 && n < 6; i++) {
+    if (strcmp(f[i], "-") != 0) {
+      a[n++] = rp_bits_to_double(f[i]);
+    }
+  }
+  (void)snprintf(func, sizeof func, "%c ff_%s", kind[0], proc);
+  r = rp_call(xll, proc, n, a);
+  if (r == NULL) {
+    rp_diff(rp_lines, func, "no such exported UDF");
+  } else if (status == RM_FRICTION_OK) {
+    uint64_t got;
+    memcpy(&got, &r->val.num, sizeof got);
+    if (r->xltype != xltypeNum || got != rp_hex(f[nf - 1])) {
+      rp_diff(rp_lines, func, "bits differ");
+    }
+  } else {
+    int32_t kind_of = rm_friction_status_kind(status);
+    want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+                   ? xlerrNum
+                   : xlerrValue;
+    if (r->xltype != xltypeErr || r->val.err != want_err) {
+      rp_diff(rp_lines, func, "error differs");
+    }
+  }
+  return 1;
+}
+
+/* Opens path; a missing file is a failure. */
+static FILE *rp_open(const char *dir, const char *file) {
+  char path[TEXT_CAP];
+  FILE *fp;
+  (void)snprintf(path, sizeof path, "%s/%s", dir, file);
+  fp = fopen(path, "r");
+  if (fp == NULL) {
+    (void)printf("FAIL: cannot open %s\n", path);
+    failures++;
+  }
+  return fp;
+}
+
+/* Route O: |y - o| <= k * eps * |o|, or #NUM! for a "-" row. */
+static void rp_route_o(const XLOPER12 *r, const char *o, const char *k, const char *func) {
+  if (strcmp(o, "-") == 0) {
+    if (r->xltype != xltypeErr || r->val.err != xlerrNum) {
+      rp_diff(rp_lines, func, "no-value row gives no #NUM!");
+    }
+  } else {
+    double want = strtod(o, NULL);
+    double bound = strtod(k, NULL) * RP_EPS * fabs(want);
+    if (r->xltype != xltypeNum || !(fabs(r->val.num - want) <= bound)) {
+      rp_diff(rp_lines, func, "route O bound broken");
+    }
+  }
+}
+
+/* Calls the UDF of a friction function with the arguments its table row declares. */
+static const XLOPER12 *rp_friction_row(HMODULE xll, const char *name, double re, double ed) {
+  char proc[TEXT_CAP];
+  double a[2] = {re, ed};
+  (void)snprintf(proc, sizeof proc, "ff_%s", name);
+  for (size_t i = 0; i < UDF_ROW_COUNT; i++) {
+    if (strcmp(udf_rows[i].proc, proc) == 0) {
+      if (strcmp(udf_rows[i].arg_names, "ed") == 0) {
+        a[0] = ed;
+      }
+      return rp_call(xll, name, udf_rows[i].nargs, a);
+    }
+  }
+  return NULL;
+}
+
+/* Replays one fixture table; returns the number of data rows. */
+static long rp_table(HMODULE xll, const char *dir, const char *file, int pressure) {
+  FILE *fp = rp_open(dir, file);
+  char line[RP_LINE];
+  char *f[RP_FIELDS];
+  long rows = 0;
+  int header = 1;
+  if (fp == NULL) {
+    return 0;
+  }
+  rp_lines = 0;
+  while (fgets(line, sizeof line, fp) != NULL) {
+    int nf;
+    double a[6];
+    const XLOPER12 *r;
+    rp_lines++;
+    if (line[0] == '#') {
+      continue;
+    }
+    nf = rp_split(line, f);
+    if (header) {
+      header = 0;
+      continue;
+    }
+    if (pressure && nf >= 13) {
+      for (int i = 0; i < 6; i++) {
+        a[i] = strtod(f[i], NULL);
+      }
+      r = rp_call(xll, "one_phase_dp", 6, a);
+      rp_route_o(r, f[9], f[12], "one_phase_dp");
+    } else if (!pressure && nf >= 8) {
+      r = rp_friction_row(xll, f[0], rp_num(f[1], 1e5), rp_num(f[2], 0.0));
+      if (r == NULL) {
+        rp_diff(rp_lines, f[0], "no such exported UDF");
+        rows++;
+        continue;
+      }
+      rp_route_o(r, f[4], f[7], f[0]);
+    } else {
+      rp_diff(rp_lines, file, "short row");
+      continue;
+    }
+    rows++;
+  }
+  (void)fclose(fp);
+  return rows;
+}
+
+static void rp_run(HMODULE xll, const char *results, const char *dir) {
+  FILE *fp = fopen(results, "r");
+  char line[RP_LINE];
+  char *f[RP_FIELDS];
+  long replayed = 0;
+  long frows;
+  long prows;
+  if (fp == NULL) {
+    (void)printf("FAIL: cannot open results file %s\n", results);
+    failures++;
+  } else {
+    rp_lines = 0;
+    while (fgets(line, sizeof line, fp) != NULL) {
+      int nf = rp_split(line, f);
+      rp_lines++;
+      replayed += rp_result_line(xll, f, nf);
+    }
+    (void)fclose(fp);
+  }
+  (void)printf("replay: %ld result lines through the UDFs\n", replayed);
+  check(replayed > 0, "results file has f64 lines");
+  frows = rp_table(xll, dir, "friction.tsv", 0);
+  prows = rp_table(xll, dir, "pressure.tsv", 1);
+  (void)printf("replay: %ld friction rows, %ld pressure rows\n", frows, prows);
+  check(frows == 4472, "friction.tsv has 4472 rows");
+  check(prows == 129, "pressure.tsv has 129 rows");
 }

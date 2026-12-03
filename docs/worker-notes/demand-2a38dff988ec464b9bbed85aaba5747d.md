@@ -15,3 +15,4 @@ The full-gate rerun uses writable temporary cache storage; lint and workspace te
 Rerun passed wasm bit-parity replay, Excel tests, and Go staticcheck/golangci-lint with zero issues. Go race tests and benchmarks are the final active checks.
 Go race tests and benchmarks passed. The gate is now completing Go cross-platform builds; all JavaScript-focused and bit-parity checks remain green.
 Go cross builds and all 94 Python package tests passed. The gate includes additional Python extension build checks and is still running; final diff remains limited to the wrapper and required notes.
+Complete: full gate ended GATE GREEN with XDG_CACHE_HOME in writable /tmp storage. All 33 direct JavaScript diagnostics are cleared; 18810 wasm replay calls preserve bits, public declarations and the baseline are unchanged (no JS baseline entry existed).

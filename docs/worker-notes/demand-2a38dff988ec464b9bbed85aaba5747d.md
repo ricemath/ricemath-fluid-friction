@@ -9,3 +9,4 @@ Emitted-JavaScript comparison shows only three redundant cast parentheses; arith
 Workspace Rust tests, C bit-parity fixture replays and validation-report comparison passed. Waiting for the remaining no_std, cross-target and language integration gate steps.
 No-default-features fixture and behavior tests are passing; the remaining gate stages are still running. No code changes have been needed after the initial JSDoc fix.
 Cross-target checks and aarch64 tests passed. C smoke/function checks passed; wasm replay matched Rust bits for all 18810 calls across f64/f32. Remaining Excel and downstream gate stages are running.
+Gate reached Go staticcheck, then failed because its default cache is read-only. All preceding checks passed; rerunning with XDG_CACHE_HOME directed to writable temporary storage.

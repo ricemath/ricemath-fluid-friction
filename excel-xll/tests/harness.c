@@ -17,7 +17,6 @@ struct reg_call {
   char proc[TEXT_CAP];
   char types[TEXT_CAP];
   char name[TEXT_CAP];
-  int count;
 };
 
 static struct reg_call reg_calls[MAX_CALLS];
@@ -103,8 +102,8 @@ static void *find_proc(HMODULE xll, const char *name) {
 static void check_udfs(HMODULE xll) {
   udf2_fn ff = NULL;
   udf3_fn with = NULL;
-  void *p = find_proc(xll, "ff_friction_factor");
-  void *q = find_proc(xll, "ff_friction_factor_with");
+  const void *p = find_proc(xll, "ff_friction_factor");
+  const void *q = find_proc(xll, "ff_friction_factor_with");
   double want = 0.0;
   uint64_t want_bits;
   uint64_t got_bits;
@@ -135,7 +134,7 @@ int main(int argc, char **argv) {
   HMODULE xll;
   typedef int(__stdcall * open_fn)(void);
   open_fn open_proc = NULL;
-  void *p;
+  const void *p;
   wchar_t path[MAX_PATH];
   if (argc < 2 || MultiByteToWideChar(CP_ACP, 0, argv[1], -1, path, MAX_PATH) == 0) {
     (void)fprintf(stderr, "usage: harness <xll> [<results.tsv> <fixtures dir>]\n");

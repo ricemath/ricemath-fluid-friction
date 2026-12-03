@@ -7,3 +7,4 @@ The direct strict JavaScript check and lint-baseline checker now pass. The wasm 
 Wrapper API and 100337 smoke checks passed. A comment-stripped byte comparison found cast parentheses retained by tsc; inspecting that formatting difference while the gate continues.
 Emitted-JavaScript comparison shows only three redundant cast parentheses; arithmetic and operation order are unchanged. Public Rust/C/JS declarations and baseline match the base; gate has passed Clippy and lint stages.
 Workspace Rust tests, C bit-parity fixture replays and validation-report comparison passed. Waiting for the remaining no_std, cross-target and language integration gate steps.
+No-default-features fixture and behavior tests are passing; the remaining gate stages are still running. No code changes have been needed after the initial JSDoc fix.

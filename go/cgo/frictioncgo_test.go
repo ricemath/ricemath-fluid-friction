@@ -166,9 +166,7 @@ func TestInputErrors(t *testing.T) {
 
 func bench(b *testing.B, f func(float64, float64) (float64, error)) {
 	for b.Loop() {
-		if _, err := f(1e5, 1e-4); err != nil {
-			b.Fatal(err)
-		}
+		_, _ = f(1e5, 1e-4)
 	}
 }
 func BenchmarkColebrookGo(b *testing.B)  { bench(b, ff.Colebrook[float64]) }

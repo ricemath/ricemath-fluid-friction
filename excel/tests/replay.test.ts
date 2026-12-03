@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load, METHODS } from "../../wasm/js/fluid-friction.js";
-import { setEngine } from "../src/engine.ts";
+import { ExcelFunctionError, setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
 import { readFixture, readResults, toBits } from "./lib/fixtures.ts";
 import type { Line } from "./lib/fixtures.ts";
@@ -41,8 +41,13 @@ function check(l: Line): string | undefined {
   } catch (error) {
     const kind = l.status & 255;
     const want = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-    const code = (error as { code?: string }).code;
-    return l.status !== 0 && code === want ? undefined : `${label}: ${String(error)}`;
+    const names = l.kind === "P" ? ["m", "rho", "mu", "d", "roughness", "l"]
+      : l.kind === "Q" ? ["fd", "l", "d", "rho", "v"]
+        : l.name === "von_karman" && l.kind === "F" ? ["ed"] : ["re", "ed"];
+    const message = kind === 1 ? `invalid input ${names[(l.status >> 8) - 1] ?? "unknown"}`
+      : kind === 2 ? "no value" : "unknown_method";
+    return l.status !== 0 && error instanceof ExcelFunctionError && error.code === want && error.message === message
+      ? undefined : `${label}: ${String(error)}`;
   }
 }
 

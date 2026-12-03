@@ -7,12 +7,20 @@ const root = path.resolve(import.meta.dirname, "../..");
 const out = path.resolve(process.argv[2] ?? "target/excel/dist");
 const target = path.join(out, "excel/src");
 mkdirSync(target, { recursive: true });
-const result = spawnSync("tsc", ["-p", "excel/tsconfig.json", "--noEmit", "false", "--rootDir", "excel/src", "--outDir", target], { cwd: root, stdio: "inherit" });
+const result = spawnSync(
+  "tsc",
+  ["-p", "excel/tsconfig.json", "--noEmit", "false", "--rootDir", "excel/src", "--outDir", target],
+  { cwd: root, stdio: "inherit" },
+);
 if (result.error) throw result.error;
 if (result.status !== 0) throw new Error("TypeScript build failed");
 for (const file of artifacts) {
   if (file.endsWith(".js") && !file.startsWith("wasm/")) continue;
-  const source = file.endsWith(".wasm") ? (process.env.RICEMATH_FF_WASM ?? "target/wasm/ricemath_fluid_friction_wasm.wasm") : file.endsWith("functions.json") ? "excel/generated/functions.json" : file;
+  const source = file.endsWith(".wasm")
+    ? (process.env.RICEMATH_FF_WASM ?? "target/wasm/ricemath_fluid_friction_wasm.wasm")
+    : file.endsWith("functions.json")
+      ? "excel/generated/functions.json"
+      : file;
   mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
   copyFileSync(path.resolve(root, source), path.join(out, file));
 }

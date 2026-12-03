@@ -71,6 +71,20 @@ await test("Given metadata, when registration is read, then every one of 38 ids 
   assert.equal(metadata.functions.length, 38);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
+await test("Given an output directory, when built, then the runtime page loads Office and registration", (): void => {
+  const out = mkdtempSync(path.join(tmpdir(), "ff-build-"));
+  const result = spawnSync(process.execPath, [path.join(root, "excel/tools/build-addin.mjs"), out], {
+    cwd: root,
+    encoding: "utf8",
+    timeout: 30000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const page = readFileSync(path.join(out, "excel/src/functions.html"), "utf8");
+  assert.match(page, /<script src="https:\/\/officeapis\.public\.onecdn\.static\.microsoft\/1\/office\.js"><\/script>/);
+  assert.match(page, /<script type="module" src="\.\/register\.js"><\/script>/);
+  assert.ok(page.indexOf("/office.js") < page.indexOf("./register.js"));
+  assert.match(readFileSync(path.join(out, "excel/src/register.js"), "utf8"), /Office\.onReady/);
+});
 await test("Given Office readiness, when wasm loads, then registration and error mapping work", (): void => {
   const result = spawnSync(
     process.execPath,

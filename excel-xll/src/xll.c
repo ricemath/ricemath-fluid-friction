@@ -40,8 +40,10 @@ static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {
 /* Counted (Pascal) wide string: element 0 holds the length. */
 static void set_str(XLOPER12 *x, XCHAR *buf, const char *text) {
   size_t n = 0;
-  while (n < STR_CAP - 1 && text[n] != 0) {
-    buf[n + 1] = (XCHAR)(unsigned char)text[n];
+  const char *p = text;
+  while (*p != 0 && n < STR_CAP - 1) {
+    buf[n + 1] = (XCHAR)(unsigned char)*p;
+    p++;
     n++;
   }
   buf[0] = (XCHAR)n;

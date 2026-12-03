@@ -1,6 +1,18 @@
 import * as f from "./functions.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/fluid-friction.js";
+declare const Office: {
+  onReady(callback: () => void): Promise<unknown>;
+};
+declare const CustomFunctions: {
+  associate(id: string, fn: (...args: never[]) => number): void;
+  ErrorCode: {
+    readonly invalidNumber: "#NUM!";
+    readonly notAvailable: "#N/A";
+    readonly invalidValue: "#VALUE!";
+  };
+  Error: new (code: string, message?: string) => Error;
+};
 const functions = {
   FRICTION_FACTOR: f.frictionFactor,
   FRICTION_FACTOR_WITH: f.frictionFactorWith,

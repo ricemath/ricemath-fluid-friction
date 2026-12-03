@@ -32,15 +32,8 @@ while ( my $line = <$fh> ) {
 }
 close $fh or croak "results: $!";
 
-sub from_bits {
-    my ( $prec, $hex ) = @_;
-    return unpack $PREC{$prec}{pack}, pack 'H*', $hex;
-}
-
-sub to_bits {
-    my ( $prec, $number ) = @_;
-    return unpack 'H*', pack $PREC{$prec}{pack}, $number;
-}
+sub from_bits { return unpack $PREC{ $_[0] }{pack}, pack 'H*', $_[1] }
+sub to_bits   { return unpack 'H*', pack $PREC{ $_[0] }{pack}, $_[1] }
 
 my %module = (
     colebrook          => [qw(colebrook)],
@@ -96,5 +89,3 @@ for my $export (@Math::RiceMath::FluidFriction::EXPORT_OK) {
 }
 
 done_testing;
-
-1;

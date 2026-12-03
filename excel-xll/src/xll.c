@@ -39,10 +39,9 @@ static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {
 
 /* Counted (Pascal) wide string: element 0 holds the length. */
 static void set_str(XLOPER12 *x, XCHAR *buf, const char *text) {
-  size_t n = 0;
-  while (n < STR_CAP - 1 && text[n] != 0) {
-    buf[n + 1] = (XCHAR)(unsigned char)text[n];
-    n++;
+  size_t n = strnlen(text, STR_CAP - 1);
+  for (size_t i = 0; i < n; i++) {
+    buf[i + 1] = (XCHAR)(unsigned char)text[i];
   }
   buf[0] = (XCHAR)n;
   x->xltype = xltypeStr;

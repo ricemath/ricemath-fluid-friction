@@ -95,7 +95,7 @@ static void *find_proc(HMODULE xll, const char *name) {
   void *fn = NULL;
   check(proc != NULL, name);
   if (proc != NULL) {
-    memcpy(&fn, &proc, sizeof fn);
+    memcpy((void *)&fn, (const void *)&proc, sizeof fn);
   }
   return fn;
 }
@@ -115,8 +115,8 @@ static void check_udfs(HMODULE xll) {
   if (p == NULL || q == NULL) {
     return;
   }
-  memcpy(&ff, &p, sizeof ff);
-  memcpy(&with, &q, sizeof with);
+  memcpy((void *)&ff, (const void *)&p, sizeof ff);
+  memcpy((void *)&with, (const void *)&q, sizeof with);
   check(rm_friction_friction_factor(1e5, 1e-4, &want) == RM_FRICTION_OK, "reference value");
   r = ff(1e5, 1e-4);
   check(r->xltype == xltypeNum, "ff_friction_factor gives a number");
@@ -148,7 +148,7 @@ int main(int argc, char **argv) {
   }
   p = find_proc(xll, "xlAutoOpen");
   if (p != NULL) {
-    memcpy(&open_proc, &p, sizeof open_proc);
+    memcpy((void *)&open_proc, (const void *)&p, sizeof open_proc);
     check(open_proc() == 1, "xlAutoOpen returns 1");
     check_registration();
     check_udfs(xll);

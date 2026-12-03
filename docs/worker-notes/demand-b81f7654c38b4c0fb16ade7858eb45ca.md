@@ -3,3 +3,5 @@ I will preserve the task scope and acceptance criteria while fixing the demonstr
 I will run focused Excel checks and the repository gate, and record the results here.
 The default PATH selects ESLint 6.4.0; the installed tool bundle has ESLint 9.39.5 and passes strict lint. Prettier found dispatch.test.ts formatting. The focused runtime test needs the gate's wasm build first.
 Corrected the existing dispatch test's Prettier formatting. Metadata and manifest checks pass; the initial full gate is still building prerequisites before reproducing the default ESLint failure.
+Reproduced the exact retained YAMLException with system ESLint 6. Added a build-layout regression test and moved the existing ambient declarations and HTML into the task's requested source files; the builder now copies the page.
+The unmodified gate reproduced exit 2 at ESLint 6. Retrying with ESLint 9 first on PATH. The active Rust toolchain lacks wasm32, so checking the other installed toolchains before the full Excel runtime tests.

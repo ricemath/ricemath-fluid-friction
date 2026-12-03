@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { artifacts, checkManifest } from "./check-manifest.mjs";
@@ -13,22 +13,8 @@ const result = spawnSync(
 );
 if (result.error) throw result.error;
 if (result.status !== 0) throw new Error("TypeScript build failed");
-writeFileSync(
-  path.join(target, "functions.html"),
-  `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Fluid friction custom functions</title>
-    <script src="https://officeapis.public.onecdn.static.microsoft/1/office.js"></script>
-    <script type="module" src="./register.js"></script>
-  </head>
-  <body></body>
-</html>
-`,
-);
 for (const file of artifacts) {
-  if (file.endsWith(".html") || (file.endsWith(".js") && !file.startsWith("wasm/"))) continue;
+  if (file.endsWith(".js") && !file.startsWith("wasm/")) continue;
   const source = file.endsWith(".wasm")
     ? (process.env.RICEMATH_FF_WASM ?? "target/wasm/ricemath_fluid_friction_wasm.wasm")
     : file.endsWith("functions.json")

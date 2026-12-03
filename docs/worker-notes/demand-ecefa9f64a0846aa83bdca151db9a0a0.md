@@ -3,3 +3,5 @@ I will preserve public signatures and existing Python API exceptions per the rec
 I will clear remaining in-scope Go findings, update only matching baselines if needed, and preserve arithmetic order.
 I will run focused tests and tools/gate.sh, and record results here.
 Python lint and baseline checks pass; the API exceptions already match the owner decision. Go lint was first invoked at the repository root, so I am rerunning it from go/ to identify the actual remaining sites.
+Go lint reports zero issues on the base; listed gocritic sites and Python baselines are already clear. I am making the three dispatch reference errors and benchmark errors explicit, without changing formulas or public APIs; unrelated suppression counts remain unchanged.
+Focused go test -p 2 -count=1 ./... passed (core 3.632 s, cgo 0.080 s). The full CPU-limited gate is running with a writable temporary lint cache; fixtures and spec checks passed.

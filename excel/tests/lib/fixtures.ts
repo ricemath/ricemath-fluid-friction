@@ -35,7 +35,10 @@ export function readResults(path: string): Line[] {
         no: index + 1,
         kind,
         name,
-        args: f.slice(first, -2).filter((s) => s !== "-").map(fromBits),
+        args: f
+          .slice(first, -2)
+          .filter((s) => s !== "-")
+          .map(fromBits),
         status: Number(f.at(-2)),
         bits: f.at(-1) ?? "",
       });

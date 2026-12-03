@@ -39,7 +39,8 @@ enum {
   xlbitDLLFree = 0x4000
 };
 enum { xlerrValue = 15, xlerrNum = 36, xlerrNA = 42 };
-enum { xlfRegister = 149, xlGetName = 0x2000 | 9, xlFree = 0x4000 | 1 };
+/* Special function numbers carry the xlSpecial flag 0x4000: xlFree is 0, xlGetName is 9. */
+enum { xlfRegister = 149, xlGetName = 0x4000 | 9, xlFree = 0x4000 };
 enum { xlretSuccess = 0 };
 
 #endif

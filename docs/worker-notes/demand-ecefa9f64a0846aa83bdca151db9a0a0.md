@@ -7,3 +7,4 @@ Go lint reports zero issues on the base; listed gocritic sites and Python baseli
 Focused go test -p 2 -count=1 ./... passed (core 3.632 s, cgo 0.080 s). The full CPU-limited gate is running with a writable temporary lint cache; fixtures and spec checks passed.
 The full gate has passed clippy, lint checks and self-tests, C lint, JavaScript lint, Python lint, and shell checks; Rust fixture tests are now building. No baseline entry applies to the already-cleared target lints, so I am preserving the unrelated remaining exceptions.
 Workspace Rust tests, C and wasm Rust tests, doctests, and validation-report comparison passed. The gate is now checking no_std mode; public APIs, arithmetic, fixtures, and lint baselines remain unchanged.
+no_std host tests, documentation, microcontroller build, forced-scalar SIMD tests, and aarch64 clippy passed. The gate continues through cross-target SIMD, C, wasm, Excel, and Go checks.

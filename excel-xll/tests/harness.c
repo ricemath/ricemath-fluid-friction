@@ -173,6 +173,7 @@ static void check_udfs(HMODULE xll) {
   check(r->xltype == xltypeNum, "method Haaland gives a number");
 }
 
+#include "docs.c"
 #include "replay.c"
 
 int main(int argc, char **argv) {
@@ -196,6 +197,7 @@ int main(int argc, char **argv) {
     check(open_proc() == 1, "xlAutoOpen returns 1");
     check_registration();
     check_udfs(xll);
+    doc_run(xll, DOC_PATH);
     check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 38 rows");
     if (argc < 4) {
       check(0, "results file and fixtures directory given");

@@ -31,6 +31,11 @@ function report(label: string, count: number, diffs: string[]): void {
   console.log(`${label}: ${str(count)} lines, ${str(diffs.length)} differences`);
   assert.deepEqual(diffs.slice(0, 10), [], `${label}: first differences`);
 }
+function inputNames(l: Line): string[] {
+  if (l.kind === "P") return ["m", "rho", "mu", "d", "roughness", "l"];
+  if (l.kind === "Q") return ["fd", "l", "d", "rho", "v"];
+  return l.name === "von_karman" && l.kind === "F" ? ["ed"] : ["re", "ed"];
+}
 function check(l: Line): string | undefined {
   const label = `line ${str(l.no)} ${l.name}`;
   try {
@@ -41,13 +46,19 @@ function check(l: Line): string | undefined {
   } catch (error) {
     const kind = l.status & 255;
     const want = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-    const names = l.kind === "P" ? ["m", "rho", "mu", "d", "roughness", "l"]
-      : l.kind === "Q" ? ["fd", "l", "d", "rho", "v"]
-        : l.name === "von_karman" && l.kind === "F" ? ["ed"] : ["re", "ed"];
-    const message = kind === 1 ? `invalid input ${names[(l.status >> 8) - 1] ?? "unknown"}`
-      : kind === 2 ? "no value" : "unknown_method";
-    return l.status !== 0 && error instanceof ExcelFunctionError && error.code === want && error.message === message
-      ? undefined : `${label}: ${String(error)}`;
+    const names = inputNames(l);
+    const message =
+      kind === 1
+        ? `invalid input ${names[(l.status >> 8) - 1] ?? "unknown"}`
+        : kind === 2
+          ? "no value"
+          : "unknown_method";
+    return l.status !== 0 &&
+      error instanceof ExcelFunctionError &&
+      error.code === want &&
+      error.message === message
+      ? undefined
+      : `${label}: ${String(error)}`;
   }
 }
 

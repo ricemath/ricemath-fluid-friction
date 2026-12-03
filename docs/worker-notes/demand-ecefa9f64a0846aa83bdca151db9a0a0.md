@@ -10,3 +10,4 @@ Workspace Rust tests, C and wasm Rust tests, doctests, and validation-report com
 no_std host tests, documentation, microcontroller build, forced-scalar SIMD tests, and aarch64 clippy passed. The gate continues through cross-target SIMD, C, wasm, Excel, and Go checks.
 - 2026-12-03T04:51:01Z launcher: no commit for 63 s; 340 s elapsed. Files changed so far: docs/worker-notes/demand-ecefa9f64a0846aa83bdca151db9a0a0.md, go/cgo/frictioncgo_test.go, go/dispatch_test.go.
 aarch64 emulated unit and batch tests passed. C smoke passed 7 checks; exported-function test passed 541 checks covering 83 functions. The full gate is building WebAssembly next.
+The gate passed C, wasm (18,810 bit-equal calls), and all eight Excel tests, then stopped because staticcheck tried to write its read-only default cache. I will rerun the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE redirected to writable temporary directories.

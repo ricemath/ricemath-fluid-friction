@@ -12,3 +12,4 @@ The alternate Rust toolchain fails existing Clippy checks outside scope, so the 
 The final stable gate has passed Rust, C, metadata, and TypeScript checks and reached Excel lint. Full Excel fixture replay has also been invoked explicitly with the generated Rust results and built wasm module.
 All 14 Excel tests pass in 8.2 seconds, including 9407 equal-bit fixture results with zero differences. The final gate passed all Excel checks and Go lint and is running the Go race tests and benchmarks.
 Go race tests and benchmarks passed; the gate is still compiling the configured Go cross targets using the writable cache. No further source changes are needed.
+Go cross builds and 94 Python ctypes tests passed. The gate is building its final Python extension package; Excel runtime tests and fixture replay remain green.

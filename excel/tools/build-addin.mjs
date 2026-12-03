@@ -13,7 +13,9 @@ const result = spawnSync(
 );
 if (result.error) throw result.error;
 if (result.status !== 0) throw new Error("TypeScript build failed");
-writeFileSync(path.join(target, "functions.html"), `<!doctype html>
+writeFileSync(
+  path.join(target, "functions.html"),
+  `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -23,7 +25,8 @@ writeFileSync(path.join(target, "functions.html"), `<!doctype html>
   </head>
   <body></body>
 </html>
-`);
+`,
+);
 for (const file of artifacts) {
   if (file.endsWith(".html") || (file.endsWith(".js") && !file.startsWith("wasm/"))) continue;
   const source = file.endsWith(".wasm")

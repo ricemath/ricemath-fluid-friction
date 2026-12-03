@@ -2,6 +2,8 @@
 #ifndef UDF_TABLE_H
 #define UDF_TABLE_H
 
+#include "udf_methods.h"
+
 #define UDF_MAX_ARGS 6
 
 struct udf_row {
@@ -30,6 +32,12 @@ static const struct udf_row udf_rows[] = {
      "Single-phase pressure drop (Pa)",
      {"Mass flow (kg/s)", "Density (kg/m3)", "Dynamic viscosity (Pa s)", "Pipe diameter (m)",
       "Absolute roughness (m)", "Pipe length (m)"}},
+/* One row per method of udf_methods.h. */
+#define ROW_RE(n, id, help, rh, eh) {"ff_" #n, "QB$", id, 1, "re", help, {rh}},
+#define ROW_ED(n, id, help, rh, eh) {"ff_" #n, "QB$", id, 1, "ed", help, {eh}},
+#define ROW_BOTH(n, id, help, rh, eh) {"ff_" #n, "QBB$", id, 2, "re,ed", help, {rh, eh}},
+#define ROW_X(n, s, id, help, rh, eh) ROW_##s(n, id, help, rh, eh)
+    UDF_METHODS(ROW_X)
 };
 
 #define UDF_ROW_COUNT (sizeof udf_rows / sizeof udf_rows[0])

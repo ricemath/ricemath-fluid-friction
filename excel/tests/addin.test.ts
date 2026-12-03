@@ -68,3 +68,43 @@ await test("Given metadata, when registration is read, then every one of 38 ids 
   assert.equal(metadata.functions.length, 38);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
+await test("Given Office readiness, when wasm loads, then registration and error mapping work", (): void => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--input-type=module",
+      "-e",
+      `
+    import assert from "node:assert/strict";
+    import { readFileSync } from "node:fs";
+    const associated = new Map();
+    let ready, release, finish;
+    const done = new Promise(resolve => { finish = resolve; });
+    globalThis.Office = { onReady(callback) { ready = callback; return Promise.resolve(); } };
+    class OfficeError extends Error { constructor(code, message) { super(message); this.code = code; } }
+    globalThis.CustomFunctions = {
+      Error: OfficeError,
+      ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
+      associate(id, fn) { associated.set(id, fn); if (associated.size === 38) finish(); },
+    };
+    globalThis.fetch = url => {
+      assert.equal(url.pathname.split("/").at(-1), "ricemath_fluid_friction_wasm.wasm");
+      return new Promise(resolve => { release = () => resolve({ ok: true, arrayBuffer: async () =>
+        readFileSync(process.env.RICEMATH_FF_WASM ?? "target/wasm/ricemath_fluid_friction_wasm.wasm") }); });
+    };
+    await import("./excel/src/register.ts");
+    assert.equal(associated.size, 0);
+    ready();
+    assert.equal(associated.size, 0);
+    release();
+    await done;
+    assert.equal(associated.get("LAMINAR")(100), 0.64);
+    assert.throws(() => associated.get("LAMINAR")(-1), { code: "NUM" });
+    assert.throws(() => associated.get("FRICTION_FACTOR_WITH")("bad", 100, 0), { code: "VALUE" });
+  `,
+    ],
+    { cwd: root, encoding: "utf8", timeout: 5000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+});

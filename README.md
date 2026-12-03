@@ -152,6 +152,7 @@ See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun t
 - [C library](docs/c-api.md): static and shared libraries in `capi/`.
 - [JavaScript and WebAssembly](docs/wasm.md): Node and browser wrapper in `wasm/`.
 - [Excel add-in](docs/excel.md): Office.js custom functions in `excel/` (`=FLUIDFRICTION.COLEBROOK(A2, B2)`) over the WebAssembly module.
+- [Excel XLL](docs/excel-xll.md): a native 64-bit Excel add-in in `excel-xll/` over the C library, with the same function names.
 - [Go](docs/go.md): standard-library port in `go/` for `float32` and `float64`.
 
 ## Python

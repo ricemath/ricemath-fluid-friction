@@ -13,3 +13,4 @@ aarch64 emulated unit and batch tests passed. C smoke passed 7 checks; exported-
 The gate passed C, wasm (18,810 bit-equal calls), and all eight Excel tests, then stopped because staticcheck tried to write its read-only default cache. I will rerun the unchanged gate with XDG_CACHE_HOME and STATICCHECK_CACHE redirected to writable temporary directories.
 The gate rerun uses temporary caches to resolve the sandbox-only staticcheck failure. Code and public interfaces remain unchanged while the complete gate repeats its checks.
 The rerun has again passed workspace and no_std tests, lint, docs, and microcontroller build, and is progressing through the aarch64 checks with the corrected cache environment.
+The rerun passed aarch64, C, and WebAssembly again, including 18,810 bit-identical replay calls. It has reached Excel and Go checks; no code changes have been needed during validation.

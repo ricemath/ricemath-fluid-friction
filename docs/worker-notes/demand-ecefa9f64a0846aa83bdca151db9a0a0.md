@@ -16,3 +16,4 @@ The rerun has again passed workspace and no_std tests, lint, docs, and microcont
 The rerun passed aarch64, C, and WebAssembly again, including 18,810 bit-identical replay calls. It has reached Excel and Go checks; no code changes have been needed during validation.
 - 2026-12-03T04:55:34Z launcher: no commit for 60 s; 612 s elapsed. Files changed so far: docs/worker-notes/demand-ecefa9f64a0846aa83bdca151db9a0a0.md, excel/tests/dispatch.test.ts, go/cgo/frictioncgo_test.go, go/dispatch_test.go.
 The corrected gate environment passed Go staticcheck and golangci-lint (zero issues). Go race tests, one-iteration benchmarks, and cross builds are the remaining checks.
+Go race tests, benchmarks, all cross builds, and 94 Python ctypes tests passed. The gate reformatted one unrelated Excel assertion; I restored its original whitespace after checking identical non-whitespace content. PyO3 validation is now building.

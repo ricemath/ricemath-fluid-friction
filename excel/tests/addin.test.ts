@@ -4,7 +4,6 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-
 const root = path.resolve(import.meta.dirname, "../..");
 const read = (file: string): string => readFileSync(path.join(root, "excel", file), "utf8");
 function run(tool: string, ...args: string[]): string {
@@ -16,7 +15,12 @@ function run(tool: string, ...args: string[]): string {
 }
 function copy(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "ff-addin-"));
-  for (const file of ["src/functions.ts", "generated/functions.json", "manifest.xml", "package.json"]) {
+  for (const file of [
+    "src/functions.ts",
+    "generated/functions.json",
+    "manifest.xml",
+    "package.json",
+  ]) {
     mkdirSync(path.dirname(path.join(dir, "excel", file)), { recursive: true });
     writeFileSync(path.join(dir, "excel", file), read(file));
   }

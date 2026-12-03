@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-
 export const artifacts = [
   "excel/src/register.js",
   "excel/src/functions.js",

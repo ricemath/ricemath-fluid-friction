@@ -66,7 +66,11 @@ await test("equal bits", (): void => {
   const lines = readResults(results);
   assert.ok(lines.length > 0, "no f64 lines");
   const found = lines.map(check);
-  report("equal bits", lines.length, found.filter((d) => d !== undefined));
+  report(
+    "equal bits",
+    lines.length,
+    found.filter((d) => d !== undefined),
+  );
 });
 
 await test("routes: friction.tsv through route O", (): void => {

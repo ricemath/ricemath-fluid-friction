@@ -73,7 +73,8 @@ await test("routes: friction.tsv through route O", (): void => {
   const diffs: string[] = [];
   const rows = readFixture(new URL("../../tests/fixtures/friction.tsv", import.meta.url));
   for (const { no, f } of rows) {
-    const [name = "", re = "", ed = "", , o = "", , , k = ""] = f;
+    const [name = "", re = "", ed = ""] = f;
+    const [o = "", k = ""] = [f[4], f[7]];
     const label = `line ${str(no)} ${name}`;
     try {
       const y = run(name, [Number(re), Number(ed)]);

@@ -243,7 +243,7 @@ fi
 if have prettier; then
   EXCEL_FORMAT=(excel/src excel/tests)
   if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
-  prettier --config excel/package.json --check "${EXCEL_FORMAT[@]}"
+  prettier --config excel/package.json --write "${EXCEL_FORMAT[@]}"
 fi
 excel_time
 

@@ -40,11 +40,11 @@ await test("Given missing JSDoc text, when generated, then the function is named
   for (const replacement of [
     ["Calculates the Darcy friction factor, using laminar flow below Re = 2040, else Clamond.", ""],
     ["@param re Reynolds number (dimensionless), finite and positive.", "@param re"],
-  ]) {
+  ] as const) {
     const dir = copy();
     writeFileSync(
       path.join(dir, "excel/src/functions.ts"),
-      read("src/functions.ts").replace(replacement[0]!, replacement[1]!),
+      read("src/functions.ts").replace(replacement[0], replacement[1]),
     );
     assert.match(run("gen-functions-json.mjs", dir), /FRICTION_FACTOR/);
   }

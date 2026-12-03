@@ -50,7 +50,7 @@ while ( my $line = <$cg> ) {
 }
 close $cg or croak "Cargo.toml: $!";
 
-require_ok('Math::RiceMath::FluidFriction');
+ok( lives { require Math::RiceMath::FluidFriction; 1 }, 'module loads' );
 is( $Math::RiceMath::FluidFriction::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 
 done_testing;

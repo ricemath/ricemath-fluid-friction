@@ -74,7 +74,10 @@ await test("Given wrapper errors, when mapped, then codes and other errors survi
       }),
     (error: unknown): boolean => error === original,
   );
-  assert.equal(call(() => 42), 42);
+  assert.equal(
+    call(() => 42),
+    42,
+  );
   setErrorFactory((code, message): Error => new TypeError(`${code}: ${message}`));
   assert.throws(() => frictionFactor(-1, 0), {
     constructor: TypeError,

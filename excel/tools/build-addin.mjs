@@ -2,7 +2,6 @@ import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { artifacts, checkManifest } from "./check-manifest.mjs";
-
 const root = path.resolve(import.meta.dirname, "../..");
 const out = path.resolve(process.argv[2] ?? "target/excel/dist");
 const target = path.join(out, "excel/src");

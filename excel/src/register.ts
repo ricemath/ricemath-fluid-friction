@@ -1,7 +1,6 @@
 import * as f from "./functions.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/fluid-friction.js";
-
 const functions = {
   FRICTION_FACTOR: f.frictionFactor,
   FRICTION_FACTOR_WITH: f.frictionFactorWith,
@@ -42,7 +41,6 @@ const functions = {
   BRKIC_2011_2: f.brkic20112,
   FANG_2011: f.fang2011,
 };
-
 void Office.onReady(() => {
   void initialize();
 });

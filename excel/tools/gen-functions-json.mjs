@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const root = path.resolve(

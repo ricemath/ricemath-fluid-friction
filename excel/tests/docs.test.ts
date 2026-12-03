@@ -26,7 +26,7 @@ function sameLines(label: string, got: string, want: string): void {
   }
 }
 
-test("the output of the example equals the text block of the document", () => {
+await test("the output of the example equals the text block of the document", (): void => {
   const at = doc.indexOf(marker);
   assert.ok(at >= 0, "docs/excel.md has no expected-output marker");
   const out = execFileSync(
@@ -37,12 +37,12 @@ test("the output of the example equals the text block of the document", () => {
   sameLines("example output", out, block("text", at + marker.length));
 });
 
-test("the ts block of the document equals the example source", () => {
+await test("the ts block of the document equals the example source", (): void => {
   const source = readFileSync("excel/examples/example.ts", "utf8");
   sameLines("example source", block("ts", 0), source);
 });
 
-test("the document names every function id and the namespace", () => {
+await test("the document names every function id and the namespace", (): void => {
   const json = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };

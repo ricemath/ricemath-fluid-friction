@@ -5,6 +5,7 @@ import { load, METHODS } from "../../wasm/js/fluid-friction.js";
 import { setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
 import { readFixture, readResults, toBits } from "./lib/fixtures.ts";
+import type { Line } from "./lib/fixtures.ts";
 
 const wasm = process.env.RICEMATH_FF_WASM;
 const results = process.env.RICEMATH_FF_RESULTS;
@@ -17,6 +18,7 @@ const table = fns as unknown as Record<string, Fn>;
 const camel = (name: string): string =>
   name.replace(/_(\w)/g, (_m, c: string): string => c.toUpperCase());
 const eps = 2 ** -52;
+const str = (value: number): string => value.toString();
 
 function run(name: string, args: number[]): number {
   const fn = table[camel(name)];
@@ -26,13 +28,27 @@ function run(name: string, args: number[]): number {
   return fn.length === 1 ? fn(args[0] ?? 0) : fn(...args);
 }
 function report(label: string, count: number, diffs: string[]): void {
-  console.log(`${label}: ${count} lines, ${diffs.length} differences`);
+  console.log(`${label}: ${str(count)} lines, ${str(diffs.length)} differences`);
   assert.deepEqual(diffs.slice(0, 10), [], `${label}: first differences`);
+}
+function check(l: Line): string | undefined {
+  const label = `line ${str(l.no)} ${l.name}`;
+  try {
+    const [a = 0, b = 0] = l.args;
+    const y = l.kind === "W" ? fns.frictionFactorWith(l.name, a, b) : run(l.name, l.args);
+    if (l.status !== 0) return `${label}: status ${str(l.status)}, got ${str(y)}`;
+    return toBits(y) === l.bits ? undefined : `${label}: bits ${toBits(y)} != ${l.bits}`;
+  } catch (error) {
+    const kind = l.status & 255;
+    const want = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+    const code = (error as { code?: string }).code;
+    return l.status !== 0 && code === want ? undefined : `${label}: ${String(error)}`;
+  }
 }
 
 await test("every method has a custom function", (): void => {
   const text = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...text.matchAll(/@customfunction (\w+)/g)].map((m) => m[1] as string);
+  const ids = [...text.matchAll(/@customfunction (\w+)/g)].map((m) => m[1]);
   const want = [
     ...METHODS.map((m) => m.toUpperCase()),
     "FRICTION_FACTOR",
@@ -48,51 +64,42 @@ await test("every method has a custom function", (): void => {
 
 await test("equal bits", (): void => {
   const lines = readResults(results);
-  const diffs: string[] = [];
-  for (const l of lines) {
-    const label = `line ${l.no} ${l.name}`;
-    try {
-      const [a = 0, b = 0] = l.args;
-      const y = l.kind === "W" ? fns.frictionFactorWith(l.name, a, b) : run(l.name, l.args);
-      if (l.status !== 0) diffs.push(`${label}: status ${l.status}, got ${y}`);
-      else if (toBits(y) !== l.bits) diffs.push(`${label}: bits ${toBits(y)} != ${l.bits}`);
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      const kind = l.status & 255;
-      const want = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      if (l.status === 0 || code !== want) diffs.push(`${label}: ${String(error)}`);
-    }
-  }
   assert.ok(lines.length > 0, "no f64 lines");
-  report("equal bits", lines.length, diffs);
+  report(
+    "equal bits",
+    lines.length,
+    lines.map(check).filter((d) => d !== undefined),
+  );
 });
 
-await test("routes", (): void => {
+await test("routes: friction.tsv through route O", (): void => {
   const diffs: string[] = [];
-  const friction = readFixture(new URL("../../tests/fixtures/friction.tsv", import.meta.url));
-  for (const { no, f } of friction) {
+  const rows = readFixture(new URL("../../tests/fixtures/friction.tsv", import.meta.url));
+  for (const { no, f } of rows) {
     const [name = "", re = "", ed = "", , o = "", , , k = ""] = f;
-    const label = `line ${no} ${name}`;
+    const label = `line ${str(no)} ${name}`;
     try {
-      const y = run(name === "friction_factor" ? "friction_factor" : name, [Number(re), Number(ed)]);
-      if (o === "-") diffs.push(`${label}: expected error, got ${y}`);
-      else if (!(Math.abs(y - Number(o)) <= Number(k) * eps * Math.abs(Number(o))))
-        diffs.push(`${label}: ${y} vs ${o}`);
+      const y = run(name, [Number(re), Number(ed)]);
+      const bound = Number(k) * eps * Math.abs(Number(o));
+      if (o === "-") diffs.push(`${label}: expected error, got ${str(y)}`);
+      else if (!(Math.abs(y - Number(o)) <= bound)) diffs.push(`${label}: ${str(y)} vs ${o}`);
     } catch (error) {
       if (o !== "-") diffs.push(`${label}: ${String(error)}`);
     }
   }
-  assert.equal(friction.length, 4472);
-  report("friction.tsv", friction.length, diffs);
-  const pressure = readFixture(new URL("../../tests/fixtures/pressure.tsv", import.meta.url));
-  const pdiffs: string[] = [];
-  for (const { no, f } of pressure) {
-    const n = f.map(Number);
-    const y = fns.onePhaseDp(n[0] ?? 0, n[1] ?? 0, n[2] ?? 0, n[3] ?? 0, n[4] ?? 0, n[5] ?? 0);
-    const dp = n[9] ?? 0;
-    if (!(Math.abs(y - dp) <= (n[12] ?? 0) * eps * Math.abs(dp)))
-      pdiffs.push(`line ${no} one_phase_dp: ${y} vs ${dp}`);
+  assert.equal(rows.length, 4472);
+  report("friction.tsv", rows.length, diffs);
+});
+
+await test("routes: pressure.tsv through route O", (): void => {
+  const diffs: string[] = [];
+  const rows = readFixture(new URL("../../tests/fixtures/pressure.tsv", import.meta.url));
+  for (const { no, f } of rows) {
+    const [m = 0, rho = 0, mu = 0, d = 0, rough = 0, l = 0, , , , dp = 0, , , k = 0] = f.map(Number);
+    const y = fns.onePhaseDp(m, rho, mu, d, rough, l);
+    if (!(Math.abs(y - dp) <= k * eps * Math.abs(dp)))
+      diffs.push(`line ${str(no)} one_phase_dp: ${str(y)} vs ${str(dp)}`);
   }
-  assert.equal(pressure.length, 129);
-  report("pressure.tsv", pressure.length, pdiffs);
+  assert.equal(rows.length, 129);
+  report("pressure.tsv", rows.length, diffs);
 });

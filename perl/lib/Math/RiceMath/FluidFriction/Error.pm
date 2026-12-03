@@ -71,14 +71,6 @@ __END__
 
 Math::RiceMath::FluidFriction::Error - error classes of the fluid friction functions
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::FluidFriction qw(colebrook);
-    my $f = eval { colebrook( -1, 0 ) };
-    if ( ref $@ && $@->isa('Math::RiceMath::FluidFriction::Error::InvalidInput') ) {
-        print $@->position, "\n";
-    }
-
 =head1 DESCRIPTION
 
 A non-zero status of the C library is thrown as an object of one subclass per
@@ -88,36 +80,10 @@ missing. The object stringifies to its message.
 
 =head1 METHODS
 
-=head2 status
-
-The status code of the C library, or undef.
-
-=head2 kind
-
-The low byte of the status: the kind of the error.
-
-=head2 kind_name
-
-The name of the kind, such as C<invalid_input>.
-
-=head2 field
-
-The name of the input. The C library gives no name: undef.
-
-=head2 reason
-
-The reason text. The C library gives no text: undef except for C<LibraryNotFound>.
-
-=head2 position
-
-The zero-based position of the invalid input, or -1 or undef when absent.
-
-=head2 throw
-
-Class method: throws a new object with the given fields.
-
-=head2 message
-
-The text that the object has as a string.
+The accessors are C<status> (the code of the C library), C<kind> (its low
+byte), C<kind_name> (such as C<invalid_input>), C<field>, C<reason> and
+C<position> (the zero-based position of the invalid input). An absent value
+is undef. C<throw> is a class method that throws a new object with the given
+fields. C<message> gives the text of the string form.
 
 =cut

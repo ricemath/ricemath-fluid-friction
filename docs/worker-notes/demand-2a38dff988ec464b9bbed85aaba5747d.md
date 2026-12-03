@@ -12,3 +12,4 @@ Cross-target checks and aarch64 tests passed. C smoke/function checks passed; wa
 Gate reached Go staticcheck, then failed because its default cache is read-only. All preceding checks passed; rerunning with XDG_CACHE_HOME directed to writable temporary storage.
 The full-gate rerun uses writable temporary cache storage; lint and workspace tests have passed again. Waiting for the repeated integration stages and Go checks.
 - 2026-12-03T00:13:15Z launcher: no commit for 60 s; 454 s elapsed. Files changed so far: docs/worker-notes/demand-2a38dff988ec464b9bbed85aaba5747d.md, wasm/js/fluid-friction.js.
+Rerun passed wasm bit-parity replay, Excel tests, and Go staticcheck/golangci-lint with zero issues. Go race tests and benchmarks are the final active checks.

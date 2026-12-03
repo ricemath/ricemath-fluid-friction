@@ -5,3 +5,4 @@ The default PATH selects ESLint 6.4.0; the installed tool bundle has ESLint 9.39
 Corrected the existing dispatch test's Prettier formatting. Metadata and manifest checks pass; the initial full gate is still building prerequisites before reproducing the default ESLint failure.
 Reproduced the exact retained YAMLException with system ESLint 6. Added a build-layout regression test and moved the existing ambient declarations and HTML into the task's requested source files; the builder now copies the page.
 The unmodified gate reproduced exit 2 at ESLint 6. Retrying with ESLint 9 first on PATH. The active Rust toolchain lacks wasm32, so checking the other installed toolchains before the full Excel runtime tests.
+Toolchain 1.99.1 has wasm32 installed and built the module offline successfully. Focused add-in and dispatch tests are now running against that module; the requested implementation totals 398 lines excluding generated metadata.

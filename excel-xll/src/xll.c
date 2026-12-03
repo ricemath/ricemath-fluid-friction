@@ -33,7 +33,7 @@ static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {
   if (proc == NULL) {
     return -1;
   }
-  memcpy(&fn, &proc, sizeof fn);
+  memcpy((void *)&fn, (const void *)&proc, sizeof fn);
   return fn(xlfn, count, opers, res);
 }
 

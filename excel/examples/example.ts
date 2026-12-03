@@ -19,9 +19,15 @@ const rows: [string, () => number][] = [
     '=FLUIDFRICTION.FRICTION_FACTOR_WITH("swamee_jain_1976",A2,B2)',
     () => fns.frictionFactorWith("swamee_jain_1976", re, ed),
   ],
-  ["=FLUIDFRICTION.ONE_PHASE_DP(10,1000,1e-3,0.1,1e-5,100)", () => fns.onePhaseDp(10, 1000, 1e-3, 0.1, 1e-5, 100)],
+  [
+    "=FLUIDFRICTION.ONE_PHASE_DP(10,1000,1e-3,0.1,1e-5,100)",
+    () => fns.onePhaseDp(10, 1000, 1e-3, 0.1, 1e-5, 100),
+  ],
   ["=FLUIDFRICTION.COLEBROOK(-1,0)", () => fns.colebrook(-1, 0)],
-  ['=FLUIDFRICTION.FRICTION_FACTOR_WITH("no_such",A2,B2)', () => fns.frictionFactorWith("no_such", re, ed)],
+  [
+    '=FLUIDFRICTION.FRICTION_FACTOR_WITH("no_such",A2,B2)',
+    () => fns.frictionFactorWith("no_such", re, ed),
+  ],
 ];
 
 console.log(`Re = ${String(re)}, e/D = ${String(ed)}`);

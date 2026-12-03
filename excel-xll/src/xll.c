@@ -25,6 +25,12 @@ XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, 
 XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, double d,
                                                double roughness, double l);
 
+#define DECL_RE(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re);
+#define DECL_ED(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed);
+#define DECL_BOTH(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re, double ed);
+#define DECL_X(n, s, id, help, rh, eh) DECL_##s(n)
+UDF_METHODS(DECL_X)
+
 typedef int(__stdcall *callback12_fn)(int xlfn, int count, XLOPER12 **opers, XLOPER12 *res);
 
 static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {
@@ -160,3 +166,27 @@ XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, 
   int32_t status = rm_friction_one_phase_dp(m, rho, mu, d, roughness, l, &out);
   return finish(status, out);
 }
+
+/* One shared helper per argument shape of the method UDFs. */
+static XLOPER12 *call1(int32_t (*fn)(double, double *), double x) {
+  double out = 0.0;
+  int32_t status = fn(x, &out);
+  return finish(status, out);
+}
+
+static XLOPER12 *call2(int32_t (*fn)(double, double, double *), double re, double ed) {
+  double out = 0.0;
+  int32_t status = fn(re, ed, &out);
+  return finish(status, out);
+}
+
+#define DEF_RE(n) \
+  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re) { return call1(rm_friction_##n, re); }
+#define DEF_ED(n) \
+  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed) { return call1(rm_friction_##n, ed); }
+#define DEF_BOTH(n)                                            \
+  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re, double ed) { \
+    return call2(rm_friction_##n, re, ed);                      \
+  }
+#define DEF_X(n, s, id, help, rh, eh) DEF_##s(n)
+UDF_METHODS(DEF_X)

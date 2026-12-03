@@ -4,3 +4,4 @@ I will run focused JavaScript validation and the declared project gate.
 I will record results and any environment limits here.
 Direct checkJs reproduced all 33 findings; project tsc skips the JS beside its declaration. Added JSDoc ABI, overload, callback and construction types; no baseline entry exists for this file.
 The direct strict JavaScript check and lint-baseline checker now pass. The wasm release build succeeded; running existing wrapper type, smoke and full-gate checks next.
+Wrapper API and 100337 smoke checks passed. A comment-stripped byte comparison found cast parentheses retained by tsc; inspecting that formatting difference while the gate continues.

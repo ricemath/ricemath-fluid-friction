@@ -24,7 +24,6 @@ for (const file of artifacts) {
   copyFileSync(path.resolve(root, source), path.join(out, file));
 }
 copyFileSync(path.join(root, "excel/manifest.xml"), path.join(out, "manifest.xml"));
-// Preserve ESM interpretation when the emitted scripts are also checked under Node.
 copyFileSync(path.join(root, "excel/package.json"), path.join(out, "package.json"));
 checkManifest(path.join(root, "excel/manifest.xml"), out);
 for (const file of artifacts) readFileSync(path.join(out, file));

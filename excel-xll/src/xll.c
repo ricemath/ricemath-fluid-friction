@@ -15,6 +15,16 @@
 #define REGISTER_FIXED 10
 #define MAX_OPERS (REGISTER_FIXED + UDF_MAX_ARGS)
 
+XLL_EXPORT int __stdcall xlAutoOpen(void);
+XLL_EXPORT int __stdcall xlAutoClose(void);
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *__stdcall ff_friction_factor(double re, double ed);
+XLL_EXPORT XLOPER12 *__stdcall ff_friction_factor_with(double method, double re, double ed);
+XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, double rho,
+                                                 double v);
+XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, double d,
+                                               double roughness, double l);
+
 typedef int(__stdcall *callback12_fn)(int xlfn, int count, XLOPER12 **opers, XLOPER12 *res);
 
 static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {

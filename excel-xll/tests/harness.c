@@ -49,6 +49,9 @@ static void narrow(const XLOPER12 *x, char *out) {
 }
 
 __declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **opers,
+                                                 XLOPER12 *res);
+
+__declspec(dllexport) int __stdcall MdCallBack12(int xlfn, int count, XLOPER12 **opers,
                                                  XLOPER12 *res) {
   static XCHAR module_name[] = {11, 'h', 'a', 'r', 'n', 'e', 's', 's', '.', 'x', 'l', 'l'};
   if (xlfn == xlGetName && res != NULL) {

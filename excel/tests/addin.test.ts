@@ -116,9 +116,18 @@ await test("Given the runtime page, when built, then the page and module layout 
     timeout: 15000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.equal(readFileSync(path.join(out, "excel/src/functions.html"), "utf8"), read("src/functions.html"));
+  assert.equal(
+    readFileSync(path.join(out, "excel/src/functions.html"), "utf8"),
+    read("src/functions.html"),
+  );
   assert.match(readFileSync(path.join(out, "excel/src/register.js"), "utf8"), /\.\/functions\.js/);
-  for (const file of ["excel/src/functions.json", "excel/src/engine.js", "excel/src/ricemath_fluid_friction_wasm.wasm", "wasm/js/fluid-friction.js", "manifest.xml"]) {
+  for (const file of [
+    "excel/src/functions.json",
+    "excel/src/engine.js",
+    "excel/src/ricemath_fluid_friction_wasm.wasm",
+    "wasm/js/fluid-friction.js",
+    "manifest.xml",
+  ]) {
     assert.ok(readFileSync(path.join(out, file)).length > 0, file);
   }
 });

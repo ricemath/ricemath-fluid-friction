@@ -69,7 +69,10 @@ func dispatchInputs[T Float](t *testing.T) {
 		f := func(re, ed T) (T, error) { return FrictionFactorWith(m, re, ed) }
 		reportFailures(t, m.Name(), checkInvalid(f, true, true))
 		for _, re := range []float64{1000, 2000, LaminarTransitionPipe - 1} {
-			want, _ := Laminar(T(re))
+			want, werr := Laminar(T(re))
+			if werr != nil {
+				t.Fatalf("laminar reference re=%g: %v", re, werr)
+			}
 			got, err := f(T(re), T(1e-4))
 			def, derr := FrictionFactor(T(re), T(1e-4))
 			if err != nil || derr != nil || got != want || def != want {
@@ -86,11 +89,17 @@ func dispatchInputs[T Float](t *testing.T) {
 		}
 	}
 	for _, re := range []float64{LaminarTransitionPipe, LaminarTransitionPipe + 1, 1e5} {
-		want, _ := Clamond(T(re), T(1e-4))
+		want, werr := Clamond(T(re), T(1e-4))
+		if werr != nil {
+			t.Fatalf("Clamond reference re=%g: %v", re, werr)
+		}
 		got, err := FrictionFactor(T(re), T(1e-4))
 		explicit, eerr := FrictionFactorWith(MethodClamond, T(re), T(1e-4))
 		lam, lerr := FrictionFactorWith(MethodLaminar, T(re), T(1e-4))
-		lwant, _ := Laminar(T(re))
+		lwant, werr := Laminar(T(re))
+		if werr != nil {
+			t.Fatalf("laminar reference re=%g: %v", re, werr)
+		}
 		if err != nil || eerr != nil || lerr != nil || got != want || explicit != want || lam != lwant {
 			t.Errorf("transition re=%g: default=%g explicit=%g laminar=%g errors=%v/%v/%v", re, got, explicit, lam, err, eerr, lerr)
 		}

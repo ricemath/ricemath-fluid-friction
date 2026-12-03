@@ -183,7 +183,8 @@ else
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-PATH="$PATH:$JS_TOOLS/node_modules/.bin"
+# Use the dedicated tools first: system ESLint may predate the flat config format.
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 EXCEL_START=$SECONDS
 excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_START=$SECONDS; }
 

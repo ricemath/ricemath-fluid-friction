@@ -34,7 +34,6 @@ test("the output of the example equals the text block of the document", () => {
     ["--experimental-strip-types", "excel/examples/example.ts", wasm],
     { encoding: "utf8" },
   );
-  console.log("DUMP\n" + out + "ENDDUMP");
   sameLines("example output", out, block("text", at + marker.length));
 });
 

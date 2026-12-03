@@ -38,6 +38,10 @@
  * @property {(fd: number, l: number, d: number, rho: number, v: number) => number} darcy_weisbach
  * @property {(m: number, rho: number, mu: number, d: number, roughness: number, l: number) => number} one_phase_dp
  */
+/** Internal ABI: numeric functions and the shared linear memory.
+ * @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} &
+ *   Record<`rm_friction_wasm_${string}`, (...args: number[]) => number>} WasmExports
+ */
 /** @typedef {Object} FluidFriction
  * @property {string} version
  * @property {WebAssembly.Exports} exports
@@ -68,7 +72,7 @@ export const LAMINAR_TRANSITION_PIPE = 2040;
 
 /** An unsuccessful calculation, preserving the module's complete status. */
 export class FrictionError extends Error {
-  /** @type {string} */
+  /** @type {string} @override */
   name = "FrictionError";
 
   /** @param {number} status Full status, including input position.
@@ -91,10 +95,13 @@ export class FrictionError extends Error {
  * @returns {Promise<FluidFriction>} Independent instance and both numeric APIs.
  */
 export async function load(source) {
-  const result = await WebAssembly.instantiate(source, {});
+  // The runtime overload returns an Instance for a Module, or a result for bytes.
+  const result = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
+    await WebAssembly.instantiate(source, {}));
   const instance = result instanceof WebAssembly.Instance ? result : result.instance;
-  const exports = instance.exports;
+  const exports = /** @type {WasmExports} */ (instance.exports);
   const decoder = new TextDecoder();
+  /** @param {number} address */
   const text = (address) => {
     const bytes = new Uint8Array(exports.memory.buffer);
     let end = address;
@@ -107,9 +114,18 @@ export async function load(source) {
     throw new Error("module and wrapper do not match");
   }
 
+  /** @param {"" | "_f32"} suffix
+   * @param {Float64ArrayConstructor | Float32ArrayConstructor} ArrayType
+   * @returns {Functions}
+   */
   const makeFunctions = (suffix, ArrayType) => {
     const pointer = exports[`rm_friction_wasm_out_ptr${suffix}`]();
     let view = new ArrayType(exports.memory.buffer, pointer, 1);
+    /** @param {string} operation
+     * @param {readonly string[]} inputs
+     * @param {readonly number[]} args
+     * @returns {number}
+     */
     const call = (operation, inputs, args) => {
       const status = exports[`rm_friction_wasm_${operation}${suffix}`](...args);
       if (status !== STATUS.OK) {
@@ -119,7 +135,8 @@ export async function load(source) {
       if (view.byteLength === 0) view = new ArrayType(exports.memory.buffer, pointer, 1);
       return view[0];
     };
-    const functions = {};
+    // The method loop and assignments below fill every Functions member before return.
+    const functions = /** @type {Functions & Record<string, (...args: number[]) => number>} */ ({});
     METHODS.forEach((name, method) => {
       if (name === "von_karman") {
         functions[name] = (ed) => call("direct", ["ed"], [method, 0, ed]);

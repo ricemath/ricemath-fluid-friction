@@ -1,0 +1,902 @@
+{
+  "functions": [
+    {
+      "id": "FRICTION_FACTOR",
+      "name": "FRICTION_FACTOR",
+      "description": "Calculates the Darcy friction factor, using laminar flow below Re = 2040, else Clamond.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (dimensionless), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness (dimensionless), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRICTION_FACTOR_WITH",
+      "name": "FRICTION_FACTOR_WITH",
+      "description": "Calculates the Darcy friction factor using a named method (case-insensitive).",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Method name from METHODS (dimensionless text).",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Reynolds number (dimensionless), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness (dimensionless), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DARCY_WEISBACH",
+      "name": "DARCY_WEISBACH",
+      "description": "Calculates Darcy-Weisbach pressure drop from a Darcy factor and mean velocity.",
+      "parameters": [
+        {
+          "name": "fd",
+          "description": "Darcy friction factor (dimensionless), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Pipe length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Mean velocity (m/s), finite and nonnegative; zero gives no value.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ONE_PHASE_DP",
+      "name": "ONE_PHASE_DP",
+      "description": "Calculates single-phase pipe pressure drop using the default friction factor.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Mass flow (kg/s), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Absolute roughness (m), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Pipe length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMINAR",
+      "name": "LAMINAR",
+      "description": "Calculates the Darcy friction factor of laminar flow, 64 / Re.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COLEBROOK",
+      "name": "COLEBROOK",
+      "description": "Calculates the Darcy friction factor with the Colebrook equation, solved exactly.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative below 3.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CLAMOND",
+      "name": "CLAMOND",
+      "description": "Calculates the Darcy friction factor with the Clamond two-step solution of Colebrook.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BLASIUS",
+      "name": "BLASIUS",
+      "description": "Calculates the Darcy friction factor with the Blasius smooth-pipe correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_VON_KARMAN_NIKURADSE",
+      "name": "PRANDTL_VON_KARMAN_NIKURADSE",
+      "description": "Calculates the Darcy friction factor with the Prandtl-von Karman-Nikuradse smooth-pipe correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VON_KARMAN",
+      "name": "VON_KARMAN",
+      "description": "Calculates the Darcy friction factor with the von Karman rough-pipe correlation.",
+      "parameters": [
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOODY",
+      "name": "MOODY",
+      "description": "Calculates the Darcy friction factor with the Moody correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to below 0.01.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALSHUL_1952",
+      "name": "ALSHUL_1952",
+      "description": "Calculates the Darcy friction factor with the Alshul (1952) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WOOD_1966",
+      "name": "WOOD_1966",
+      "description": "Calculates the Darcy friction factor with the Wood (1966) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4000 to 5e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-5 to 0.04.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_1973",
+      "name": "CHURCHILL_1973",
+      "description": "Calculates the Darcy friction factor with the Churchill (1973) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ECK_1973",
+      "name": "ECK_1973",
+      "description": "Calculates the Darcy friction factor with the Eck (1973) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "JAIN_1976",
+      "name": "JAIN_1976",
+      "description": "Calculates the Darcy friction factor with the Jain (1976) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5e3 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SWAMEE_JAIN_1976",
+      "name": "SWAMEE_JAIN_1976",
+      "description": "Calculates the Darcy friction factor with the Swamee-Jain (1976) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHURCHILL_1977",
+      "name": "CHURCHILL_1977",
+      "description": "Calculates the Darcy friction factor with the Churchill (1977) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHEN_1979",
+      "name": "CHEN_1979",
+      "description": "Calculates the Darcy friction factor with the Chen (1979) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-7 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROUND_1980",
+      "name": "ROUND_1980",
+      "description": "Calculates the Darcy friction factor with the Round (1980) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHACHAM_1980",
+      "name": "SHACHAM_1980",
+      "description": "Calculates the Darcy friction factor with the Shacham (1980) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BARR_1981",
+      "name": "BARR_1981",
+      "description": "Calculates the Darcy friction factor with the Barr (1981) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZIGRANG_SYLVESTER_1",
+      "name": "ZIGRANG_SYLVESTER_1",
+      "description": "Calculates the Darcy friction factor with the first Zigrang-Sylvester (1982) approximation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZIGRANG_SYLVESTER_2",
+      "name": "ZIGRANG_SYLVESTER_2",
+      "description": "Calculates the Darcy friction factor with the second Zigrang-Sylvester (1982) approximation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HAALAND",
+      "name": "HAALAND",
+      "description": "Calculates the Darcy friction factor with the Haaland (1983) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERGHIDES_1",
+      "name": "SERGHIDES_1",
+      "description": "Calculates the Darcy friction factor with the first Serghides correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SERGHIDES_2",
+      "name": "SERGHIDES_2",
+      "description": "Calculates the Darcy friction factor with the second Serghides correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TSAL_1989",
+      "name": "TSAL_1989",
+      "description": "Calculates the Darcy friction factor with the Tsal (1989) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MANADILLI_1997",
+      "name": "MANADILLI_1997",
+      "description": "Calculates the Darcy friction factor with the Manadilli (1997) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5.245e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROMEO_2002",
+      "name": "ROMEO_2002",
+      "description": "Calculates the Darcy friction factor with the Romeo (2002) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 3e3 to 1.5e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SONNAD_GOUDAR_2006",
+      "name": "SONNAD_GOUDAR_2006",
+      "description": "Calculates the Darcy friction factor with the Sonnad-Goudar (2006) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAO_KUMAR_2007",
+      "name": "RAO_KUMAR_2007",
+      "description": "Calculates the Darcy friction factor with the Rao-Kumar (2007) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BUZZELLI_2008",
+      "name": "BUZZELLI_2008",
+      "description": "Calculates the Darcy friction factor with the Buzzelli (2008) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AVCI_KARAGOZ_2009",
+      "name": "AVCI_KARAGOZ_2009",
+      "description": "Calculates the Darcy friction factor with the Avci-Karagoz (2009) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAPAEVANGELO_2010",
+      "name": "PAPAEVANGELO_2010",
+      "description": "Calculates the Darcy friction factor with the Papaevangelo (2010) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 1e4 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 1e-5 to 1e-3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRKIC_2011_1",
+      "name": "BRKIC_2011_1",
+      "description": "Calculates the Darcy friction factor with the first Brkic (2011) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BRKIC_2011_2",
+      "name": "BRKIC_2011_2",
+      "description": "Calculates the Darcy friction factor with the second Brkic (2011) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), finite and nonnegative; no stated range.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANG_2011",
+      "name": "FANG_2011",
+      "description": "Calculates the Darcy friction factor with the Fang (2011) correlation.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 3e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}

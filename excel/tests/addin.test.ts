@@ -81,8 +81,7 @@ await test("Given Office readiness, when wasm loads, then registration and error
       `
     import assert from "node:assert/strict";
     import { readFileSync } from "node:fs";
-    const associated = new Map();
-    let ready, release, finish;
+    const associated = new Map(); let ready, release, finish;
     const done = new Promise(resolve => { finish = resolve; });
     globalThis.Office = { onReady(callback) { ready = callback; return Promise.resolve(); } };
     class OfficeError extends Error { constructor(code, message) { super(message); this.code = code; } }
@@ -98,10 +97,8 @@ await test("Given Office readiness, when wasm loads, then registration and error
     };
     await import("./excel/src/register.ts");
     assert.equal(associated.size, 0);
-    ready();
-    assert.equal(associated.size, 0);
-    release();
-    await done;
+    ready(); assert.equal(associated.size, 0);
+    release(); await done;
     assert.equal(associated.get("LAMINAR")(100), 0.64);
     assert.throws(() => associated.get("LAMINAR")(-1), { code: "NUM" });
     assert.throws(() => associated.get("FRICTION_FACTOR_WITH")("bad", 100, 0), { code: "VALUE" });

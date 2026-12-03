@@ -17,7 +17,7 @@
 
 XLL_EXPORT int __stdcall xlAutoOpen(void);
 XLL_EXPORT int __stdcall xlAutoClose(void);
-XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action);
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action);
 XLL_EXPORT XLOPER12 *__stdcall ff_friction_factor(double re, double ed);
 XLL_EXPORT XLOPER12 *__stdcall ff_friction_factor_with(double method, double re, double ed);
 XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, double rho,
@@ -40,7 +40,7 @@ static int excel12v(int xlfn, XLOPER12 *res, int count, XLOPER12 **opers) {
 /* Counted (Pascal) wide string: element 0 holds the length. */
 static void set_str(XLOPER12 *x, XCHAR *buf, const char *text) {
   size_t n = 0;
-  while (text[n] != '\0' && n < STR_CAP - 1) {
+  while (n < STR_CAP - 1 && text[n] != 0) {
     buf[n + 1] = (XCHAR)(unsigned char)text[n];
     n++;
   }
@@ -49,7 +49,7 @@ static void set_str(XLOPER12 *x, XCHAR *buf, const char *text) {
   x->val.str = buf;
 }
 
-static void register_row(const struct udf_row *row, XLOPER12 *module) {
+static void register_row(const struct udf_row *row, const XLOPER12 *module) {
   XLOPER12 opers[MAX_OPERS];
   XCHAR bufs[MAX_OPERS][STR_CAP];
   XLOPER12 *ptrs[MAX_OPERS];
@@ -100,7 +100,7 @@ XLL_EXPORT int __stdcall xlAutoOpen(void) {
 
 XLL_EXPORT int __stdcall xlAutoClose(void) { return 1; }
 
-XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(XLOPER12 *action) {
+XLL_EXPORT XLOPER12 *__stdcall xlAddInManagerInfo12(const XLOPER12 *action) {
   static _Thread_local XLOPER12 info;
   static _Thread_local XCHAR buf[STR_CAP];
   memset(&info, 0, sizeof info);

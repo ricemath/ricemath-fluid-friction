@@ -4,7 +4,6 @@ use strict;
 use warnings;
 
 use File::Spec;
-use FFI::Platypus 2.00;
 use Math::RiceMath::FluidFriction::Error;
 
 our $VERSION = '0.1.0';
@@ -41,6 +40,8 @@ sub library_path {
 
 sub platypus {
     if ( !$PLATYPUS ) {
+        require FFI::Platypus;
+        FFI::Platypus->VERSION(2.00);
         $PLATYPUS = FFI::Platypus->new( api => 2, lib => [ library_path() ] );
     }
     return $PLATYPUS;

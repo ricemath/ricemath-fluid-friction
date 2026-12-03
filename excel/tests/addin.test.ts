@@ -35,6 +35,10 @@ await test("Given changed param text, when metadata is checked, then the functio
     read("src/functions.ts").replace("@param re Reynolds", "@param re Changed Reynolds"),
   );
   assert.match(run("gen-functions-json.mjs", "--check", dir), /FRICTION_FACTOR.*line/);
+  assert.equal(
+    readFileSync(path.join(dir, "excel/generated/functions.json"), "utf8"),
+    read("generated/functions.json"),
+  );
 });
 await test("Given missing JSDoc text, when generated, then the function is named", (): void => {
   for (const replacement of [

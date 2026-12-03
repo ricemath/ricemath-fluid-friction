@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { artifacts, checkManifest } from "./check-manifest.mjs";
@@ -26,6 +26,6 @@ for (const file of artifacts) {
 }
 copyFileSync(path.join(root, "excel/manifest.xml"), path.join(out, "manifest.xml"));
 // Preserve ESM interpretation when the emitted scripts are also checked under Node.
-writeFileSync(path.join(out, "package.json"), JSON.stringify({ type: "module" }) + "\n");
+copyFileSync(path.join(root, "excel/package.json"), path.join(out, "package.json"));
 checkManifest(path.join(root, "excel/manifest.xml"), out);
 for (const file of artifacts) readFileSync(path.join(out, file));

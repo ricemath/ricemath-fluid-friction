@@ -24,7 +24,7 @@ function run(name: string, args: number[]): number {
   const fn = table[camel(name)];
   assert.ok(fn, `no custom function for ${name}`);
   // von_karman takes only ed; the other one-argument methods take only re.
-  if (name === "von_karman") return fn(args[1] ?? 0);
+  if (name === "von_karman") return fn(args.at(-1) ?? 0);
   return fn.length === 1 ? fn(args[0] ?? 0) : fn(...args);
 }
 function report(label: string, count: number, diffs: string[]): void {
@@ -65,6 +65,9 @@ await test("every method has a custom function", (): void => {
 await test("equal bits", (): void => {
   const lines = readResults(results);
   assert.ok(lines.length > 0, "no f64 lines");
+  for (const l of lines.filter((l) => l.kind === "F")) {
+    assert.equal(l.args.length, table[camel(l.name)]?.length, `line ${str(l.no)} ${l.name}: arity`);
+  }
   const found = lines.map(check);
   report(
     "equal bits",

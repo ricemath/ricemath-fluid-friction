@@ -7,5 +7,6 @@
     "printWidth": 100,
     "singleQuote": false,
     "trailingComma": "all"
-  }
+  },
+  "version": "0.1.0"
 }

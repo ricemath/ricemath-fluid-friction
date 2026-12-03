@@ -12,8 +12,7 @@ our $VERSION = '0.1.0';
 my $ERROR = 'Math::RiceMath::FluidFriction::Error';
 my $PLATYPUS;
 
-# Directory levels from this file up to the repository root:
-# FluidFriction, RiceMath, Math, lib, perl.
+# Levels up to the repository root: FluidFriction, RiceMath, Math, lib, perl.
 my $LEVELS_TO_ROOT = 5;
 
 sub _default_path {

@@ -1,6 +1,9 @@
 .perlcriticrc
 .perltidyrc
 lib/Math/RiceMath/FluidFriction.pm
+lib/Math/RiceMath/FluidFriction/Error.pm
+lib/Math/RiceMath/FluidFriction/FFI.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+t/02-part2.t

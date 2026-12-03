@@ -276,6 +276,62 @@ elif have tsc && have node; then
 fi
 excel_time
 
+XLL_START=$SECONDS
+xll_time() { echo "XLL step seconds: $((SECONDS - XLL_START))"; XLL_START=$SECONDS; }
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_friction_capi.a"
+XLL_OUT=target/xll
+# xll_ready prints the SKIPPED reason and fails when the cross toolchain is missing.
+xll_ready() {
+  have "$XLL_CC" || return 1
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+
+step "XLL: capi static library for x86_64-pc-windows-gnu"
+if xll_ready; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi
+fi
+xll_time
+
+step "XLL: cross build with -Wall -Wextra -Werror"
+if xll_ready; then
+  mkdir -p "$XLL_OUT"
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+  [ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+  # shellcheck disable=SC2086
+  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/ricemath_fluid_friction.xll"
+  # shellcheck disable=SC2086
+  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/harness.exe"
+fi
+xll_time
+
+step "XLL: clang-tidy and cppcheck"
+XLL_SRC="excel-xll/src/xll.c excel-xll/tests/harness.c"
+if ! xll_ready; then :
+else
+  if have clang-tidy; then
+    MINGW_INC=$("$XLL_CC" -print-file-name=include)/../../../../x86_64-w64-mingw32/include
+    [ -d "$MINGW_INC" ] || MINGW_INC=/usr/x86_64-w64-mingw32/include
+    # shellcheck disable=SC2086
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet $XLL_SRC -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+  fi
+  if have cppcheck; then
+    # shellcheck disable=SC2086
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src $XLL_SRC
+  fi
+fi
+xll_time
+
+step "XLL: UDF harness under wine"
+if ! xll_ready; then :
+elif ! have wine; then :
+else
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluid_friction.xll target/wasm/fixture_results.tsv tests/fixtures
+fi
+xll_time
+
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

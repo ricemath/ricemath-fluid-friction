@@ -16,12 +16,7 @@ function run(tool: string, ...args: string[]): string {
 }
 function copy(): string {
   const dir = mkdtempSync(path.join(tmpdir(), "ff-addin-"));
-  for (const file of [
-    "src/functions.ts",
-    "generated/functions.json",
-    "manifest.xml",
-    "package.json",
-  ]) {
+  for (const file of ["src/functions.ts", "generated/functions.json", "manifest.xml", "package.json"]) {
     mkdirSync(path.dirname(path.join(dir, "excel", file)), { recursive: true });
     writeFileSync(path.join(dir, "excel", file), read(file));
   }

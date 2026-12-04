@@ -173,8 +173,8 @@ static void check_udfs(HMODULE xll) {
   check(r->xltype == xltypeNum, "method Haaland gives a number");
 }
 
-#include "docs.c"
-#include "replay.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Test helpers share this translation unit.
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Test helpers share this translation unit.
 
 int main(int argc, char **argv) {
   HMODULE xll;

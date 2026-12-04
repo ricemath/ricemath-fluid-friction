@@ -6,3 +6,4 @@ Plan: read AGENTS.md, PLAN.md, and the current gate, reproduce the two exits, th
 
 Scope stays `tools/gate.sh` and `.github/workflows/*` unless a gate step fails on code the gate now requires.
 - 2026-12-04T18:23:52Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.
+- 2026-12-04T18:24:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.

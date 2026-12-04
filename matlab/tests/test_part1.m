@@ -27,3 +27,47 @@ end
 %! catch err
 %!     assert(err.identifier, 'ricemath:fluidfriction:invalid_input');
 %! end
+
+%!function value = from_bits(bits, precision)
+%! if strcmp(precision, 'f32')
+%!     value = typecast(uint32(hex2dec(bits)), 'single');
+%! else
+%!     word = bitor(bitshift(uint64(hex2dec(bits(1:8))), 32), uint64(hex2dec(bits(9:16))));
+%!     value = typecast(word, 'double');
+%! end
+%!endfunction
+
+%!test
+%! % Expected bits come from one native Rust fixture_results run in the gate.
+%! results = fileread(getenv('RICEMATH_FLUID_FRICTION_RESULTS'));
+%! for precision = {'f64', 'f32'}
+%!     for name = {'laminar', 'clamond', 'haaland'}
+%!         row = regexp(results, ['(?m)^F\t', precision{1}, '\t', name{1}, ...
+%!             '\t([0-9a-f]+)\t([0-9a-f-]+)\t0\t([0-9a-f]+)$'], 'tokens', 'once');
+%!         assert(~isempty(row));
+%!         args = {from_bits(row{1}, precision{1})};
+%!         if ~strcmp(row{2}, '-')
+%!             args{2} = from_bits(row{2}, precision{1});
+%!         end
+%!         actual = feval(['ricemath.fluidfriction.', name{1}], args{:});
+%!         expected = from_bits(row{3}, precision{1});
+%!         assert(strcmp(class(actual), class(expected)));
+%!         assert(isequal(typecast(actual, 'uint8'), typecast(expected, 'uint8')));
+%!     end
+%! end
+
+%!test
+%! assert(size(ricemath.fluidfriction.clamond(zeros(0, 2), 0)), [0, 2]);
+%! assert(size(ricemath.fluidfriction.clamond(ones(2, 1, 3) * 1e5, [0, .01])), [2, 2, 3]);
+%! assert(ricemath.fluidfriction.friction_factor_with(0, 100, 0), ...
+%!        ricemath.fluidfriction.laminar(100));
+%! invalid = {{'laminar', sparse(1)}, {'laminar', 1i}, {'laminar'}, ...
+%!            {'laminar', [1, 2], 0}, {'friction_factor_with', NaN, 1e5, 0}};
+%! for args = invalid
+%!     try
+%!         ricemath_fluidfriction_mex(args{1}{:});
+%!         error('test:missing', 'Expected invalid input');
+%!     catch err
+%!         assert(err.identifier, 'ricemath:fluidfriction:invalid_input');
+%!     end
+%! end

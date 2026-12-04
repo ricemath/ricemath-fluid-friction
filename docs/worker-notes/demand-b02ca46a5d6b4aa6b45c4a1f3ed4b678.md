@@ -8,3 +8,4 @@ Excel ESLint passes with the shared tools. Rust 1.100.1 lacks the Windows target
 The full gate with 1.99.1 also fails closed: that toolchain lacks rustfmt. I will not weaken prerequisites. I am validating the affected XLL build and runtime directly with available compilers and keeping the full-gate limitation explicit.
 Strict XLL compilation is fixed. Direct XLL lint exposed additional existing diagnostics in the XLL sources and included test helpers; I am collecting the diagnostic list before deciding the smallest correction.
 The XLL static library and both Windows binaries build. I am fixing the newly exposed XLL lint diagnostics without changing enabled checks; Wine initially failed because /run/user/1000 is read-only.
+The 39 regression tests still pass after the XLL helper fixes. Rebuilt Windows binaries and lint checks are running; the required full gate remains blocked by locally incomplete Rust toolchain installations.

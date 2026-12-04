@@ -16,7 +16,8 @@ end
 %!         else
 %!             kind = 'double'; integer = 'uint64';
 %!         end
-%!         decode = @(s) typecast(sscanf(s, '%lx'), kind);
+%!         decode = @(s) typecast(bitor(bitshift(uint64(hex2dec(s(1:8))), 32), ...
+%!                                    uint64(hex2dec(s(9:16)))), kind);
 %!         if strcmp(kind, 'single')
 %!             decode = @(s) typecast(uint32(hex2dec(s)), kind);
 %!         end

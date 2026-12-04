@@ -16,3 +16,6 @@ Remaining checks reached staticcheck but its default cache is read-only. Rerunni
 - 2026-12-04T19:19:01Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-0f7ecb5dd3a34ca188c7825e3efc87e8.md, tools/gate.sh.
 With a writable cache, Go staticcheck and golangci-lint report zero issues. Go race tests and benchmarks pass; cross-build checks are running.
 All Go cross-builds pass. Python lint and 94 ctypes tests pass; pyo3 fmt and clippy pass, and its release/wheel build continues.
+All remaining binding checks pass: Go lint/race/cross-builds, Python ctypes 94 tests, pyo3 wheel and 30 tests, Perl lint and 14 tests. No code test failures remain observed.
+Retained repository guards: no C files; Excel metadata generator, manifest, and add-in builder. Existing JavaScript tools precedence and XLL warning/runtime fixes remain intact.
+Finished: removed automatic Rust toolchain switching and strengthened missing-target stubs to expose masking by an alternate toolchain. All 41 prerequisite tests, shell syntax, and whitespace checks pass. Full gate cannot reach GATE GREEN here because Wine cannot create its server directory under read-only /run/user/1001; XLL UDF execution requires an unrestricted runner.

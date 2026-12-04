@@ -1,11 +1,10 @@
-function value = avci_karagoz_2009(re, ed)
-% AVCI_KARAGOZ_2009 Evaluate avci_karagoz_2009.
-%   value = ricemath.fluidfriction.avci_karagoz_2009(re, ed)
-%   re: Reynolds number (unitless).
-%   ed: relative roughness (unitless).
-%   Real arrays broadcast; single inputs produce single outputs.
-%   Output: Darcy friction factor (unitless).
+function result = avci_karagoz_2009(re, ed)
+% AVCI_KARAGOZ_2009 Compute Darcy factor (unitless).
+%   result = ricemath.fluidfriction.avci_karagoz_2009(re, ed)
+%   re: Reynolds number (unitless); real array.
+%   ed: relative roughness (unitless); real array.
+%   Output: broadcast input shape; single if any input is single.
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('avci_karagoz_2009', re, ed);
+    result = ricemath_fluidfriction_call('avci_karagoz_2009', re, ed);
 end

@@ -1,7 +1,8 @@
-function value = version()
-% VERSION Return the C library version string.
-%   value = ricemath.fluidfriction.version()
-%   No inputs; output is text.
+function result = version()
+% VERSION Return library version.
+%   result = ricemath.fluidfriction.version()
+%   Inputs: none. Output: version text or cell array of function names.
+%   Errors: gateway loading errors.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('version');
+    result = ricemath_fluidfriction_mex('version');
 end

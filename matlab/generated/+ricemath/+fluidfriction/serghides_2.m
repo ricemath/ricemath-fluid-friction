@@ -1,11 +1,10 @@
-function value = serghides_2(re, ed)
-% SERGHIDES_2 Evaluate serghides_2.
-%   value = ricemath.fluidfriction.serghides_2(re, ed)
-%   re: Reynolds number (unitless).
-%   ed: relative roughness (unitless).
-%   Real arrays broadcast; single inputs produce single outputs.
-%   Output: Darcy friction factor (unitless).
+function result = serghides_2(re, ed)
+% SERGHIDES_2 Compute Darcy factor (unitless).
+%   result = ricemath.fluidfriction.serghides_2(re, ed)
+%   re: Reynolds number (unitless); real array.
+%   ed: relative roughness (unitless); real array.
+%   Output: broadcast input shape; single if any input is single.
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('serghides_2', re, ed);
+    result = ricemath_fluidfriction_call('serghides_2', re, ed);
 end

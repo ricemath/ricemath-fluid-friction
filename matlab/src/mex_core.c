@@ -19,21 +19,28 @@ static void fail(const char *detail) {
     mexErrMsgIdAndTxt("ricemath:fluidfriction:invalid_input", "%s", detail);
 }
 
-static void evaluate(const Binding *binding, mxArray **output, const mxArray *const *inputs) {
+static void check_inputs(const Binding *binding, const mxArray *const *inputs) {
     const mxClassID precision = mxGetClassID(inputs[0]);
-    const mwSize count = mxGetNumberOfElements(inputs[0]);
     const mwSize dimensions = mxGetNumberOfDimensions(inputs[0]);
     const mwSize *shape = mxGetDimensions(inputs[0]);
     for (int j = 0; j < binding->count; ++j) {
         if ((precision != mxDOUBLE_CLASS && precision != mxSINGLE_CLASS) ||
             mxGetClassID(inputs[j]) != precision || mxIsComplex(inputs[j]) ||
             mxIsSparse(inputs[j]) || mxGetNumberOfDimensions(inputs[j]) != dimensions ||
-            memcmp(shape, mxGetDimensions(inputs[j]), dimensions * sizeof(*shape)) != 0) {
+            memcmp(shape, mxGetDimensions(inputs[j]), (size_t)dimensions * sizeof(*shape)) != 0) {
             fail("Expected real, full, equally shaped floating point arrays");
         }
     }
+}
+
+static void evaluate(const Binding *binding, mxArray **output, const mxArray *const *inputs) {
+    check_inputs(binding, inputs);
+    const mxClassID precision = mxGetClassID(inputs[0]);
+    const size_t count = mxGetNumberOfElements(inputs[0]);
+    const mwSize dimensions = mxGetNumberOfDimensions(inputs[0]);
+    const mwSize *shape = mxGetDimensions(inputs[0]);
     *output = mxCreateNumericArray(dimensions, shape, precision, mxREAL);
-    for (mwIndex i = 0; i < count; ++i) {
+    for (size_t i = 0; i < count; ++i) {
         double arguments[6] = {0};
         for (int j = 0; j < binding->count; ++j) {
             arguments[j] = precision == mxSINGLE_CLASS ?

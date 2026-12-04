@@ -43,16 +43,10 @@ export function checkWorkflowPins(dir) {
 const checkArg = process.argv.indexOf('--check-workflows');
 if (checkArg !== -1) {
   const dir = process.argv[checkArg + 1];
-  if (!dir) {
-    process.stderr.write('gate: ERROR: --check-workflows needs a directory\n');
-    process.exit(2);
-  }
+  if (!dir) throw new Error('--check-workflows needs a directory');
   const errors = checkWorkflowPins(dir);
-  if (errors.length) {
-    for (const error of errors) process.stderr.write(`gate: ERROR: ${error}\n`);
-    process.exit(1);
-  }
-  process.exit(0);
+  for (const error of errors) process.stderr.write(`gate: ERROR: ${error}\n`);
+  process.exit(errors.length ? 1 : 0);
 }
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -82,13 +76,8 @@ function runGate(options) {
       }
     }
     return spawnSync('/bin/bash', [join(repo, 'tools/gate.sh')], {
-      env: {
-        HOME: home,
-        PATH: bin,
-        RICEMATH_JS_TOOLS: join(home, 'js-tools'),
-      },
-      encoding: 'utf8',
-      timeout: 20000,
+      env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js-tools') },
+      encoding: 'utf8', timeout: 1000,
     });
   } finally {
     rmSync(home, { recursive: true, force: true });
@@ -110,10 +99,7 @@ for (const tool of TOOLS) {
 }
 for (const target of TARGETS) {
   test(`missing Rust target ${target} fails before any cargo command`, () => {
-    assertGateFailure(
-      runGate({ missingTarget: target }),
-      `required Rust target ${target} is not installed`,
-    );
+    assertGateFailure(runGate({ missingTarget: target }), `required Rust target ${target} is not installed`);
   });
 }
 test('a failing rustup reports that installed targets cannot be listed', () => {
@@ -179,13 +165,8 @@ for (const override of [false, true]) {
       const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
       const prefix = gate.slice(0, gate.indexOf('\nfail()'));
       const result = spawnSync('/bin/bash', ['-c', `${prefix}\neslint`], {
-        env: {
-          HOME: home,
-          PATH: systemBin,
-          ...(override ? { RICEMATH_JS_TOOLS: tools } : {}),
-        },
-        encoding: 'utf8',
-        timeout: 1000,
+        env: { HOME: home, PATH: systemBin, ...(override ? { RICEMATH_JS_TOOLS: tools } : {}) },
+        encoding: 'utf8', timeout: 1000,
       });
       assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
       assert.equal(result.stdout.trim(), 'shared-eslint');

@@ -1,10 +1,9 @@
-function value = von_karman(ed)
-% VON_KARMAN Evaluate von_karman.
-%   value = ricemath.fluidfriction.von_karman(ed)
-%   ed: relative roughness (unitless).
-%   Real arrays broadcast; single inputs produce single outputs.
-%   Output: Darcy friction factor (unitless).
+function result = von_karman(ed)
+% VON_KARMAN Compute Darcy factor (unitless).
+%   result = ricemath.fluidfriction.von_karman(ed)
+%   ed: relative roughness (unitless); real array.
+%   Output: broadcast input shape; single if any input is single.
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('von_karman', ed);
+    result = ricemath_fluidfriction_call('von_karman', ed);
 end

@@ -1,10 +1,9 @@
-function value = laminar(re)
-% LAMINAR Evaluate laminar.
-%   value = ricemath.fluidfriction.laminar(re)
-%   re: Reynolds number (unitless).
-%   Real arrays broadcast; single inputs produce single outputs.
-%   Output: Darcy friction factor (unitless).
+function result = laminar(re)
+% LAMINAR Compute Darcy factor (unitless).
+%   result = ricemath.fluidfriction.laminar(re)
+%   re: Reynolds number (unitless); real array.
+%   Output: broadcast input shape; single if any input is single.
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('laminar', re);
+    result = ricemath_fluidfriction_call('laminar', re);
 end

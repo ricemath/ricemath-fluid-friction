@@ -1,10 +1,9 @@
-function value = blasius(re)
-% BLASIUS Evaluate blasius.
-%   value = ricemath.fluidfriction.blasius(re)
-%   re: Reynolds number (unitless).
-%   Real arrays broadcast; single inputs produce single outputs.
-%   Output: Darcy friction factor (unitless).
+function result = blasius(re)
+% BLASIUS Compute Darcy factor (unitless).
+%   result = ricemath.fluidfriction.blasius(re)
+%   re: Reynolds number (unitless); real array.
+%   Output: broadcast input shape; single if any input is single.
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_fluidfriction_call('blasius', re);
+    result = ricemath_fluidfriction_call('blasius', re);
 end

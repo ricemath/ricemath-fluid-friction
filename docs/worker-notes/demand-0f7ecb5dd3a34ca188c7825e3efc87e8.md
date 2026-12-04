@@ -10,3 +10,4 @@ Final-script prerequisite regressions are running within the restarted gate. No 
 Restarted gate passed host tests, no_std tests and builds, documentation checks, and aarch64 clippy/build. QEMU tests are passing; language bindings and XLL checks follow.
 Full gate passed through XLL compilation and lint, then Wine failed because its inherited runtime directory is read-only. Added a failing regression and set XDG_RUNTIME_DIR to target/xll for the Wine invocation.
 Wine ignored the XDG_RUNTIME_DIR override; investigating its runtime directory selection before another gate run.
+Wine also fails with TMPDIR and XDG_RUNTIME_DIR overrides and a fresh prefix: its server requires read-only /run/user/1001. Removed the ineffective override; full gate remains blocked by sandbox filesystem access. Running remaining binding checks directly.

@@ -11,3 +11,8 @@ The test also covers adjacent byte boundaries and signed integer extremes.
 core result and verifies the exact status, kind, name, position, and output bits.
 
 There are no equivalent mutants in the supplied survivor list.
+
+Validation with cargo-mutants 27.1.0 used
+`CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-friction-capi -f capi/src/lib.rs --no-shuffle -j 4 -o target/mutants-capi-1`:
+the baseline caught 31 of 32 mutants and missed the listed mutation; after the
+new tests, all 32 were caught, with no missed mutants or timeouts.

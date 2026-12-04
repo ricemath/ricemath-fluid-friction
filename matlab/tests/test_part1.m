@@ -30,6 +30,18 @@ end
 %! end
 
 %!test
+%! % Given malformed commands, when dispatched, then reject the whole name.
+%! for args = {{char(['laminar'; 'version']), 1e5}, ...
+%!             {['laminar' char(0) 'extra'], 1e5}, {'laminar'}, {'unknown', 1e5}}
+%!     try
+%!         ricemath_fluidfriction_mex(args{1}{:});
+%!         error('test:missing', 'Expected invalid_input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
+%!     end
+%! end
+
+%!test
 %! actual = ricemath.fluidfriction.haaland([1e4; 1e5], [0, 0.001, 0.01]);
 %! assert(size(actual), [2, 3]);
 %! assert(actual(2, 3), ricemath.fluidfriction.haaland(1e5, 0.01));

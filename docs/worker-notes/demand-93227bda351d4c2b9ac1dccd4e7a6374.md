@@ -4,3 +4,4 @@ Reproduce failures, fix their causes, and verify the full gate ends with GATE GR
 Preserve required prerequisites, pinned actions, and repository-file guards.
 The existing 39 prerequisite regression tests pass; the full gate is running to reproduce the remaining Wine load failure.
 Added a failing regression: Wine currently receives a relative Unix DLL path, while the harness passes that argument directly to LoadLibraryW; verify an absolute Windows path instead.
+The Wine path regression failed with the old invocation and passes after converting the DLL argument to an absolute Z: path; shell syntax passes. The full gate continues through Rust tests.

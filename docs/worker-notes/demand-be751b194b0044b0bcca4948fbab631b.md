@@ -1,0 +1,7 @@
+# FLUIDFRICTION-OWNER-FIX-CI-RUNS-THE-GATE-SCRIPT
+
+Review still fails: `tools/gate.sh` exits 2 (ESLint legacy config load) and exits 1 (excel-xll harness format errors, missing Rust target `x86_64-pc-windows-gnu`).
+
+Plan: read AGENTS.md, PLAN.md, and the current gate, reproduce the two exits, then fix only what the gate and workflows need so the last line is `GATE GREEN`.
+
+Scope stays `tools/gate.sh` and `.github/workflows/*` unless a gate step fails on code the gate now requires.

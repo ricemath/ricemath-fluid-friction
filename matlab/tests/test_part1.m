@@ -4,6 +4,29 @@ function test_part1()
 end
 
 %!test
+%! % Given generated files, when edited or stale, then --check fails with a diff.
+%! root = tempname();
+%! mkdir(fullfile(root, 'tools', 'matlab'));
+%! cleanup = onCleanup(@() rmdir(root, 's'));
+%! mkdir(fullfile(root, 'capi', 'include'));
+%! copyfile('tools/matlab/gen_mex.py', fullfile(root, 'tools', 'matlab'));
+%! copyfile('capi/include/ricemath_fluid_friction.h', fullfile(root, 'capi', 'include'));
+%! command = sprintf('python3 -I "%s"', fullfile(root, 'tools', 'matlab', 'gen_mex.py'));
+%! [status, output] = system(command);
+%! assert(status, 0);
+%! [status, output] = system([command ' --check']);
+%! assert(status, 0);
+%! path = fullfile(root, 'matlab', 'generated', 'miss_hit.cfg');
+%! file = fopen(path, 'a'); fprintf(file, '# drift\n'); fclose(file);
+%! [status, output] = system([command ' --check']);
+%! assert(status, 1); assert(~isempty(strfind(output, '-# drift')));
+%! [status, output] = system(command);
+%! assert(status, 0);
+%! fclose(fopen(fullfile(root, 'matlab', 'generated', 'stale.m'), 'w'));
+%! [status, output] = system([command ' --check']);
+%! assert(status, 1); assert(~isempty(strfind(output, 'stale.m')));
+
+%!test
 %! % Expected bits come from one native Rust fixture_results run supplied by the gate.
 %! rows = strsplit(fileread(getenv('RICEMATH_FLUID_FRICTION_RESULTS')), '\n');
 %! for name = {'laminar', 'haaland', 'fang_2011'}

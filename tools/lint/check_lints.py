@@ -175,7 +175,7 @@ def check_tables(root: Path, faults: Faults) -> None:
         and '#![cfg_attr(feature = "simd", deny(unsafe_code))]' in library
         and exceptions == ["src/lib.rs"] and simd
     ):
-        faults.append(("src/lib.rs", "requires conditional forbid/deny and the gated SIMD exception"))
+        faults.append(("src/lib.rs", "requires conditional forbid/deny and gated SIMD exception"))
     gate = (root / "tools/gate.sh").read_text()
     if 'export CLIPPY_CONF_DIR="$(pwd)/tools/lint"' not in gate:
         faults.append(("tools/gate.sh", "missing CLIPPY_CONF_DIR export to tools/lint"))

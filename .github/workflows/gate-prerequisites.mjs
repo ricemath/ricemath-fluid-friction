@@ -221,3 +221,33 @@ test('release-ci runs setup, the prerequisite test, and the gate with pinned act
   assert.match(text, /nice -n 10 tools\/gate\.sh/);
   assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
 });
+
+for (const override of [false, true]) {
+  test(`shared JavaScript tools precede system tools (override=${override})`, () => {
+    const home = mkdtempSync(join(tmpdir(), 'gate-js-path-'));
+    try {
+      const tools = join(home, override ? 'custom-tools' : '.local/share/ricemath-js-tools');
+      const sharedBin = join(tools, 'node_modules/.bin');
+      const systemBin = join(home, 'bin');
+      mkdirSync(sharedBin, { recursive: true });
+      mkdirSync(systemBin);
+      writeExecutable(sharedBin, 'eslint', '#!/bin/sh\necho shared-eslint\n');
+      writeExecutable(systemBin, 'eslint', '#!/bin/sh\necho obsolete-eslint\nexit 2\n');
+      const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+      const prefix = gate.slice(0, gate.indexOf('\nfail()'));
+      const result = spawnSync('/bin/bash', ['-c', `${prefix}\neslint`], {
+        env: {
+          HOME: home,
+          PATH: systemBin,
+          ...(override ? { RICEMATH_JS_TOOLS: tools } : {}),
+        },
+        encoding: 'utf8',
+        timeout: 1000,
+      });
+      assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+      assert.equal(result.stdout.trim(), 'shared-eslint');
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+}

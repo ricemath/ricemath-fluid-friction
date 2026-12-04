@@ -491,8 +491,8 @@ for path in Path("matlab").rglob("*.m"):
 MATLAB_LINT
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
-    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
-    else "$tool" matlab/; fi
+    if "$tool" --help | grep -q -- --ci; then "$tool" --single --ci matlab/
+    else "$tool" --single matlab/; fi
   fi
 done
 matlab_time

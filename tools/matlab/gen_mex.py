@@ -71,9 +71,10 @@ def main() -> int:
         if options.check:
             if actual != expected or name not in files:
                 failed = True
-                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                diff = "".join(difflib.unified_diff(actual.splitlines(keepends=True),
                                                  expected.splitlines(keepends=True),
-                                                 fromfile=str(path), tofile=f"generated/{name}")))
+                                                 fromfile=str(path), tofile=f"generated/{name}"))
+                print(diff or f"--- {path}\n+++ generated/{name}\n")
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(expected)

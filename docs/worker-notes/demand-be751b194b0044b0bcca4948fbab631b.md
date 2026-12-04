@@ -5,6 +5,8 @@ Review still fails: `tools/gate.sh` exits 2 (ESLint legacy config load) and exit
 Plan: read AGENTS.md, PLAN.md, and the current gate, reproduce the two exits, then fix only what the gate and workflows need so the last line is `GATE GREEN`.
 
 Scope stays `tools/gate.sh` and `.github/workflows/*` unless a gate step fails on code the gate now requires.
+
+Prerequisite node tests: 39 pass, including the XLL warning-flag compile. Shared ESLint 9 on excel/src and excel/tests exits 0. `x86_64-pc-windows-gnu` is not installed; `rustup target add` started a download then failed cleaning `downloads` (os error 2). Next: recreate the rustup download directory and install that target, then run the gate.
 - 2026-12-04T18:23:52Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.
 - 2026-12-04T18:24:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.
 - 2026-12-04T18:25:56Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.

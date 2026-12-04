@@ -1,10 +1,11 @@
-function result = eck_1973(re, ed)
-% ECK_1973 Compute Darcy factor (unitless).
-%   result = ricemath.fluidfriction.eck_1973(re, ed)
-%   re: Reynolds number (unitless); real array.
-%   ed: relative roughness (unitless); real array.
-%   Output: broadcast input shape; single if any input is single.
+function value = eck_1973(re, ed)
+% ECK_1973 Evaluate eck_1973.
+%   value = ricemath.fluidfriction.eck_1973(re, ed)
+%   re: Reynolds number (unitless).
+%   ed: relative roughness (unitless).
+%   Real arrays broadcast; single inputs produce single outputs.
+%   Output: Darcy friction factor (unitless).
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_fluidfriction_call('eck_1973', re, ed);
+    value = ricemath_fluidfriction_call('eck_1973', re, ed);
 end

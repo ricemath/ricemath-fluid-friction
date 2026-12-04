@@ -29,10 +29,9 @@ fn status_input_decodes_exact_byte_boundary() {
 fn status_input_matches_exported_core_errors() {
     // Given invalid core inputs, when the C boundary returns their status,
     // then its exact code, kind, name, position, and unchanged output agree.
-    for (re, ed, name, code, position) in [
-        (0.0, 0.0, "re", 257, 0),
-        (100_000.0, -1.0, "ed", 513, 1),
-    ] {
+    for (re, ed, name, code, position) in
+        [(0.0, 0.0, "re", 257, 0), (100_000.0, -1.0, "ed", 513, 1)]
+    {
         assert!(matches!(
             ricemath_fluid_friction::colebrook(re, ed),
             Err(Error::InvalidInput { name: actual, .. }) if actual == name

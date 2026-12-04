@@ -9,6 +9,20 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# Release CI pins toolchain 1.100.1. Use that install when it has a required
+# target that the active toolchain does not list.
+cd "${BASH_SOURCE[0]%/*}/.."
+if ! rustup target list --installed 2>/dev/null | grep -qx 'x86_64-pc-windows-gnu'; then
+  if rustup +1.100.1 target list --installed 2>/dev/null | grep -qx 'x86_64-pc-windows-gnu'; then
+    export RUSTUP_TOOLCHAIN=1.100.1
+  fi
+fi
+ESLINT=eslint
+PRETTIER=prettier
+TSC=tsc
+if [ -x "$JS_TOOLS/node_modules/.bin/eslint" ]; then ESLINT="$JS_TOOLS/node_modules/.bin/eslint"; fi
+if [ -x "$JS_TOOLS/node_modules/.bin/prettier" ]; then PRETTIER="$JS_TOOLS/node_modules/.bin/prettier"; fi
+if [ -x "$JS_TOOLS/node_modules/.bin/tsc" ]; then TSC="$JS_TOOLS/node_modules/.bin/tsc"; fi
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -36,7 +50,6 @@ for package in @types/node typescript-eslint; do
 done
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
-cd "${BASH_SOURCE[0]%/*}/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -82,7 +95,7 @@ else
 fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then "$TSC" -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -180,7 +193,7 @@ fi
 excel_time
 
 step "Excel: tsc --strict --noEmit (src and tests)"
-tsc -p excel/tsconfig.json --noEmit
+"$TSC" -p excel/tsconfig.json --noEmit
 EXCEL_FLAGS_TEXT=$(python3 -I -c '
 import json
 with open("excel/tsconfig.json") as source:
@@ -191,7 +204,7 @@ for key, value in options.items():
         print(",".join(value) if isinstance(value, list) else str(value).lower())
 ')
 mapfile -t EXCEL_FLAGS <<<"$EXCEL_FLAGS_TEXT"
-tsc "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
+"$TSC" "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 excel_time
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -212,10 +225,10 @@ for root in ("excel",):
                     failed = True
 sys.exit(1 if failed else 0)
 PYLINT
-RICEMATH_JS_TOOLS="$JS_TOOLS" eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+RICEMATH_JS_TOOLS="$JS_TOOLS" "$ESLINT" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 EXCEL_FORMAT=(excel/src excel/tests)
 if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
-prettier --config excel/package.json --check "${EXCEL_FORMAT[@]}"
+"$PRETTIER" --config excel/package.json --check "${EXCEL_FORMAT[@]}"
 excel_time
 
 step "Excel: manifest checks"

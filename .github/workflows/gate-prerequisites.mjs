@@ -1,0 +1,223 @@
+// Proves tools/gate.sh fails closed when a required tool or Rust target is missing,
+// and that workflow actions are pinned to a full commit hash.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const file = fileURLToPath(import.meta.url);
+const repo = join(file, '..', '..', '..');
+
+const TOOLS = [
+  'aarch64-linux-gnu-gcc',
+  'c++',
+  'cargo',
+  'cc',
+  'clang-tidy',
+  'cppcheck',
+  'g++',
+  'gcc',
+  'go',
+  'gofumpt',
+  'goimports',
+  'golangci-lint',
+  'maturin',
+  'node',
+  'perl',
+  'perlcritic',
+  'perltidy',
+  'prove',
+  'python3',
+  'qemu-aarch64',
+  'ruff',
+  'rustup',
+  'staticcheck',
+  'tsc',
+  'wine',
+  'x86_64-w64-mingw32-gcc',
+];
+
+const TARGETS = [
+  'aarch64-unknown-linux-gnu',
+  'thumbv7em-none-eabihf',
+  'wasm32-unknown-unknown',
+  'x86_64-pc-windows-gnu',
+];
+
+const PINNED_USES =
+  /^\s*-?\s*uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-f]{40} #\s+\S.*$/;
+
+export function checkWorkflowPins(dir) {
+  let names;
+  try {
+    names = readdirSync(dir).filter((name) => name.endsWith('.yml'));
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const errors = [];
+  for (const name of names.sort()) {
+    const lines = readFileSync(join(dir, name), 'utf8').split(/\r?\n/);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!/^\s*-?\s*uses:/.test(line)) continue;
+      if (!PINNED_USES.test(line)) {
+        errors.push(`${name}:${index + 1}: unpinned uses: ${line.trim()}`);
+      }
+    }
+  }
+  return errors;
+}
+
+const checkArg = process.argv.indexOf('--check-workflows');
+if (checkArg !== -1) {
+  const dir = process.argv[checkArg + 1];
+  if (!dir) {
+    process.stderr.write('gate: ERROR: --check-workflows needs a directory\n');
+    process.exit(2);
+  }
+  const errors = checkWorkflowPins(dir);
+  if (errors.length) {
+    for (const error of errors) process.stderr.write(`gate: ERROR: ${error}\n`);
+    process.exit(1);
+  }
+  process.exit(0);
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function writeExecutable(dir, name, body) {
+  writeFileSync(join(dir, name), body, { mode: 0o755 });
+}
+
+function runGate(options) {
+  const home = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  try {
+    for (const tool of TOOLS) {
+      if (tool === options.missingTool) continue;
+      if (tool === 'cargo') {
+        writeExecutable(bin, tool, '#!/bin/sh\necho unexpected cargo invocation >&2\nexit 73\n');
+      } else if (tool === 'rustup') {
+        if (options.rustupStatus) {
+          writeExecutable(bin, tool, `#!/bin/sh\nexit ${options.rustupStatus}\n`);
+        } else {
+          const installed = TARGETS.filter((target) => target !== options.missingTarget);
+          const args = installed.map((target) => `'${target}'`).join(' ');
+          writeExecutable(bin, tool, `#!/bin/sh\nprintf '%s\\n' ${args}\n`);
+        }
+      } else {
+        writeExecutable(bin, tool, '#!/bin/sh\nexit 0\n');
+      }
+    }
+    return spawnSync('/bin/bash', [join(repo, 'tools/gate.sh')], {
+      env: {
+        HOME: home,
+        PATH: bin,
+        RICEMATH_JS_TOOLS: join(home, 'js-tools'),
+      },
+      encoding: 'utf8',
+      timeout: 20000,
+    });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+
+function assertGateFailure(result, message) {
+  const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 1, text);
+  assert.match(text, /gate: ERROR:/);
+  assert.match(text, new RegExp(escapeRegExp(message)));
+  assert.equal(text.includes('SKIPPED'), false, text);
+  assert.equal(text.includes('GATE GREEN'), false, text);
+  assert.equal(text.includes('unexpected cargo invocation'), false, text);
+}
+
+for (const tool of TOOLS) {
+  test(`missing tool ${tool} fails before any cargo command`, () => {
+    assertGateFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+
+for (const target of TARGETS) {
+  test(`missing Rust target ${target} fails before any cargo command`, () => {
+    assertGateFailure(
+      runGate({ missingTarget: target }),
+      `required Rust target ${target} is not installed`,
+    );
+  });
+}
+
+test('a failing rustup reports that installed targets cannot be listed', () => {
+  assertGateFailure(runGate({ rustupStatus: 9 }), 'cannot list installed Rust targets');
+});
+
+test('only repository file guards still print SKIPPED', () => {
+  const text = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  const skipped = text.split('\n').filter((line) => line.includes('SKIPPED')).map((line) => line.trim());
+  assert.deepEqual(skipped, [
+    'echo "SKIPPED: no C files"',
+    'echo "SKIPPED: generator not added yet"',
+    'echo "SKIPPED: manifest not added yet"',
+    'echo "SKIPPED: add-in builder not added yet"',
+  ]);
+  assert.doesNotMatch(text, /\bhave_go\b/);
+  assert.doesNotMatch(text, /\bxll_ready\b/);
+  assert.doesNotMatch(text, /^have\(\)/m);
+});
+
+function runPinCheck(dir) {
+  return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' });
+}
+
+test('an unpinned uses line fails the workflow pin check', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
+  try {
+    writeFileSync(join(dir, 'ci.yml'), 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n');
+    const result = runPinCheck(dir);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(`${result.stdout}${result.stderr}`, /actions\/checkout@v4/);
+    assert.doesNotMatch(`${result.stdout}${result.stderr}`, /GATE GREEN/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a pinned uses line passes the workflow pin check', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
+  try {
+    writeFileSync(
+      join(dir, 'ci.yml'),
+      'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n',
+    );
+    const result = runPinCheck(dir);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a folder with no workflow passes the workflow pin check', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
+  try {
+    const result = runPinCheck(dir);
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('release-ci runs setup, the prerequisite test, and the gate with pinned actions', () => {
+  const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(text, /nice -n 10 tools\/gate\.sh/);
+  assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
+});

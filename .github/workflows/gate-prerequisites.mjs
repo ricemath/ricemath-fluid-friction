@@ -191,7 +191,7 @@ test('Wine receives an absolute Windows path for LoadLibraryW', () => {
   try {
     const bin = join(home, 'bin');
     mkdirSync(bin);
-    writeExecutable(bin, 'wine', '#!/bin/sh\nprintf "%s\\n" "$@"\n');
+    writeExecutable(bin, 'wine', '#!/bin/sh\nprintf "%s\\n" "$XDG_RUNTIME_DIR" "$@"\n');
     const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
     const start = gate.indexOf('step "XLL: UDF harness under wine"');
     const end = gate.indexOf('\nxll_time', start);
@@ -201,7 +201,7 @@ test('Wine receives an absolute Windows path for LoadLibraryW', () => {
     });
     assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
     const args = result.stdout.trim().split('\n');
-    assert.deepEqual(args, ['target/xll/harness.exe',
+    assert.deepEqual(args, [`${home}/target/xll`, 'target/xll/harness.exe',
       `Z:${home.replaceAll('/', '\\')}\\target\\xll\\ricemath_fluid_friction.xll`,
       'target/wasm/fixture_results.tsv', 'tests/fixtures']);
   } finally {

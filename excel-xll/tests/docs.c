@@ -42,6 +42,7 @@ static void doc_example(HMODULE xll, char lines[DOC_LINES][TEXT_CAP]) {
 }
 
 /* Compares the example lines with the text block after the marker line. */
+// cppcheck-suppress constParameter ; C11 does not permit adding const to nested array pointers
 static void doc_compare(const char *doc, char lines[DOC_LINES][TEXT_CAP]) {
   const char *p = strstr(doc, DOC_MARKER);
   char what[2 * TEXT_CAP];

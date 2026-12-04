@@ -181,12 +181,12 @@ static XLOPER12 *call2(int32_t (*fn)(double, double, double *), double re, doubl
 }
 
 #define DEF_RE(n) \
-  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re) { return call1(rm_friction_##n, re); }
+  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re) { return call1(rm_friction_##n, (re)); }
 #define DEF_ED(n) \
-  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed) { return call1(rm_friction_##n, ed); }
+  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed) { return call1(rm_friction_##n, (ed)); }
 #define DEF_BOTH(n)                                            \
   XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re, double ed) { \
-    return call2(rm_friction_##n, re, ed);                      \
+    return call2(rm_friction_##n, (re), (ed));                      \
   }
 #define DEF_X(n, s, id, help, rh, eh) DEF_##s(n)
 UDF_METHODS(DEF_X)

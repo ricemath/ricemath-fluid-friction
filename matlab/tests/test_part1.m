@@ -52,3 +52,22 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+fluidfriction', ...
 %!                           [name{1} '.m']), 'file'), 2);
 %! end
+
+%!test
+%! result = ricemath.fluidfriction.friction_factor_with(2, single([1e4, 1e5]), 0.001);
+%! assert(isa(result, 'single'));
+%! assert(result, ricemath.fluidfriction.clamond(single([1e4, 1e5]), single(0.001)));
+%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list');
+%! assert(status, 0);
+%! assert(ricemath.fluidfriction.functions(), strsplit(strtrim(names), '\n'));
+
+%!test
+%! for args = {{'laminar', 1 + 1i}, {'laminar', sparse(1)}, ...
+%!             {'haaland', ones(2), ones(3)}, {'friction_factor_with', NaN, 1e5, 0}}
+%!     try
+%!         ricemath_fluidfriction_call(args{1}{:});
+%!         error('test:missing', 'Expected invalid_input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
+%!     end
+%! end

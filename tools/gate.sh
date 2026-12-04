@@ -181,7 +181,7 @@ excel_time
 
 step "Excel: tsc --strict --noEmit (src and tests)"
 tsc -p excel/tsconfig.json --noEmit
-mapfile -t EXCEL_FLAGS < <(python3 -I -c '
+EXCEL_FLAGS_TEXT=$(python3 -I -c '
 import json
 with open("excel/tsconfig.json") as source:
     options = json.load(source)["compilerOptions"]
@@ -190,6 +190,7 @@ for key, value in options.items():
         print("--" + key)
         print(",".join(value) if isinstance(value, list) else str(value).lower())
 ')
+mapfile -t EXCEL_FLAGS <<<"$EXCEL_FLAGS_TEXT"
 tsc "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 excel_time
 
@@ -309,7 +310,8 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
 done
 
 step "Python: ruff check and ruff format --check (python/)"
-ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv

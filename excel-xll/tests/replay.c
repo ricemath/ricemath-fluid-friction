@@ -194,7 +194,7 @@ static void rp_route_o(const XLOPER12 *r, const char *o, const char *k, const ch
 /* Calls the UDF of a friction function with the arguments its table row declares. */
 static const XLOPER12 *rp_friction_row(HMODULE xll, const char *name, double re, double ed) {
   char proc[TEXT_CAP];
-  double a[2] = {re, ed};
+  double a[6] = {re, ed};
   (void)snprintf(proc, sizeof proc, "ff_%s", name);
   for (size_t i = 0; i < UDF_ROW_COUNT; i++) {
     if (strcmp(udf_rows[i].proc, proc) == 0) {

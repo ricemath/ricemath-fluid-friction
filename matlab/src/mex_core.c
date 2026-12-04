@@ -63,7 +63,7 @@ static void evaluate(const Binding *binding, mxArray **output, const mxArray *co
             mexErrMsgIdAndTxt(identifier, "%s: %s; input %s; element %zu; C status %d",
                 binding->name, rm_friction_status_name(status),
                 position >= 0 && position < binding->count ? binding->arguments[position] : "unknown",
-                (size_t)i + 1U, (int)status);
+                i + 1U, (int)status);
         }
     }
 }

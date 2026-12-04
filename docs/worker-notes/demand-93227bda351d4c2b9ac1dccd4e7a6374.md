@@ -23,3 +23,4 @@ The new linker regression reproduced the missing GCC runtime DLL dependency and 
 All 41 Node regressions pass after the path and static GCC runtime fixes. Actual XLL relinking and the remaining binding tests are being verified; no gate skip paths were added.
 Actual XLL rebuild passes and its import table no longer names libgcc_s_seh-1.dll. All Go checks passed. Retrying Python/Perl checks using raw script text after streamed extraction was truncated by tooling.
 Confirmed the rebuilt XLL has no external GCC runtime DLL import. Existing repository-file guards (C sources, metadata generator, manifest and add-in builder) remain unchanged; Python/Perl verification continues.
+Python ctypes tests passed (94 tests); PyO3 formatting and clippy passed, and the release wheel build is running before its tests and Perl checks.

@@ -8,3 +8,4 @@ The Wine path regression failed with the old invocation and passes after convert
 Rust workspace tests are passing so far; the DLL-path fix stays within tools/gate.sh and its Node regression test, with no XLL source changes.
 The gate passed workspace tests, lint checks, fixture verification and the validation report; it is checking no_std and cross-platform builds next.
 All 40 Node regressions pass. Extended the new Wine invocation test to a directory containing spaces; no_std tests and documentation checks have also passed in the gate.
+- 2026-12-04T18:59:03Z launcher: no commit for 60 s; 285 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-93227bda351d4c2b9ac1dccd4e7a6374.md, tools/gate.sh.

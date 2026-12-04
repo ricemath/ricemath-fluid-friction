@@ -1,20 +1,20 @@
 """Generate the MEX dispatch table and namespace wrappers from the C header."""
 import argparse
 import difflib
-from pathlib import Path
 import re
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
-UNITS = dict(re="Reynolds number (unitless)", ed="relative roughness (unitless)",
-             method="method number (integer)", fd="Darcy factor (unitless)",
-             l="length (m)", d="diameter (m)", rho="density (kg/m^3)",
-             v="velocity (m/s)", m="mass flow (kg/s)", mu="viscosity (Pa s)",
-             roughness="roughness (m)")
+UNITS = {"re": "Reynolds number (unitless)", "ed": "relative roughness (unitless)",
+             "method": "method number (integer)", "fd": "Darcy factor (unitless)",
+             "l": "length (m)", "d": "diameter (m)", "rho": "density (kg/m^3)",
+             "v": "velocity (m/s)", "m": "mass flow (kg/s)", "mu": "viscosity (Pa s)",
+             "roughness": "roughness (m)"}
 
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str]]:
     """Render all outputs without writing them."""
     header = (ROOT / "capi/include/ricemath_fluid_friction.h").read_text()
     matches = re.findall(r"int32_t rm_friction_(\w+)\(([^;]+), double \*out\);", header)
@@ -31,13 +31,15 @@ def generate():
         entries.append(f'    {{"{name}", {len(args)}, {{{quoted}}}, '
                        f'call_{name}, call_{name}_f32}},\n')
         inputs = "".join(f"%   {a}: {UNITS[a]}; real array.\n" for a in args)
-        result = "pressure drop (Pa)" if name in ("darcy_weisbach", "one_phase_dp") else "Darcy factor (unitless)"
+        result = ("pressure drop (Pa)" if name in ("darcy_weisbach", "one_phase_dp")
+                  else "Darcy factor (unitless)")
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
             f"function result = {name}({', '.join(args)})\n% {name.upper()} Compute {result}.\n"
             f"%   result = ricemath.fluidfriction.{name}({', '.join(args)})\n{inputs}"
             "%   Output: broadcast input shape; single if any input is single.\n"
             "%   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.\n"
-            + COPYRIGHT + f"    result = ricemath_fluidfriction_call('{name}', {', '.join(args)});\nend\n")
+            + COPYRIGHT
+            + f"    result = ricemath_fluidfriction_call('{name}', {', '.join(args)});\nend\n")
     for name in ("version", "functions"):
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
             f"function result = {name}()\n% {name.upper()} Return library {name}.\n"
@@ -50,7 +52,7 @@ def generate():
     return files, [name for name, _ in matches]
 
 
-def main():
+def main() -> int:
     """Write generated files or compare their complete inventory in memory."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -69,8 +71,8 @@ def main():
         if options.check:
             if actual != expected or name not in files:
                 failed = True
-                print("".join(difflib.unified_diff(actual.splitlines(True),
-                                                 expected.splitlines(True),
+                print("".join(difflib.unified_diff(actual.splitlines(keepends=True),
+                                                 expected.splitlines(keepends=True),
                                                  fromfile=str(path), tofile=f"generated/{name}")))
         elif name in files:
             path.parent.mkdir(parents=True, exist_ok=True)

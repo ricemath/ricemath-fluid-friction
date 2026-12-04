@@ -11,3 +11,5 @@ Restarted gate passed host tests, no_std tests and builds, documentation checks,
 Full gate passed through XLL compilation and lint, then Wine failed because its inherited runtime directory is read-only. Added a failing regression and set XDG_RUNTIME_DIR to target/xll for the Wine invocation.
 Wine ignored the XDG_RUNTIME_DIR override; investigating its runtime directory selection before another gate run.
 Wine also fails with TMPDIR and XDG_RUNTIME_DIR overrides and a fresh prefix: its server requires read-only /run/user/1001. Removed the ineffective override; full gate remains blocked by sandbox filesystem access. Running remaining binding checks directly.
+Final prerequisite suite passes all 41 tests; shell syntax and whitespace checks pass. XLL imports no GCC runtime DLL. Go checks continue; Wine startup is the only observed full-gate blocker.
+Remaining checks reached staticcheck but its default cache is read-only. Rerunning binding checks with XDG_CACHE_HOME under target; this changes only the test process environment.

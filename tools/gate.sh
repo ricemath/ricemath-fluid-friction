@@ -472,4 +472,50 @@ else
   cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
+
+MATLAB_START=$SECONDS
+matlab_time() { echo "MATLAB step seconds: $((SECONDS - MATLAB_START))"; MATLAB_START=$SECONDS; }
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+matlab_time
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+python3 -I - <<'MATLAB_LINT'
+from pathlib import Path
+import re
+for path in Path("matlab").rglob("*.m"):
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if ("mh:ignore_style" in line and not re.search(r"mh:ignore_style\s+--\s+\S", line)
+            or "pragma Justify" in line and not re.search(
+                r'pragma Justify\(mh_metric,\s*"[^"]+",\s*"[^"\s][^"]*"\);', line)):
+            raise SystemExit(f"{path}:{number}: lint exception requires a reason")
+MATLAB_LINT
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if "$tool" --help | grep -q -- --ci; then "$tool" --ci matlab/
+    else "$tool" matlab/; fi
+  fi
+done
+matlab_time
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then
+  echo "SKIPPED: mkoctfile is required for MEX gateway lint"
+else
+  MATLAB_INC=(-Icapi/include -Imatlab/src -Imatlab/generated -isystem "$(mkoctfile -p OCTINCLUDEDIR)")
+  MATLAB_WARN=(-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla)
+  if have gcc; then gcc -std=c99 "${MATLAB_WARN[@]}" -fanalyzer "${MATLAB_INC[@]}" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 "${MATLAB_WARN[@]}" "${MATLAB_INC[@]}"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet "${MATLAB_INC[@]}" matlab/src/mex_core.c; fi
+fi
+matlab_time
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then
+  echo "SKIPPED: octave and mkoctfile are required for MEX tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidfriction_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+matlab_time
 printf '\nGATE GREEN\n'

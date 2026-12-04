@@ -184,11 +184,11 @@ tsc -p excel/tsconfig.json --noEmit
 mapfile -t EXCEL_FLAGS < <(python3 -I -c '
 import json
 with open("excel/tsconfig.json") as source:
-options = json.load(source)["compilerOptions"]
+    options = json.load(source)["compilerOptions"]
 for key, value in options.items():
-if key != "types":
-    print("--" + key)
-    print(",".join(value) if isinstance(value, list) else str(value).lower())
+    if key != "types":
+        print("--" + key)
+        print(",".join(value) if isinstance(value, list) else str(value).lower())
 ')
 tsc "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 excel_time

@@ -185,3 +185,25 @@ test('XLL sources compile with the gate warning flags', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test('Wine receives an absolute Windows path for LoadLibraryW', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-wine-path-'));
+  try {
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    writeExecutable(bin, 'wine', '#!/bin/sh\nprintf "%s\\n" "$@"\n');
+    const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+    const start = gate.indexOf('step "XLL: UDF harness under wine"');
+    const end = gate.indexOf('\nxll_time', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync('/bin/bash', ['-c', `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: home, env: { HOME: home, PATH: bin }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    const args = result.stdout.trim().split('\n');
+    assert.deepEqual(args, ['target/xll/harness.exe',
+      `Z:${home.replaceAll('/', '\\')}\\target\\xll\\ricemath_fluid_friction.xll`,
+      'target/wasm/fixture_results.tsv', 'tests/fixtures']);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

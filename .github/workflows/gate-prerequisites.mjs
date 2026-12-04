@@ -65,7 +65,8 @@ function runGate(options) {
         } else {
           const installed = TARGETS.filter((target) => target !== options.missingTarget);
           const args = installed.map((target) => `'${target}'`).join(' ');
-          writeExecutable(bin, tool, `#!/bin/sh\nprintf '%s\\n' ${args}\n`);
+          const pinnedArgs = TARGETS.map((target) => `"${target}"`).join(' ');
+          writeExecutable(bin, tool, `#!/bin/sh\nif [ \"$1\" = +1.100.1 ]; then\n  printf '%s\\n' ${pinnedArgs}\nelse\n  printf '%s\\n' ${args}\nfi\n`);
         }
       } else {
         writeExecutable(bin, tool, '#!/bin/sh\nexit 0\n');

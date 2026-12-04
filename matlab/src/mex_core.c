@@ -70,8 +70,10 @@ static void evaluate(const Binding *binding, mxArray **output, const mxArray *co
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
-        mxGetString(prhs[0], name, sizeof(name)) != 0) {
+    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
+        mxGetNumberOfDimensions(prhs[0]) != 2 ||
+        mxGetString(prhs[0], name, sizeof(name)) != 0 ||
+        strlen(name) != (size_t)mxGetNumberOfElements(prhs[0])) {
         fail("Expected a function name and at most one output");
     }
     if (strcmp(name, "version") == 0 && nrhs == 1) {

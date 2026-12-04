@@ -215,10 +215,10 @@ test('XLL linker flags include compiler runtime support in the binary', () => {
     assert.ok(flags);
     const exe = join(dir, 'runtime.exe');
     const result = spawnSync('x86_64-w64-mingw32-gcc', [
-      ...flags[1].split(/\s+/), '-x', 'c', '-', '-o', exe,
+      ...flags[1].split(/\s+/), '-shared', '-x', 'c', '-', '-o', exe,
     ], { cwd: repo, encoding: 'utf8', timeout: 30000,
-      input: '__extension__ typedef __int128 wide;\nwide divide(wide a, wide b);\n' +
-        'wide divide(wide a, wide b) { return a / b; }\nint main(void) { return 0; }\n' });
+      input: 'void _Unwind_Resume(void *p);\nvoid resume(void *p);\n' +
+        'void resume(void *p) { _Unwind_Resume(p); }\n' });
     assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
     assert.equal(readFileSync(exe).includes(Buffer.from('libgcc_s_seh-1.dll')), false,
       'Wine must not need a separately deployed GCC runtime DLL');

@@ -9,3 +9,5 @@ The full gate with 1.99.1 also fails closed: that toolchain lacks rustfmt. I wil
 Strict XLL compilation is fixed. Direct XLL lint exposed additional existing diagnostics in the XLL sources and included test helpers; I am collecting the diagnostic list before deciding the smallest correction.
 The XLL static library and both Windows binaries build. I am fixing the newly exposed XLL lint diagnostics without changing enabled checks; Wine initially failed because /run/user/1000 is read-only.
 The 39 regression tests still pass after the XLL helper fixes. Rebuilt Windows binaries and lint checks are running; the required full gate remains blocked by locally incomplete Rust toolchain installations.
+Removed all new lint exceptions: declaration macros now use a result typedef, and the included static helpers are headers. The repository exception baseline remains unchanged.
+Repository lint-standard checks pass with the original 25 exceptions, and the final strict compile regression is running. Runtime verification is unavailable: Wine tries to create /run/user/1000/wine on a read-only mount even with a writable runtime-directory override.

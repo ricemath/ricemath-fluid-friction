@@ -12,7 +12,7 @@ use std::time::Instant;
 
 type Fallible<T> = Result<T, Box<dyn core::error::Error>>;
 const OVERRIDE: &str = "RICEMATH_FLUID_FRICTION_BATCH_KERNEL";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 
 struct Inputs<T> {
     re: Vec<T>,

@@ -9,6 +9,8 @@ Scope stays `tools/gate.sh` and `.github/workflows/*` unless a gate step fails o
 Prerequisite node tests: 39 pass, including the XLL warning-flag compile. Shared ESLint 9 on excel/src and excel/tests exits 0. `x86_64-pc-windows-gnu` is not installed; `rustup target add` started a download then failed cleaning `downloads` (os error 2). Next: recreate the rustup download directory and install that target, then run the gate.
 
 Stable (rust-toolchain.toml) lacks x86_64-pc-windows-gnu; toolchain 1.100.1 has it and the same rustc. rustup downloads dir is not writable. Gate now selects 1.100.1 when that target is missing on the active toolchain, and calls the shared eslint, prettier, and tsc binaries. Prerequisite tests still 39 pass. Next: run tools/gate.sh.
+
+Full gate reached the wasm doc example and failed: FORCE_COLOR painted `257` so the diff missed. Target check, eslint path, and XLL compile were already past or covered. Unset FORCE_COLOR in the gate. Re-run the gate.
 - 2026-12-04T18:23:52Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.
 - 2026-12-04T18:24:53Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.
 - 2026-12-04T18:25:56Z launcher: no commit for 60 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-be751b194b0044b0bcca4948fbab631b.md.

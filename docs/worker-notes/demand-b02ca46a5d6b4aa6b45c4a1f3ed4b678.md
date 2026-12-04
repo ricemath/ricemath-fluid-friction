@@ -4,3 +4,5 @@ I will preserve the prerequisite checks and action pins and use the repository g
 The focused prerequisite suite passes (38 tests); the full gate stops correctly at the missing Windows Rust target. I am reproducing the MinGW format diagnostics independently before changing the gate.
 The new XLL compile regression failed with both retained diagnostics before the fix. The harness now reserves space for the full prefix and uses an explicit unsigned long long format; no warning flags were relaxed.
 All 39 prerequisite and workflow regression tests now pass, including the new strict MinGW compilation test. I am checking the CI-pinned toolchain and the actual shared ESLint invocation before the final gate attempt.
+Excel ESLint passes with the shared tools. Rust 1.100.1 lacks the Windows target locally; 1.99.1 has all required targets, so the full unmodified gate is running with RUSTUP_TOOLCHAIN=1.99.1 (CI remains pinned to 1.100.1).
+The full gate with 1.99.1 also fails closed: that toolchain lacks rustfmt. I will not weaken prerequisites. I am validating the affected XLL build and runtime directly with available compilers and keeping the full-gate limitation explicit.

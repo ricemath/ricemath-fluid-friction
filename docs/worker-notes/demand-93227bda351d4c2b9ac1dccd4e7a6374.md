@@ -7,3 +7,4 @@ Added a failing regression: Wine currently receives a relative Unix DLL path, wh
 The Wine path regression failed with the old invocation and passes after converting the DLL argument to an absolute Z: path; shell syntax passes. The full gate continues through Rust tests.
 Rust workspace tests are passing so far; the DLL-path fix stays within tools/gate.sh and its Node regression test, with no XLL source changes.
 The gate passed workspace tests, lint checks, fixture verification and the validation report; it is checking no_std and cross-platform builds next.
+All 40 Node regressions pass. Extended the new Wine invocation test to a directory containing spaces; no_std tests and documentation checks have also passed in the gate.

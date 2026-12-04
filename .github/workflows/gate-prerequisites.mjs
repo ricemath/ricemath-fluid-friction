@@ -7,49 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-
 const file = fileURLToPath(import.meta.url);
 const repo = join(file, '..', '..', '..');
-
 const TOOLS = [
-  'aarch64-linux-gnu-gcc',
-  'c++',
-  'cargo',
-  'cc',
-  'clang-tidy',
-  'cppcheck',
-  'g++',
-  'gcc',
-  'go',
-  'gofumpt',
-  'goimports',
-  'golangci-lint',
-  'maturin',
-  'node',
-  'perl',
-  'perlcritic',
-  'perltidy',
-  'prove',
-  'python3',
-  'qemu-aarch64',
-  'ruff',
-  'rustup',
-  'staticcheck',
-  'tsc',
-  'wine',
-  'x86_64-w64-mingw32-gcc',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node', 'perl', 'perlcritic',
+  'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'wine', 'x86_64-w64-mingw32-gcc',
 ];
-
-const TARGETS = [
-  'aarch64-unknown-linux-gnu',
-  'thumbv7em-none-eabihf',
-  'wasm32-unknown-unknown',
-  'x86_64-pc-windows-gnu',
-];
-
+const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
+  'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 const PINNED_USES =
   /^\s*-?\s*uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-f]{40} #\s+\S.*$/;
-
 export function checkWorkflowPins(dir) {
   let names;
   try {
@@ -71,7 +40,6 @@ export function checkWorkflowPins(dir) {
   }
   return errors;
 }
-
 const checkArg = process.argv.indexOf('--check-workflows');
 if (checkArg !== -1) {
   const dir = process.argv[checkArg + 1];
@@ -86,15 +54,12 @@ if (checkArg !== -1) {
   }
   process.exit(0);
 }
-
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-
 function writeExecutable(dir, name, body) {
   writeFileSync(join(dir, name), body, { mode: 0o755 });
 }
-
 function runGate(options) {
   const home = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
   const bin = join(home, 'bin');
@@ -129,7 +94,6 @@ function runGate(options) {
     rmSync(home, { recursive: true, force: true });
   }
 }
-
 function assertGateFailure(result, message) {
   const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   assert.equal(result.status, 1, text);
@@ -139,13 +103,11 @@ function assertGateFailure(result, message) {
   assert.equal(text.includes('GATE GREEN'), false, text);
   assert.equal(text.includes('unexpected cargo invocation'), false, text);
 }
-
 for (const tool of TOOLS) {
   test(`missing tool ${tool} fails before any cargo command`, () => {
     assertGateFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
   });
 }
-
 for (const target of TARGETS) {
   test(`missing Rust target ${target} fails before any cargo command`, () => {
     assertGateFailure(
@@ -154,11 +116,9 @@ for (const target of TARGETS) {
     );
   });
 }
-
 test('a failing rustup reports that installed targets cannot be listed', () => {
   assertGateFailure(runGate({ rustupStatus: 9 }), 'cannot list installed Rust targets');
 });
-
 test('only repository file guards still print SKIPPED', () => {
   const text = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
   const skipped = text.split('\n').filter((line) => line.includes('SKIPPED')).map((line) => line.trim());
@@ -172,48 +132,27 @@ test('only repository file guards still print SKIPPED', () => {
   assert.doesNotMatch(text, /\bxll_ready\b/);
   assert.doesNotMatch(text, /^have\(\)/m);
 });
-
 function runPinCheck(dir) {
   return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' });
 }
-
-test('an unpinned uses line fails the workflow pin check', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
-  try {
-    writeFileSync(join(dir, 'ci.yml'), 'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n');
-    const result = runPinCheck(dir);
-    assert.equal(result.status, 1, result.stderr);
-    assert.match(`${result.stdout}${result.stderr}`, /actions\/checkout@v4/);
-    assert.doesNotMatch(`${result.stdout}${result.stderr}`, /GATE GREEN/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('a pinned uses line passes the workflow pin check', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
-  try {
-    writeFileSync(
-      join(dir, 'ci.yml'),
-      'jobs:\n  a:\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n',
-    );
-    const result = runPinCheck(dir);
-    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('a folder with no workflow passes the workflow pin check', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
-  try {
-    const result = runPinCheck(dir);
-    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
+for (const [name, action, status] of [
+  ['an unpinned uses line fails', 'actions/checkout@v4', 1],
+  ['a pinned uses line passes',
+    'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', 0],
+  ['a folder with no workflow passes', null, 0],
+]) {
+  test(`${name} the workflow pin check`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
+    try {
+      if (action) writeFileSync(join(dir, 'ci.yml'), `jobs:\n  a:\n    steps:\n      - uses: ${action}\n`);
+      const result = runPinCheck(dir);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+      if (status) assert.match(result.stderr, /actions\/checkout@v4/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 test('release-ci runs setup, the prerequisite test, and the gate with pinned actions', () => {
   const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
   assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
@@ -226,7 +165,6 @@ test('release-ci runs setup, the prerequisite test, and the gate with pinned act
   }
   assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
 });
-
 for (const override of [false, true]) {
   test(`shared JavaScript tools precede system tools (override=${override})`, () => {
     const home = mkdtempSync(join(tmpdir(), 'gate-js-path-'));

@@ -6,3 +6,4 @@ The index contains no C API symbols, so direct source inspection was necessary. 
 Added the boundary regression and a core-backed exported-error check, plus the mutant disposition document. The initial mutation command needed its target parent directory created; it is now running.
 Baseline cargo-mutants 27.1.0 reproduced exactly one survivor at line 128 (31 caught, 1 missed). Both new tests pass in 0.02 seconds. Formatted the new test file; rerunning all 32 mutants.
 The second full mutation run has passed its unmutated baseline. No production changes were needed; waiting for the mutation results before the gate.
+Second full mutation run: all 32 mutants caught in 61 seconds, with no MISSED or TIMEOUT result. Starting the unchanged project gate.

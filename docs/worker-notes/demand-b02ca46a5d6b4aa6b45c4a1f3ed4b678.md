@@ -11,3 +11,4 @@ The XLL static library and both Windows binaries build. I am fixing the newly ex
 The 39 regression tests still pass after the XLL helper fixes. Rebuilt Windows binaries and lint checks are running; the required full gate remains blocked by locally incomplete Rust toolchain installations.
 Removed all new lint exceptions: declaration macros now use a result typedef, and the included static helpers are headers. The repository exception baseline remains unchanged.
 Repository lint-standard checks pass with the original 25 exceptions, and the final strict compile regression is running. Runtime verification is unavailable: Wine tries to create /run/user/1000/wine on a read-only mount even with a writable runtime-directory override.
+Final checks: all 39 Node regression tests pass; lint-standard and shell syntax checks pass; no whitespace errors. The full gate and Wine runtime remain blocked by local toolchain components and the read-only Wine runtime path, respectively.

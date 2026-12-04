@@ -25,6 +25,8 @@ XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, 
 XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, double d,
                                                double roughness, double l);
 
+typedef XLOPER12 *xll_result;
+
 #define DECL_RE(n) XLL_EXPORT xll_result __stdcall ff_##n(double re);
 #define DECL_ED(n) XLL_EXPORT xll_result __stdcall ff_##n(double ed);
 #define DECL_BOTH(n) XLL_EXPORT xll_result __stdcall ff_##n(double re, double ed);
@@ -179,8 +181,6 @@ static XLOPER12 *call2(int32_t (*fn)(double, double, double *), double re, doubl
   int32_t status = fn(re, ed, &out);
   return finish(status, out);
 }
-
-typedef XLOPER12 *xll_result;
 
 #define DEF_RE(n) \
   XLL_EXPORT xll_result __stdcall ff_##n(double re) { return call1(rm_friction_##n, re); }

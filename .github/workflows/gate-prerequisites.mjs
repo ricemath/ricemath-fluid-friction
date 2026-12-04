@@ -169,17 +169,18 @@ for (const override of [false, true]) {
     }
   });
 }
-test('XLL harness compiles with the gate warning flags', () => {
+test('XLL sources compile with the gate warning flags', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gate-xll-'));
   try {
     const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
     const flags = gate.match(/^XLL_FLAGS="([^"]+)"$/m);
     assert.ok(flags, 'the gate defines the XLL warning flags');
-    const result = spawnSync('x86_64-w64-mingw32-gcc', [
-      ...flags[1].split(/\s+/), '-c', 'excel-xll/tests/harness.c',
-      '-o', join(dir, 'harness.o'),
-    ], { cwd: repo, encoding: 'utf8', timeout: 30000 });
-    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    for (const source of ['excel-xll/src/xll.c', 'excel-xll/tests/harness.c']) {
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [
+        ...flags[1].split(/\s+/), '-c', source, '-o', join(dir, 'check.o'),
+      ], { cwd: repo, encoding: 'utf8', timeout: 30000 });
+      assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

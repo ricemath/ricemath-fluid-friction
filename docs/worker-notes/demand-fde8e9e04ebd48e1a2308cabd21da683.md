@@ -13,3 +13,4 @@ Workspace tests passed, including both new regressions in 0.01 seconds; validati
 - 2026-12-04T03:44:45Z launcher: no commit for 60 s; 366 s elapsed. Files changed so far: capi/tests/mutants_1_status_input.rs, docs/mutants/capi-1-status-input.md, docs/worker-notes/demand-fde8e9e04ebd48e1a2308cabd21da683.md.
 Gate passed no_std, rustdoc, microcontroller build, ARM tests under QEMU, and C checks (541 checks across 83 exports). Continuing through remaining language bindings.
 Gate passed WebAssembly replay (18810 equal-bit calls) and all 17 Excel tests. Windows XLL checks are next; no gate failure has occurred.
+Final: all 32 mutants are caught and workspace tests pass. Gate exited 1 at existing XLL clang-tidy errors (macro-parentheses, assignment-in-if-condition, and other findings). Verified capi/src and excel-xll are unchanged against the supplied base. Protected paths prevent fixing the unrelated gate failure; recorded it in the mutant report.

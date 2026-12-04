@@ -104,6 +104,23 @@ fn default_dispatch_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
 
+#[cfg(all(feature = "simd", feature = "std"))]
+fn parity_child() -> std::process::Command {
+    let exe = std::env::current_exe().unwrap();
+    // The cross-target gate supplies a QEMU runner; child processes need it too.
+    if cfg!(target_arch = "aarch64") {
+        if let Ok(runner) = std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER") {
+            let mut words = runner.split_whitespace();
+            if let Some(program) = words.next() {
+                let mut command = std::process::Command::new(program);
+                command.args(words).arg(&exe);
+                return command;
+            }
+        }
+    }
+    std::process::Command::new(exe)
+}
+
 #[test]
 #[cfg(all(feature = "simd", feature = "std"))]
 fn batch_paths_have_identical_bits() {
@@ -146,7 +163,7 @@ fn batch_paths_have_identical_bits() {
         return;
     }
     let run = |scalar| {
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+        let mut child = parity_child();
         child.args(["--exact", "batch_paths_have_identical_bits", "--nocapture"]);
         child.env(CHILD, "1");
         if scalar {

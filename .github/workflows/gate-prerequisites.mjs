@@ -186,7 +186,7 @@ test('XLL sources compile with the gate warning flags', () => {
   }
 });
 test('Wine receives an absolute Windows path for LoadLibraryW', () => {
-  const home = mkdtempSync(join(tmpdir(), 'gate-wine-path-'));
+  const home = mkdtempSync(join(tmpdir(), 'gate wine path-'));
   try {
     const bin = join(home, 'bin');
     mkdirSync(bin);

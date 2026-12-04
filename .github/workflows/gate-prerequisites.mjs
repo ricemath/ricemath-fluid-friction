@@ -33,9 +33,7 @@ export function checkWorkflowPins(dir) {
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
       if (!/^\s*-?\s*uses:/.test(line)) continue;
-      if (!PINNED_USES.test(line)) {
-        errors.push(`${name}:${index + 1}: unpinned uses: ${line.trim()}`);
-      }
+      if (!PINNED_USES.test(line)) errors.push(`${name}:${index + 1}: unpinned uses: ${line.trim()}`);
     }
   }
   return errors;
@@ -51,9 +49,7 @@ if (checkArg !== -1) {
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-function writeExecutable(dir, name, body) {
-  writeFileSync(join(dir, name), body, { mode: 0o755 });
-}
+function writeExecutable(dir, name, body) { writeFileSync(join(dir, name), body, { mode: 0o755 }); }
 function runGate(options) {
   const home = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
   const bin = join(home, 'bin');
@@ -118,9 +114,7 @@ test('only repository file guards still print SKIPPED', () => {
   assert.doesNotMatch(text, /\bxll_ready\b/);
   assert.doesNotMatch(text, /^have\(\)/m);
 });
-function runPinCheck(dir) {
-  return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' });
-}
+function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
 for (const [name, action, status] of [
   ['an unpinned uses line fails', 'actions/checkout@v4', 1],
   ['a pinned uses line passes',

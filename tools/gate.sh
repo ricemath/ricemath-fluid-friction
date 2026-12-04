@@ -240,11 +240,7 @@ if have eslint; then
     echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
   fi
 fi
-if have prettier; then
-  EXCEL_FORMAT=(excel/src excel/tests)
-  if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
-  prettier --config excel/package.json --write "${EXCEL_FORMAT[@]}"
-fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
 excel_time
 
 step "Excel: manifest checks"

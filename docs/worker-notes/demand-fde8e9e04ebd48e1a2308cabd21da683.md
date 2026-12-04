@@ -9,3 +9,4 @@ The second full mutation run has passed its unmutated baseline. No production ch
 Second full mutation run: all 32 mutants caught in 61 seconds, with no MISSED or TIMEOUT result. Starting the unchanged project gate.
 Gate passed fixture/spec checks, formatting, Rust clippy, and lint self-tests; C checks are in progress. Mutation evidence is now recorded in the disposition document.
 - 2026-12-04T03:43:14Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: capi/tests/mutants_1_status_input.rs, docs/mutants/capi-1-status-input.md, docs/worker-notes/demand-fde8e9e04ebd48e1a2308cabd21da683.md.
+Workspace tests passed, including both new regressions in 0.01 seconds; validation report matched. Gate is building and testing no-default-features next.

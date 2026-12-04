@@ -14,3 +14,4 @@ Wine also fails with TMPDIR and XDG_RUNTIME_DIR overrides and a fresh prefix: it
 Final prerequisite suite passes all 41 tests; shell syntax and whitespace checks pass. XLL imports no GCC runtime DLL. Go checks continue; Wine startup is the only observed full-gate blocker.
 Remaining checks reached staticcheck but its default cache is read-only. Rerunning binding checks with XDG_CACHE_HOME under target; this changes only the test process environment.
 - 2026-12-04T19:19:01Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-0f7ecb5dd3a34ca188c7825e3efc87e8.md, tools/gate.sh.
+With a writable cache, Go staticcheck and golangci-lint report zero issues. Go race tests and benchmarks pass; cross-build checks are running.

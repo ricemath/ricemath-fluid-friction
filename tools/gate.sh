@@ -13,19 +13,7 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-# Release CI pins toolchain 1.100.1. Use that install when it has a required
-# target that the active toolchain does not list.
 cd "${BASH_SOURCE[0]%/*}/.."
-active_targets=$(rustup target list --installed 2>/dev/null || true)
-case $'\n'"$active_targets"$'\n' in
-  *$'\n'x86_64-pc-windows-gnu$'\n'*) ;;
-  *)
-    pinned_targets=$(rustup +1.100.1 target list --installed 2>/dev/null || true)
-    case $'\n'"$pinned_targets"$'\n' in
-      *$'\n'x86_64-pc-windows-gnu$'\n'*) export RUSTUP_TOOLCHAIN=1.100.1 ;;
-    esac
-    ;;
-esac
 ESLINT=eslint
 PRETTIER=prettier
 TSC=tsc

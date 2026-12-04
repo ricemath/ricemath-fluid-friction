@@ -295,7 +295,9 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 xll_time
 
 step "XLL: UDF harness under wine"
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluid_friction.xll target/wasm/fixture_results.tsv tests/fixtures
+# LoadLibraryW needs a Windows path; Wine maps the Unix root to drive Z:.
+XLL_DLL="Z:${PWD//\//\\}\\target\\xll\\ricemath_fluid_friction.xll"
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/wasm/fixture_results.tsv tests/fixtures
 xll_time
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=

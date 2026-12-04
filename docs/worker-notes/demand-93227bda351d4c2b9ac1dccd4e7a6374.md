@@ -5,3 +5,5 @@ Preserve required prerequisites, pinned actions, and repository-file guards.
 The existing 39 prerequisite regression tests pass; the full gate is running to reproduce the remaining Wine load failure.
 Added a failing regression: Wine currently receives a relative Unix DLL path, while the harness passes that argument directly to LoadLibraryW; verify an absolute Windows path instead.
 The Wine path regression failed with the old invocation and passes after converting the DLL argument to an absolute Z: path; shell syntax passes. The full gate continues through Rust tests.
+Rust workspace tests are passing so far; the DLL-path fix stays within tools/gate.sh and its Node regression test, with no XLL source changes.
+The gate passed workspace tests, lint checks, fixture verification and the validation report; it is checking no_std and cross-platform builds next.

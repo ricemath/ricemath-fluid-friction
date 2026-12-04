@@ -55,7 +55,7 @@ static void *rp_proc(HMODULE xll, const char *name) {
 /* Calls the UDF by name with n arguments (1, 2, 3, 5 or 6 doubles). */
 static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double *a) {
   char name[TEXT_CAP];
-  void *fn;
+  const void *fn;
   (void)snprintf(name, sizeof name, "ff_%s", proc);
   fn = rp_proc(xll, name);
   if (fn == NULL) {
@@ -107,7 +107,6 @@ static double rp_bits_to_double(const char *hex) {
 
 static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expected,
                             const char *func) {
-  int32_t want_err;
   if (r == NULL) {
     rp_diff(rp_lines, func, "no such exported UDF");
   } else if (status == RM_FRICTION_OK) {
@@ -118,7 +117,7 @@ static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expec
     }
   } else {
     int32_t kind_of = rm_friction_status_kind(status);
-    want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+    const int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
                    ? xlerrNum
                    : xlerrValue;
     if (r->xltype != xltypeErr || r->val.err != want_err) {
@@ -130,7 +129,7 @@ static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expec
 static long rp_result_line(HMODULE xll, char **f, int nf) {
   const char *kind = f[0];
   const char *proc = "friction_factor_with";
-  double a[6];
+  double a[6] = {0};
   int n = 0;
   int first = 2; /* index of the first input field */
   const XLOPER12 *r;
@@ -212,7 +211,6 @@ static const XLOPER12 *rp_friction_row(HMODULE xll, const char *name, double re,
 static long rp_table(HMODULE xll, const char *dir, const char *file, int pressure) {
   FILE *fp = rp_open(dir, file);
   char line[RP_LINE];
-  char *f[RP_FIELDS];
   long rows = 0;
   int header = 1;
   if (fp == NULL) {
@@ -221,7 +219,7 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
   rp_lines = 0;
   while (fgets(line, sizeof line, fp) != NULL) {
     int nf;
-    double a[6];
+    double a[6] = {0};
     const XLOPER12 *r;
     rp_lines++;
     if (line[0] == '#') {
@@ -259,7 +257,6 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
 static void rp_run(HMODULE xll, const char *results, const char *dir) {
   FILE *fp = fopen(results, "r");
   char line[RP_LINE];
-  char *f[RP_FIELDS];
   long replayed = 0;
   long frows;
   long prows;
@@ -269,7 +266,8 @@ static void rp_run(HMODULE xll, const char *results, const char *dir) {
   } else {
     rp_lines = 0;
     while (fgets(line, sizeof line, fp) != NULL) {
-      int nf = rp_split(line, f);
+      char *f[RP_FIELDS];
+    int nf = rp_split(line, f);
       rp_lines++;
       replayed += rp_result_line(xll, f, nf);
     }

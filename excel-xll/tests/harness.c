@@ -96,7 +96,7 @@ static void check_registration(void) {
 /* The set of Excel ids equals the ids of excel/generated/functions.json (read as text). */
 static void check_ids(const char *dir) {
   static char text[JSON_CAP];
-  char path[TEXT_CAP];
+  char path[TEXT_CAP + 16];
   FILE *fp;
   size_t len;
   int ids = 0;
@@ -120,7 +120,8 @@ static void check_ids(const char *dir) {
     }
     memcpy(id, p + 7, n);
     id[n] = '\0';
-    (void)snprintf(full, sizeof full, "FLUIDFRICTION.%s", id);
+    (void)snprintf(full, sizeof full, "FLUIDFRICTION.%.*s",
+                   (int)(sizeof full - sizeof "FLUIDFRICTION."), id);
     for (int j = 0; j < reg_total; j++) {
       found += strcmp(reg_calls[j].name, full) == 0;
     }

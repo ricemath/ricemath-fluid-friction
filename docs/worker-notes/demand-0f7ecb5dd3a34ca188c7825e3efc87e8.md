@@ -7,3 +7,4 @@ Removed toolchain switching; all 41 regressions now pass, including alternate-to
 The first full gate was interrupted because gate.sh changed while Bash was executing it, shifting its read position. Syntax checks pass. Restarting the full gate against the final script.
 Final-script prerequisite regressions are running within the restarted gate. No further gate edits will be made while it runs.
 - 2026-12-04T19:14:57Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-0f7ecb5dd3a34ca188c7825e3efc87e8.md, tools/gate.sh.
+Restarted gate passed host tests, no_std tests and builds, documentation checks, and aarch64 clippy/build. QEMU tests are passing; language bindings and XLL checks follow.

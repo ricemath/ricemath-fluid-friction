@@ -1,10 +1,11 @@
-function result = churchill_1977(re, ed)
-% CHURCHILL_1977 Compute Darcy factor (unitless).
-%   result = ricemath.fluidfriction.churchill_1977(re, ed)
-%   re: Reynolds number (unitless); real array.
-%   ed: relative roughness (unitless); real array.
-%   Output: broadcast input shape; single if any input is single.
+function value = churchill_1977(re, ed)
+% CHURCHILL_1977 Evaluate churchill_1977.
+%   value = ricemath.fluidfriction.churchill_1977(re, ed)
+%   re: Reynolds number (unitless).
+%   ed: relative roughness (unitless).
+%   Real arrays broadcast; single inputs produce single outputs.
+%   Output: Darcy friction factor (unitless).
 %   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_fluidfriction_call('churchill_1977', re, ed);
+    value = ricemath_fluidfriction_call('churchill_1977', re, ed);
 end

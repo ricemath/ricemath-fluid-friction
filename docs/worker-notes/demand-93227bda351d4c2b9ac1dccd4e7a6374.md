@@ -18,3 +18,4 @@ Wine also ignores an alternate XDG_RUNTIME_DIR and cannot create its server dire
 Final prerequisite regression suite passes all 40 tests. Full gate is blocked only at Wine startup by the sandbox runtime directory; downstream binding checks are running separately.
 Go build/vet and formatting passed; staticcheck hit a read-only host cache. Retrying downstream checks with XDG_CACHE_HOME under target/ so writes remain inside the checkout.
 The full 40-test regression suite is green, including a path with spaces. Downstream checks now use a writable cache inside target/; full-gate completion still requires writable Wine runtime storage.
+Binary import inspection found libgcc_s_seh-1.dll is required by the XLL but absent in Wine. Adding a focused linker regression before statically linking GCC runtime support; bcryptprimitives.dll is present.

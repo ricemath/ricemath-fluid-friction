@@ -74,17 +74,17 @@ static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const doubl
   if (n == 3) {
     udf3_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2]);
+    return g(a[0], a[1], a[2]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
   if (n == 5) {
     udf5_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4]);
+    return g(a[0], a[1], a[2], a[3], a[4]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
   {
     udf6_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4], a[5]);
+    return g(a[0], a[1], a[2], a[3], a[4], a[5]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
 }
 
@@ -105,6 +105,28 @@ static double rp_bits_to_double(const char *hex) {
   return d;
 }
 
+static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expected,
+                            const char *func) {
+  int32_t want_err;
+  if (r == NULL) {
+    rp_diff(rp_lines, func, "no such exported UDF");
+  } else if (status == RM_FRICTION_OK) {
+    uint64_t got;
+    memcpy(&got, &r->val.num, sizeof got);
+    if (r->xltype != xltypeNum || got != rp_hex(expected)) {
+      rp_diff(rp_lines, func, "bits differ");
+    }
+  } else {
+    int32_t kind_of = rm_friction_status_kind(status);
+    want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+                   ? xlerrNum
+                   : xlerrValue;
+    if (r->xltype != xltypeErr || r->val.err != want_err) {
+      rp_diff(rp_lines, func, "error differs");
+    }
+  }
+}
+
 static long rp_result_line(HMODULE xll, char **f, int nf) {
   const char *kind = f[0];
   const char *proc = "friction_factor_with";
@@ -113,7 +135,6 @@ static long rp_result_line(HMODULE xll, char **f, int nf) {
   int first = 2; /* index of the first input field */
   const XLOPER12 *r;
   int32_t status;
-  int32_t want_err;
   char func[TEXT_CAP];
   if (nf < 7 || strcmp(f[1], "f64") != 0) {
     return 0;
@@ -139,23 +160,7 @@ static long rp_result_line(HMODULE xll, char **f, int nf) {
   }
   (void)snprintf(func, sizeof func, "%c ff_%s", kind[0], proc);
   r = rp_call(xll, proc, n, a);
-  if (r == NULL) {
-    rp_diff(rp_lines, func, "no such exported UDF");
-  } else if (status == RM_FRICTION_OK) {
-    uint64_t got;
-    memcpy(&got, &r->val.num, sizeof got);
-    if (r->xltype != xltypeNum || got != rp_hex(f[nf - 1])) {
-      rp_diff(rp_lines, func, "bits differ");
-    }
-  } else {
-    int32_t kind_of = rm_friction_status_kind(status);
-    want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
-                   ? xlerrNum
-                   : xlerrValue;
-    if (r->xltype != xltypeErr || r->val.err != want_err) {
-      rp_diff(rp_lines, func, "error differs");
-    }
-  }
+  rp_check_result(r, status, f[nf - 1], func);
   return 1;
 }
 

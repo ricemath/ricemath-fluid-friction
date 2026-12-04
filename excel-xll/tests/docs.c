@@ -45,7 +45,10 @@ static void doc_example(HMODULE xll, char lines[DOC_LINES][TEXT_CAP]) {
 static void doc_compare(const char *doc, char lines[DOC_LINES][TEXT_CAP]) {
   const char *p = strstr(doc, DOC_MARKER);
   char what[2 * TEXT_CAP];
-  if (p == NULL || (p = strstr(p, "```text\n")) == NULL) {
+  if (p != NULL) {
+    p = strstr(p, "```text\n");
+  }
+  if (p == NULL) {
     check(0, "document has the marker line and a text block");
     return;
   }

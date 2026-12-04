@@ -1,10 +1,11 @@
 function failures = run_tests()
-    % RUN_TESTS Run all Octave test blocks and return the failure count.
+    % RUN_TESTS Run the Octave test blocks and return the number of failures.
     % Copyright (c) 2026 Kevin J. Rice
     failures = 0;
-    files = dir(fullfile('matlab', 'tests', 'test_*.m'));
+    files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     for index = 1:numel(files)
         [passed, total] = test(fullfile(files(index).folder, files(index).name), 'quiet');
-        failures = failures + total - passed;
+        fprintf('%s: %d/%d passed\n', files(index).name, passed, total);
+        failures = failures + total - passed + (total == 0);
     end
 end

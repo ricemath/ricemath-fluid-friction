@@ -219,6 +219,11 @@ test('release-ci runs setup, the prerequisite test, and the gate with pinned act
   assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
   assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
   assert.match(text, /nice -n 10 tools\/gate\.sh/);
+  assert.match(text, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  for (const name of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
+    assert.match(setup, new RegExp(`${escapeRegExp(name)}@`));
+  }
   assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
 });
 

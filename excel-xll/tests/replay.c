@@ -225,6 +225,7 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
     if (line[0] == '#') {
       continue;
     }
+    char *f[RP_FIELDS];
     nf = rp_split(line, f);
     if (header) {
       header = 0;
@@ -267,7 +268,7 @@ static void rp_run(HMODULE xll, const char *results, const char *dir) {
     rp_lines = 0;
     while (fgets(line, sizeof line, fp) != NULL) {
       char *f[RP_FIELDS];
-    int nf = rp_split(line, f);
+      int nf = rp_split(line, f);
       rp_lines++;
       replayed += rp_result_line(xll, f, nf);
     }

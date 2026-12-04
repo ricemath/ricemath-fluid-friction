@@ -112,16 +112,20 @@ fn batch_paths_have_identical_bits() {
         fn snapshot<T: Float>() {
             let special = [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, 1e-40, 2040.0];
             let re: Vec<T> = (0..65)
-                .map(|i| T::from_f64(if i < special.len() {
-                    special[i]
-                } else {
-                    1000.0 * f64::from(u32::try_from(i).unwrap())
-                }))
+                .map(|i| {
+                    T::from_f64(if i < special.len() {
+                        special[i]
+                    } else {
+                        1000.0 * f64::from(u32::try_from(i).unwrap())
+                    })
+                })
                 .collect();
             let ed = vec![T::from_f64(1e-4); re.len()];
             let mut out = vec![Ok(T::ZERO); re.len()];
             let bits = |out: &[Result<T, Error>]| {
-                out.iter().map(|r| r.map(|v| v.to_f64().to_bits())).collect::<Vec<_>>()
+                out.iter()
+                    .map(|r| r.map(|v| v.to_f64().to_bits()))
+                    .collect::<Vec<_>>()
             };
             for method in Method::ALL {
                 friction_factor_with_batch(method, &re, &ed, &mut out).unwrap();
@@ -152,9 +156,12 @@ fn batch_paths_have_identical_bits() {
         }
         let output = child.output().unwrap();
         assert!(output.status.success(), "{output:?}");
-        String::from_utf8(output.stdout).unwrap().lines()
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
             .filter(|line| line.starts_with("bits:"))
-            .map(str::to_owned).collect::<Vec<_>>()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
     };
     let scalar = run(true);
     assert_eq!(scalar.len(), 2 * (Method::ALL.len() + 6));

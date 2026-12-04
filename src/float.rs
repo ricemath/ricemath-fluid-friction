@@ -18,11 +18,17 @@ mod private {
             impl Sealed for $t {
                 fn friction_lanes(x: [&[Self]; 2], m: u8, y: &mut [Self], c: &mut [u8]) {
                     let [re, ed] = x;
+                    #[cfg(feature = "simd")]
                     crate::simd::$fr(re, ed, m, y, c);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::friction_lanes(re, ed, m, y, c);
                 }
                 fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]) {
                     let [fd, l, d, rho, v] = input;
+                    #[cfg(feature = "simd")]
                     crate::simd::$dp(fd, l, d, rho, v, value, code);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::darcy_weisbach_lanes(fd, l, d, rho, v, value, code);
                 }
             }
         };

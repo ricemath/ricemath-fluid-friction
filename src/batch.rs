@@ -53,7 +53,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 ///
 /// Use this to identify the batch kernel; use [`friction_factor_batch`] to calculate values.
 /// There are no inputs or units. The label does not change with the scalar type or lane values.
-/// With `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
+/// Without `simd`, the kernel is always `scalar`. With `simd` and `std`, `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` selects the scalar kernel.
 /// Otherwise dispatch selects AVX2 on `x86_64` with AVX2 and FMA; without `std`, it
 /// selects AVX2 only when that target feature is enabled at compile time.
 /// On `aarch64`, dispatch selects NEON when enabled at compile time (also without `std`).
@@ -74,6 +74,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 ///     all(target_arch = "x86_64", target_feature = "avx2"),
 ///     all(target_arch = "aarch64", target_feature = "neon")
 /// ));
+/// let vector = cfg!(feature = "simd") && vector;
 /// let expected = if !vector { "scalar" } else if cfg!(target_arch = "aarch64") {
 ///     "aarch64 neon"
 /// } else { "x86-64-v3 avx2" };
@@ -86,7 +87,14 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// [`darcy_weisbach_batch`] calculates pressure drops.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    crate::simd::kernel_name()
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
 }
 
 fn part<T>(x: &[T], chunk: usize, n: usize) -> &[T] {

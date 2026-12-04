@@ -191,6 +191,7 @@ fn document(quick: bool, note: &str) -> Fallible<String> {
     let (kernel, simd) = child(quick, false)?;
     let mut doc =
         format!("# Benchmarks of the batch API\n\nRerun with:\n\n```sh\n{RERUN}\n```\n\n");
+    doc.push_str("For a scalar-only run:\n\n```sh\ncargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"\n```\n\nSIMD timings require `--features simd`; without it the benchmark reports `scalar`.\n\n");
     doc.push_str("Each set and type (f64, f32) measures a scalar loop, batch with the scalar kernel, and batch with the SIMD kernel in nanoseconds per lane. The batch kernels run in separate child processes because selection is cached. Each way checks scalar equality bit for bit before timing. Inputs and outputs are allocated before timing.\n\n");
     writeln!(
         doc,

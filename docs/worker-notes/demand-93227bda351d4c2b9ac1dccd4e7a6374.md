@@ -11,3 +11,5 @@ All 40 Node regressions pass. Extended the new Wine invocation test to a directo
 - 2026-12-04T18:59:03Z launcher: no commit for 60 s; 285 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-93227bda351d4c2b9ac1dccd4e7a6374.md, tools/gate.sh.
 Microcontroller and scalar SIMD checks passed; waiting for aarch64 and downstream bindings in the full gate, with the Wine path regression green.
 The aarch64 builds and QEMU unit tests passed. Continuing the full gate toward the real Wine harness to confirm the DLL load fix.
+- 2026-12-04T19:00:40Z launcher: no commit for 60 s; 381 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-93227bda351d4c2b9ac1dccd4e7a6374.md, tools/gate.sh.
+WebAssembly and all Excel checks passed, including the formerly failing ESLint step. XLL compilation passed with warnings as errors; Wine follows XLL lint.

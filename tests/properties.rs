@@ -15,6 +15,23 @@ fn exact_u53(value: u64) -> f64 {
     f64::from_bits((exponent << 52) | (significand & ((1_u64 << 52) - 1)))
 }
 
+#[test]
+fn exact_u53_preserves_integer_boundaries() {
+    for (integer, expected) in [
+        (0, 0.0_f64),
+        (1, 1.0),
+        (u64::from(u32::MAX), f64::from(u32::MAX)),
+        ((1_u64 << 52) - 1, 4_503_599_627_370_495.0),
+        (1_u64 << 52, 4_503_599_627_370_496.0),
+        ((1_u64 << 53) - 1, 9_007_199_254_740_991.0),
+    ] {
+        assert_eq!(exact_u53(integer).to_bits(), expected.to_bits());
+    }
+    for bit in 0..53 {
+        assert_eq!(exact_u53(1_u64 << bit).to_bits(), (1023 + bit) << 52);
+    }
+}
+
 struct XorShift64(u64);
 impl XorShift64 {
     fn next_u64(&mut self) -> u64 {

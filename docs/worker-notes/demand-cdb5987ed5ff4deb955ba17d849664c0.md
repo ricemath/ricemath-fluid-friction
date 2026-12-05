@@ -12,3 +12,4 @@ AArch64 emulation, C tests, and WebAssembly replay passed; the gate is now check
 Excel lint, Prettier --check, all 17 Excel tests, and the add-in build passed; XLL checks continue with all gate checks preserved.
 The full gate reached Wine, which failed because /run/user/1000 is read-only; rerunning with Wine runtime and prefix directories under target/ for sandbox-compatible validation.
 - 2026-12-05T00:36:37Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, rust-toolchain.toml, tools/gate.sh.
+The gate rerun continues with the repository-selected pinned toolchain and writable Wine directories; no validation checks have been disabled.

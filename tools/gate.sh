@@ -58,6 +58,48 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("gate: ERROR: release files: " + message)
+
+
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+
+
+def cff_scalar(key):
+    values = re.findall(r"^" + re.escape(key) + r":[ \t]*(.*)$", citation, re.MULTILINE)
+    require(len(values) == 1, "CITATION.cff needs one " + key)
+    value = values[0].strip()
+    return json.loads(value) if value.startswith('"') else value
+
+
+require(cff_scalar("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+title = cff_scalar("title")
+require(isinstance(title, str) and bool(title), "CITATION.cff title must not be empty")
+require(cff_scalar("license") == "MIT OR Apache-2.0", "CITATION.cff license must be MIT OR Apache-2.0")
+for key in ("orcid", "doi", "date-released"):
+    values = re.findall(r"^[ \t]*(?:-[ \t]+)?" + key + r":[ \t]*(.*)$", citation, re.MULTILINE)
+    require(all(value.strip() == '""' for value in values), "CITATION.cff " + key + " must be absent or empty")
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, "release titles must match")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", ".zenodo.json " + key + " must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json needs creators")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", "each creator orcid must be empty")
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

@@ -12,3 +12,4 @@ Host no_std tests, rustdoc, microcontroller build, scalar SIMD tests and aarch64
 QEMU tests, C API checks, WebAssembly replay, and Excel lint/Prettier/tests/build passed; XLL and remaining language checks continue.
 Full gate reached Wine, then failed because /run/user/1000 is read-only in this sandbox; retry with XDG_RUNTIME_DIR under target/xll/runtime and the same CI Rust toolchain.
 Retried the complete gate with a checkout-local Wine runtime directory; prerequisites, lint, host tests and no_std checks passed again, and QEMU validation is in progress.
+The retry passed QEMU, C, WebAssembly and Excel including Prettier again; XLL lint is running before the sandbox-adjusted Wine harness.

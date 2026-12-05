@@ -7,3 +7,4 @@ The full gate now passes prerequisites and all 42 prerequisite regressions, fixt
 Host/default/no_std/SIMD suites pass. Both aarch64 NEON build checks and all 11 QEMU batch tests pass; the gate continues through language bindings.
 C, wasm, and Excel checks pass. Wine failed because /run/user/1000 is read-only in this sandbox; rerun the unchanged gate with XDG_RUNTIME_DIR under ignored target/.
 - 2026-12-05T00:33:41Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-4fefc584d8cf4f2aaa0de90333ee1a95.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, rust-toolchain.toml, tools/gate.sh.
+Rerun with writable Wine runtime passes prerequisites, lint, host suites, SIMD suites, and aarch64 build again; no further code changes are needed so far.

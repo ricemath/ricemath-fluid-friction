@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 13:15:32 UTC
+Updated: 2026-12-05 19:21:02 UTC
 Development branch: `dev-003`
-Commits main..dev-003: 2
-Commits to the 500 close: 498
+Commits main..dev-003: 3
+Commits to the 500 close: 497
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 92 | 4 | 2 | 0 |
+| 93 | 4 | 2 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `FLUIDFRICTION-REFACTORY-9-FIXTURE-RESULTS-TESTS-MOD-THREADS`
 
 Last cycle close: dev-002 → dev-003 at 2026-12-05 01:40:09 UTC
 <!-- factory-progress:end -->

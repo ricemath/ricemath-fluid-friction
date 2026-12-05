@@ -1,0 +1,4 @@
+I will replace the existing factory-progress section in README.md with the supplied progress data.
+I read PLAN.md and the repository instructions first; this documentation change does not require a plan or Petri update.
+I will inspect the focused diff and run the repository gate to verify the README-only change.
+I will keep this note current during the work as required by the launcher.

@@ -3,22 +3,22 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 01:03:18 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 66
-Commits to the 500 close: 434
+Updated: 2026-12-05 07:12:25 UTC
+Development branch: `dev-003`
+Commits main..dev-003: 1
+Commits to the 500 close: 499
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 90 | 3 | 1 | 1 |
+| 91 | 4 | 2 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `FLUIDFRICTION-PERL-2-FFI-ERRORS-COLEBROOK-EXPLICIT-1947-1973`
+- None.
 
-Last cycle close: none recorded.
+Last cycle close: dev-002 → dev-003 at 2026-12-05 01:40:09 UTC
 <!-- factory-progress:end -->
 
 

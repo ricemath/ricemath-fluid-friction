@@ -220,3 +220,4 @@ are `read: none`, `locator: missing` in [the Colebrook spec](spec/colebrook.yaml
 See [NOTICE](NOTICE) for third-party notices.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-003 starts from main commit dfa969ef48422305a1b06b73543cb1bcbad82ed4.

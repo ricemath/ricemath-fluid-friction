@@ -19,3 +19,4 @@ Full gate validation is blocked only at Wine server creation in the read-only ru
 Go checks also needed writable cache paths; rerunning the remaining gate section with caches under target/, without changing checked-in gate behavior.
 Go lint and race-detector tests passed; cross builds and the remaining Python/Perl checks are still running with writable build caches.
 Go cross-platform builds passed; Python lint/format and all 94 ctypes tests passed; PyO3 validation is compiling next.
+- 2026-12-05T00:42:40Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, rust-toolchain.toml, tools/gate.sh.

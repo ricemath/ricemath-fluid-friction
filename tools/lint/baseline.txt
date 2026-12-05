@@ -4,4 +4,4 @@ go/cgo/frictioncgo.go 1
 go/fluidfriction_test.go 1
 go/internal/fixture/fixture.go 1
 src/lib.rs 1
-tests/common/mod.rs 3
+tests/common/mod.rs 2

@@ -15,3 +15,5 @@ Retried the complete gate with a checkout-local Wine runtime directory; prerequi
 The retry passed QEMU, C, WebAssembly and Excel including Prettier again; XLL lint is running before the sandbox-adjusted Wine harness.
 Wine still uses read-only /run/user/1000 even with XDG_RUNTIME_DIR and TMPDIR overrides; the full gate is blocked by sandbox filesystem access, not by a failed assertion.
 Run the unchanged post-Wine gate commands separately to validate Go, Python and Perl without claiming a green complete gate.
+The separate remaining checks passed Go build, vet, gofumpt and goimports; staticcheck then failed writing its cache under read-only /home/kevin/.cache/staticcheck.
+Finished: no unresolved conflict or source defect found; Rust 1.100.1 resolves the reported missing target. Full GATE GREEN remains unverified because Wine and staticcheck require filesystem writes denied by this sandbox; later Python/Perl checks were not reached. No source, fixture, test or gate check was changed, and no git write was attempted.

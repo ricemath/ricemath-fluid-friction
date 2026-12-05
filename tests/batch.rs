@@ -147,6 +147,7 @@ fn length_mismatch() {
 }
 
 #[test]
+#[cfg(feature = "simd")]
 fn kernel_name() {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     let vector = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() != Ok("scalar")
@@ -168,4 +169,10 @@ fn kernel_name() {
         "x86-64-v3 avx2"
     };
     assert_eq!(batch_kernel(), expected);
+}
+
+#[test]
+#[cfg(not(feature = "simd"))]
+fn default_kernel_is_scalar() {
+    assert_eq!(batch_kernel(), "scalar");
 }

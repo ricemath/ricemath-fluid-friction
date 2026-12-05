@@ -115,16 +115,21 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 
+step "SIMD feature: clippy and tests with --features simd"
+cargo clippy --offline --locked $J -p ricemath-fluid-friction --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J -p ricemath-fluid-friction --features simd
+cargo build --offline --locked $J -p ricemath-fluid-friction --no-default-features --features simd
+
 step "SIMD: batch tests with the scalar kernel forced"
-RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-fluid-friction --test batch --test batch_kernels
+RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-fluid-friction --features simd --test batch --test batch_kernels
 
 step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
-cargo clippy --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
-cargo build --offline --locked $J -p ricemath-fluid-friction --lib --no-default-features --target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J -p ricemath-fluid-friction --features simd --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-fluid-friction --features simd --lib --no-default-features --target aarch64-unknown-linux-gnu
 
 step "SIMD: aarch64 batch tests under qemu-user"
 QEMU=qemu-aarch64
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-fluid-friction --features simd --target aarch64-unknown-linux-gnu --test batch --test batch_kernels
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi

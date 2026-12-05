@@ -134,6 +134,15 @@ for (const [name, action, status] of [
     }
   });
 }
+test('repository and release-ci select the same Rust toolchain', () => {
+  const config = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const channel = config.match(/^channel = "([^"]+)"$/m);
+  const ci = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  assert.ok(channel, 'repository declares a Rust channel');
+  assert.ok(ci, 'release-ci declares a Rust toolchain');
+  assert.equal(channel[1], ci[1]);
+});
 test('release-ci runs setup, the prerequisite test, and the gate with pinned actions', () => {
   const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
   assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);

@@ -74,17 +74,17 @@ static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const doubl
   if (n == 3) {
     udf3_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2]);
+    return g(a[0], a[1], a[2]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
   if (n == 5) {
     udf5_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4]);
+    return g(a[0], a[1], a[2], a[3], a[4]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
   if (n == 6) {
     udf6_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4], a[5]);
+    return g(a[0], a[1], a[2], a[3], a[4], a[5]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
   return NULL;
 }
@@ -106,19 +106,19 @@ static double rp_bits_to_double(const char *hex) {
   return d;
 }
 
-static void rp_check_result(const XLOPER12 *r, int32_t status, const char *hex,
+static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expected,
                             const char *func) {
   if (r == NULL) {
     rp_diff(rp_lines, func, "no such exported UDF");
   } else if (status == RM_FRICTION_OK) {
     uint64_t got;
     memcpy(&got, &r->val.num, sizeof got);
-    if (r->xltype != xltypeNum || got != rp_hex(hex)) {
+    if (r->xltype != xltypeNum || got != rp_hex(expected)) {
       rp_diff(rp_lines, func, "bits differ");
     }
   } else {
     int32_t kind_of = rm_friction_status_kind(status);
-    int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+    const int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
                    ? xlerrNum
                    : xlerrValue;
     if (r->xltype != xltypeErr || r->val.err != want_err) {
@@ -212,7 +212,6 @@ static const XLOPER12 *rp_friction_row(HMODULE xll, const char *name, double re,
 static long rp_table(HMODULE xll, const char *dir, const char *file, int pressure) {
   FILE *fp = rp_open(dir, file);
   char line[RP_LINE];
-  char *f[RP_FIELDS];
   long rows = 0;
   int header = 1;
   if (fp == NULL) {
@@ -227,6 +226,7 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
     if (line[0] == '#') {
       continue;
     }
+    char *f[RP_FIELDS];
     nf = rp_split(line, f);
     if (header) {
       header = 0;

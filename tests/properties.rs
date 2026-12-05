@@ -4,6 +4,17 @@ use ricemath_fluid_friction::*;
 mod common;
 
 const CASES: usize = 2000;
+// Build the exact binary64 encoding of an integer with at most 53 significant bits.
+fn exact_u53(value: u64) -> f64 {
+    if value == 0 {
+        return 0.0;
+    }
+    let shift = value.leading_zeros() - 11;
+    let significand = value << shift;
+    let exponent = u64::from(1023 + 52 - shift);
+    f64::from_bits((exponent << 52) | (significand & ((1_u64 << 52) - 1)))
+}
+
 struct XorShift64(u64);
 impl XorShift64 {
     fn next_u64(&mut self) -> u64 {
@@ -12,12 +23,8 @@ impl XorShift64 {
         self.0 ^= self.0 << 17;
         self.0
     }
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "lint standard v1 baseline: refactory clears it; both integers are exactly representable after the 11-bit shift"
-    )]
     fn unit(&mut self) -> f64 {
-        (self.next_u64() >> 11) as f64 / (1_u64 << 53) as f64
+        exact_u53(self.next_u64() >> 11) / 9_007_199_254_740_992.0
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
         lo + (hi - lo) * self.unit()

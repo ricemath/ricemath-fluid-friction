@@ -20,14 +20,6 @@
 //! failed row. [`replay_pressure`] and [`replay_darcy_weisbach`] do the same for
 //! `tests/fixtures/pressure.tsv` and `pressure_f32.tsv`.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-#![expect(
-    clippy::float_cmp,
-    clippy::too_many_lines,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 #![cfg_attr(
     not(test),
     expect(
@@ -45,7 +37,7 @@ use ricemath_fluid_friction::{Error, Float};
 
 /// One data row of a friction fixture file.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct Row {
+pub struct Row {
     pub function: String,
     pub re: Option<f64>,
     pub ed: Option<f64>,
@@ -75,7 +67,7 @@ fn fixture_text(name: &str) -> String {
 }
 
 /// The friction fixture file of the type `T`.
-pub(crate) fn friction_file<T: Float>() -> &'static str {
+pub fn friction_file<T: Float>() -> &'static str {
     if T::MANTISSA_DIGITS == 53 {
         "friction.tsv"
     } else {
@@ -84,7 +76,7 @@ pub(crate) fn friction_file<T: Float>() -> &'static str {
 }
 
 /// Reads a friction fixture file of `tests/fixtures/` (lines starting with `#` are the header).
-pub(crate) fn read_friction(name: &str) -> Vec<Row> {
+pub fn read_friction(name: &str) -> Vec<Row> {
     let text = fixture_text(name);
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let columns = "function\tre\ted\tin_range\to\to_dec\tx\tk\tband\tmono";
@@ -114,7 +106,7 @@ pub(crate) fn read_friction(name: &str) -> Vec<Row> {
 
 /// The result of a replay.
 #[derive(Debug, Default)]
-pub(crate) struct Report {
+pub struct Report {
     /// Rows replayed.
     pub rows: usize,
     /// Rows that must give `Error::NoValue` (route O `-`).
@@ -156,7 +148,7 @@ fn check_invalid<T: Float, F: Fn(T, T) -> Result<T, Error>>(
 }
 
 /// Replays every row of `function` in the friction fixture file of `T` through `f`.
-pub(crate) fn replay<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub fn replay<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -> Report {
     let file = friction_file::<T>();
     let rows: Vec<Row> = read_friction(file)
         .into_iter()
@@ -224,30 +216,30 @@ pub(crate) fn replay<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, 
             lines.push((row.ed.unwrap_or(0.0), row.re.unwrap_or(0.0), y, row.k));
         }
     }
+    check_monotonicity(function, &mut lines, e, &mut failures);
+    let uses_re = rows.iter().any(|r| r.re.is_some());
+    let uses_ed = rows.iter().any(|r| r.ed.is_some());
+    check_invalid(&f, uses_re, uses_ed, &mut failures);
+    assert!(failures.is_empty(), "{file}: {} failed rows:\n{}", failures.len(), failures.join("\n"));
+    report
+}
+
+fn check_monotonicity(function: &str, lines: &mut [(f64, f64, f64, f64)], e: f64, failures: &mut Vec<String>) {
     lines.sort_by(|a, b| a.partial_cmp(b).unwrap());
     for w in lines.windows(2) {
-        if w[0].0 == w[1].0 && w[1].2 > w[0].2 + 2.0 * w[0].3 * e * w[0].2 {
+        if w[0].0.partial_cmp(&w[1].0) == Some(std::cmp::Ordering::Equal) && w[1].2 > w[0].2 + 2.0 * w[0].3 * e * w[0].2 {
             failures.push(format!(
                 "{function} ed={}: P: value rises from re={} ({}) to re={} ({})",
                 w[0].0, w[0].1, w[0].2, w[1].1, w[1].2
             ));
         }
     }
-    let uses_re = rows.iter().any(|r| r.re.is_some());
-    let uses_ed = rows.iter().any(|r| r.ed.is_some());
-    check_invalid(&f, uses_re, uses_ed, &mut failures);
-    assert!(
-        failures.is_empty(),
-        "{file}: {} failed rows:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    report
+
 }
 
 /// One data row of a pressure fixture file.
 #[derive(Clone, Debug, PartialEq)]
-pub(crate) struct PressureRow {
+pub struct PressureRow {
     pub m: f64,
     pub rho: f64,
     pub mu: f64,
@@ -263,7 +255,7 @@ pub(crate) struct PressureRow {
 }
 
 /// Reads `tests/fixtures/pressure.tsv` (f64) or `pressure_f32.tsv` (f32).
-pub(crate) fn read_pressure<T: Float>() -> Vec<PressureRow> {
+pub fn read_pressure<T: Float>() -> Vec<PressureRow> {
     let name = if T::MANTISSA_DIGITS == 53 {
         "pressure.tsv"
     } else {
@@ -320,7 +312,7 @@ fn check_dp(
 
 /// Replays the pressure rows through `f(m, rho, mu, d, roughness, l)` (routes O and X on `dp`).
 /// Returns the number of rows.
-pub(crate) fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(
+pub fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(
     f: F,
 ) -> usize {
     let rows = read_pressure::<T>();
@@ -350,7 +342,7 @@ pub(crate) fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Err
 
 /// Replays the pressure rows through `f(fd, l, d, rho, v)`, with `fd` and `v` from the row
 /// (routes O and X on `dp`). Returns the number of rows.
-pub(crate) fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(
+pub fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(
     f: F,
 ) -> usize {
     let rows = read_pressure::<T>();

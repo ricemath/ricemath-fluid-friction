@@ -1,30 +1,26 @@
 //! Emit native core results for the Node WebAssembly equal-bits replay.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stdout,
-    clippy::unwrap_used,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_fluid_friction::{self as core, Error, Float, Method};
 use ricemath_fluid_friction_capi::{
     RM_FRICTION_INVALID_INPUT, RM_FRICTION_NO_VALUE, RM_FRICTION_OK,
 };
-use std::{collections::BTreeSet, fs};
+use std::{
+    collections::BTreeSet,
+    fs,
+    io::{self, Write},
+};
 
-fn core<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
+type Fallible<T> = Result<T, Box<dyn ::core::error::Error>>;
+
+fn core<T: Float>(name: &str, re: T, ed: T) -> Fallible<Result<T, Error>> {
     macro_rules! pairs {
-        ($($f:ident;)*) => { match name {
+        ($($f:ident;)*) => { Ok(match name {
             $(stringify!($f) => core::$f(re, ed),)*
             "laminar" => core::laminar(re),
             "blasius" => core::blasius(re),
             "prandtl_von_karman_nikuradse" => core::prandtl_von_karman_nikuradse(re),
             "von_karman" => core::von_karman(ed),
-            _ => panic!("unknown function: {name}"),
-        } };
+            _ => return Err(format!("unknown function: {name}").into()),
+        }) };
     }
     pairs! {
         colebrook; clamond; moody; alshul_1952; wood_1966; churchill_1973; eck_1973;
@@ -59,27 +55,37 @@ fn parameters(name: &str) -> &'static [&'static str] {
         _ => &["re", "ed"],
     }
 }
-fn emit<T: Bits>(kind: &str, inputs: &str, result: Result<T, Error>, names: &[&str]) {
+fn emit<T: Bits>(
+    kind: &str,
+    inputs: &str,
+    result: Result<T, Error>,
+    names: &[&str],
+) -> Fallible<()> {
     let (status, value) = match result {
         Ok(value) => (RM_FRICTION_OK, value.hex()),
         Err(error) => {
             let status = match error {
                 Error::InvalidInput { name, .. } => {
                     RM_FRICTION_INVALID_INPUT
-                        + names
-                            .iter()
-                            .position(|n| *n == name)
-                            .map_or(0, |k| 256 * (k as i32 + 1))
+                        + match names.iter().position(|n| *n == name) {
+                            Some(k) => 256 * (i32::try_from(k)? + 1),
+                            None => 0,
+                        }
                 }
                 Error::NoValue { .. } => RM_FRICTION_NO_VALUE,
-                _ => panic!("unknown core error: {error}"),
+                _ => return Err(format!("unknown core error: {error}").into()),
             };
             (status, "-".to_owned())
         }
     };
-    println!("{kind}\t{}\t{inputs}\t{status}\t{value}", T::PRECISION);
+    writeln!(
+        io::stdout().lock(),
+        "{kind}\t{}\t{inputs}\t{status}\t{value}",
+        T::PRECISION
+    )?;
+    Ok(())
 }
-fn direct<T: Bits>(name: &str, re: T, ed: T) {
+fn direct<T: Bits>(name: &str, re: T, ed: T) -> Fallible<()> {
     let names = parameters(name);
     let r = if names.contains(&"re") {
         re.hex()
@@ -91,54 +97,57 @@ fn direct<T: Bits>(name: &str, re: T, ed: T) {
     } else {
         "-".into()
     };
-    emit("F", &format!("{name}\t{r}\t{e}"), core(name, re, ed), names);
+    emit(
+        "F",
+        &format!("{name}\t{r}\t{e}"),
+        core(name, re, ed)?,
+        names,
+    )
 }
-fn rows(file: &str, columns: &str, count: usize) -> Vec<Vec<String>> {
+fn rows(file: &str, columns: &str, count: usize) -> Fallible<Vec<Vec<String>>> {
     let text = fs::read_to_string(format!(
         "{}/{file}",
         concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/fixtures")
-    ))
-    .unwrap();
+    ))?;
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(lines.next(), Some(columns), "{file}: columns");
     let rows: Vec<Vec<String>> = lines
         .map(|l| l.split('\t').map(str::to_owned).collect())
         .collect();
     assert_eq!(rows.len(), count, "{file}: row count");
-    rows
+    Ok(rows)
 }
-fn num<T: Float>(s: &str, default: f64) -> T {
-    T::from_f64(if s == "-" {
-        default
-    } else {
-        s.parse().expect("fixture number")
-    })
+fn num<T: Float>(s: &str, default: f64) -> Fallible<T> {
+    Ok(T::from_f64(if s == "-" { default } else { s.parse()? }))
 }
-fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> usize {
+fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> Fallible<usize> {
     let mut calls = 0;
     let mut seen = BTreeSet::new();
     for f in rows(
         friction,
         "function\tre\ted\tin_range\to\to_dec\tx\tk\tband\tmono",
         count,
-    ) {
-        let name = f[0].as_str();
+    )? {
+        let [name, re_field, ed_field, ..] = f.as_slice() else {
+            return Err("friction fixture requires at least three fields".into());
+        };
+        let name = name.as_str();
         seen.insert(name.to_owned());
-        let re = num::<T>(&f[1], 1e5);
-        let ed = num::<T>(&f[2], 0.0);
-        direct(name, re, ed);
+        let re = num::<T>(re_field, 1e5)?;
+        let ed = num::<T>(ed_field, 0.0)?;
+        direct(name, re, ed)?;
         calls += 1;
         if name != "friction_factor" {
             let method = *Method::ALL
                 .iter()
                 .find(|m| m.name() == name)
-                .expect("method name");
+                .ok_or("unknown method name")?;
             emit(
                 "W",
                 &format!("{name}\t{}\t{}", re.hex(), ed.hex()),
                 core::friction_factor_with(method, re, ed),
                 &["method", "re", "ed"],
-            );
+            )?;
             calls += 1;
         }
     }
@@ -158,18 +167,26 @@ fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> usize {
             for &bad in invalid {
                 let re = T::from_f64(if parameter == "re" { bad } else { 1e5 });
                 let ed = T::from_f64(if parameter == "ed" { bad } else { 1e-4 });
-                direct(&name, re, ed);
+                direct(&name, re, ed)?;
                 calls += 1;
             }
         }
     }
+    calls += replay_pressure::<T>(pressure)?;
+    Ok(calls)
+}
+fn replay_pressure<T: Bits>(pressure: &str) -> Fallible<usize> {
+    let mut calls = 0;
     for f in rows(
         pressure,
         "m\trho\tmu\td\troughness\tl\tv\tre\tfd\tdp\tdp_dec\tx\tk",
         129,
-    ) {
-        let p: Vec<T> = f.iter().map(|s| num(s, 0.0)).collect();
-        let inputs = p[..6]
+    )? {
+        let p: Vec<T> = f.iter().map(|s| num(s, 0.0)).collect::<Fallible<_>>()?;
+        let [m, rho, mu, d, roughness, l, v, _re, fd, ..] = p.as_slice() else {
+            return Err("pressure fixture requires at least nine fields".into());
+        };
+        let inputs = [*m, *rho, *mu, *d, *roughness, *l]
             .iter()
             .map(|v| v.hex())
             .collect::<Vec<_>>()
@@ -177,10 +194,10 @@ fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> usize {
         emit(
             "P",
             &inputs,
-            core::one_phase_dp(p[0], p[1], p[2], p[3], p[4], p[5]),
+            core::one_phase_dp(*m, *rho, *mu, *d, *roughness, *l),
             &["m", "rho", "mu", "d", "roughness", "l"],
-        );
-        let inputs = [p[8], p[5], p[3], p[1], p[6]]
+        )?;
+        let inputs = [*fd, *l, *d, *rho, *v]
             .iter()
             .map(|v| v.hex())
             .collect::<Vec<_>>()
@@ -188,15 +205,16 @@ fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> usize {
         emit(
             "Q",
             &inputs,
-            core::darcy_weisbach(p[8], p[5], p[3], p[1], p[6]),
+            core::darcy_weisbach(*fd, *l, *d, *rho, *v),
             &["fd", "l", "d", "rho", "v"],
-        );
+        )?;
         calls += 2;
     }
-    calls
+    Ok(calls)
 }
-fn main() {
-    let count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)
-        + replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470);
-    println!("END\t{count}");
+fn main() -> Fallible<()> {
+    let count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)?
+        + replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470)?;
+    writeln!(io::stdout().lock(), "END\t{count}")?;
+    Ok(())
 }

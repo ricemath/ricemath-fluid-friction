@@ -9,3 +9,4 @@ The full offline gate with Rust 1.100.1 passed prerequisite, fixture, spec and f
 - 2026-12-05T00:25:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/gate.sh.
 The unchanged gate passed C/JavaScript/Python/shell lint, all workspace tests and doctests, and the validation report comparison; no_std and platform validation remain running.
 Host no_std tests, rustdoc, microcontroller build, scalar SIMD tests and aarch64 clippy/no_std builds passed; QEMU tests are running with all gate requirements unchanged.
+QEMU tests, C API checks, WebAssembly replay, and Excel lint/Prettier/tests/build passed; XLL and remaining language checks continue.

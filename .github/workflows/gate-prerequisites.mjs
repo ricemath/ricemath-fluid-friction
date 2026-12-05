@@ -227,3 +227,12 @@ test('XLL linker flags include compiler runtime support in the binary', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+// Given the local gate and release CI, when Rust selects a toolchain, then both use
+// the same pinned version so installed cross targets belong to the compiler in use.
+test('local Rust toolchain matches the release CI pin', () => {
+  const local = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const pinned = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  assert.ok(pinned, 'release CI defines a pinned Rust toolchain');
+  assert.match(local, new RegExp(`^channel = "${escapeRegExp(pinned[1])}"$`, 'm'));
+});

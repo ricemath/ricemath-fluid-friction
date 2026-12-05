@@ -112,7 +112,7 @@ static void check_ids(const char *dir) {
   (void)fclose(fp);
   while ((p = strstr(p, "\"id\": \"")) != NULL) {
     char id[TEXT_CAP];
-    char full[TEXT_CAP];
+    char full[sizeof "FLUIDFRICTION." + TEXT_CAP - 1];
     size_t n = strcspn(p + 7, "\"");
     int found = 0;
     if (n >= sizeof id) {
@@ -173,8 +173,8 @@ static void check_udfs(HMODULE xll) {
   check(r->xltype == xltypeNum, "method Haaland gives a number");
 }
 
-#include "docs.c"
-#include "replay.c"
+#include "docs.h"
+#include "replay.h"
 
 int main(int argc, char **argv) {
   HMODULE xll;
@@ -206,7 +206,8 @@ int main(int argc, char **argv) {
       rp_run(xll, argv[2], argv[3]);
     }
   }
-  (void)printf("harness: %zu rows, %d registered, %d failures\n", UDF_ROW_COUNT, reg_total,
+  (void)printf("harness: %llu rows, %d registered, %d failures\n",
+               (unsigned long long)UDF_ROW_COUNT, reg_total,
                failures);
   return failures == 0 ? 0 : 1;
 }

@@ -13,3 +13,5 @@ XLL build and static analysis pass, but Wine cannot create its server under read
 The gate rerun uses the pinned toolchain and writable Wine runtime directory; no checks or fixtures have changed.
 The rerun continues without code changes; Rust host and microcontroller checks pass again, and platform validation is in progress.
 Wine still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR override; the full gate cannot finish in this sandbox. The Rust prerequisite failure is fixed; validating remaining gate sections independently without weakening the gate.
+Supplementary Go build, vet, and formatting passed; staticcheck then hit a read-only cache directory under /home/kevin/.cache. Python/Perl sections were not reached.
+Final: rust-toolchain.toml pins the existing release-CI version 1.100.1, fixing the missing aarch64 prerequisite without weakening the gate. All checks through XLL static analysis pass; full completion of validation is blocked by Wine runtime and staticcheck cache filesystem restrictions. The launcher handles commits.

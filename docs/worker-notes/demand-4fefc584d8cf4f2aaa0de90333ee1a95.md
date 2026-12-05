@@ -5,3 +5,4 @@ Keep the authorized branch and leave git metadata unchanged for the launcher.
 Resolved the AArch64 conflict by retaining mandatory target/QEMU execution and adding explicit --features simd to those commands; bash syntax and all 41 prerequisite regression tests pass.
 The full gate stops at its prerequisite check because aarch64-unknown-linux-gnu is not installed; running host SIMD validation separately next.
 Found the required AArch64 target in the already-installed CI toolchain 1.100.1; restarted the unchanged gate with RUSTUP_TOOLCHAIN=1.100.1, and prerequisites, fixtures, specs, and formatting pass so far.
+Host cargo test --features simd passed, including batch/kernel parity and doctests; the CI-toolchain gate has reached the C lint checks without failure.

@@ -173,13 +173,8 @@ static void check_udfs(HMODULE xll) {
   check(r->xltype == xltypeNum, "method Haaland gives a number");
 }
 
-<<<<<<< HEAD
-#include "docs.c" // NOLINT(bugprone-suspicious-include): shared harness translation unit
-#include "replay.c" // NOLINT(bugprone-suspicious-include): shared harness translation unit
-=======
 #include "docs.h"
 #include "replay.h"
->>>>>>> origin/dev-002
 
 int main(int argc, char **argv) {
   HMODULE xll;

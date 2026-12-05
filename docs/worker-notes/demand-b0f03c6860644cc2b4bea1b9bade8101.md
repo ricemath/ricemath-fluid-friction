@@ -7,3 +7,4 @@ All 41 prerequisite regression tests pass. Rust 1.100.1 is already installed wit
 The normal gate now passes target validation, all prerequisite tests, fixtures, specs, formatting, clippy, and repository lint self-tests; it is continuing through the C checks.
 Two validation runs briefly overlapped and caused a Text file busy error on the generated C sanitizer executable. Stopped the earlier run and will rerun the normal gate alone.
 The isolated normal gate remains in progress; retaining all existing checks and waiting for completion.
+Workspace Rust tests and doctests pass, and the generated validation report matches. The normal gate is continuing through platform and language checks.

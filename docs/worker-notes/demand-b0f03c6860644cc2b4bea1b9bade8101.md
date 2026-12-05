@@ -8,3 +8,4 @@ The normal gate now passes target validation, all prerequisite tests, fixtures, 
 Two validation runs briefly overlapped and caused a Text file busy error on the generated C sanitizer executable. Stopped the earlier run and will rerun the normal gate alone.
 The isolated normal gate remains in progress; retaining all existing checks and waiting for completion.
 Workspace Rust tests and doctests pass, and the generated validation report matches. The normal gate is continuing through platform and language checks.
+The microcontroller build, aarch64 clippy/no_std build, and aarch64 unit tests under QEMU pass; remaining gate checks are still running.

@@ -9,7 +9,7 @@ use std::{
     io::{self, Write},
 };
 
-type Fallible<T> = Result<T, Box<dyn std::error::Error>>;
+type Fallible<T> = Result<T, Box<dyn ::core::error::Error>>;
 
 fn core<T: Float>(name: &str, re: T, ed: T) -> Fallible<Result<T, Error>> {
     macro_rules! pairs {
@@ -172,6 +172,11 @@ fn replay<T: Bits>(friction: &str, pressure: &str, count: usize) -> Fallible<usi
             }
         }
     }
+    calls += replay_pressure::<T>(pressure)?;
+    Ok(calls)
+}
+fn replay_pressure<T: Bits>(pressure: &str) -> Fallible<usize> {
+    let mut calls = 0;
     for f in rows(
         pressure,
         "m\trho\tmu\td\troughness\tl\tv\tre\tfd\tdp\tdp_dec\tx\tk",

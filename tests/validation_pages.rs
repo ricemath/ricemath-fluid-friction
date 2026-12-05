@@ -1,7 +1,7 @@
 #![doc = "Validation pages agree with the specifications, fixtures and measured report."]
 
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
 

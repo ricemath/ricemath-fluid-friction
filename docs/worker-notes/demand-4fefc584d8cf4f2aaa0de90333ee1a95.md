@@ -8,3 +8,5 @@ Found the required AArch64 target in the already-installed CI toolchain 1.100.1;
 Host cargo test --features simd passed, including batch/kernel parity and doctests; the CI-toolchain gate has reached the C lint checks without failure.
 C, JavaScript, Python, and shell lint passed; workspace tests passed and the gate is progressing through no_std validation with no failures.
 Default/no_std tests, documentation, microcontroller build, host SIMD checks, forced-scalar tests, and AArch64 SIMD clippy/no_std build all passed; QEMU batch tests are running.
+All 11 AArch64 QEMU batch/kernel tests passed; C API checks and WebAssembly smoke/fixture replay also passed, with the gate continuing through Excel checks.
+Excel lint, build, and all 17 Node tests passed; XLL cross-build passed and static checks are underway, with no further edits required.

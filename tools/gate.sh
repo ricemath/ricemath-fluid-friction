@@ -3,12 +3,60 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
-cd "$(dirname "$0")/.."
+# Compared output must stay plain. A set FORCE_COLOR overrides NO_COLOR.
+unset FORCE_COLOR
+export NO_COLOR=1
+export CARGO_TERM_COLOR=never
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+cd "${BASH_SOURCE[0]%/*}/.."
+ESLINT=eslint
+PRETTIER=prettier
+TSC=tsc
+if [ -x "$JS_TOOLS/node_modules/.bin/eslint" ]; then ESLINT="$JS_TOOLS/node_modules/.bin/eslint"; fi
+if [ -x "$JS_TOOLS/node_modules/.bin/prettier" ]; then PRETTIER="$JS_TOOLS/node_modules/.bin/prettier"; fi
+if [ -x "$JS_TOOLS/node_modules/.bin/tsc" ]; then TSC="$JS_TOOLS/node_modules/.bin/tsc"; fi
+require_target() {
+  local installed
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) ;;
+    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+  esac
+}
+
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+  require_target "$target"
+done
+perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
+[ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
+python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
+for tool in eslint prettier; do require_tool "$tool"; done
+for package in @types/node typescript-eslint; do
+  [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing under $JS_TOOLS"
+done
+cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
+cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+step "gate prerequisite regression tests"
+node --test .github/workflows/gate-prerequisites.mjs
+
+step "workflow actions are pinned by full commit hash"
+node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -23,7 +71,6 @@ export CLIPPY_CONF_DIR="$(pwd)/tools/lint"
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
@@ -32,21 +79,22 @@ python3 -I tools/lint/check_fn_docs.py
 python3 -I tools/lint/check_fn_docs.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
-elif have gcc; then
+if [ -z "$C_FILES" ]; then
+  echo "SKIPPED: no C files"
+else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
+  clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
 step "JavaScript lint v1"
-for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do have node && node --check "$f"; done
-if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
+for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
+if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then "$TSC" -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
-if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -64,142 +112,86 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
-  cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
-fi
+cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 
 step "SIMD: batch tests with the scalar kernel forced"
 RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar cargo test --offline --locked $J -p ricemath-fluid-friction --test batch --test batch_kernels
 
 step "SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)"
-if rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
-  cargo clippy --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
-  cargo build --offline --locked $J -p ricemath-fluid-friction --lib --no-default-features --target aarch64-unknown-linux-gnu
-else
-  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed"
-fi
+cargo clippy --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --all-targets -- -D warnings
+cargo build --offline --locked $J -p ricemath-fluid-friction --lib --no-default-features --target aarch64-unknown-linux-gnu
 
 step "SIMD: aarch64 batch tests under qemu-user"
-QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64 || true)
-if ! rustup target list --installed 2>/dev/null | grep -qx aarch64-unknown-linux-gnu; then
-  echo "SKIPPED: rust target aarch64-unknown-linux-gnu is not installed; aarch64 tests under qemu-user"
-elif [ -z "$QEMU" ]; then
-  echo "SKIPPED: qemu-aarch64 is not installed; aarch64 tests under qemu-user"
-elif ! have aarch64-linux-gnu-gcc >/dev/null; then
-  echo "SKIPPED: aarch64-linux-gnu-gcc is not installed; aarch64 tests under qemu-user"
-elif [ ! -d /usr/aarch64-linux-gnu ]; then
-  echo "SKIPPED: sysroot /usr/aarch64-linux-gnu is missing; aarch64 tests under qemu-user"
-else
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
-fi
+QEMU=qemu-aarch64
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-fluid-friction --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/capi
 
 step "C library: C99 smoke test"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/smoke
-  target/capi/smoke
-else
-  echo "SKIPPED: cc is not installed; C library smoke test"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/smoke
+target/capi/smoke
 
 step "C library: header is valid C++11"
-if command -v c++ >/dev/null 2>&1; then
-  printf '#include "ricemath_fluid_friction.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
-else
-  echo "SKIPPED: c++ is not installed; C library header check"
-fi
+printf '#include "ricemath_fluid_friction.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 
 step "C library: C test of every exported function"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/functions.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/functions
-  target/capi/functions
-else
-  echo "SKIPPED: cc is not installed; C library function test"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/functions.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/functions
+target/capi/functions
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-if command -v cc >/dev/null 2>&1; then
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/example
-  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_fluid_friction_capi -lm -o target/capi/example-shared
-  awk '
-    $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/c-api.md > target/capi/example.expected
-  test -s target/capi/example.expected
-  target/capi/example > target/capi/example.actual
-  diff -u target/capi/example.expected target/capi/example.actual
-  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
-  diff -u target/capi/example.expected target/capi/example-shared.actual
-else
-  echo "SKIPPED: cc is not installed; C library example"
-fi
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/example
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_fluid_friction_capi -lm -o target/capi/example-shared
+awk '
+  $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/c-api.md > target/capi/example.expected
+test -s target/capi/example.expected
+target/capi/example > target/capi/example.actual
+diff -u target/capi/example.expected target/capi/example.actual
+LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
+diff -u target/capi/example.expected target/capi/example-shared.actual
 
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly checks"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly checks"
-else
-  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm
-  mkdir -p target/wasm
-  cp target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm target/wasm/ricemath_fluid_friction_wasm.wasm
-  node tools/wasm-replay/check-types.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
-  node tools/wasm-replay/smoke.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
-fi
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm target/wasm/ricemath_fluid_friction_wasm.wasm
+node tools/wasm-replay/check-types.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
+node tools/wasm-replay/smoke.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly fixture replay"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly fixture replay"
-else
-  cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/wasm/fixture_results.tsv
-  node tools/wasm-replay/replay.mjs target/wasm/ricemath_fluid_friction_wasm.wasm < target/wasm/fixture_results.tsv
-fi
+cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node tools/wasm-replay/replay.mjs target/wasm/ricemath_fluid_friction_wasm.wasm < target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
-if ! command -v node >/dev/null 2>&1; then
-  echo "SKIPPED: node is not installed; WebAssembly example"
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
-else
-  node wasm/js/example.mjs target/wasm/ricemath_fluid_friction_wasm.wasm > target/wasm/example.actual
-  awk '
-    $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
-    marker && $0 == "```text" { block = 1; next }
-    block && $0 == "```" { exit }
-    block { print }
-  ' docs/wasm.md > target/wasm/example.expected
-  test -s target/wasm/example.expected
-  diff -u target/wasm/example.expected target/wasm/example.actual
-fi
+node wasm/js/example.mjs target/wasm/ricemath_fluid_friction_wasm.wasm > target/wasm/example.actual
+awk '
+  $0 == "<!-- expected output of wasm/js/example.mjs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/wasm.md > target/wasm/example.expected
+test -s target/wasm/example.expected
+diff -u target/wasm/example.expected target/wasm/example.actual
 
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-PATH="$PATH:$JS_TOOLS/node_modules/.bin"
 EXCEL_START=$SECONDS
 excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_START=$SECONDS; }
 
 step "Excel: functions.json matches the JSDoc of excel/src/functions.ts"
 if [ ! -f excel/tools/gen-functions-json.mjs ]; then
   echo "SKIPPED: generator not added yet"
-elif have node; then
+else
   node excel/tools/gen-functions-json.mjs --check
 fi
 excel_time
 
 step "Excel: tsc --strict --noEmit (src and tests)"
-if have tsc; then
-  tsc -p excel/tsconfig.json --noEmit
-  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    mapfile -t EXCEL_FLAGS < <(python3 -I -c '
+"$TSC" -p excel/tsconfig.json --noEmit
+EXCEL_FLAGS_TEXT=$(python3 -I -c '
 import json
 with open("excel/tsconfig.json") as source:
     options = json.load(source)["compilerOptions"]
@@ -208,11 +200,8 @@ for key, value in options.items():
         print("--" + key)
         print(",".join(value) if isinstance(value, list) else str(value).lower())
 ')
-    tsc "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
-  else
-    echo "SKIPPED: @types/node is not installed under $JS_TOOLS; test types"
-  fi
-fi
+mapfile -t EXCEL_FLAGS <<<"$EXCEL_FLAGS_TEXT"
+"$TSC" "${EXCEL_FLAGS[@]}" --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
 excel_time
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
@@ -233,45 +222,30 @@ for root in ("excel",):
                     failed = True
 sys.exit(1 if failed else 0)
 PYLINT
-if have eslint; then
-  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
-    RICEMATH_JS_TOOLS="$JS_TOOLS" eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
-  else
-    echo "SKIPPED: typescript-eslint is not installed under $JS_TOOLS"
-  fi
-fi
-if have prettier; then
-  EXCEL_FORMAT=(excel/src excel/tests)
-  if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
-  prettier --config excel/package.json --write "${EXCEL_FORMAT[@]}"
-fi
+RICEMATH_JS_TOOLS="$JS_TOOLS" "$ESLINT" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+EXCEL_FORMAT=(excel/src excel/tests)
+if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
+"$PRETTIER" --config excel/package.json --check "${EXCEL_FORMAT[@]}"
 excel_time
 
 step "Excel: manifest checks"
 if [ ! -f excel/manifest.xml ]; then
   echo "SKIPPED: manifest not added yet"
 else
-  if have node; then node excel/tools/check-manifest.mjs excel/manifest.xml; fi
-  if have xmllint; then xmllint --noout excel/manifest.xml; fi
+  node excel/tools/check-manifest.mjs excel/manifest.xml
 fi
 excel_time
 
 step "Excel: custom functions under Node over the wasm module"
-if ! have node; then
-  :
-elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; Excel tests"
-else
-  RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" \
-    RICEMATH_FF_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
-    node --experimental-strip-types --test excel/tests/*.test.ts
-fi
+RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" \
+  RICEMATH_FF_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
+  node --experimental-strip-types --test excel/tests/*.test.ts
 excel_time
 
 step "Excel: add-in build into target/excel/dist"
 if [ ! -f excel/tools/build-addin.mjs ]; then
   echo "SKIPPED: add-in builder not added yet"
-elif have tsc && have node; then
+else
   node excel/tools/build-addin.mjs target/excel/dist
 fi
 excel_time
@@ -282,159 +256,89 @@ XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_friction_capi.a"
 XLL_OUT=target/xll
-# xll_ready prints the SKIPPED reason and fails when the cross toolchain is missing.
-xll_ready() {
-  have "$XLL_CC" || return 1
-  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
-}
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_FLAGS="-std=c11 -O2 -static-libgcc -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 
 step "XLL: capi static library for x86_64-pc-windows-gnu"
-if xll_ready; then
-  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi
-fi
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi
 xll_time
 
 step "XLL: cross build with -Wall -Wextra -Werror"
-if xll_ready; then
-  mkdir -p "$XLL_OUT"
-  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1)
-  [ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
-  # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/ricemath_fluid_friction.xll"
-  # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/harness.exe"
-fi
+mkdir -p "$XLL_OUT"
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-fluid-friction-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1)
+[ -n "$NATIVE" ] || NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/ricemath_fluid_friction.xll"
+# shellcheck disable=SC2086
+"$XLL_CC" $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o "$XLL_OUT/harness.exe"
 xll_time
 
 step "XLL: clang-tidy and cppcheck"
 XLL_SRC="excel-xll/src/xll.c excel-xll/tests/harness.c"
-if ! xll_ready; then :
-else
-  if have clang-tidy; then
-    MINGW_INC=$("$XLL_CC" -print-file-name=include)/../../../../x86_64-w64-mingw32/include
-    [ -d "$MINGW_INC" ] || MINGW_INC=/usr/x86_64-w64-mingw32/include
-    # shellcheck disable=SC2086
-    clang-tidy --config-file=excel-xll/.clang-tidy --quiet $XLL_SRC -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
-  fi
-  if have cppcheck; then
-    # shellcheck disable=SC2086
-    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src $XLL_SRC
-  fi
-fi
+MINGW_INC=$("$XLL_CC" -print-file-name=include)/../../../../x86_64-w64-mingw32/include
+[ -d "$MINGW_INC" ] || MINGW_INC=/usr/x86_64-w64-mingw32/include
+# shellcheck disable=SC2086
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet $XLL_SRC -- --target=x86_64-w64-mingw32 -isystem "$MINGW_INC" -std=c11 -Icapi/include -Iexcel-xll/src
+# shellcheck disable=SC2086
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src $XLL_SRC
 xll_time
 
 step "XLL: UDF harness under wine"
-if ! xll_ready; then :
-elif ! have wine; then :
-else
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluid_friction.xll target/wasm/fixture_results.tsv tests/fixtures
-fi
+# LoadLibraryW needs a Windows path; Wine maps the Unix root to drive Z:.
+XLL_DLL="Z:${PWD//\//\\}\\target\\xll\\ricemath_fluid_friction.xll"
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/wasm/fixture_results.tsv tests/fixtures
 xll_time
 
-export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
-have_go() {
-  if ! command -v go >/dev/null 2>&1; then
-    echo "SKIPPED: go is not installed; $1"
-    return 1
-  fi
-  return 0
-}
-
 step "Go: build, vet, standard library only (go/)"
-if have_go "build, vet, standard library only (go/)"; then
-  test ! -e go/go.sum
-  ! grep -q '^require' go/go.mod || exit 1
-  (cd go; go build ./...; go vet ./...)
-fi
+test ! -e go/go.sum
+! grep -q '^require' go/go.mod || exit 1
+(cd go; go build ./...; go vet ./...)
 
 step "Go: gofumpt -l and goimports -l print nothing"
-if have_go "gofumpt and goimports"; then
-  for tool in gofumpt goimports; do
-    if ! command -v "$tool" >/dev/null 2>&1; then
-      echo "SKIPPED: $tool is not installed"
-      continue
-    fi
-    out=$("$tool" -l go) || exit 1
-    if [ -n "$out" ]; then
-      printf '%s\n' "$out"
-      exit 1
-    fi
-  done
-fi
+for tool in gofumpt goimports; do
+  out=$("$tool" -l go) || exit 1
+  if [ -n "$out" ]; then
+    printf '%s\n' "$out"
+    exit 1
+  fi
+done
 
 step "Go: staticcheck and golangci-lint"
-if have_go "staticcheck and golangci-lint"; then
-  if ! command -v staticcheck >/dev/null 2>&1; then
-    echo "SKIPPED: staticcheck is not installed"
-  else
-    (cd go && staticcheck ./...)
-  fi
-  if ! command -v golangci-lint >/dev/null 2>&1; then
-    echo "SKIPPED: golangci-lint is not installed"
-  else
-    (cd go && golangci-lint run ./...)
-  fi
-fi
+(cd go && staticcheck ./...)
+(cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-if have_go "tests with the race detector, benchmarks once"; then
-  if command -v cc >/dev/null 2>&1; then
-    (cd go; CGO_ENABLED=1 go test -race -count=1 ./...; CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
-  else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go; CGO_ENABLED=0 go test -count=1 ./...; CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
-  fi
-fi
+(cd go; CGO_ENABLED=1 go test -race -count=1 ./...; CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
-if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x"; then
-  for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    os="${pair%/*}"
-    arch="${pair#*/}"
-    (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
-    if [ "$arch" = "s390x" ]; then
-      (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go vet ./...)
-    fi
-  done
-fi
+for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
+  os="${pair%/*}"
+  arch="${pair#*/}"
+  (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build ./...)
+  if [ "$arch" = "s390x" ]; then
+    (cd go && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go vet ./...)
+  fi
+done
 
 step "Python: ruff check and ruff format --check (python/)"
-if have ruff; then ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python; fi
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
-if python3 -c 'import pytest' >/dev/null 2>&1; then
-  mkdir -p target/python
-  cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-else
-  echo "SKIPPED: pytest is not installed; Python package tests"
-fi
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
-if ! have python3 >/dev/null; then
-  echo "SKIPPED: python3 is not installed; pyo3 package"
-elif PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])'); [ ! -f "$PY_INC/Python.h" ]; then
-  echo "SKIPPED: Python.h is missing; pyo3 package"
-elif ! have maturin >/dev/null; then
-  echo "SKIPPED: maturin is not installed; pyo3 package"
-else
-  (
-    export CARGO_TARGET_DIR="$PWD/target/pyo3"
-    cargo fmt --manifest-path python/pyo3/Cargo.toml --check
-    cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
-    cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
-    python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/pyo3/wheels", "target/pyo3/site")]'
-    maturin build --offline --locked --release -j 2 -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
-    python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-    if python3 -c 'import pytest' >/dev/null 2>&1; then
-      PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
-    else
-      echo "SKIPPED: pytest is not installed; pyo3 package tests"
-    fi
-  )
-fi
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+(
+  export CARGO_TARGET_DIR="$PWD/target/pyo3"
+  cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+  cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+  cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+  python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/pyo3/wheels", "target/pyo3/site")]'
+  maturin build --offline --locked --release -j 2 -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+  python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
+  PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+)
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do
@@ -444,11 +348,9 @@ for f in $(find perl -type f -name '*.pm' | sort); do
   podchecker -warnings -warnings "$f"
 done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-if have perlcritic; then
-  for f in $PERL_FILES; do
-    perlcritic --profile perl/.perlcriticrc "$f"
-  done
-fi
+for f in $PERL_FILES; do
+  perlcritic --profile perl/.perlcriticrc "$f"
+done
 BAD_CRITIC=$(grep -En '##[[:space:]]*no[[:space:]]+critic' $PERL_FILES | grep -Ev '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z]+::[A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]' || true)
 if [ -n "$BAD_CRITIC" ]; then
   echo "FAIL: ## no critic needs a named policy and a reason after ' -- ':"
@@ -456,20 +358,12 @@ if [ -n "$BAD_CRITIC" ]; then
   exit 1
 fi
 step "Perl: perltidy -st shows no change"
-if have perltidy; then
-  for f in $PERL_FILES; do
-    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
-  done
-fi
+for f in $PERL_FILES; do
+  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+done
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: FFI::Platypus is not installed; Perl tests"
-elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
-else
-  cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
-  mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/perl/fixture_results.tsv
-  RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
-fi
+cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
+mkdir -p target/perl
+cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 printf '\nGATE GREEN\n'

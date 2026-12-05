@@ -116,6 +116,72 @@ test('only repository file guards still print SKIPPED', () => {
   assert.doesNotMatch(text, /^have\(\)/m);
 });
 function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
+function runReleaseCheck(citation, zenodo) {
+  const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, 'the gate defines the release-file check');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.notEqual(end, -1, 'the release-file check has a following step');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(dir, 'CITATION.cff'), citation);
+    writeFileSync(join(dir, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-eu', '-c',
+      `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: dir, encoding: 'utf8', timeout: 1000,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+for (const [name, mutate, status] of [
+  ['real release files pass', () => {}, 0],
+  ['filled CFF doi fails', (data) => { data.citation += '\ndoi: "10.1234/example"\n'; }, 1],
+  ['filled Zenodo doi fails', (data) => { data.zenodo.doi = '10.1234/example'; }, 1],
+  ['filled CFF orcid fails', (data) => { data.citation += '\n    orcid: "0000-0000-0000-0000"\n'; }, 1],
+  ['filled CFF release date fails', (data) => { data.citation += '\ndate-released: "2026-12-04"\n'; }, 1],
+  ['filled Zenodo publication date fails', (data) => { data.zenodo.publication_date = '2026-12-04'; }, 1],
+  ['filled second creator orcid fails', (data) => {
+    data.zenodo.creators.push({ name: 'Example', orcid: '0000-0000-0000-0000' });
+  }, 1],
+  ['mismatched titles fail', (data) => { data.zenodo.title = 'different'; }, 1],
+  ['wrong Zenodo license fails', (data) => { data.zenodo.license = 'MIT'; }, 1],
+  ['wrong CFF license fails', (data) => {
+    data.citation = data.citation.replace('license: "MIT OR Apache-2.0"', 'license: "MIT"');
+  }, 1],
+  ['wrong CFF version fails', (data) => {
+    data.citation = data.citation.replace('cff-version: 1.2.0', 'cff-version: 1.1.0');
+  }, 1],
+  ['explicit empty CFF owner fields pass', (data) => {
+    data.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  }, 0],
+  ['malformed Zenodo JSON fails', (data) => { data.rawZenodo = '{'; }, 1],
+]) {
+  test(`release files: ${name}`, () => {
+    const data = {
+      citation: readFileSync(join(repo, 'CITATION.cff'), 'utf8'),
+      zenodo: JSON.parse(readFileSync(join(repo, '.zenodo.json'), 'utf8')),
+    };
+    mutate(data);
+    const result = runReleaseCheck(data.citation, data.rawZenodo ?? JSON.stringify(data.zenodo));
+    assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+    assert.equal(result.error, undefined);
+  });
+}
+test('ci runs the gate on push and pull request with pinned actions', () => {
+  const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(text, /^name: gate$/m);
+  assert.match(text, /^on: \[push, pull_request\]$/m);
+  assert.match(text, /^permissions:\n  contents: read$/m);
+  assert.match(text, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(text, /dtolnay\/rust-toolchain/);
+  assert.match(text, /node-version: 22/);
+  assert.match(text, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+  assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
+});
 for (const [name, action, status] of [
   ['an unpinned uses line fails', 'actions/checkout@v4', 1],
   ['a pinned uses line passes',

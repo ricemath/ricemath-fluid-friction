@@ -13,3 +13,5 @@ QEMU tests, C API checks, WebAssembly replay, and Excel lint/Prettier/tests/buil
 Full gate reached Wine, then failed because /run/user/1000 is read-only in this sandbox; retry with XDG_RUNTIME_DIR under target/xll/runtime and the same CI Rust toolchain.
 Retried the complete gate with a checkout-local Wine runtime directory; prerequisites, lint, host tests and no_std checks passed again, and QEMU validation is in progress.
 The retry passed QEMU, C, WebAssembly and Excel including Prettier again; XLL lint is running before the sandbox-adjusted Wine harness.
+Wine still uses read-only /run/user/1000 even with XDG_RUNTIME_DIR and TMPDIR overrides; the full gate is blocked by sandbox filesystem access, not by a failed assertion.
+Run the unchanged post-Wine gate commands separately to validate Go, Python and Perl without claiming a green complete gate.

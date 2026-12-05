@@ -1,9 +1,5 @@
 //! Dispatcher replay, method coverage, and input boundary checks for both float types.
 
-#![expect(
-    clippy::float_cmp_const,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 mod common;
 
 use ricemath_fluid_friction::dispatch::{
@@ -120,7 +116,7 @@ fn inputs_and_transition<T: Float>() {
 
 #[test]
 fn validates_inputs_and_transition_for_both_types() {
-    assert_eq!(LAMINAR_TRANSITION_PIPE, 2040.0);
+    assert_eq!(LAMINAR_TRANSITION_PIPE.to_bits(), 2040.0_f64.to_bits());
     inputs_and_transition::<f64>();
     inputs_and_transition::<f32>();
 }

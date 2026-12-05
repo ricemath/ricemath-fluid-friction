@@ -220,21 +220,32 @@ pub fn replay<T: Float, F: Fn(T, T) -> Result<T, Error>>(function: &str, f: F) -
     let uses_re = rows.iter().any(|r| r.re.is_some());
     let uses_ed = rows.iter().any(|r| r.ed.is_some());
     check_invalid(&f, uses_re, uses_ed, &mut failures);
-    assert!(failures.is_empty(), "{file}: {} failed rows:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{file}: {} failed rows:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
     report
 }
 
-fn check_monotonicity(function: &str, lines: &mut [(f64, f64, f64, f64)], e: f64, failures: &mut Vec<String>) {
+fn check_monotonicity(
+    function: &str,
+    lines: &mut [(f64, f64, f64, f64)],
+    e: f64,
+    failures: &mut Vec<String>,
+) {
     lines.sort_by(|a, b| a.partial_cmp(b).unwrap());
     for w in lines.windows(2) {
-        if w[0].0.partial_cmp(&w[1].0) == Some(std::cmp::Ordering::Equal) && w[1].2 > w[0].2 + 2.0 * w[0].3 * e * w[0].2 {
+        if w[0].0.partial_cmp(&w[1].0) == Some(std::cmp::Ordering::Equal)
+            && w[1].2 > w[0].2 + 2.0 * w[0].3 * e * w[0].2
+        {
             failures.push(format!(
                 "{function} ed={}: P: value rises from re={} ({}) to re={} ({})",
                 w[0].0, w[0].1, w[0].2, w[1].1, w[1].2
             ));
         }
     }
-
 }
 
 /// One data row of a pressure fixture file.
@@ -312,9 +323,7 @@ fn check_dp(
 
 /// Replays the pressure rows through `f(m, rho, mu, d, roughness, l)` (routes O and X on `dp`).
 /// Returns the number of rows.
-pub fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(
-    f: F,
-) -> usize {
+pub fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(f: F) -> usize {
     let rows = read_pressure::<T>();
     let e = eps::<T>();
     let mut failures = Vec::new();
@@ -342,9 +351,7 @@ pub fn replay_pressure<T: Float, F: Fn(T, T, T, T, T, T) -> Result<T, Error>>(
 
 /// Replays the pressure rows through `f(fd, l, d, rho, v)`, with `fd` and `v` from the row
 /// (routes O and X on `dp`). Returns the number of rows.
-pub fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(
-    f: F,
-) -> usize {
+pub fn replay_darcy_weisbach<T: Float, F: Fn(T, T, T, T, T) -> Result<T, Error>>(f: F) -> usize {
     let rows = read_pressure::<T>();
     let e = eps::<T>();
     let mut failures = Vec::new();

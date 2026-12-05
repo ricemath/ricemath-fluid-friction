@@ -36,7 +36,9 @@ impl Measurement {
             assert!(matches!(result, Err(Error::NoValue { .. })));
             return;
         };
-        let y = result.unwrap_or_else(|err| unreachable!("fixture must have a value: {err}")).to_f64();
+        let y = result
+            .unwrap_or_else(|err| unreachable!("fixture must have a value: {err}"))
+            .to_f64();
         assert!(y.is_finite() && y > 0.0);
         let eps = T::EPSILON.to_f64();
         let o_err = (y - o).abs() / (eps * o.abs());
@@ -79,7 +81,9 @@ fn friction<T: Float>(rows: &[common::Row], method: Option<Method>) -> Measureme
         };
         report.observe(result, row.o, row.x, row.k);
         if let (Some(band), true, Ok(y)) = (row.band, row.in_range, result) {
-            let c = colebrook(re, ed).unwrap_or_else(|err| unreachable!("band requires Colebrook: {err}")).to_f64();
+            let c = colebrook(re, ed)
+                .unwrap_or_else(|err| unreachable!("band requires Colebrook: {err}"))
+                .to_f64();
             assert!((y.to_f64() - c).abs() <= band * c + 2.0 * row.k * T::EPSILON.to_f64() * c);
             report.band_rows += 1;
         }

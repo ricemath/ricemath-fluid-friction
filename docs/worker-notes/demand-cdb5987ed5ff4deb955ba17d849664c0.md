@@ -7,3 +7,4 @@ CI pins Rust 1.100.1, whose installed targets include aarch64; next run prerequi
 All 41 existing prerequisite regressions pass; bash syntax and git diff whitespace checks pass.
 The full offline gate with Rust 1.100.1 passed prerequisite, fixture, spec and formatting checks and is running clippy.
 - 2026-12-05T00:25:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/gate.sh.
+The unchanged gate passed C/JavaScript/Python/shell lint, all workspace tests and doctests, and the validation report comparison; no_std and platform validation remain running.

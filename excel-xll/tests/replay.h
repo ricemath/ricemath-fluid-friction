@@ -81,11 +81,12 @@ static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const doubl
     memcpy((void *)&g, (const void *)&fn, sizeof g);
     return g(a[0], a[1], a[2], a[3], a[4]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
-  {
+  if (n == 6) {
     udf6_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
     return g(a[0], a[1], a[2], a[3], a[4], a[5]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
   }
+  return NULL;
 }
 
 static int32_t rp_method_number(const char *name) {
@@ -105,19 +106,31 @@ static double rp_bits_to_double(const char *hex) {
   return d;
 }
 
+<<<<<<< HEAD:excel-xll/tests/replay.c
 static void rp_check_result(const XLOPER12 *r, int32_t status, const char *expected,
+=======
+static void rp_check_result(const XLOPER12 *r, int32_t status, const char *hex,
+>>>>>>> origin/dev-002:excel-xll/tests/replay.h
                             const char *func) {
   if (r == NULL) {
     rp_diff(rp_lines, func, "no such exported UDF");
   } else if (status == RM_FRICTION_OK) {
     uint64_t got;
     memcpy(&got, &r->val.num, sizeof got);
+<<<<<<< HEAD:excel-xll/tests/replay.c
     if (r->xltype != xltypeNum || got != rp_hex(expected)) {
+=======
+    if (r->xltype != xltypeNum || got != rp_hex(hex)) {
+>>>>>>> origin/dev-002:excel-xll/tests/replay.h
       rp_diff(rp_lines, func, "bits differ");
     }
   } else {
     int32_t kind_of = rm_friction_status_kind(status);
+<<<<<<< HEAD:excel-xll/tests/replay.c
     const int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+=======
+    int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+>>>>>>> origin/dev-002:excel-xll/tests/replay.h
                    ? xlerrNum
                    : xlerrValue;
     if (r->xltype != xltypeErr || r->val.err != want_err) {

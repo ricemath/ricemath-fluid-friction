@@ -10,3 +10,4 @@ The isolated normal gate remains in progress; retaining all existing checks and 
 Workspace Rust tests and doctests pass, and the generated validation report matches. The normal gate is continuing through platform and language checks.
 The microcontroller build, aarch64 clippy/no_std build, and aarch64 unit tests under QEMU pass; remaining gate checks are still running.
 XLL build and static analysis pass, but Wine cannot create its server under read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a writable build directory.
+The gate rerun uses the pinned toolchain and writable Wine runtime directory; no checks or fixtures have changed.

@@ -7,7 +7,7 @@
 //! A null `out` returns 3 without calling the core. Invalid input returns
 //! `1 + 256 * (k + 1)`, where `k` is the zero-based position of the named parameter,
 //! or 1 if the name is unknown. Thus invalid `re` returns 257 and invalid `ed` 513.
-//! NoValue returns 2. Unwinding panics are caught and return 4 without writing.
+//! `NoValue` returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
 use core::ffi::c_char;
 use ricemath_fluid_friction::{Error, Float, Method};
@@ -15,7 +15,7 @@ use ricemath_fluid_friction::{Error, Float, Method};
 pub const RM_FRICTION_OK: i32 = 0;
 /// Invalid input; higher bytes may identify the parameter.
 pub const RM_FRICTION_INVALID_INPUT: i32 = 1;
-/// The core returned Error::NoValue.
+/// The core returned `Error::NoValue`.
 pub const RM_FRICTION_NO_VALUE: i32 = 2;
 /// The output pointer is null.
 pub const RM_FRICTION_NULL_POINTER: i32 = 3;
@@ -34,7 +34,7 @@ unsafe fn run<T: Float>(
     if out.is_null() {
         return RM_FRICTION_NULL_POINTER;
     }
-    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)) {
+    match std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)) {
         Ok(Ok(value)) => {
             // SAFETY: the caller guarantees alignment and writability; null was checked above.
             unsafe { out.write(value) };
@@ -45,7 +45,10 @@ unsafe fn run<T: Float>(
                 + names
                     .iter()
                     .position(|&n| n == name)
-                    .map_or(0, |k| 256 * (k as i32 + 1))
+                    .and_then(|k| i32::try_from(k).ok())
+                    .and_then(|k| k.checked_add(1))
+                    .and_then(|k| k.checked_mul(256))
+                    .unwrap_or(0)
         }
         Ok(Err(Error::NoValue { .. })) => RM_FRICTION_NO_VALUE,
         Ok(Err(_)) => RM_FRICTION_UNKNOWN_ERROR,
@@ -143,10 +146,14 @@ const fn version_bytes() -> [u8; 32] {
     let bytes = ricemath_fluid_friction::VERSION.as_bytes();
     assert!(bytes.len() <= 31);
     let mut result = [0; 32];
-    let mut i = 0;
-    while i < bytes.len() {
-        result[i] = bytes[i];
-        i += 1;
+    let mut source = bytes;
+    let mut destination: &mut [u8] = &mut result;
+    while let (Some((byte, rest)), Some((slot, remaining))) =
+        (source.split_first(), destination.split_first_mut())
+    {
+        *slot = *byte;
+        source = rest;
+        destination = remaining;
     }
     result
 }
@@ -286,6 +293,7 @@ macro_rules! dispatcher {
                 return RM_FRICTION_UNKNOWN_METHOD;
             };
             // SAFETY: the caller supplies the output pointer required by run.
+            // SAFETY: out is an aligned writable local value.
             unsafe {
                 run(&["method", "re", "ed"], out, || {
                     ricemath_fluid_friction::friction_factor_with(method, re, ed)
@@ -300,73 +308,47 @@ dispatcher!(rm_friction_friction_factor_with_f32, f32);
 mod tests {
     use super::*;
     use ricemath_fluid_friction as core_api;
+    type Core<T> = fn(T, T) -> Result<T, Error>;
+
+    fn core_functions<T: Float>() -> [Core<T>; 30] {
+        [
+            core_api::colebrook,
+            core_api::clamond,
+            core_api::moody,
+            core_api::alshul_1952,
+            core_api::wood_1966,
+            core_api::churchill_1973,
+            core_api::eck_1973,
+            core_api::jain_1976,
+            core_api::swamee_jain_1976,
+            core_api::churchill_1977,
+            core_api::chen_1979,
+            core_api::round_1980,
+            core_api::shacham_1980,
+            core_api::barr_1981,
+            core_api::zigrang_sylvester_1,
+            core_api::zigrang_sylvester_2,
+            core_api::haaland,
+            core_api::serghides_1,
+            core_api::serghides_2,
+            core_api::tsal_1989,
+            core_api::manadilli_1997,
+            core_api::romeo_2002,
+            core_api::sonnad_goudar_2006,
+            core_api::rao_kumar_2007,
+            core_api::buzzelli_2008,
+            core_api::avci_karagoz_2009,
+            core_api::papaevangelo_2010,
+            core_api::brkic_2011_1,
+            core_api::brkic_2011_2,
+            core_api::fang_2011,
+        ]
+    }
+
     #[test]
     fn all_wrappers_match_core_bits_and_status() {
-        type Core<T> = fn(T, T) -> Result<T, Error>;
-        let core64: [Core<f64>; 30] = [
-            core_api::colebrook,
-            core_api::clamond,
-            core_api::moody,
-            core_api::alshul_1952,
-            core_api::wood_1966,
-            core_api::churchill_1973,
-            core_api::eck_1973,
-            core_api::jain_1976,
-            core_api::swamee_jain_1976,
-            core_api::churchill_1977,
-            core_api::chen_1979,
-            core_api::round_1980,
-            core_api::shacham_1980,
-            core_api::barr_1981,
-            core_api::zigrang_sylvester_1,
-            core_api::zigrang_sylvester_2,
-            core_api::haaland,
-            core_api::serghides_1,
-            core_api::serghides_2,
-            core_api::tsal_1989,
-            core_api::manadilli_1997,
-            core_api::romeo_2002,
-            core_api::sonnad_goudar_2006,
-            core_api::rao_kumar_2007,
-            core_api::buzzelli_2008,
-            core_api::avci_karagoz_2009,
-            core_api::papaevangelo_2010,
-            core_api::brkic_2011_1,
-            core_api::brkic_2011_2,
-            core_api::fang_2011,
-        ];
-        let core32: [Core<f32>; 30] = [
-            core_api::colebrook,
-            core_api::clamond,
-            core_api::moody,
-            core_api::alshul_1952,
-            core_api::wood_1966,
-            core_api::churchill_1973,
-            core_api::eck_1973,
-            core_api::jain_1976,
-            core_api::swamee_jain_1976,
-            core_api::churchill_1977,
-            core_api::chen_1979,
-            core_api::round_1980,
-            core_api::shacham_1980,
-            core_api::barr_1981,
-            core_api::zigrang_sylvester_1,
-            core_api::zigrang_sylvester_2,
-            core_api::haaland,
-            core_api::serghides_1,
-            core_api::serghides_2,
-            core_api::tsal_1989,
-            core_api::manadilli_1997,
-            core_api::romeo_2002,
-            core_api::sonnad_goudar_2006,
-            core_api::rao_kumar_2007,
-            core_api::buzzelli_2008,
-            core_api::avci_karagoz_2009,
-            core_api::papaevangelo_2010,
-            core_api::brkic_2011_1,
-            core_api::brkic_2011_2,
-            core_api::fang_2011,
-        ];
+        let core64 = core_functions::<f64>();
+        let core32 = core_functions::<f32>();
         for (i, &(name, call64, call32)) in RE_ED_FUNCTIONS.iter().enumerate() {
             for (re, ed) in [
                 (1e5, 1e-4),
@@ -381,9 +363,15 @@ mod tests {
                 let mut out64 = -123.0_f64;
                 let mut out32 = -123.0_f32;
                 // SAFETY: both outputs are aligned, writable local values.
-                let status64 = unsafe { call64(re, ed, &mut out64) };
+                let status64 = unsafe { call64(re, ed, &raw mut out64) };
                 // SAFETY: out32 is aligned and writable.
-                let status32 = unsafe { call32(re as f32, ed as f32, &mut out32) };
+                let status32 = unsafe {
+                    call32(
+                        <f32 as Float>::from_f64(re),
+                        <f32 as Float>::from_f64(ed),
+                        &raw mut out32,
+                    )
+                };
                 for (status, expected, bits, sentinel) in [
                     (
                         status64,
@@ -393,7 +381,8 @@ mod tests {
                     ),
                     (
                         status32,
-                        core32[i](re as f32, ed as f32).map(|v| u64::from(v.to_bits())),
+                        core32[i](<f32 as Float>::from_f64(re), <f32 as Float>::from_f64(ed))
+                            .map(|v| u64::from(v.to_bits())),
                         u64::from(out32.to_bits()),
                         u64::from((-123.0_f32).to_bits()),
                     ),
@@ -427,20 +416,23 @@ mod tests {
     fn runner_guards_null_panics_and_unknown_input_names() {
         // SAFETY: null is permitted, and the closure must never be called.
         assert_eq!(
+            // SAFETY: null output is rejected before the callback runs.
             unsafe { run::<f64>(&["re", "ed"], core::ptr::null_mut(), || panic!("called")) },
             3
         );
         let mut out = -123.0_f64;
         // SAFETY: out is aligned and writable.
         assert_eq!(
-            unsafe { run(&["re", "ed"], &mut out, || panic!("test panic")) },
+            // SAFETY: out is an aligned writable local value.
+            unsafe { run(&["re", "ed"], &raw mut out, || panic!("test panic")) },
             4
         );
         assert_eq!(out, -123.0);
         // SAFETY: out is aligned and writable.
         assert_eq!(
+            // SAFETY: out is an aligned writable local value.
             unsafe {
-                run(&["re", "ed"], &mut out, || {
+                run(&["re", "ed"], &raw mut out, || {
                     Err(Error::InvalidInput {
                         name: "other",
                         reason: "test",
@@ -495,13 +487,14 @@ mod tests {
             assert_eq!(name.to_str().unwrap(), method.name());
             assert!(names.insert(name));
         }
-        for method in core_api::Method::ALL {
+        for method in Method::ALL {
             assert_eq!((0..34).filter(|&n| method_of(n) == Some(method)).count(), 1);
         }
         for n in [-1, 34, i32::MIN, i32::MAX] {
             assert_eq!(method_of(n), None);
             // SAFETY: the API returns a static nul-terminated string.
             assert_eq!(
+                // SAFETY: method names are static nul-terminated strings.
                 unsafe { std::ffi::CStr::from_ptr(rm_friction_method_name(n)) },
                 c"unknown"
             );
@@ -519,7 +512,8 @@ mod tests {
                 }
                 Err(_) => {
                     assert_eq!(status, $error);
-                    assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                    let sentinel: $ty = -123.0;
+                    assert_eq!(out.to_bits(), sentinel.to_bits());
                 }
             }
         }};
@@ -527,97 +521,107 @@ mod tests {
     macro_rules! remaining_wrappers {
         ($test:ident, $ty:ty, $index:tt, $lam:ident, $von:ident, $auto:ident,
          $with:ident, $darcy:ident, $dp:ident) => {
-            #[test]
-            fn $test() {
-                let cores: [fn($ty) -> Result<$ty, Error>; 3] = [
-                    core_api::laminar,
-                    core_api::blasius,
-                    core_api::prandtl_von_karman_nikuradse,
-                ];
-                for (i, item) in RE_FUNCTIONS.iter().enumerate() {
-                    let call = item.$index;
-                    check!($ty, call(1e5), cores[i](1e5), 2);
-                }
-                let call = ED_FUNCTIONS[0].$index;
-                check!($ty, call(1e-4), core_api::von_karman::<$ty>(1e-4), 2);
-                check!($ty, $lam(0.0), core_api::laminar::<$ty>(0.0), 257);
-                check!($ty, $von(-1.0), core_api::von_karman::<$ty>(-1.0), 257);
-                check!($ty, $von(0.0), core_api::von_karman::<$ty>(0.0), 2);
-                for n in 0..34 {
+            mod $test {
+                use super::*;
+                #[test]
+                fn inputs_and_dispatch() {
+                    let cores: [fn($ty) -> Result<$ty, Error>; 3] = [
+                        core_api::laminar,
+                        core_api::blasius,
+                        core_api::prandtl_von_karman_nikuradse,
+                    ];
+                    for (i, item) in RE_FUNCTIONS.iter().enumerate() {
+                        let call = item.$index;
+                        check!($ty, call(1e5), cores[i](1e5), 2);
+                    }
+                    let call = ED_FUNCTIONS[0].$index;
+                    check!($ty, call(1e-4), core_api::von_karman::<$ty>(1e-4), 2);
+                    check!($ty, $lam(0.0), core_api::laminar::<$ty>(0.0), 257);
+                    check!($ty, $von(-1.0), core_api::von_karman::<$ty>(-1.0), 257);
+                    check!($ty, $von(0.0), core_api::von_karman::<$ty>(0.0), 2);
+                    for n in 0..34 {
+                        for re in [1000.0, 1e5] {
+                            check!(
+                                $ty,
+                                $with(n, re, 1e-4),
+                                core_api::friction_factor_with::<$ty>(
+                                    method_of(n).unwrap(),
+                                    re,
+                                    1e-4
+                                ),
+                                2
+                            );
+                        }
+                    }
+                    for n in [-1, 34] {
+                        check!($ty, $with(n, 1e5, 1e-4), Err::<$ty, _>(()), 6);
+                    }
+                    check!($ty, $with(1, 0.0, 1e-4), Err::<$ty, _>(()), 513);
+                    check!($ty, $with(1, 1e5, -1.0), Err::<$ty, _>(()), 769);
                     for re in [1000.0, 1e5] {
                         check!(
                             $ty,
-                            $with(n, re, 1e-4),
-                            core_api::friction_factor_with::<$ty>(method_of(n).unwrap(), re, 1e-4),
+                            $auto(re, 1e-4),
+                            core_api::friction_factor::<$ty>(re, 1e-4),
                             2
                         );
                     }
                 }
-                for n in [-1, 34] {
-                    check!($ty, $with(n, 1e5, 1e-4), Err::<$ty, _>(()), 6);
-                }
-                check!($ty, $with(1, 0.0, 1e-4), Err::<$ty, _>(()), 513);
-                check!($ty, $with(1, 1e5, -1.0), Err::<$ty, _>(()), 769);
-                for re in [1000.0, 1e5] {
+                #[test]
+                fn pressure_and_null_outputs() {
                     check!(
                         $ty,
-                        $auto(re, 1e-4),
-                        core_api::friction_factor::<$ty>(re, 1e-4),
+                        $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
+                        core_api::one_phase_dp::<$ty>(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
                         2
                     );
-                }
-                check!(
-                    $ty,
-                    $dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
-                    core_api::one_phase_dp::<$ty>(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0),
-                    2
-                );
-                check!(
-                    $ty,
-                    $darcy(0.02, 10.0, 0.1, 1000.0, 2.0),
-                    core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 2.0),
-                    2
-                );
-                check!(
-                    $ty,
-                    $dp(10.0, 0.0, 1e-5, 0.1, 0.0, 1.0),
-                    Err::<$ty, _>(()),
-                    513
-                );
-                check!(
-                    $ty,
-                    $dp(10.0, 1000.0, 1e-5, 0.1, -1.0, 1.0),
-                    Err::<$ty, _>(()),
-                    1281
-                );
-                check!(
-                    $ty,
-                    $darcy(0.02, 10.0, 0.1, 1000.0, -1.0),
-                    Err::<$ty, _>(()),
-                    1281
-                );
-                check!(
-                    $ty,
-                    $darcy(0.02, 10.0, 0.1, 1000.0, 0.0),
-                    core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 0.0),
-                    2
-                );
-                // Overflow in a derived Reynolds number names an input absent from this signature.
-                check!(
-                    $ty,
-                    $dp(<$ty>::MAX, 1.0, <$ty>::MIN_POSITIVE, 1.0, 0.0, 1.0),
-                    Err::<$ty, _>(()),
-                    1
-                );
-                let null = std::ptr::null_mut();
-                // SAFETY: null output pointers are explicitly supported by every boundary function.
-                unsafe {
-                    assert_eq!($lam(1e5, null), 3);
-                    assert_eq!($von(1e-4, null), 3);
-                    assert_eq!($auto(1e5, 1e-4, null), 3);
-                    assert_eq!($with(34, 0.0, -1.0, null), 3);
-                    assert_eq!($darcy(0.02, 10.0, 0.1, 1000.0, 2.0, null), 3);
-                    assert_eq!($dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0, null), 3);
+                    check!(
+                        $ty,
+                        $darcy(0.02, 10.0, 0.1, 1000.0, 2.0),
+                        core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 2.0),
+                        2
+                    );
+                    check!(
+                        $ty,
+                        $dp(10.0, 0.0, 1e-5, 0.1, 0.0, 1.0),
+                        Err::<$ty, _>(()),
+                        513
+                    );
+                    check!(
+                        $ty,
+                        $dp(10.0, 1000.0, 1e-5, 0.1, -1.0, 1.0),
+                        Err::<$ty, _>(()),
+                        1281
+                    );
+                    check!(
+                        $ty,
+                        $darcy(0.02, 10.0, 0.1, 1000.0, -1.0),
+                        Err::<$ty, _>(()),
+                        1281
+                    );
+                    check!(
+                        $ty,
+                        $darcy(0.02, 10.0, 0.1, 1000.0, 0.0),
+                        core_api::darcy_weisbach::<$ty>(0.02, 10.0, 0.1, 1000.0, 0.0),
+                        2
+                    );
+                    // Overflow in a derived Reynolds number names an input absent from this signature.
+                    check!(
+                        $ty,
+                        $dp(<$ty>::MAX, 1.0, <$ty>::MIN_POSITIVE, 1.0, 0.0, 1.0),
+                        Err::<$ty, _>(()),
+                        1
+                    );
+                    let null = core::ptr::null_mut();
+                    // SAFETY: null output pointers are explicitly supported by every boundary function.
+                    unsafe {
+                        assert_eq!($lam(1e5, null), 3);
+                        assert_eq!($von(1e-4, null), 3);
+                        assert_eq!($auto(1e5, 1e-4, null), 3);
+                        assert_eq!($with(34, 0.0, -1.0, null), 3);
+                        assert_eq!($darcy(0.02, 10.0, 0.1, 1000.0, 2.0, null), 3);
+                        assert_eq!($dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0, null), 3);
+                    }
                 }
             }
         };

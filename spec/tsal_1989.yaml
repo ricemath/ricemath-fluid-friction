@@ -9,6 +9,7 @@ fluids_function: "Tsal_1989"
 fixture: tsal_1989
 formula_tex: |
   A = 0.11(\frac{68}{Re} + \frac{\epsilon}{D})^{0.25}
+  f_d = A \text{ if } A \ge 0.018; \text{ otherwise } f_d = 0.0028 + 0.85 A
 range_note: "Range is 4E3 <= Re <= 1E8; 0 <= eD <= 5E-2"
 citations:
   - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"

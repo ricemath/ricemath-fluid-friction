@@ -8,21 +8,31 @@ use crate::input::{Error, check_re, value};
 
 /// The Darcy friction factor of laminar flow, `fd = 64 / re`.
 ///
-/// The formula is valid for laminar flow (`re < 2040` in a round pipe, the transition value
-/// of fluids). The function does not check that range: it gives `64 / re` for every valid
-/// `re`, as fluids does.
+/// # Usage
+///
+/// Use for laminar flow in a round pipe, with dimensionless Reynolds number
+/// `0 < re < 2040`. Any finite `re > 0` is accepted; the flow regime is not checked.
+/// Use [`crate::friction_factor`] to select laminar or turbulent flow automatically.
+/// The result is the dimensionless Darcy factor, not a Fanning factor.
+/// Very small positive `re` can overflow the result.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"re"`): `re` is NaN, infinite or not greater than 0.
-/// - [`Error::NoValue`]: `64 / re` is not finite (a subnormal `re`).
+/// - [`Error::NoValue`]: `64 / re` is not finite (a sufficiently small subnormal `re`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::laminar::laminar;
-/// assert_eq!(laminar(128.0_f64), Ok(0.5));
+/// use ricemath_fluid_friction::laminar;
+/// assert_eq!(laminar(128.0_f64)?, 0.5);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`crate::friction_factor`]: selects the flow regime from Reynolds number.
+/// - [`crate::blasius`]: a turbulent-flow approximation.
 pub fn laminar<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     value(T::from_f64(64.0) / re)

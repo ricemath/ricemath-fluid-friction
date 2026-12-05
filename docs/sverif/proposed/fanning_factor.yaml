@@ -1,0 +1,30 @@
+# Draft only; Fanning convention still needs source confirmation before execution.
+name: fanning_factor
+module: fanning
+status: proposed
+row: PROPOSED-FANNING-FACTOR
+signature: "pub fn fanning_factor<T: Float>(re: T, ed: T) -> Result<T, Error>"
+summary: "Return one quarter of the default Darcy friction factor, explicitly labelled as Fanning."
+fluids_function: "friction_factor (independent output conversion; upstream not read here)"
+fixture: proposed_fanning
+formula_tex: |
+  ff = 16 / Re if Re < 2040; otherwise ff = Clamond(Re, ed) / 4
+range_note: "re finite and positive; ed finite and nonnegative, checked in that order. Positive finite result required; no empirical-range enforcement. Preserve default dispatch threshold at 2040."
+citations:
+  - source: "Repository PLAN.md, MIT OR Apache-2.0"
+    locator: "Scope of release 0.1: Darcy convention and dispatcher; F3-F4"
+    read: direct
+  - source: "Textbook Darcy/Fanning factor-of-four convention; source selection pending"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 60-digit laminar/Clamond formulas divided by four; generator derives both-type k without the wrapper."
+    test: tests/fanning.rs
+  - route: X
+    what: "Pinned fluids friction_factor divided by four independently in Python; verify convention and signature before execution."
+    test: tests/fanning.rs
+  - route: P
+    what: "Independent crate Colebrook divided by four with generated Clamond band in turbulent range; ff*Re=16 below 2040. Cover threshold, smooth pipe, roughness, invalid inputs and underflow."
+    test: tests/fanning.rs
+types: [f32, f64]

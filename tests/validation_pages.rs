@@ -1,11 +1,8 @@
-#![expect(
-    clippy::format_push_string,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![doc = "Validation pages agree with the specifications, fixtures and measured report."]
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 fn root() -> &'static Path {
@@ -177,7 +174,7 @@ fn sources_match_specs() {
                 expected.push(format!("- source: {}", scalar(value)));
             } else {
                 let bullet = expected.last_mut().expect("source before citation fields");
-                bullet.push_str(&format!("; {key}: {}", scalar(value)));
+                write!(bullet, "; {key}: {}", scalar(value)).unwrap();
             }
         }
         let actual: Vec<_> = section(&page, "Sources")
@@ -205,15 +202,9 @@ fn routes_match_specs() {
             if let Some(route) = line.strip_prefix("- route: ") {
                 expected.push(format!("- Route {}:", scalar(route)));
             } else if let Some(what) = line.strip_prefix("what: ") {
-                expected
-                    .last_mut()
-                    .expect("route before what")
-                    .push_str(&format!(" {}", scalar(what)));
+                write!(expected.last_mut().expect("route before what"), " {}", scalar(what)).unwrap();
             } else if let Some(test) = line.strip_prefix("test: ") {
-                expected
-                    .last_mut()
-                    .expect("route before test")
-                    .push_str(&format!(" (test: {})", scalar(test)));
+                write!(expected.last_mut().expect("route before test"), " (test: {})", scalar(test)).unwrap();
             } else {
                 panic!("{}: unexpected validation field {line}", path.display());
             }

@@ -1,9 +1,4 @@
 //! Concurrent C calls must preserve the status and bits of a sequential baseline.
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use ricemath_fluid_friction_capi::*;
 use std::time::Instant;
 
@@ -18,21 +13,24 @@ impl Call {
     fn run(self) -> (i32, u64) {
         let mut out = -12345.0_f64;
         let mut out32 = -12345.0_f32;
-        // SAFETY: every output points to an aligned, writable local of the required type.
-        let status = unsafe {
-            match self {
+        let status = match self {
                 Self::Method(method, re, ed) => {
-                    rm_friction_friction_factor_with(method, re, ed, &raw mut out)
+                    // SAFETY: out is an aligned, writable f64 local.
+                    unsafe { rm_friction_friction_factor_with(method, re, ed, &raw mut out) }
                 }
-                Self::Colebrook(re, ed) => rm_friction_colebrook(re, ed, &raw mut out),
+                Self::Colebrook(re, ed) => {
+                    // SAFETY: out is an aligned, writable f64 local.
+                    unsafe { rm_friction_colebrook(re, ed, &raw mut out) }
+                },
                 Self::Clamond(re, ed) => {
-                    let status = rm_friction_clamond_f32(re, ed, &raw mut out32);
+                    // SAFETY: out32 is an aligned, writable f32 local.
+                    let status = unsafe { rm_friction_clamond_f32(re, ed, &raw mut out32) };
                     return (status, u64::from(out32.to_bits()));
                 }
                 Self::Pressure(m) => {
-                    rm_friction_one_phase_dp(m, 1000.0, 1e-3, 0.05, 1e-5, 10.0, &raw mut out)
+                    // SAFETY: out is an aligned, writable f64 local.
+                    unsafe { rm_friction_one_phase_dp(m, 1000.0, 1e-3, 0.05, 1e-5, 10.0, &raw mut out) }
                 }
-            }
         };
         (status, out.to_bits())
     }
@@ -48,7 +46,7 @@ fn concurrent_calls_match_one_thread() {
                 calls.push(Call::Method(method, re, ed));
             }
             calls.push(Call::Colebrook(re, ed));
-            calls.push(Call::Clamond(re as f32, ed as f32));
+            calls.push(Call::Clamond(<f32 as ricemath_fluid_friction::Float>::from_f64(re), <f32 as ricemath_fluid_friction::Float>::from_f64(ed)));
         }
         re *= 1.37;
     }

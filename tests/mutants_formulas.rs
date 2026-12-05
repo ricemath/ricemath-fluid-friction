@@ -1,9 +1,5 @@
 //! Boundary regressions for the formula mutation audit.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 mod common;
 
 use ricemath_fluid_friction::explicit_1976_1980::*;
@@ -30,7 +26,7 @@ fn neighbors<T: Float>(x: T) -> [T; 3] {
         ]
         .map(T::from_f64)
     } else {
-        let x = x as f32;
+        let x = <f32 as Float>::from_f64(x);
         [
             f32::from_bits(x.to_bits() - 1),
             x,
@@ -171,8 +167,8 @@ fn colebrook_cancellation_switch_rounded_roots_f32() {
                 lo = mid;
             }
         }
-        let low = (1.0 / (hi * hi)) as f32;
-        let high = (1.0 / (lo * lo)) as f32;
+        let low = <f32 as Float>::from_f64(1.0 / (hi * hi));
+        let high = <f32 as Float>::from_f64(1.0 / (lo * lo));
         assert_eq!(low.to_bits(), high.to_bits());
         assert_eq!(colebrook(re, ed).unwrap().to_bits(), low.to_bits());
     }

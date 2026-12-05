@@ -4,3 +4,5 @@ I will run focused shell validation and the project gate, and report environment
 The launcher will commit the resolved tree; I will not write git metadata.
 The tree has no conflict markers; bash syntax validation passes. The gate fails before tests because stable lacks the aarch64 target; checking installed toolchains and prerequisite regressions next.
 All 41 prerequisite regression tests pass. Rust 1.100.1 is already installed with every required target and is the release CI toolchain; pinned rust-toolchain.toml to that same version so the normal gate uses it without bypassing any prerequisite.
+The normal gate now passes target validation, all prerequisite tests, fixtures, specs, formatting, clippy, and repository lint self-tests; it is continuing through the C checks.
+Two validation runs briefly overlapped and caused a Text file busy error on the generated C sanitizer executable. Stopped the earlier run and will rerun the normal gate alone.

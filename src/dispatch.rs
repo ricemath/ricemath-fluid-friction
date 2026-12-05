@@ -124,6 +124,25 @@ impl Method {
     ];
 
     /// The Rust function name, also used in the reference fixtures.
+    ///
+    /// # Usage
+    ///
+    /// Use this for a method label; use [`friction_factor_with`] to compute a factor.
+    /// The input is a [`Method`] variant, with no units or numeric range.
+    /// The label names the selected method even when dispatch uses laminar flow.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_friction::Method;
+    /// assert_eq!(Method::Colebrook.name(), "colebrook");
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`friction_factor_with`] evaluates a selected method.
+    /// [`friction_factor`] selects the default method.
+    #[must_use]
     pub fn name(self) -> &'static str {
         match self {
             Self::Laminar => "laminar",
@@ -166,17 +185,31 @@ impl Method {
 
 /// Returns the Darcy friction factor: laminar below Reynolds number 2040, else Clamond.
 ///
+/// # Usage
+///
+/// Use this for automatic regime selection; use [`friction_factor_with`] to select a correlation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Below `re = 2040` it uses laminar flow; at and above it uses Clamond.
+/// Roughness must be valid even in laminar flow; the switch is not an accuracy guarantee.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
 /// Returns [`Error::NoValue`] if the selected formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::dispatch::friction_factor;
+/// use ricemath_fluid_friction::friction_factor;
 /// assert_eq!(friction_factor(128.0_f64, 0.0), Ok(0.5));
 /// ```
+///
+/// # See also
+///
+/// [`friction_factor_with`] lets you choose the method.
+/// [`crate::batch::friction_factor_batch`] processes slices.
+/// [`crate::colebrook()`] evaluates the turbulent equation directly.
 pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
     friction_factor_with(Method::Clamond, re, ed)
 }
@@ -185,17 +218,31 @@ pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Below that boundary every method uses [`crate::laminar::laminar`].
 /// Both inputs are checked even when the selected formula uses only one.
 ///
+/// # Usage
+///
+/// Use this to choose a [`Method`]; use [`friction_factor`] for the default.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Every method uses laminar flow below `re = 2040`; both inputs are always checked.
+/// At and above the boundary, use the selected function's empirical range and precision guidance.
+/// Call that function directly if you need its formula below the dispatch boundary.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
 /// Returns [`Error::NoValue`] if the selected formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::dispatch::{Method, friction_factor_with};
+/// use ricemath_fluid_friction::{Method, friction_factor_with};
 /// assert!(friction_factor_with(Method::Moody, 1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`friction_factor`] uses Clamond above the boundary.
+/// [`crate::batch::friction_factor_with_batch`] processes slices with one method.
 pub fn friction_factor_with<T: Float>(method: Method, re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

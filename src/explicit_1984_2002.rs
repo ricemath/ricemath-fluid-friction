@@ -13,17 +13,35 @@ use crate::input::{Error, check_ed, check_re, value};
 /// No validity range is specified. Source: `fluids/friction.py`, `Serghides_1`;
 /// Serghides (1984), paper `read: via fluids`.
 ///
+/// # Usage
+/// For a close explicit turbulent value: within 0.0035 % of Colebrook on the band test points.
+/// Use [`serghides_2`] for one logarithm less, `laminar` for laminar flow.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; no stated range.
+/// `ed`: roughness / diameter (both in one length unit), finite and `>= 0`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1984_2002::serghides_1;
-/// assert!(serghides_1(1e5_f64, 1e-4).unwrap() > 0.0);
+/// use ricemath_fluid_friction::{colebrook, serghides_1};
+///
+/// let fd = serghides_1(1e5_f64, 1e-4)?;
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 3.5e-5 * exact);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`serghides_2`]: the shorter form with a fixed constant.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
 pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -44,17 +62,35 @@ pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// No validity range is specified. Source: `fluids/friction.py`, `Serghides_2`;
 /// Serghides (1984), paper `read: via fluids`.
 ///
+/// # Usage
+/// For explicit turbulent flow; within 0.5 % of Colebrook on the crate's band test points.
+/// Use [`serghides_1`] (one more logarithm) to be closer to Colebrook.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; no stated range.
+/// `ed`: roughness / diameter (both in one length unit), finite and `>= 0`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1984_2002::serghides_2;
-/// assert!(serghides_2(1e5_f32, 1e-4).unwrap() > 0.0);
+/// use ricemath_fluid_friction::{colebrook, serghides_2};
+///
+/// let fd = serghides_2(1e5_f64, 1e-4)?;
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.005 * exact);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`serghides_1`]: the full three-step form.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
 pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -74,17 +110,35 @@ pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Stated range: `4e3 <= re <= 1e8`, `0 <= ed <= 0.05` (not enforced).
 /// Source: `fluids/friction.py`, `Tsal_1989`; Tsal (1989), paper `read: via fluids`.
 ///
+/// # Usage
+/// A rough turbulent estimate without logarithms; the band against Colebrook is 31 %.
+/// Use [`serghides_1`] or [`colebrook`](crate::colebrook()) when accuracy matters.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; stated `4e3..=1e8`.
+/// `ed`: roughness / diameter, finite and `>= 0`; stated `0..=0.05`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1984_2002::tsal_1989;
-/// assert!(tsal_1989(1e5_f64, 1e-4).unwrap() > 0.0);
+/// use ricemath_fluid_friction::{colebrook, tsal_1989};
+///
+/// let fd = tsal_1989(1e5_f64, 1e-4)?;
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.31 * exact);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`alshul_1952`](crate::alshul_1952): another power-law formula.
+/// - [`moody`](crate::moody): another estimate without logarithms.
+/// - [`colebrook`](crate::colebrook()): the exact turbulent solution.
 pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -103,17 +157,35 @@ pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, `Manadilli_1997`; Manadilli (1997),
 /// paper `read: via fluids`.
 ///
+/// # Usage
+/// A single-logarithm turbulent estimate; within 2.3 % of Colebrook on the band test points.
+/// Use [`romeo_2002`] or [`colebrook`](crate::colebrook()) for more accuracy.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; stated `5.245e3..=1e8`.
+/// `ed`: roughness / diameter, finite and `>= 0`; stated `0..=0.05`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`. The lower `re` limit is not `4e3`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1984_2002::manadilli_1997;
-/// assert!(manadilli_1997(1e5_f64, 1e-4).unwrap() > 0.0);
+/// use ricemath_fluid_friction::{colebrook, manadilli_1997};
+///
+/// let fd = manadilli_1997(1e5_f64, 1e-4)?;
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.023 * exact);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`haaland`](crate::haaland): another single-logarithm formula.
+/// - [`romeo_2002`]: a nested formula with a smaller band.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -131,17 +203,35 @@ pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, `Romeo_2002`; Romeo, Royo and Monzon (2002),
 /// paper `read: via fluids`.
 ///
+/// # Usage
+/// For explicit turbulent flow; within 0.17 % of Colebrook on the crate's band test points.
+/// Use [`manadilli_1997`] for a shorter formula, `laminar` for laminar flow.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; stated `3e3..=1.5e8`.
+/// `ed`: roughness / diameter, finite and `>= 0`; stated `0..=0.05`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1984_2002::romeo_2002;
-/// assert!(romeo_2002(1e5_f64, 1e-4).unwrap() > 0.0);
+/// use ricemath_fluid_friction::{colebrook, romeo_2002};
+///
+/// let fd = romeo_2002(1e5_f64, 1e-4)?;
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.0017 * exact);
+/// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`serghides_1`]: a multi-step formula with a smaller band.
+/// - [`manadilli_1997`]: a single-logarithm formula.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 pub fn romeo_2002<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

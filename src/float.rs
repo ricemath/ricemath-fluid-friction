@@ -9,9 +9,32 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    pub trait Sealed: Sized {
+        fn friction_lanes(input: [&[Self]; 2], mode: u8, value: &mut [Self], code: &mut [u8]);
+        fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]);
+    }
+    macro_rules! seal {
+        ($t:ty, $fr:ident, $dp:ident) => {
+            impl Sealed for $t {
+                fn friction_lanes(x: [&[Self]; 2], m: u8, y: &mut [Self], c: &mut [u8]) {
+                    let [re, ed] = x;
+                    #[cfg(feature = "simd")]
+                    crate::simd::$fr(re, ed, m, y, c);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::friction_lanes(re, ed, m, y, c);
+                }
+                fn darcy_weisbach_lanes(input: [&[Self]; 5], value: &mut [Self], code: &mut [u8]) {
+                    let [fd, l, d, rho, v] = input;
+                    #[cfg(feature = "simd")]
+                    crate::simd::$dp(fd, l, d, rho, v, value, code);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::darcy_weisbach_lanes(fd, l, d, rho, v, value, code);
+                }
+            }
+        };
+    }
+    seal!(f64, friction_lanes_f64, darcy_weisbach_lanes_f64);
+    seal!(f32, friction_lanes_f32, darcy_weisbach_lanes_f32);
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
@@ -39,24 +62,33 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// The cube root (libm).
+    #[must_use]
     fn cbrt(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm).
+    #[must_use]
     fn log10(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `self` raised to the power `e` (libm).
+    #[must_use]
     fn powf(self, e: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -64,8 +96,46 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+// Encode round-to-nearest, ties-to-even directly so narrowing needs no lossy cast.
+// The significand includes its hidden bit; the discarded bits determine rounding.
+fn narrow(v: f64) -> f32 {
+    let bits = v.to_bits();
+    let [_, _, _, _, a, b, c, d] = bits.to_le_bytes();
+    let high = u32::from_le_bytes([a, b, c, d]);
+    let sign = high & 0x8000_0000;
+    let exponent = (high >> 20) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    if exponent == 0x7ff {
+        let payload = if fraction == 0 {
+            0
+        } else {
+            // Preserve the leading payload bits and quiet signaling NaNs.
+            let [low, _, _, _, _, _, _, _] = (bits >> 29).to_le_bytes();
+            ((high & 0x000f_ffff) << 3) | u32::from(low & 7) | 0x0040_0000
+        };
+        return f32::from_bits(sign | 0x7f80_0000 | payload);
+    }
+    if exponent > 1150 {
+        return f32::from_bits(sign | 0x7f80_0000);
+    }
+    if exponent < 873 {
+        return f32::from_bits(sign);
+    }
+    let shift = if exponent < 897 { 926 - exponent } else { 29 };
+    let significand = fraction | (1 << 52);
+    let retained = significand >> shift;
+    let discarded = significand & ((1 << shift) - 1);
+    let halfway = 1 << (shift - 1);
+    let round_up = discarded > halfway || (discarded == halfway && retained & 1 != 0);
+    let rounded = retained + u64::from(round_up);
+    let [a, b, c, d, _, _, _, _] = rounded.to_le_bytes();
+    let rounded = u32::from_le_bytes([a, b, c, d]);
+    let biased = exponent.saturating_sub(897) << 23;
+    f32::from_bits(sign | (biased + rounded))
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $sqrt:path, $cbrt:path, $ln:path, $ln1p:path, $log10:path, $exp:path, $pow:path) => {
+    ($t:ty, $bits:ty, $from:path, $to:path, $sqrt:path, $cbrt:path, $ln:path, $ln1p:path, $log10:path, $exp:path, $pow:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -74,11 +144,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                $to(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -127,6 +197,8 @@ macro_rules! impl_float {
 impl_float!(
     f32,
     u32,
+    narrow,
+    f64::from,
     libm::sqrtf,
     libm::cbrtf,
     libm::logf,
@@ -138,6 +210,8 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    core::convert::identity,
+    core::convert::identity,
     libm::sqrt,
     libm::cbrt,
     libm::log,
@@ -162,6 +236,44 @@ mod tests {
         assert_eq!(Float::ln_1p(0.0_f64), 0.0);
         assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
         assert_eq!(Float::abs(-2.5_f32), 2.5);
+    }
+
+    #[test]
+    fn narrowing_rounds_ties_and_preserves_special_values() {
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 0x003f_ffff, 0x007f_fffe] {
+                let bits = (exponent << 23) | fraction;
+                let lo = f64::from(f32::from_bits(bits));
+                let hi = f64::from(f32::from_bits(bits + 1));
+                let mid = lo.midpoint(hi);
+                let even = bits + (bits & 1);
+                for (input, expected) in [
+                    (lo, bits),
+                    (f64::from_bits(mid.to_bits() - 1), bits),
+                    (mid, even),
+                    (f64::from_bits(mid.to_bits() + 1), bits + 1),
+                    (hi, bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+        for value in [0.0_f32, -0.0, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(
+                <f32 as Float>::from_f64(f64::from(value)).to_bits(),
+                value.to_bits()
+            );
+        }
+        for bits in [0x7ff0_0000_0000_0001, 0xfff8_1234_5678_9abc] {
+            assert!(<f32 as Float>::from_f64(f64::from_bits(bits)).is_nan());
+        }
+        assert_eq!(<f32 as Float>::from_f64(f64::MAX), f32::INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(-f64::MAX), f32::NEG_INFINITY);
+        assert_eq!(<f32 as Float>::from_f64(f64::MIN_POSITIVE).to_bits(), 0);
     }
 
     #[test]

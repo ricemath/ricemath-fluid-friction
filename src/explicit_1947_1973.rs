@@ -14,17 +14,30 @@ use crate::{Error, Float};
 /// Source: `fluids/friction.py`, function `Moody`; paper `read: via fluids`
 /// (locator: missing).
 ///
+/// # Usage
+///
+/// Use Moody's explicit estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `4000 <= re <= 1e8`, `0 <= ed < 0.01` (not enforced).
+/// The result is Darcy, not Fanning, friction factor.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
 /// and [`Error::NoValue`] if the result is not positive and finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1947_1973::moody;
+/// use ricemath_fluid_friction::moody;
 /// assert!(moody(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::alshul_1952()`] is another power-law estimate.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -39,17 +52,29 @@ pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, function `Alshul_1952`; paper `read: via fluids`
 /// (locator: missing).
 ///
+/// # Usage
+///
+/// Use Alshul's power-law estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// No empirical validity range is specified; a successful call does not establish accuracy.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
 /// and [`Error::NoValue`] if the result is not positive and finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1947_1973::alshul_1952;
+/// use ricemath_fluid_friction::alshul_1952;
 /// assert!(alshul_1952(1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::moody()`] is another power-law estimate.
+/// [`crate::friction_factor()`] selects the flow regime automatically.
 pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -65,18 +90,31 @@ pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, function `Wood_1966`; paper `read: via fluids`
 /// (locator: missing).
 ///
+/// # Usage
+///
+/// Use Wood's rough-pipe estimate; use [`crate::colebrook()`] for smooth pipes.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// Stated range: `4000 <= re <= 5e7`, `1e-5 <= ed <= 0.04` (not enforced).
+/// `ed = 0` gives an error, not a smooth-pipe estimate.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
 /// and [`Error::NoValue`] if the result is not positive and finite, including
 /// the zero result at `ed = 0`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1947_1973::wood_1966;
+/// use ricemath_fluid_friction::wood_1966;
 /// assert!(wood_1966(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::moody()`] permits zero roughness.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -94,17 +132,29 @@ pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, function `Churchill_1973`; paper `read: via fluids`
 /// (locator: missing).
 ///
+/// # Usage
+///
+/// Use Churchill's 1973 estimate; use [`crate::churchill_1977()`] across flow regimes.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// No empirical validity range is specified; a successful call does not establish accuracy.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
 /// and [`Error::NoValue`] if the result is not positive and finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1947_1973::churchill_1973;
+/// use ricemath_fluid_friction::churchill_1973;
 /// assert!(churchill_1973(1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::churchill_1977()`] includes terms for multiple flow regimes.
+/// [`crate::colebrook()`] solves the implicit equation.
 pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -120,17 +170,29 @@ pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: `fluids/friction.py`, function `Eck_1973`; paper `read: via fluids`
 /// (locator: missing).
 ///
+/// # Usage
+///
+/// Use Eck's logarithmic estimate; use [`crate::colebrook()`] for the exact equation.
+/// `re` is a finite Reynolds number > 0; `ed` is finite relative roughness >= 0.
+/// Both are dimensionless: pass roughness / diameter, not absolute roughness.
+/// No empirical validity range is specified; a successful call does not establish accuracy.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0` or `ed < 0`,
 /// and [`Error::NoValue`] if the result is not positive and finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_1947_1973::eck_1973;
+/// use ricemath_fluid_friction::eck_1973;
 /// assert!(eck_1973(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`crate::churchill_1973()`] uses a different Reynolds-number term.
+/// [`crate::friction_factor()`] selects the flow regime automatically.
 pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

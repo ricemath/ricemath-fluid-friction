@@ -9,32 +9,50 @@ use crate::{Error, Float};
 /// Calculates the Darcy friction factor with Papaevangelo (2010).
 ///
 /// With `q = 7 - log10(re)` and `a = log10(ed/3.615 + 7.366/re^0.9142)`,
-/// the formula is `f_D = (0.2479 - 0.0000947*q^4)/a^2`.
+/// the formula is `f_D = (0.2479 - 0.000_094_7*q^4)/a^2`.
 /// The stated range is `1e4 <= re <= 1e7`, `1e-5 <= ed <= 1e-3`.
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function `Papaevangelo_2010`;
 /// the paper is `read: via fluids` (locator: missing).
 ///
+/// # Usage
+/// For its narrow range; within 0.64 % of Colebrook on the crate's band test points.
+/// Outside that range use [`fang_2011`] or [`colebrook`](crate::colebrook()).
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; stated `1e4..=1e7`.
+/// `ed`: roughness / diameter, finite and `>= 0`; stated `1e-5..=1e-3`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// A smooth pipe (`ed = 0`) and very rough pipes are outside the range but are evaluated.
+/// Do not pass the roughness in metres as `ed`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: no positive finite result, for example `re = 0.5`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_2010_2011::papaevangelo_2010;
+/// use ricemath_fluid_friction::{colebrook, papaevangelo_2010};
+///
 /// let fd = papaevangelo_2010(1e5_f64, 1e-4)?;
-/// assert!(fd > 0.0 && fd < 0.1);
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.0064 * exact);
+/// assert!(papaevangelo_2010(0.5_f64, 1e-4).is_err());
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`fang_2011`]: a wider stated range.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
 pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
     let q = T::from_f64(7.0) - re.log10();
     let q2 = q * q;
     let a = (ed / T::from_f64(3.615) + T::from_f64(7.366) / re.powf(T::from_f64(0.9142))).log10();
-    let fd = (T::from_f64(0.2479) - T::from_f64(0.0000947) * q2 * q2) / (a * a);
+    let fd = (T::from_f64(0.2479) - T::from_f64(0.000_094_7) * q2 * q2) / (a * a);
     value(fd)
 }
 
@@ -53,19 +71,35 @@ fn brkic_beta<T: Float>(re: T) -> T {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Brkic_2011_1`;
 /// the paper is `read: via fluids` (locator: missing).
 ///
+/// # Usage
+/// For explicit turbulent flow; within 3.8 % of Colebrook on the crate's band test points.
+/// Use [`brkic_2011_2`] for the other form, [`colebrook`](crate::colebrook()) for accuracy.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; no stated range.
+/// `ed`: roughness / diameter (both in one length unit), finite and `>= 0`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_2010_2011::brkic_2011_1;
+/// use ricemath_fluid_friction::{brkic_2011_1, colebrook};
+///
 /// let fd = brkic_2011_1(1e5_f64, 1e-4)?;
-/// assert!(fd > 0.0 && fd < 0.1);
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.038 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`brkic_2011_2`]: same `beta`, another argument of the logarithm.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`clamond`](crate::clamond): an iterative solution of Colebrook.
 pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -86,19 +120,35 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Brkic_2011_2`;
 /// the paper is `read: via fluids` (locator: missing).
 ///
+/// # Usage
+/// For explicit turbulent flow; within 3.1 % of Colebrook on the crate's band test points.
+/// Use [`brkic_2011_1`] for the other form, [`colebrook`](crate::colebrook()) for accuracy.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; no stated range.
+/// `ed`: roughness / diameter (both in one length unit), finite and `>= 0`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_2010_2011::brkic_2011_2;
+/// use ricemath_fluid_friction::{brkic_2011_2, colebrook};
+///
 /// let fd = brkic_2011_2(1e5_f64, 1e-4)?;
-/// assert!(fd > 0.0 && fd < 0.1);
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.031 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`brkic_2011_1`]: same `beta`, another argument of the logarithm.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`clamond`](crate::clamond): an iterative solution of Colebrook.
 pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -116,19 +166,35 @@ pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// Source: fluids (MIT), `fluids/friction.py`, function `Fang_2011`;
 /// the paper is `read: via fluids` (locator: missing).
 ///
+/// # Usage
+/// For explicit turbulent flow; within 0.6 % of Colebrook on the crate's band test points.
+/// Use [`colebrook`](crate::colebrook()) for the exact solution, `laminar` for laminar flow.
+/// `re`: Reynolds number (dimensionless), finite and `> 0`; stated `3e3..=1e8`.
+/// `ed`: roughness / diameter, finite and `>= 0`; stated `0..=5e-2`.
+/// Takes `f32` or `f64`. The result is the Darcy factor, 4 times the Fanning factor.
+/// Do not pass the roughness in metres as `ed`, or a laminar `re`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for nonfinite inputs, `re <= 0`, or `ed < 0`.
-/// Returns [`Error::NoValue`] if the formula gives no positive finite value.
+/// - [`Error::InvalidInput`]: `re` is NaN, infinite or `<= 0`; `ed` is NaN, infinite or `< 0`.
+/// - [`Error::NoValue`]: the inputs are valid, but the formula gives no positive finite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_friction::explicit_2010_2011::fang_2011;
+/// use ricemath_fluid_friction::{colebrook, fang_2011};
+///
 /// let fd = fang_2011(1e5_f64, 1e-4)?;
-/// assert!(fd > 0.0 && fd < 0.1);
+/// let exact = colebrook(1e5_f64, 1e-4)?;
+/// assert!((fd - exact).abs() <= 0.006 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`papaevangelo_2010`]: a narrower stated range.
+/// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+/// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
 pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

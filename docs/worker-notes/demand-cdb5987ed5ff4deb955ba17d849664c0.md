@@ -8,3 +8,6 @@ All 42 prerequisite regression tests pass, including missing-target failures and
 Confirmed the default checkout now selects 1.100.1; fixture integrity, specs, lints, and completed Rust tests remain green.
 The gate passed host Rust suites, documentation, microcontroller build, and AArch64 lint/build; emulated AArch64 tests are running.
 - 2026-12-05T00:35:07Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, rust-toolchain.toml, tools/gate.sh.
+AArch64 emulation, C tests, and WebAssembly replay passed; the gate is now checking Excel types and formatting.
+Excel lint, Prettier --check, all 17 Excel tests, and the add-in build passed; XLL checks continue with all gate checks preserved.
+The full gate reached Wine, which failed because /run/user/1000 is read-only; rerunning with Wine runtime and prefix directories under target/ for sandbox-compatible validation.

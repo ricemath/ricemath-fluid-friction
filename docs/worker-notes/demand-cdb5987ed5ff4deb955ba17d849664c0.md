@@ -17,3 +17,4 @@ The gate rerun continues with the repository-selected pinned toolchain and writa
 The rerun again passed through Excel but Wine still selected the read-only /run/user/1000 directory despite invocation overrides; inspecting the gate invocation to determine whether validation can finish in this sandbox.
 Full gate validation is blocked only at Wine server creation in the read-only runtime directory; running the remaining unchanged Go/Python/Perl gate commands separately (without printing GATE GREEN).
 Go checks also needed writable cache paths; rerunning the remaining gate section with caches under target/, without changing checked-in gate behavior.
+Go lint and race-detector tests passed; cross builds and the remaining Python/Perl checks are still running with writable build caches.

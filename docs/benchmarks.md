@@ -3,8 +3,16 @@
 Rerun with:
 
 ```sh
+cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
+For a scalar-only run:
+
+```sh
 cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
+
+SIMD timings require `--features simd`; without it the benchmark reports `scalar`.
 
 Each set and type (f64, f32) measures a scalar loop, batch with the scalar kernel, and batch with the SIMD kernel in nanoseconds per lane. The batch kernels run in separate child processes because selection is cached. Each way checks scalar equality bit for bit before timing. Inputs and outputs are allocated before timing.
 

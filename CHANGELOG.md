@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SIMD kernels now require the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+
 - C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_friction.h`, 83 functions, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/fluid-friction`, private, not published); every fixture row replays under Node with the bits of the Rust core.
 

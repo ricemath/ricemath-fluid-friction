@@ -3,23 +3,19 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-04 15:55:58 UTC
+Updated: 2026-12-05 01:03:18 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 59
-Commits to the 500 close: 441
+Commits main..dev-002: 66
+Commits to the 500 close: 434
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 83 | 4 | 0 | 5 |
+| 90 | 3 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `FLUIDFRICTION-CAPI-MUTANTS-1-STATUS-INPUT`
-- `FLUIDFRICTION-D58-SIMD-FEATURE-GATE`
-- `FLUIDFRICTION-MATLAB-1-MEX-GATEWAY-GENERATOR-LINT-AND-GATE`
-- `FLUIDFRICTION-OWNER-FIX-GATE-PRETTIER-CHECK`
 - `FLUIDFRICTION-PERL-2-FFI-ERRORS-COLEBROOK-EXPLICIT-1947-1973`
 
 Last cycle close: none recorded.

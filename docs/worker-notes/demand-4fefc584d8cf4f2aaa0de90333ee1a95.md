@@ -6,3 +6,4 @@ Resolved the AArch64 conflict by retaining mandatory target/QEMU execution and a
 The full gate stops at its prerequisite check because aarch64-unknown-linux-gnu is not installed; running host SIMD validation separately next.
 Found the required AArch64 target in the already-installed CI toolchain 1.100.1; restarted the unchanged gate with RUSTUP_TOOLCHAIN=1.100.1, and prerequisites, fixtures, specs, and formatting pass so far.
 Host cargo test --features simd passed, including batch/kernel parity and doctests; the CI-toolchain gate has reached the C lint checks without failure.
+C, JavaScript, Python, and shell lint passed; workspace tests passed and the gate is progressing through no_std validation with no failures.

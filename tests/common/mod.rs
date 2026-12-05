@@ -25,7 +25,6 @@
     expect(
         clippy::indexing_slicing,
         clippy::panic,
-        clippy::unwrap_used,
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]

@@ -28,17 +28,15 @@ impl Measurement {
         o: Option<f64>,
         x: Option<f64>,
         k: f64,
-    ) {
+    ) -> io::Result<()> {
         self.rows += 1;
         self.max_k = self.max_k.max(k);
         let Some(o) = o else {
             self.no_value += 1;
             assert!(matches!(result, Err(Error::NoValue { .. })));
-            return;
+            return Ok(());
         };
-        let y = result
-            .unwrap_or_else(|err| unreachable!("fixture must have a value: {err}"))
-            .to_f64();
+        let y = result.map_err(io::Error::other)?.to_f64();
         assert!(y.is_finite() && y > 0.0);
         let eps = T::EPSILON.to_f64();
         let o_err = (y - o).abs() / (eps * o.abs());
@@ -48,6 +46,7 @@ impl Measurement {
             self.max_x_err = self.max_x_err.max((y - x).abs() / x.abs());
             assert!((y - x).abs() <= k * eps * x.abs() + (x - o).abs());
         }
+        Ok(())
     }
 
     fn write<T: Float>(&self, out: &mut impl Write, name: &str, last: bool) -> io::Result<()> {
@@ -66,7 +65,7 @@ impl Measurement {
     }
 }
 
-fn friction<T: Float>(rows: &[common::Row], method: Option<Method>) -> Measurement {
+fn friction<T: Float>(rows: &[common::Row], method: Option<Method>) -> io::Result<Measurement> {
     let name = method.map_or("friction_factor", Method::name);
     let mut report = Measurement::default();
     for row in rows.iter().filter(|r| {
@@ -79,19 +78,17 @@ fn friction<T: Float>(rows: &[common::Row], method: Option<Method>) -> Measureme
             Some(m) => friction_factor_with(m, re, ed),
             None => friction_factor(re, ed),
         };
-        report.observe(result, row.o, row.x, row.k);
+        report.observe(result, row.o, row.x, row.k)?;
         if let (Some(band), true, Ok(y)) = (row.band, row.in_range, result) {
-            let c = colebrook(re, ed)
-                .unwrap_or_else(|err| unreachable!("band requires Colebrook: {err}"))
-                .to_f64();
+            let c = colebrook(re, ed).map_err(io::Error::other)?.to_f64();
             assert!((y.to_f64() - c).abs() <= band * c + 2.0 * row.k * T::EPSILON.to_f64() * c);
             report.band_rows += 1;
         }
     }
-    report
+    Ok(report)
 }
 
-fn pressure<T: Float>() -> Measurement {
+fn pressure<T: Float>() -> io::Result<Measurement> {
     let mut report = Measurement::default();
     let t = T::from_f64;
     for row in common::read_pressure::<T>() {
@@ -103,9 +100,9 @@ fn pressure<T: Float>() -> Measurement {
             t(row.roughness),
             t(row.l),
         );
-        report.observe(result, Some(row.dp), row.x, row.k);
+        report.observe(result, Some(row.dp), row.x, row.k)?;
     }
-    report
+    Ok(report)
 }
 
 fn main() -> io::Result<()> {
@@ -120,13 +117,13 @@ fn main() -> io::Result<()> {
     let f32_rows = common::read_friction(common::friction_file::<f32>());
     writeln!(out, "[")?;
     for method in Method::ALL {
-        friction::<f64>(&f64_rows, Some(method)).write::<f64>(&mut out, method.name(), false)?;
-        friction::<f32>(&f32_rows, Some(method)).write::<f32>(&mut out, method.name(), false)?;
+        friction::<f64>(&f64_rows, Some(method))?.write::<f64>(&mut out, method.name(), false)?;
+        friction::<f32>(&f32_rows, Some(method))?.write::<f32>(&mut out, method.name(), false)?;
     }
-    friction::<f64>(&f64_rows, None).write::<f64>(&mut out, "friction_factor", false)?;
-    friction::<f32>(&f32_rows, None).write::<f32>(&mut out, "friction_factor", false)?;
-    pressure::<f64>().write::<f64>(&mut out, "one_phase_dp", false)?;
-    pressure::<f32>().write::<f32>(&mut out, "one_phase_dp", true)?;
+    friction::<f64>(&f64_rows, None)?.write::<f64>(&mut out, "friction_factor", false)?;
+    friction::<f32>(&f32_rows, None)?.write::<f32>(&mut out, "friction_factor", false)?;
+    pressure::<f64>()?.write::<f64>(&mut out, "one_phase_dp", false)?;
+    pressure::<f32>()?.write::<f32>(&mut out, "one_phase_dp", true)?;
     writeln!(out, "]")?;
     out.flush()
 }

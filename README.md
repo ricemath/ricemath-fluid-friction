@@ -15,6 +15,7 @@ Commits to the 500 close: 434
 Last 10 merged tasks:
 - None recorded.
 
+In work now:
 - `FLUIDFRICTION-PERL-2-FFI-ERRORS-COLEBROOK-EXPLICIT-1947-1973`
 
 Last cycle close: none recorded.

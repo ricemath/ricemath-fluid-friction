@@ -2,3 +2,5 @@ I will replace the existing factory-progress section in README.md with the suppl
 I read PLAN.md and the repository instructions first; this documentation change does not require a plan or Petri update.
 I will inspect the focused diff and run the repository gate to verify the README-only change.
 I will keep this note current during the work as required by the launcher.
+I replaced the timestamp, commit counts, board counts and in-work item in the README block.
+The prior in-work list was replaced with the single supplied task. Invoking the gate through sh failed because it uses bash syntax; I will rerun it with bash.

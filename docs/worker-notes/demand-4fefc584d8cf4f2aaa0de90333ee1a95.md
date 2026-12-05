@@ -3,3 +3,4 @@ Read the repository plan, provenance, and gate configuration before editing.
 Investigate the missing aarch64 target without weakening target or SIMD checks.
 Run focused checks and the declared project gate; record any environment limitation.
 Reproduced missing aarch64 target on stable; CI-pinned 1.100.1 has all required targets. Added a failing toolchain-alignment regression, then aligned rust-toolchain.toml with CI. Existing 41 prerequisite tests passed.
+The full gate now passes prerequisites and all 42 prerequisite regressions, fixture/spec checks, formatting, Rust lint, and C lint; validation continues with every target check retained.

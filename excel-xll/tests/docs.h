@@ -42,8 +42,12 @@ static void doc_example(HMODULE xll, char lines[DOC_LINES][TEXT_CAP]) {
 }
 
 /* Compares the example lines with the text block after the marker line. */
+<<<<<<< HEAD:excel-xll/tests/docs.c
 // cppcheck-suppress constParameter ; C11 does not permit adding const to nested array pointers
 static void doc_compare(const char *doc, char lines[DOC_LINES][TEXT_CAP]) {
+=======
+static void doc_compare(const char *doc, const char *lines) {
+>>>>>>> origin/dev-002:excel-xll/tests/docs.h
   const char *p = strstr(doc, DOC_MARKER);
   char what[2 * TEXT_CAP];
   if (p != NULL) {
@@ -56,9 +60,9 @@ static void doc_compare(const char *doc, char lines[DOC_LINES][TEXT_CAP]) {
   p += strlen("```text\n");
   for (int i = 0; i < DOC_LINES; i++) {
     size_t n = strcspn(p, "\n");
-    if (strlen(lines[i]) != n || strncmp(p, lines[i], n) != 0) {
+    if (strlen(lines + (size_t)i * TEXT_CAP) != n || strncmp(p, lines + (size_t)i * TEXT_CAP, n) != 0) {
       (void)snprintf(what, sizeof what, "document example line %d differs; expected: %s", i + 1,
-                     lines[i]);
+                     lines + (size_t)i * TEXT_CAP);
       check(0, what);
       return;
     }
@@ -92,5 +96,5 @@ static void doc_run(HMODULE xll, const char *path) {
   for (int i = 0; i < DOC_LINES; i++) {
     (void)printf("%s\n", lines[i]);
   }
-  doc_compare(doc, lines);
+  doc_compare(doc, &lines[0][0]);
 }

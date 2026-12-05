@@ -25,9 +25,11 @@ XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, 
 XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, double d,
                                                double roughness, double l);
 
-#define DECL_RE(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re);
-#define DECL_ED(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed);
-#define DECL_BOTH(n) XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re, double ed);
+typedef XLOPER12 *xll_result;
+
+#define DECL_RE(n) XLL_EXPORT xll_result __stdcall ff_##n(double re);
+#define DECL_ED(n) XLL_EXPORT xll_result __stdcall ff_##n(double ed);
+#define DECL_BOTH(n) XLL_EXPORT xll_result __stdcall ff_##n(double re, double ed);
 #define DECL_X(n, s, id, help, rh, eh) DECL_##s(n)
 UDF_METHODS(DECL_X)
 
@@ -181,12 +183,10 @@ static XLOPER12 *call2(int32_t (*fn)(double, double, double *), double re, doubl
 }
 
 #define DEF_RE(n) \
-  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re) { return call1(rm_friction_##n, re); }
+  XLL_EXPORT xll_result __stdcall ff_##n(double re) { return call1(rm_friction_##n, re); }
 #define DEF_ED(n) \
-  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double ed) { return call1(rm_friction_##n, ed); }
-#define DEF_BOTH(n)                                            \
-  XLL_EXPORT XLOPER12 *__stdcall ff_##n(double re, double ed) { \
-    return call2(rm_friction_##n, re, ed);                      \
-  }
+  XLL_EXPORT xll_result __stdcall ff_##n(double ed) { return call1(rm_friction_##n, ed); }
+#define DEF_BOTH(n) \
+  XLL_EXPORT xll_result __stdcall ff_##n(double re, double ed) { return call2(rm_friction_##n, re, ed); }
 #define DEF_X(n, s, id, help, rh, eh) DEF_##s(n)
 UDF_METHODS(DEF_X)

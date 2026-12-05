@@ -55,7 +55,7 @@ static void *rp_proc(HMODULE xll, const char *name) {
 /* Calls the UDF by name with n arguments (1, 2, 3, 5 or 6 doubles). */
 static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double *a) {
   char name[TEXT_CAP];
-  void *fn;
+  const void *fn;
   (void)snprintf(name, sizeof name, "ff_%s", proc);
   fn = rp_proc(xll, name);
   if (fn == NULL) {
@@ -81,11 +81,12 @@ static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const doubl
     memcpy((void *)&g, (const void *)&fn, sizeof g);
     return g(a[0], a[1], a[2], a[3], a[4]);
   }
-  {
+  if (n == 6) {
     udf6_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
     return g(a[0], a[1], a[2], a[3], a[4], a[5]);
   }
+  return NULL;
 }
 
 static int32_t rp_method_number(const char *name) {
@@ -105,15 +106,35 @@ static double rp_bits_to_double(const char *hex) {
   return d;
 }
 
+static void rp_check_result(const XLOPER12 *r, int32_t status, const char *hex,
+                            const char *func) {
+  if (r == NULL) {
+    rp_diff(rp_lines, func, "no such exported UDF");
+  } else if (status == RM_FRICTION_OK) {
+    uint64_t got;
+    memcpy(&got, &r->val.num, sizeof got);
+    if (r->xltype != xltypeNum || got != rp_hex(hex)) {
+      rp_diff(rp_lines, func, "bits differ");
+    }
+  } else {
+    int32_t kind_of = rm_friction_status_kind(status);
+    int32_t want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
+                   ? xlerrNum
+                   : xlerrValue;
+    if (r->xltype != xltypeErr || r->val.err != want_err) {
+      rp_diff(rp_lines, func, "error differs");
+    }
+  }
+}
+
 static long rp_result_line(HMODULE xll, char **f, int nf) {
   const char *kind = f[0];
   const char *proc = "friction_factor_with";
-  double a[6];
+  double a[6] = {0};
   int n = 0;
   int first = 2; /* index of the first input field */
   const XLOPER12 *r;
   int32_t status;
-  int32_t want_err;
   char func[TEXT_CAP];
   if (nf < 7 || strcmp(f[1], "f64") != 0) {
     return 0;
@@ -139,23 +160,7 @@ static long rp_result_line(HMODULE xll, char **f, int nf) {
   }
   (void)snprintf(func, sizeof func, "%c ff_%s", kind[0], proc);
   r = rp_call(xll, proc, n, a);
-  if (r == NULL) {
-    rp_diff(rp_lines, func, "no such exported UDF");
-  } else if (status == RM_FRICTION_OK) {
-    uint64_t got;
-    memcpy(&got, &r->val.num, sizeof got);
-    if (r->xltype != xltypeNum || got != rp_hex(f[nf - 1])) {
-      rp_diff(rp_lines, func, "bits differ");
-    }
-  } else {
-    int32_t kind_of = rm_friction_status_kind(status);
-    want_err = (kind_of == RM_FRICTION_INVALID_INPUT || kind_of == RM_FRICTION_NO_VALUE)
-                   ? xlerrNum
-                   : xlerrValue;
-    if (r->xltype != xltypeErr || r->val.err != want_err) {
-      rp_diff(rp_lines, func, "error differs");
-    }
-  }
+  rp_check_result(r, status, f[nf - 1], func);
   return 1;
 }
 
@@ -190,7 +195,7 @@ static void rp_route_o(const XLOPER12 *r, const char *o, const char *k, const ch
 /* Calls the UDF of a friction function with the arguments its table row declares. */
 static const XLOPER12 *rp_friction_row(HMODULE xll, const char *name, double re, double ed) {
   char proc[TEXT_CAP];
-  double a[2] = {re, ed};
+  double a[6] = {re, ed};
   (void)snprintf(proc, sizeof proc, "ff_%s", name);
   for (size_t i = 0; i < UDF_ROW_COUNT; i++) {
     if (strcmp(udf_rows[i].proc, proc) == 0) {
@@ -216,7 +221,7 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
   rp_lines = 0;
   while (fgets(line, sizeof line, fp) != NULL) {
     int nf;
-    double a[6];
+    double a[6] = {0};
     const XLOPER12 *r;
     rp_lines++;
     if (line[0] == '#') {
@@ -254,7 +259,6 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
 static void rp_run(HMODULE xll, const char *results, const char *dir) {
   FILE *fp = fopen(results, "r");
   char line[RP_LINE];
-  char *f[RP_FIELDS];
   long replayed = 0;
   long frows;
   long prows;
@@ -264,6 +268,7 @@ static void rp_run(HMODULE xll, const char *results, const char *dir) {
   } else {
     rp_lines = 0;
     while (fgets(line, sizeof line, fp) != NULL) {
+      char *f[RP_FIELDS];
       int nf = rp_split(line, f);
       rp_lines++;
       replayed += rp_result_line(xll, f, nf);

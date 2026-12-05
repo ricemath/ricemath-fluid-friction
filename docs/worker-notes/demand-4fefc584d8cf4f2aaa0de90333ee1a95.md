@@ -12,3 +12,4 @@ All 11 AArch64 QEMU batch/kernel tests passed; C API checks and WebAssembly smok
 Excel lint, build, and all 17 Node tests passed; XLL cross-build passed and static checks are underway, with no further edits required.
 The gate passed XLL build/static checks but Wine could not create its server directory under read-only /run/user/1000; retrying with XDG_RUNTIME_DIR inside target/ without changing the gate.
 The environment-only gate retry is running; preserving all required checks and leaving the resolved gate unchanged.
+The retry passed host tests, SIMD/no_std checks, and reached QEMU again; waiting for the remaining integration checks with the writable Wine runtime directory.

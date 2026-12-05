@@ -11,3 +11,4 @@ Workspace Rust tests and doctests pass, and the generated validation report matc
 The microcontroller build, aarch64 clippy/no_std build, and aarch64 unit tests under QEMU pass; remaining gate checks are still running.
 XLL build and static analysis pass, but Wine cannot create its server under read-only /run/user/1000. Rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a writable build directory.
 The gate rerun uses the pinned toolchain and writable Wine runtime directory; no checks or fixtures have changed.
+The rerun continues without code changes; Rust host and microcontroller checks pass again, and platform validation is in progress.

@@ -10,3 +10,4 @@ The full offline gate with Rust 1.100.1 passed prerequisite, fixture, spec and f
 The unchanged gate passed C/JavaScript/Python/shell lint, all workspace tests and doctests, and the validation report comparison; no_std and platform validation remain running.
 Host no_std tests, rustdoc, microcontroller build, scalar SIMD tests and aarch64 clippy/no_std builds passed; QEMU tests are running with all gate requirements unchanged.
 QEMU tests, C API checks, WebAssembly replay, and Excel lint/Prettier/tests/build passed; XLL and remaining language checks continue.
+Full gate reached Wine, then failed because /run/user/1000 is read-only in this sandbox; retry with XDG_RUNTIME_DIR under target/xll/runtime and the same CI Rust toolchain.

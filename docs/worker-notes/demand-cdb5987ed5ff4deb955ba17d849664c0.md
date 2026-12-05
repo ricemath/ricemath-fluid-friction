@@ -7,3 +7,4 @@ Added a regression test that failed for stable; pinned rust-toolchain.toml to th
 All 42 prerequisite regression tests pass, including missing-target failures and the new CI/local toolchain check; the full gate continues through Rust tests.
 Confirmed the default checkout now selects 1.100.1; fixture integrity, specs, lints, and completed Rust tests remain green.
 The gate passed host Rust suites, documentation, microcontroller build, and AArch64 lint/build; emulated AArch64 tests are running.
+- 2026-12-05T00:35:07Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release-ci.yml, docs/worker-notes/demand-cdb5987ed5ff4deb955ba17d849664c0.md, excel-xll/src/xll.c, excel-xll/tests/docs.h, excel-xll/tests/harness.c, excel-xll/tests/replay.h, rust-toolchain.toml, tools/gate.sh.

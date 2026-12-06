@@ -19,3 +19,4 @@ First full gate stopped only at Wine: /run/user/1000 is read-only in this sandbo
 The gate retry is running with a writable Wine runtime directory; all code and focused checks remain complete. Earlier full-gate stages passed without source changes.
 The retry has passed workspace and no_std tests again using cached builds, with the same unmodified gate and private runtime environment. Continuing to the remaining bindings checks.
 The retry again passed SIMD, ARM/QEMU, and the C API checks. No test failed; waiting for the binding stages and Wine to finish under the writable runtime directory.
+WebAssembly bit replay and Excel checks passed again. XLL static analysis is complete or nearing completion; the Wine runtime workaround is the next environment check.

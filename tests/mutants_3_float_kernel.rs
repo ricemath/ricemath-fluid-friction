@@ -92,3 +92,28 @@ fn kernel_selection_in_fresh_processes() {
         assert!(child.output().unwrap().status.success());
     }
 }
+
+#[test]
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+fn kernel_selection_with_masked_cpu_features() {
+    // Exercise each side of AVX2 && FMA independently in fresh processes.
+    // QEMU is optional outside the project gate environment.
+    if std::process::Command::new("qemu-x86_64")
+        .arg("--version")
+        .output()
+        .is_err()
+    {
+        return;
+    }
+    for cpu in ["Haswell,-fma", "Haswell,-avx2", "Haswell,-avx2,-fma"] {
+        let output = std::process::Command::new("qemu-x86_64")
+            .args(["-cpu", cpu])
+            .arg(std::env::current_exe().unwrap())
+            .args(["--exact", "kernel_selection_in_fresh_processes"])
+            .env("RICEMATH_MUTANTS_KERNEL_CHILD", "scalar")
+            .env_remove("RICEMATH_FLUID_FRICTION_BATCH_KERNEL")
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "CPU {cpu}: {output:?}");
+    }
+}

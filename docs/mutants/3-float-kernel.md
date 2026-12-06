@@ -75,3 +75,13 @@ Completed checks caught all 14 selected private-kernel mutations (13 from the
 supplied list), all seven SIMD mutations, and both chunk-offset reruns. No
 production defect was found; the remaining listed survivors are the 12
 equivalents explained above.
+
+Final combined audit (SIMD enabled, exactly the supplied 40 mutations selected):
+**40 tested, 28 caught, 12 missed, no timeouts**; every missed mutation is in the
+equivalence table. The existing architecture parity tests were excluded from
+this focused audit and passed in the gate's full SIMD test run.
+
+The unchanged gate passes through XLL compilation and lint but cannot run the
+XLL Wine harness: `wineserver` needs a directory under read-only `/run/user/1000`.
+A writable `XDG_RUNTIME_DIR` does not change that path; later gate steps remain
+unverified in this environment, and `GATE GREEN` was not reached.

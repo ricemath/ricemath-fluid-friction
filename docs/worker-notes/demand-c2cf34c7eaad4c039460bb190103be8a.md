@@ -62,3 +62,4 @@ About five minutes remain: the combined run confirms all seven non-equivalent fl
 The gate rerun with a writable Wine runtime and the combined supplied-40 audit are still running; prior focused audits passed and production code is unchanged.
 The gate rerun with a writable Wine runtime and the combined supplied-40 audit are still running; prior focused audits passed and production code is unchanged.
 Wine ignores the writable XDG override and still requires its server directory under read-only /run/user/1000. The unchanged gate therefore cannot complete in this environment; no protected files or services will be changed. The final 40-mutant audit has only the documented 12 survivors so far.
+The final combined audit finished: exactly 40 tested, 28 caught, 12 missed, all 12 proved equivalent in the report, with no timeouts. The only remaining verification blocker is the existing Wine runtime directory required by the gate.

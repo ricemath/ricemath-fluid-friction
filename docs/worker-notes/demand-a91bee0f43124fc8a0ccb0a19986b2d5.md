@@ -13,3 +13,4 @@ Workspace Rust tests and doctests passed, including fixture replay, and the gene
 No_std tests, warning-free docs, the thumb microcontroller build, and SIMD clippy passed. The gate is building SIMD test binaries; no failures so far.
 SIMD test binaries built and their unit tests are passing so far. Implementation is complete; waiting for the remaining gate stages, without changing unrelated files or exceptions.
 SIMD and forced-scalar batch parity tests passed, as did ARM NEON clippy and no_std build. ARM batch tests are running under QEMU next.
+ARM/QEMU tests, all C API tests (541 checks), and WebAssembly smoke/types passed. WebAssembly fixture replay matched Rust bits for all 18,810 calls. Gate is checking Excel next.

@@ -51,15 +51,15 @@ sub platypus {
 sub value_function {
     my ( $c_name, $arity, $type ) = @_;
     my @args = ( ($type) x $arity, "${type}*" );
-    return platypus()->function( "rm_friction_$c_name" => \@args => 'int32' );
+    return platypus()->function( "rm_friction_$c_name" => \@args => 'sint32' );
 }
 
 sub throw_status {
     my ($status) = @_;
     my $p        = platypus();
-    my $kind     = $p->function( rm_friction_status_kind  => ['int32'] => 'int32' )->call($status);
-    my $position = $p->function( rm_friction_status_input => ['int32'] => 'int32' )->call($status);
-    my $name     = $p->function( rm_friction_status_name  => ['int32'] => 'string' )->call($status);
+    my $kind     = $p->function( rm_friction_status_kind  => ['sint32'] => 'sint32' )->call($status);
+    my $position = $p->function( rm_friction_status_input => ['sint32'] => 'sint32' )->call($status);
+    my $name     = $p->function( rm_friction_status_name  => ['sint32'] => 'string' )->call($status);
     my $class    = $ERROR->class_for($name);
     return $class->throw(
         status    => $status,

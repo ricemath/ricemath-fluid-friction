@@ -68,7 +68,7 @@ sub check_values {
             }
         }
     }
-
+    return;
 }
 
 # One error case per module: the class and the fields of the status.
@@ -92,7 +92,7 @@ sub check_errors {
         is( $err->position, ( $status >> 8 ) - 1, "$mod: position" );
         like( "$err", qr/status \Q$status\E/xms, "$mod: message" );
     }
-
+    return;
 }
 
 check_values();

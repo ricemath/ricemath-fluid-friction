@@ -4,3 +4,4 @@ Fix scoped implementation or lint failures, then run focused Perl tests and the 
 Record environmental blockers separately from source failures; do not change protected gate files.
 The retained implementation matches the current C status/output-pointer ABI (there are no C records). FFI::Platypus and Test2 are available here; reproducing lint failures before edits.
 Reproduced all retained Perl lint findings in 02-part2.t. Extracted value/error checks into subroutines, unpacked bit-helper arguments, and added the required final true value; building the C library for focused tests.
+Focused tests exposed a real FFI binding failure: Platypus does not accept int32; changed status and helper signatures to its signed 32-bit type sint32. The full gate is running.

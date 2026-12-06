@@ -7,3 +7,4 @@ Added generators for exact adjacent endpoints and independent Lambert W / tolera
 Focused tests demonstrated missing boundary/derivation evidence. Fixed-sampler regeneration exposed an outdated pressure-oracle call; adapting it inside the authorized generator before rerunning.
 Independent derivations now pass for 30 two-input formulas in both types. Boundary replay exposed a representable endpoint NoValue; identifying it with a precise assertion before deciding whether it is documented float underflow.
 Boundary evidence retains mathematical O and separately marks independently predicted rough-pipe division underflow. Added exact Tsal branch equality and adjacent dispatcher checks; running lint and the full gate.
+All seven active sverif tests pass, with the existing regression still ignored. Added persisted high-argument closed-form evidence for both precisions; full gate is running after lint corrections.

@@ -128,16 +128,20 @@ def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
             assert band == generator.round_up_2(gap)
             for re, ed, o, _, c in samples:
                 rows.append("\t".join(map(str, (name, kind, re, ed, float(o), float(c), k, band))))
-    for re, ed in ((mp.mpf("87321.5"), mp.mpf("0")),
-                   (mp.mpf("1.731e20"), mp.mpf("0.000237"))):
-        # Extra precision is needed to subtract two nearly equal large arguments.
-        with mp.workdps(100):
-            c = mp.log(10) / 2
-            a = c * ed * re / mp.mpf("9.287")
-            w = mp.lambertw(c * re / mp.mpf("2.51") * mp.exp(a))
-            closed = (c / (w - a)) ** 2
-            implicit = formulas.colebrook_mp(re, ed, 60)
-            assert abs(closed - implicit) < mp.mpf("1e-50") * implicit
+    for kind in ("f64", "f32"):
+        cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
+        for re0, ed0 in ((87321.5, 0.0), (1.731e20, 0.000237)):
+            re, ed = mp.mpf(cast(re0)), mp.mpf(cast(ed0))
+            # Extra precision protects subtraction of nearly equal large arguments.
+            with mp.workdps(100):
+                c = mp.log(10) / 2
+                a = c * ed * re / mp.mpf("9.287")
+                w = mp.lambertw(c * re / mp.mpf("2.51") * mp.exp(a))
+                closed = (c / (w - a)) ** 2
+                implicit = formulas.colebrook_mp(re, ed, 60)
+                assert abs(closed - implicit) < mp.mpf("1e-50") * implicit
+            rows.append("\t".join(map(str, ("colebrook", kind, float(re), float(ed),
+                                            float(closed), float(implicit), 64, 0))))
     return rows
 
 

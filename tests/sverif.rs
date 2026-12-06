@@ -324,8 +324,12 @@ fn derived<T: Float>(kind: &str) {
         assert!((y - c).abs() <= band * oracle_c + combined, "{line}");
         *counts.entry(f[0]).or_insert(0) += 1;
     }
-    assert_eq!(counts.len(), 30);
-    assert!(counts.values().all(|&n| n == 3));
+    assert_eq!(counts.len(), 31);
+    assert!(
+        counts
+            .iter()
+            .all(|(&name, &n)| n == if name == "colebrook" { 2 } else { 3 })
+    );
 }
 #[test]
 fn independent_routes() {

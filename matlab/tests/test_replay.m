@@ -18,7 +18,7 @@ function test_replay()
     rows = strsplit(strtrim(output), '\n');
     names = ricemath.fluidfriction.functions();
     seen = false(2, numel(names));
-    groups = cell(2, numel(names));
+    groups = repmat({cell(0, 3)}, 2, numel(names));
     differences = {};
     counts = [0, 0];
     errors = 0;
@@ -112,7 +112,7 @@ function differences = replay_success(groups, names)
             end
             for row = find(~equal).'
                 differences{end + 1} = sprintf('line %d, %s: status or result bits differ', ...
-                                              records{row, 3}, names{binding});
+                                               records{row, 3}, names{binding});
             end
         end
     end

@@ -12,3 +12,4 @@ Focused validation is clean: 660 assertions in about one second, perlcritic and 
 The visible gate run passed prerequisites, fixtures, specs, Rust formatting and clippy; C lint is underway. All bindings and focused checks remain complete.
 Gate passed C, JavaScript, Python-baseline and shell lint, then reached workspace Rust tests. Awaiting full language-chain validation; focused Perl checks already passed.
 - 2026-12-06T16:59:38Z launcher: no commit for 60 s; 468 s elapsed. Files changed so far: docs/worker-notes/demand-cba2c58ba1c744579e26b8b09d4fdbb4.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFriction.pm, perl/lib/Math/RiceMath/FluidFriction/FFI.pm, perl/t/03-part3.t.
+Workspace Rust tests and doctests passed, and the validation report matches. The gate is progressing through no_std and downstream checks.

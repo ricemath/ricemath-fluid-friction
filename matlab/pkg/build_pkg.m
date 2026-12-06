@@ -2,13 +2,18 @@ function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a platform-specific Octave package outside the source tree.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    existing = make_absolute_filename(out_dir);
+    while ~exist(existing, 'dir')
+        existing = fileparts(existing);
+    end
+    existing = canonicalize_file_name(existing);
+    if strcmp(existing, root) || strncmp(existing, [root filesep], numel(root) + 1)
+        error('ricemath:package:output', 'Package output must be outside the source tree');
+    end
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
     out_dir = canonicalize_file_name(out_dir);
-    if strcmp(out_dir, root) || strncmp(out_dir, [root filesep], numel(root) + 1)
-        error('ricemath:package:output', 'Package output must be outside the source tree');
-    end
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     cargo = regexp(fileread(fullfile(root, 'Cargo.toml')), ...

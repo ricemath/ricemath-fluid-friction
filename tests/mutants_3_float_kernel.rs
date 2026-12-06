@@ -117,3 +117,53 @@ fn kernel_selection_with_masked_cpu_features() {
         assert!(output.status.success(), "CPU {cpu}: {output:?}");
     }
 }
+
+#[test]
+fn batch_chunk_results_and_length_errors_are_observable() {
+    use ricemath_fluid_friction::Method;
+    use ricemath_fluid_friction::batch::{
+        darcy_weisbach_batch, friction_factor_batch, friction_factor_with_batch,
+    };
+    let re: Vec<f64> = (0..65)
+        .map(|i| if i % 2 == 0 { 64.0 } else { 128.0 })
+        .collect();
+    let ed = [0.0; 65];
+    let mut out = [Ok(-1.0); 65];
+    for method in [None, Some(Method::Laminar), Some(Method::Blasius)] {
+        if let Some(method) = method {
+            friction_factor_with_batch(method, &re, &ed, &mut out).unwrap();
+        } else {
+            friction_factor_batch(&re, &ed, &mut out).unwrap();
+        }
+        for (i, value) in out.iter().enumerate() {
+            assert_eq!(*value, Ok(if i % 2 == 0 { 1.0 } else { 0.5 }));
+        }
+    }
+    let two = [2.0; 65];
+    let fd: Vec<f64> = (0..65)
+        .map(|i| if i % 2 == 0 { 2.0 } else { 4.0 })
+        .collect();
+    darcy_weisbach_batch(&fd, &two, &two, &two, &two, &mut out).unwrap();
+    for (i, value) in out.iter().enumerate() {
+        assert_eq!(*value, Ok(if i % 2 == 0 { 8.0 } else { 16.0 }));
+    }
+    let mismatch = Err(BatchError::LengthMismatch {
+        expected: 65,
+        found: 0,
+    });
+    assert_eq!(friction_factor_batch(&re, &[], &mut out), mismatch);
+    assert_eq!(
+        friction_factor_with_batch(Method::Laminar, &re, &[], &mut out),
+        mismatch
+    );
+    assert_eq!(
+        darcy_weisbach_batch(&fd, &[], &two, &two, &two, &mut out),
+        mismatch
+    );
+}
+
+#[test]
+#[cfg(not(feature = "simd"))]
+fn batch_kernel_without_simd_has_exact_scalar_label() {
+    assert_eq!(ricemath_fluid_friction::batch::batch_kernel(), "scalar");
+}

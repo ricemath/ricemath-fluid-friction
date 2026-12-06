@@ -30,8 +30,10 @@ func invoke(fn any, args []float64) (float64, error) {
 		in[i] = reflect.ValueOf(x).Convert(f.Type().In(i))
 	}
 	out := f.Call(in)
-	err, _ := out[1].Interface().(error)
-	return out[0].Float(), err
+	if err, ok := out[1].Interface().(error); ok {
+		return out[0].Float(), err
+	}
+	return out[0].Float(), nil
 }
 
 func checkAgreement(t *testing.T, functions [4]any, args []float64, o, k float64, absent, narrow bool) bool {

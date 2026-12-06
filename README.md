@@ -3,14 +3,14 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-02 14:10:15 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 34
-Commits to the 500 close: 466
+Updated: 2026-12-06 13:44:15 UTC
+Development branch: `dev-003`
+Commits main..dev-003: 10
+Commits to the 500 close: 490
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 57 | 4 | 0 | 0 |
+| 100 | 4 | 2 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
@@ -18,7 +18,7 @@ Last 10 merged tasks:
 In work now:
 - None.
 
-Last cycle close: none recorded.
+Last cycle close: dev-002 → dev-003 at 2026-12-05 01:40:09 UTC
 <!-- factory-progress:end -->
 
 
@@ -124,7 +124,7 @@ Call a named correlation directly to bypass that selection rule.
 
 The sealed `Float` trait supports `f32` and `f64`; choose the type with a suffix such as `1e5_f32` or `1e5_f64`.
 Disable the default `std` feature with `default-features = false` in the dependency entry for `no_std`.
-The core crate allocates nothing and forbids unsafe code. Transcendental math uses `libm`.
+The core crate allocates nothing and forbids unsafe code in the default build. Transcendental math uses `libm`.
 
 ## Interpret accuracy and validation
 
@@ -142,7 +142,11 @@ compute many inputs in one call: slices in, slices out, with
 as the scalar functions. Vector code handles laminar, Blasius and Darcy-Weisbach
 lanes; the other methods call libm and stay scalar per lane.
 
-Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
+The default build uses scalar kernels. Enable SIMD with
+`cargo add ricemath-fluid-friction --features simd`; unsafe code is confined to
+`src/simd/`, compiled only with this opt-in feature.
+
+With `simd`, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
 and in `no_std` without the target feature.
 `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
 See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun them.
@@ -151,6 +155,8 @@ See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun t
 
 - [C library](docs/c-api.md): static and shared libraries in `capi/`.
 - [JavaScript and WebAssembly](docs/wasm.md): Node and browser wrapper in `wasm/`.
+- [Excel add-in](docs/excel.md): Office.js custom functions in `excel/` (`=FLUIDFRICTION.COLEBROOK(A2, B2)`) over the WebAssembly module.
+- [Excel XLL](docs/excel-xll.md): a native 64-bit Excel add-in in `excel-xll/` over the C library, with the same function names.
 - [Go](docs/go.md): standard-library port in `go/` for `float32` and `float64`.
 
 ## Python
@@ -214,3 +220,4 @@ are `read: none`, `locator: missing` in [the Colebrook spec](spec/colebrook.yaml
 See [NOTICE](NOTICE) for third-party notices.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+Development cycle dev-003 starts from main commit dfa969ef48422305a1b06b73543cb1bcbad82ed4.

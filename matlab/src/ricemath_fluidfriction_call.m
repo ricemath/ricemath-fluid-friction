@@ -1,4 +1,4 @@
-function result = ricemath_fluidfriction_call(name, varargin)
+function [result, err] = ricemath_fluidfriction_call(name, varargin)
     % RICEMATH_FLUIDFRICTION_CALL Broadcast real arrays and call the C gateway.
     % Copyright (c) 2026 Kevin J. Rice
     shape = 0;
@@ -20,5 +20,49 @@ function result = ricemath_fluidfriction_call(name, varargin)
     for index = 1:numel(varargin)
         varargin{index} = cast(bsxfun(@plus, varargin{index}, shape), precision);
     end
-    result = ricemath_fluidfriction_mex(name, varargin{:});
+    [result, err] = ricemath_fluidfriction_mex(name, varargin{:});
+    if isempty(err)
+        return
+    end
+    err = describe_error(name, varargin, err);
+    if nargout < 2
+        error(['ricemath:fluidfriction:' err.kind_name], '%s', err.message);
+    end
+end
+
+function err = describe_error(name, args, err)
+    % The C status identifies the input; the core uses two input-domain reasons.
+    if strcmp(err.kind_name, 'invalid_input')
+        if ~isfield(err, 'name')
+            % one_phase_dp can reject derived Re or relative roughness.
+            err.name = 're';
+            if isfinite(args{1} / args{3} / args{4} * (4 / pi)) && ...
+                    args{1} / args{3} / args{4} * (4 / pi) > 0
+                err.name = 'ed';
+            end
+        end
+        if any(strcmp(err.name, {'ed', 'roughness', 'v'}))
+            err.reason = 'must be finite and at least 0';
+        else
+            err.reason = 'must be finite and greater than 0';
+        end
+        err.message = ['invalid input ' err.name ': ' err.reason];
+    elseif strcmp(err.kind_name, 'no_value')
+        err.reason = 'the formula gives no positive finite value for these inputs';
+        if strcmp(name, 'friction_factor_with') && args{1}(1) == 1
+            args = args(2:3);
+            name = 'colebrook';
+        end
+        if strcmp(name, 'colebrook')
+            product = cast(log(10) / 18.574, class(args{1})) .* args{2} .* args{1};
+            if any(~isfinite(product(:)))
+                err.reason = 'ed * re overflows';
+            elseif any(args{2}(:) >= 3.7)
+                err.reason = 'the Colebrook equation has no solution (ed >= 3.7)';
+            end
+        end
+        err.message = ['no value: ' err.reason];
+    else
+        err.message = err.kind_name;
+    end
 end

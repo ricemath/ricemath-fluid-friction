@@ -33,13 +33,28 @@ static void check_inputs(const Binding *binding, const mxArray *const *inputs) {
     }
 }
 
-static void evaluate(const Binding *binding, mxArray **output, const mxArray *const *inputs) {
+static mxArray *error_detail(const Binding *binding, int32_t status) {
+    const char *fields[] = {"status", "kind_name", "name"};
+    const int32_t position = rm_friction_status_input(status);
+    const int has_name = position >= 0 && position < binding->count;
+    mxArray *detail = mxCreateStructMatrix(1, 1, has_name ? 3 : 2, fields);
+    mxSetField(detail, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(detail, 0, "kind_name", mxCreateString(rm_friction_status_name(status)));
+    if (has_name) {
+        mxSetField(detail, 0, "name", mxCreateString(binding->arguments[position]));
+    }
+    return detail;
+}
+
+static void evaluate(const Binding *binding, mxArray **output, mxArray **detail,
+                     const mxArray *const *inputs) {
     check_inputs(binding, inputs);
     const mxClassID precision = mxGetClassID(inputs[0]);
     const size_t count = mxGetNumberOfElements(inputs[0]);
     const mwSize dimensions = mxGetNumberOfDimensions(inputs[0]);
     const mwSize *shape = mxGetDimensions(inputs[0]);
     *output = mxCreateNumericArray(dimensions, shape, precision, mxREAL);
+    *detail = mxCreateDoubleMatrix(0, 0, mxREAL);
     for (size_t i = 0; i < count; ++i) {
         double arguments[6] = {0};
         for (int j = 0; j < binding->count; ++j) {
@@ -56,25 +71,22 @@ static void evaluate(const Binding *binding, mxArray **output, const mxArray *co
             binding->narrow(arguments, &((float *)mxGetData(*output))[i]) :
             binding->wide(arguments, &((double *)mxGetData(*output))[i]);
         if (status != RM_FRICTION_OK) {
-            char identifier[96];
-            const int32_t position = rm_friction_status_input(status);
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidfriction:%s",
-                           rm_friction_status_name(status));
-            mexErrMsgIdAndTxt(identifier, "%s: %s; input %s; element %zu; C status %d",
-                binding->name, rm_friction_status_name(status),
-                position >= 0 && position < binding->count ? binding->arguments[position] : "unknown",
-                i + 1U, (int)status);
+            mxDestroyArray(*output);
+            mxDestroyArray(*detail);
+            *output = mxCreateDoubleMatrix(0, 0, mxREAL);
+            *detail = error_detail(binding, status);
+            return;
         }
     }
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[96];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
         mxGetNumberOfDimensions(prhs[0]) != 2 ||
         mxGetString(prhs[0], name, sizeof(name)) != 0 ||
         strlen(name) != mxGetNumberOfElements(prhs[0])) {
-        fail("Expected a function name and at most one output");
+        fail("Expected a function name and at most two outputs");
     }
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         plhs[0] = mxCreateString(rm_friction_version());
@@ -90,7 +102,20 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0) {
             if (nrhs != bindings[i].count + 1) { fail("Incorrect input count"); }
-            evaluate(&bindings[i], &plhs[0], &prhs[1]);
+            mxArray *detail = NULL;
+            evaluate(&bindings[i], &plhs[0], &detail, &prhs[1]);
+            if (nlhs == 2) {
+                plhs[1] = detail;
+            } else if (!mxIsEmpty(detail)) {
+                char kind[48];
+                char identifier[96];
+                (void)mxGetString(mxGetField(detail, 0, "kind_name"), kind, sizeof(kind));
+                (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidfriction:%s", kind);
+                mxDestroyArray(detail);
+                mexErrMsgIdAndTxt(identifier, "%s", kind);
+            } else {
+                mxDestroyArray(detail);
+            }
             return;
         }
     }

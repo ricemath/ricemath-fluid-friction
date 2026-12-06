@@ -8,3 +8,4 @@ Focused tests exposed a real FFI binding failure: Platypus does not accept int32
 After correcting the FFI signatures, all numeric bit comparisons passed; fixed five error-message assertions whose extended regex incorrectly ignored a literal space. Focused prove and lint checks are rerunning while the gate proceeds.
 Focused Perl suite now passes all 260 assertions in 0.45 CPU seconds. Applied perltidy output to the allowed implementation files to eliminate formatting differences; checking POD and Perl lint while the full gate runs.
 Perlcritic and podchecker pass for all implementation files and the revised test. Full gate has passed Rust standard/no_std and SIMD scalar checks and is building the aarch64 path; no gate changes were needed.
+Gate passed aarch64 tests, C checks, WebAssembly parity and Excel lint/tests/build. Earlier dependency and ESLint failures did not recur; waiting for XLL and remaining language checks.

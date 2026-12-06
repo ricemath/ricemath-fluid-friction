@@ -12,3 +12,4 @@ Go race tests passed (13.318 s root, 1.819 s cgo); all four cgo benchmarks passe
 Workspace Rust tests and doctests passed, including fixture replay, and the generated validation report matches. The gate is now compiling no_std tests; no production code needed a change.
 No_std tests, warning-free docs, the thumb microcontroller build, and SIMD clippy passed. The gate is building SIMD test binaries; no failures so far.
 SIMD test binaries built and their unit tests are passing so far. Implementation is complete; waiting for the remaining gate stages, without changing unrelated files or exceptions.
+SIMD and forced-scalar batch parity tests passed, as did ARM NEON clippy and no_std build. ARM batch tests are running under QEMU next.

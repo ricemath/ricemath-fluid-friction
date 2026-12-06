@@ -25,3 +25,5 @@ Added exact batch chunk and length-error regressions so the focused audit also c
 Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.
 Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.
 The remaining mutation jobs are still compiling and testing under the two-worker limit; SIMD and the full unmodified Rust suite have passed. The gate rerun will start after the original audit jobs finish.
+Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.
+The remaining mutation jobs are still compiling and testing under the two-worker limit; SIMD and the full unmodified Rust suite have passed. The gate rerun will start after the original audit jobs finish.

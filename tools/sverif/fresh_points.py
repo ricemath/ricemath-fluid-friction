@@ -96,9 +96,9 @@ def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: object) -> list[str]
                         ed = value
                     o = "invalid" if ed < 0 else oracle_value(fn, formulas.MP, mp, re, ed)
                     x = fluids_value(ff, upstream, signature, re, ed)
+                    underflow = name == "von_karman" and ed > 0 and cast(ed / cast(3.7)) == 0
                     rows.append("\t".join(map(str, (name, kind, re, ed, o, x,
-                                                   index, at, side, int(name == "von_karman" and ed > 0
-                                                       and cast(ed / cast(3.7)) == 0)))))
+                                                   index, at, side, int(underflow)))))
     return rows
 
 
@@ -191,12 +191,17 @@ def main() -> None:
     target.write_text("\n".join(lines) + "\n")
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
-        grouped = {}
-        for row in rows[1:]:
-            key = tuple(row.split("\t")[:2])
-            grouped.setdefault(key, []).append(row)
-        packed = [rows[0], *(";".join(group) for group in grouped.values())]
-        target.with_name(filename).write_text("\n".join(packed) + "\n")
+        write_packed(target.with_name(filename), rows)
+
+
+def write_packed(target: Path, rows: list[str]) -> None:
+    """Write one line per function/type; semicolons separate complete TSV records."""
+    grouped = {}
+    for row in rows[1:]:
+        key = tuple(row.split("\t")[:2])
+        grouped.setdefault(key, []).append(row)
+    packed = [rows[0], *(";".join(group) for group in grouped.values())]
+    target.write_text("\n".join(packed) + "\n")
 
 
 if __name__ == "__main__":

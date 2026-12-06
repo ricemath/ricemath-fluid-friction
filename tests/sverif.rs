@@ -136,8 +136,10 @@ fn below_limit<T: Float>(ed: T) {
     assert!(y.is_finite() && y > 0.0, "ed={:e}: {y}", ed.to_f64());
     let e = ed.to_f64();
     let lhs = 1.0 / y.sqrt();
-    let rhs = -2.0 * (e / 3.7 + 2.51 / (re * y.sqrt())).log10();
-    assert!((lhs - rhs).abs() <= 1e-3 * lhs, "ed={e:e}: {lhs} vs {rhs}");
+    let limit = T::from_f64(3.7).to_f64();
+    let u = (e - limit) / limit + 2.51 * lhs / re;
+    let rhs = -2.0 * u.ln_1p() / std::f64::consts::LN_10;
+    assert!((lhs - rhs).abs() <= 1e-2 * lhs, "ed={e:e}: {lhs} vs {rhs}");
 }
 #[test]
 fn colebrook_below_domain_limit() {

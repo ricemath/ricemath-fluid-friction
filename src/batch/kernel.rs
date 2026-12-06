@@ -70,3 +70,80 @@ pub(crate) fn darcy_weisbach_lanes<T: Float>(
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn positive_requires_finite_and_strictly_above_zero() {
+        for x in [1.0, f64::MIN_POSITIVE, f64::from_bits(1)] {
+            assert!(finite_positive(x));
+        }
+        for x in [0.0, -0.0, -1.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(!finite_positive(x));
+        }
+    }
+
+    #[test]
+    fn friction_status_marks_computed_and_fallback_lanes() {
+        for mode in [MODE_LAMINAR, MODE_BLASIUS, MODE_OTHER] {
+            let re = [1024.0, 4096.0, 0.0, 1024.0, 1024.0];
+            let ed = [0.0, 0.0, 0.0, -1.0, f64::NAN];
+            let (mut value, mut code) = ([-1.0; 5], [255; 5]);
+            friction_lanes(&re, &ed, mode, &mut value, &mut code);
+            assert_eq!(
+                code,
+                [
+                    OK,
+                    if mode == MODE_OTHER { SCALAR } else { OK },
+                    SCALAR,
+                    SCALAR,
+                    SCALAR
+                ]
+            );
+            assert_eq!(value[0].to_bits(), 0.0625_f64.to_bits());
+            assert_eq!(&value[2..], &[-1.0; 3]);
+        }
+    }
+
+    #[test]
+    fn pressure_rejects_each_invalid_input_even_when_result_would_be_positive() {
+        for column in 0..5 {
+            for invalid in [-1.0, 0.0, f64::INFINITY, f64::NAN] {
+                let mut input = [2.0; 5];
+                input[column] = invalid;
+                let [fd, l, d, rho, v] = input;
+                let (mut value, mut code) = ([-1.0], [255]);
+                darcy_weisbach_lanes(&[fd], &[l], &[d], &[rho], &[v], &mut value, &mut code);
+                assert_eq!(code, [SCALAR], "column {column}, value {invalid}");
+                assert_eq!(value, [-1.0]);
+            }
+        }
+        // Invalid signs can cancel in the product, yielding a positive result.
+        for first in 0..4 {
+            for second in first + 1..4 {
+                let mut input = [2.0; 5];
+                input[first] = -2.0;
+                input[second] = -2.0;
+                let [fd, l, d, rho, v] = input;
+                let (mut value, mut code) = ([-1.0], [255]);
+                darcy_weisbach_lanes(&[fd], &[l], &[d], &[rho], &[v], &mut value, &mut code);
+                assert_eq!(code, [SCALAR]);
+                assert_eq!(value, [-1.0]);
+            }
+        }
+        let (mut value, mut code) = ([-1.0], [255]);
+        darcy_weisbach_lanes(
+            &[2.0],
+            &[2.0],
+            &[2.0],
+            &[2.0],
+            &[2.0],
+            &mut value,
+            &mut code,
+        );
+        assert_eq!(code, [OK]);
+        assert_eq!(value, [8.0]);
+    }
+}

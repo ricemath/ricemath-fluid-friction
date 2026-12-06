@@ -67,6 +67,79 @@ def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple
     return points
 
 
+def adjacent(value: float, kind: str, direction: int) -> float:
+    """Return the exact adjacent value of a nonnegative input in its own type."""
+    if kind == "f64":
+        return math.nextafter(value, math.inf if direction > 0 else -math.inf)
+    bits = struct.unpack("I", struct.pack("f", value))[0]
+    if bits == 0 and direction < 0:
+        return -struct.unpack("f", struct.pack("I", 1))[0]
+    return struct.unpack("f", struct.pack("I", bits + direction))[0]
+
+
+def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: object) -> list[str]:
+    """Evaluate exact range neighbors; negative roughness is an input error."""
+    rows = ["function\tkind\tre\ted\to\tx\taxis\tbound\tside"]
+    for kind in ("f64", "f32"):
+        cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
+        for name, fn, upstream, signature, bounds, _, _ in formulas.FUNCTIONS:
+            for index, bound in enumerate(bounds or ()):
+                if bound is None:
+                    continue
+                at = cast(bound)
+                for side in (-1, 0, 1):
+                    value = adjacent(at, kind, side) if side else at
+                    re, ed = cast(82731.5), cast(0.000237)
+                    if index < 2:
+                        re = value
+                    else:
+                        ed = value
+                    o = "invalid" if ed < 0 else oracle_value(fn, formulas.MP, mp, re, ed)
+                    x = fluids_value(ff, upstream, signature, re, ed)
+                    rows.append("\t".join(map(str, (name, kind, re, ed, o, x,
+                                                   index, at, side))))
+    return rows
+
+
+def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
+    """Independently verify Lambert W, tolerance rounding, and fresh P bands."""
+    rows = ["function\tkind\tre\ted\to\tc\tk\tband"]
+    generator = importlib.import_module("gen_fixtures")
+    for kind in ("f64", "f32"):
+        backend = formulas.F64 if kind == "f64" else formulas.F32
+        eps = 2 ** (-52 if kind == "f64" else -23)
+        for name, fn, _, signature, _, _, evaluable in formulas.FUNCTIONS:
+            if signature != "re_ed" or not evaluable:
+                continue
+            samples = []
+            for re0 in (17321.5, 87321.5, 873215.0):
+                re, ed = float(backend.v(re0)), float(backend.v(0.000237))
+                o = fn(formulas.MP, mp.mpf(re), mp.mpf(ed))
+                fv = float(fn(backend, backend.v(re), backend.v(ed)))
+                c = formulas.colebrook_mp(re, ed, 60)
+                samples.append((re, ed, o, fv, c))
+            error = max(float(abs(mp.mpf(fv) - o) / (eps * o)) for _, _, o, fv, _ in samples)
+            k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * error))))
+            assert k == max(16, generator.pow2ceil(4 * error))
+            gap = max(float(abs(o - c) / c) for _, _, o, _, c in samples) * 1.1
+            exponent = math.floor(math.log10(gap)) - 1
+            band = math.ceil(gap / 10 ** exponent) * 10 ** exponent
+            assert band == generator.round_up_2(gap)
+            for re, ed, o, _, c in samples:
+                rows.append("\t".join(map(str, (name, kind, re, ed, float(o), float(c), k, band))))
+    for re, ed in ((mp.mpf("87321.5"), mp.mpf("0")),
+                   (mp.mpf("1.731e20"), mp.mpf("0.000237"))):
+        # Extra precision is needed to subtract two nearly equal large arguments.
+        with mp.workdps(100):
+            c = mp.log(10) / 2
+            a = c * ed * re / mp.mpf("9.287")
+            w = mp.lambertw(c * re / mp.mpf("2.51") * mp.exp(a))
+            closed = (c / (w - a)) ** 2
+            implicit = formulas.colebrook_mp(re, ed, 60)
+            assert abs(closed - implicit) < mp.mpf("1e-50") * implicit
+    return rows
+
+
 def main() -> None:
     """Round inputs before evaluating the independent 60-digit oracle."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -115,6 +188,9 @@ def main() -> None:
     pressure_points(lines, formulas, mp)
     target = root / "tests/sverif/generated/fresh_points.tsv"
     target.write_text("\n".join(lines) + "\n")
+    for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
+                           ("derivations.tsv", derivations(formulas, mp))):
+        target.with_name(filename).write_text("\n".join(rows) + "\n")
 
 
 if __name__ == "__main__":

@@ -34,19 +34,25 @@ def generate() -> tuple[dict[str, str], list[str]]:
         result = ("pressure drop (Pa)" if name in ("darcy_weisbach", "one_phase_dp")
                   else "Darcy factor (unitless)")
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
-            f"function result = {name}({', '.join(args)})\n% {name.upper()} Compute {result}.\n"
+            f"function [result, err] = {name}({', '.join(args)})\n"
+            f"% {name.upper()} Compute {result}.\n"
             f"%   result = ricemath.fluidfriction.{name}({', '.join(args)})\n{inputs}"
             "%   Output: broadcast input shape; single if any input is single.\n"
+            "%   [result, err] returns [] and error details on a C error; err is [] on success.\n"
             "%   Errors: ricemath:fluidfriction:<C status name>; invalid_input for bad arrays.\n"
             + COPYRIGHT
-            + f"    result = ricemath_fluidfriction_call('{name}', {', '.join(args)});\nend\n")
+            + f"    if nargout < 2\n"
+            f"        result = ricemath_fluidfriction_call('{name}', {', '.join(args)});\n"
+            f"    else\n"
+            f"        [result, err] = ricemath_fluidfriction_call('{name}', {', '.join(args)});\n"
+            f"    end\nend\n")
     for name in ("version", "functions"):
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
-            f"function result = {name}()\n% {name.upper()} Return library {name}.\n"
+            f"function [result, err] = {name}()\n% {name.upper()} Return library {name}.\n"
             f"%   result = ricemath.fluidfriction.{name}()\n"
             "%   Inputs: none. Output: version text or cell array of function names.\n"
             "%   Errors: gateway loading errors.\n" + COPYRIGHT
-            + f"    result = ricemath_fluidfriction_mex('{name}');\nend\n")
+            + f"    err = [];\n    result = ricemath_fluidfriction_mex('{name}');\nend\n")
     files["ricemath_fluidfriction_mex_table.h"] = "".join(table) + (
         "static const Binding bindings[] = {\n" + "".join(entries) + "};\n")
     return files, [name for name, _ in matches]

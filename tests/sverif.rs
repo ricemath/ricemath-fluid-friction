@@ -215,7 +215,7 @@ fn boundaries<T: Float>(kind: &str) {
     let rows = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/boundaries.tsv").unwrap();
     let mut counts = std::collections::BTreeMap::new();
-    for line in text.lines().skip(1) {
+    for line in text.lines().skip(1).flat_map(|s| s.split(';')) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;
@@ -233,7 +233,7 @@ fn boundaries<T: Float>(kind: &str) {
                 matches!(result, Err(Error::InvalidInput { name: "ed", .. })),
                 "{line}"
             );
-        } else if f[4] == "-" {
+        } else if f[4] == "-" || f[9] == "1" {
             assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
         } else {
             let o: f64 = f[4].parse().unwrap();
@@ -304,7 +304,7 @@ fn boundary_matrix() {
 fn derived<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
     let mut counts = std::collections::BTreeMap::new();
-    for line in text.lines().skip(1) {
+    for line in text.lines().skip(1).flat_map(|s| s.split(';')) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;

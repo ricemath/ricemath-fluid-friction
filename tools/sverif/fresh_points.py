@@ -79,7 +79,7 @@ def adjacent(value: float, kind: str, direction: int) -> float:
 
 def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: object) -> list[str]:
     """Evaluate exact range neighbors; negative roughness is an input error."""
-    rows = ["function\tkind\tre\ted\to\tx\taxis\tbound\tside"]
+    rows = ["function\tkind\tre\ted\to\tx\taxis\tbound\tside\tfloat_underflow"]
     for kind in ("f64", "f32"):
         cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         for name, fn, upstream, signature, bounds, _, _ in formulas.FUNCTIONS:
@@ -97,7 +97,8 @@ def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: object) -> list[str]
                     o = "invalid" if ed < 0 else oracle_value(fn, formulas.MP, mp, re, ed)
                     x = fluids_value(ff, upstream, signature, re, ed)
                     rows.append("\t".join(map(str, (name, kind, re, ed, o, x,
-                                                   index, at, side))))
+                                                   index, at, side, int(name == "von_karman" and ed > 0
+                                                       and cast(ed / cast(3.7)) == 0)))))
     return rows
 
 
@@ -190,7 +191,12 @@ def main() -> None:
     target.write_text("\n".join(lines) + "\n")
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
-        target.with_name(filename).write_text("\n".join(rows) + "\n")
+        grouped = {}
+        for row in rows[1:]:
+            key = tuple(row.split("\t")[:2])
+            grouped.setdefault(key, []).append(row)
+        packed = [rows[0], *(";".join(group) for group in grouped.values())]
+        target.with_name(filename).write_text("\n".join(packed) + "\n")
 
 
 if __name__ == "__main__":

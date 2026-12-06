@@ -158,6 +158,7 @@ See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun t
 - [Excel add-in](docs/excel.md): Office.js custom functions in `excel/` (`=FLUIDFRICTION.COLEBROOK(A2, B2)`) over the WebAssembly module.
 - [Excel XLL](docs/excel-xll.md): a native 64-bit Excel add-in in `excel-xll/` over the C library, with the same function names.
 - [Go](docs/go.md): standard-library port in `go/` for `float32` and `float64`.
+- Perl: FFI::Platypus binding over the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md), over the C library through a MEX gateway.
 
 ## Python

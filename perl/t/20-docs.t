@@ -8,9 +8,9 @@ use File::Spec;
 use FindBin qw($Bin);
 use Math::RiceMath::FluidFriction;
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my $doc = File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
 sub read_text {
     my ($path) = @_;
@@ -29,10 +29,8 @@ for my $name (@Math::RiceMath::FluidFriction::EXPORT_OK) {
     like( $text, qr{`\Q$name\E`}xms, "document names export $name" );
 }
 
-my ($expected) = $text =~ m{
-    <!--\ expected\ output\ of\ perl/examples/example[.]pl\ -->\n
-    ```text\n(.*?)^```\s*$
-}xmsg;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $text =~ m{\Q$marker\E\n```text\n(.*?)^```\s*$}xmsg;
 ok( defined $expected, 'expected output block follows the marker' );
 
 open my $child, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script

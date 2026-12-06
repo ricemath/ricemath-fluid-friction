@@ -17,3 +17,4 @@ ARM/QEMU tests, all C API tests (541 checks), and WebAssembly smoke/types passed
 Excel type/lint/manifest/build checks and all 17 Node tests passed, including 9,407 equal-bit comparisons. XLL cross-build passed; static analysis is running before Wine.
 First full gate stopped only at Wine: /run/user/1000 is read-only in this sandbox. Retrying the unmodified gate with XDG_RUNTIME_DIR pointing to target/runtime, a private writable process-runtime directory.
 The gate retry is running with a writable Wine runtime directory; all code and focused checks remain complete. Earlier full-gate stages passed without source changes.
+The retry has passed workspace and no_std tests again using cached builds, with the same unmodified gate and private runtime environment. Continuing to the remaining bindings checks.

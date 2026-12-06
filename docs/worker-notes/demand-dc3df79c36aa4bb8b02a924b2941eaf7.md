@@ -10,3 +10,4 @@ Focused Perl suite now passes all 260 assertions in 0.45 CPU seconds. Applied pe
 Perlcritic and podchecker pass for all implementation files and the revised test. Full gate has passed Rust standard/no_std and SIMD scalar checks and is building the aarch64 path; no gate changes were needed.
 Gate passed aarch64 tests, C checks, WebAssembly parity and Excel lint/tests/build. Earlier dependency and ESLint failures did not recur; waiting for XLL and remaining language checks.
 Full gate stopped at the unrelated Wine harness: /run/user/1000/wine is read-only. Rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a writable target/wine-runtime directory.
+The gate rerun uses the writable Wine runtime directory. Implementation and focused checks remain complete; no protected files have been changed.

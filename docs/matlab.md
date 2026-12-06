@@ -1,5 +1,7 @@
 # MATLAB and Octave
 
+> **Scope.** PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
+
 ## Status
 
 The `ricemath.fluidfriction` functions are not published. They call the Rust core through the C library and one MEX gateway. The gate builds and tests with Octave; MATLAB compilation and `checkcode` are owner steps (D54). No MATLAB licence is available to the gate. No File Exchange upload is part of this work.

@@ -9,3 +9,4 @@ Wrote part-3 tests before implementation: native exact bits, arity, error detail
 Base failed for all 34 missing entry points; implementation now passes all 658 Perl assertions. Split reference parsing and value checks into short helpers to satisfy perlcritic; full gate is running.
 Perlcritic is clean after helper extraction; all 658 assertions still pass. Added a turbulent method-33 check to exercise integer dispatch in both precisions and wrapped POD paragraphs.
 Focused validation is clean: 660 assertions in about one second, perlcritic and perltidy clean, POD syntax OK. Full gate validation continues; no C exports or fixture changes were needed.
+The visible gate run passed prerequisites, fixtures, specs, Rust formatting and clippy; C lint is underway. All bindings and focused checks remain complete.

@@ -27,3 +27,4 @@ Remaining gate steps are running with writable tool caches. No additional source
 Writable-cache retry passed staticcheck, golangci-lint (zero issues), Go race tests, and one-iteration benchmarks. Go cross-platform builds are running before Python package checks.
 Go cross-builds and Python lint/format passed. The separate process-substitution invocation hit a shell descriptor parsing error before Python tests; rerunning the remaining exact commands with eval of the repository gate tail avoids that descriptor issue.
 The corrected remaining-gate invocation is running Python ctypes tests and then pyo3/Perl/MATLAB checks. Full-gate success is not claimed because the Wine sandbox blocker persists.
+The extracted-shell attempt was invalid; the original gate itself passes bash -n. Running Python tests directly, then passing the remaining gate text in memory to bash without output extraction avoids the harness issue.

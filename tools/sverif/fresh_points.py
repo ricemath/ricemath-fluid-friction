@@ -44,7 +44,7 @@ def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType) -> N
         convert = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         for flow in (0.000137, 0.0173, 1.731, 13.73, 37.13):
             p = tuple(convert(x) for x in (flow, 997.25, 0.00113, 0.137, 0.000031, 7.25))
-            v, _, fd, dp = generator.dp_formula(formulas.MP, *(mp.mpf(x) for x in p))
+            v, _, fd, dp = generator.dp_formula(formulas.MP, tuple(mp.mpf(x) for x in p))
             dw = tuple(convert(float(x)) for x in (fd, p[5], p[3], p[1], v))
             expected = mp.mpf(dw[0]) * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2
             for name, inputs, value in (("one_phase_dp", p, dp), ("darcy_weisbach", dw, expected)):

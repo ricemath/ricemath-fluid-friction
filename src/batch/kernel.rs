@@ -120,6 +120,19 @@ mod tests {
                 assert_eq!(value, [-1.0]);
             }
         }
+        // Invalid signs can cancel in the product, yielding a positive result.
+        for first in 0..4 {
+            for second in first + 1..4 {
+                let mut input = [2.0; 5];
+                input[first] = -2.0;
+                input[second] = -2.0;
+                let [fd, l, d, rho, v] = input;
+                let (mut value, mut code) = ([-1.0], [255]);
+                darcy_weisbach_lanes(&[fd], &[l], &[d], &[rho], &[v], &mut value, &mut code);
+                assert_eq!(code, [SCALAR]);
+                assert_eq!(value, [-1.0]);
+            }
+        }
         let (mut value, mut code) = ([-1.0], [255]);
         darcy_weisbach_lanes(
             &[2.0],

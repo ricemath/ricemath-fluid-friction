@@ -56,7 +56,7 @@ The package layout and metadata follow the installed Octave manual pages
 First build the release C library with Cargo as above. For Linux MATLAB, run
 this command from the repository root:
 
-```matlab-build
+```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_fluid_friction_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
@@ -92,44 +92,44 @@ select laminar below Re = 2040. Otherwise the default uses Clamond.
 
 | C export (f64) | MATLAB call | Arguments in order | Result |
 |---|---|---|---|
-| `rm_friction_jain_1976` | `ricemath.fluidfriction.jain_1976(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_manadilli_1997` | `ricemath.fluidfriction.manadilli_1997(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_haaland` | `ricemath.fluidfriction.haaland(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_papaevangelo_2010` | `ricemath.fluidfriction.papaevangelo_2010(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_rao_kumar_2007` | `ricemath.fluidfriction.rao_kumar_2007(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_shacham_1980` | `ricemath.fluidfriction.shacham_1980(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_friction_factor` | `ricemath.fluidfriction.friction_factor(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_serghides_2` | `ricemath.fluidfriction.serghides_2(re, ed)` | `re, ed` | Darcy factor array |
 | `rm_friction_alshul_1952` | `ricemath.fluidfriction.alshul_1952(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_romeo_2002` | `ricemath.fluidfriction.romeo_2002(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_tsal_1989` | `ricemath.fluidfriction.tsal_1989(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_serghides_1` | `ricemath.fluidfriction.serghides_1(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_darcy_weisbach` | `ricemath.fluidfriction.darcy_weisbach(fd, l, d, rho, v)` | `fd, l, d, rho, v` | Pressure drop array (Pa) |
-| `rm_friction_prandtl_von_karman_nikuradse` | `ricemath.fluidfriction.prandtl_von_karman_nikuradse(re)` | `re` | Darcy factor array |
 | `rm_friction_avci_karagoz_2009` | `ricemath.fluidfriction.avci_karagoz_2009(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_one_phase_dp` | `ricemath.fluidfriction.one_phase_dp(m, rho, mu, d, roughness, l)` | `m, rho, mu, d, roughness, l` | Pressure drop array (Pa) |
-| `rm_friction_churchill_1973` | `ricemath.fluidfriction.churchill_1973(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_colebrook` | `ricemath.fluidfriction.colebrook(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_churchill_1977` | `ricemath.fluidfriction.churchill_1977(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_brkic_2011_1` | `ricemath.fluidfriction.brkic_2011_1(re, ed)` | `re, ed` | Darcy factor array |
 | `rm_friction_barr_1981` | `ricemath.fluidfriction.barr_1981(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_von_karman` | `ricemath.fluidfriction.von_karman(ed)` | `ed` | Darcy factor array |
-| `rm_friction_sonnad_goudar_2006` | `ricemath.fluidfriction.sonnad_goudar_2006(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_friction_factor_with` | `ricemath.fluidfriction.friction_factor_with(method, re, ed)` | `method, re, ed` | Darcy factor array |
 | `rm_friction_blasius` | `ricemath.fluidfriction.blasius(re)` | `re` | Darcy factor array |
-| `rm_friction_buzzelli_2008` | `ricemath.fluidfriction.buzzelli_2008(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_zigrang_sylvester_1` | `ricemath.fluidfriction.zigrang_sylvester_1(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_wood_1966` | `ricemath.fluidfriction.wood_1966(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_moody` | `ricemath.fluidfriction.moody(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_round_1980` | `ricemath.fluidfriction.round_1980(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_brkic_2011_1` | `ricemath.fluidfriction.brkic_2011_1(re, ed)` | `re, ed` | Darcy factor array |
 | `rm_friction_brkic_2011_2` | `ricemath.fluidfriction.brkic_2011_2(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_laminar` | `ricemath.fluidfriction.laminar(re)` | `re` | Darcy factor array |
-| `rm_friction_clamond` | `ricemath.fluidfriction.clamond(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_fang_2011` | `ricemath.fluidfriction.fang_2011(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_buzzelli_2008` | `ricemath.fluidfriction.buzzelli_2008(re, ed)` | `re, ed` | Darcy factor array |
 | `rm_friction_chen_1979` | `ricemath.fluidfriction.chen_1979(re, ed)` | `re, ed` | Darcy factor array |
-| `rm_friction_zigrang_sylvester_2` | `ricemath.fluidfriction.zigrang_sylvester_2(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_churchill_1973` | `ricemath.fluidfriction.churchill_1973(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_churchill_1977` | `ricemath.fluidfriction.churchill_1977(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_clamond` | `ricemath.fluidfriction.clamond(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_colebrook` | `ricemath.fluidfriction.colebrook(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_darcy_weisbach` | `ricemath.fluidfriction.darcy_weisbach(fd, l, d, rho, v)` | `fd, l, d, rho, v` | Pressure drop array (Pa) |
 | `rm_friction_eck_1973` | `ricemath.fluidfriction.eck_1973(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_fang_2011` | `ricemath.fluidfriction.fang_2011(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_friction_factor_with` | `ricemath.fluidfriction.friction_factor_with(method, re, ed)` | `method, re, ed` | Darcy factor array |
+| `rm_friction_friction_factor` | `ricemath.fluidfriction.friction_factor(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_haaland` | `ricemath.fluidfriction.haaland(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_jain_1976` | `ricemath.fluidfriction.jain_1976(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_laminar` | `ricemath.fluidfriction.laminar(re)` | `re` | Darcy factor array |
+| `rm_friction_manadilli_1997` | `ricemath.fluidfriction.manadilli_1997(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_moody` | `ricemath.fluidfriction.moody(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_one_phase_dp` | `ricemath.fluidfriction.one_phase_dp(m, rho, mu, d, roughness, l)` | `m, rho, mu, d, roughness, l` | Pressure drop array (Pa) |
+| `rm_friction_papaevangelo_2010` | `ricemath.fluidfriction.papaevangelo_2010(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_prandtl_von_karman_nikuradse` | `ricemath.fluidfriction.prandtl_von_karman_nikuradse(re)` | `re` | Darcy factor array |
+| `rm_friction_rao_kumar_2007` | `ricemath.fluidfriction.rao_kumar_2007(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_romeo_2002` | `ricemath.fluidfriction.romeo_2002(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_round_1980` | `ricemath.fluidfriction.round_1980(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_serghides_1` | `ricemath.fluidfriction.serghides_1(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_serghides_2` | `ricemath.fluidfriction.serghides_2(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_shacham_1980` | `ricemath.fluidfriction.shacham_1980(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_sonnad_goudar_2006` | `ricemath.fluidfriction.sonnad_goudar_2006(re, ed)` | `re, ed` | Darcy factor array |
 | `rm_friction_swamee_jain_1976` | `ricemath.fluidfriction.swamee_jain_1976(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_tsal_1989` | `ricemath.fluidfriction.tsal_1989(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_von_karman` | `ricemath.fluidfriction.von_karman(ed)` | `ed` | Darcy factor array |
+| `rm_friction_wood_1966` | `ricemath.fluidfriction.wood_1966(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_zigrang_sylvester_1` | `ricemath.fluidfriction.zigrang_sylvester_1(re, ed)` | `re, ed` | Darcy factor array |
+| `rm_friction_zigrang_sylvester_2` | `ricemath.fluidfriction.zigrang_sylvester_2(re, ed)` | `re, ed` | Darcy factor array |
 
 | Other C export or gateway command | MATLAB call | Arguments | Result |
 |---|---|---|---|

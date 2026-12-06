@@ -61,6 +61,13 @@ fn emit<T: Bits>(
     result: Result<T, Error>,
     names: &[&str],
 ) -> Fallible<()> {
+    let details = match result {
+        Err(error @ Error::InvalidInput { name, reason }) => {
+            format!("{name}\t{reason}\t{error}")
+        }
+        Err(error @ Error::NoValue { reason }) => format!("-\t{reason}\t{error}"),
+        _ => "-\t-\t-".to_owned(),
+    };
     let (status, value) = match result {
         Ok(value) => (RM_FRICTION_OK, value.hex()),
         Err(error) => {
@@ -78,11 +85,19 @@ fn emit<T: Bits>(
             (status, "-".to_owned())
         }
     };
-    writeln!(
-        io::stdout().lock(),
-        "{kind}\t{}\t{inputs}\t{status}\t{value}",
-        T::PRECISION
-    )?;
+    if std::env::args().any(|arg| arg == "--details") {
+        writeln!(
+            io::stdout().lock(),
+            "R\t{kind}\t{}\t{inputs}\t{status}\t{value}\t{details}",
+            T::PRECISION
+        )?;
+    } else {
+        writeln!(
+            io::stdout().lock(),
+            "{kind}\t{}\t{inputs}\t{status}\t{value}",
+            T::PRECISION
+        )?;
+    }
     Ok(())
 }
 fn direct<T: Bits>(name: &str, re: T, ed: T) -> Fallible<()> {

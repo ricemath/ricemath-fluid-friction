@@ -87,7 +87,7 @@ pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
             let g = x * (d - s) + d.ln_1p();
             let step = g / (x + one / (one + d));
             let next = d - step;
-            if !(next > -one) {
+            if next.is_nan() || next <= -one {
                 break;
             }
             d = next;

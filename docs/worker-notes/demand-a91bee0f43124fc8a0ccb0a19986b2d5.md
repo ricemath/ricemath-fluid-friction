@@ -23,3 +23,4 @@ WebAssembly bit replay and Excel checks passed again. XLL static analysis is com
 Wine ignored XDG_RUNTIME_DIR and the second full gate stopped at the same read-only /run/user/1000 path. This is an environment blocker, not a test failure. Running the remaining declared gate steps separately; this does not count as full GATE GREEN.
 Executing the remaining gate steps directly in the shell with the gate environment, excluding its final green marker. The full gate remains blocked exclusively by Wine runtime-directory access.
 The remaining steps encountered staticcheck's read-only home cache. Retrying those steps with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, preserving the working Go build cache.
+Remaining gate steps are running with writable tool caches. No additional source changes have been made; public APIs, arithmetic, fixture files, and unrelated baseline counts are preserved.

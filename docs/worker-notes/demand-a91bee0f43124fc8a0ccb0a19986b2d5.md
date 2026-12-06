@@ -14,3 +14,4 @@ No_std tests, warning-free docs, the thumb microcontroller build, and SIMD clipp
 SIMD test binaries built and their unit tests are passing so far. Implementation is complete; waiting for the remaining gate stages, without changing unrelated files or exceptions.
 SIMD and forced-scalar batch parity tests passed, as did ARM NEON clippy and no_std build. ARM batch tests are running under QEMU next.
 ARM/QEMU tests, all C API tests (541 checks), and WebAssembly smoke/types passed. WebAssembly fixture replay matched Rust bits for all 18,810 calls. Gate is checking Excel next.
+Excel type/lint/manifest/build checks and all 17 Node tests passed, including 9,407 equal-bit comparisons. XLL cross-build passed; static analysis is running before Wine.

@@ -1,0 +1,51 @@
+function test_errors()
+    % TEST_ERRORS Both public output forms retain core error details.
+    % Copyright (c) 2026 Kevin J. Rice
+end
+
+%!test
+%! % Given invalid inputs, when called with two outputs, then return details without throwing.
+%! for precision = {'double', 'single'}
+%!     bad = cast(-1, precision{1});
+%!     [result, err] = ricemath.fluidfriction.laminar(bad);
+%!     assert(isempty(result));
+%!     assert(err.status, 257);
+%!     assert(err.kind_name, 'invalid_input');
+%!     assert(err.name, 're');
+%!     assert(err.reason, 'must be finite and greater than 0');
+%!     assert(err.message, ['invalid input re: ' err.reason]);
+%!     try
+%!         result = ricemath.fluidfriction.laminar(bad);
+%!         error('test:missing', 'Expected invalid_input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
+%!         assert(~isempty(strfind(exception.message, err.message)));
+%!     end
+%! end
+
+%!test
+%! % Given no-value inputs, when either output form runs, then retain the Rust reason.
+%! [result, err] = ricemath.fluidfriction.colebrook(1e5, 4);
+%! assert(isempty(result));
+%! assert(err.status, 2);
+%! assert(err.kind_name, 'no_value');
+%! assert(err.reason, 'the Colebrook equation has no solution (ed >= 3.7)');
+%! assert(~isfield(err, 'name'));
+%! try
+%!     result = ricemath.fluidfriction.colebrook(1e5, 4);
+%!     error('test:missing', 'Expected no_value');
+%! catch exception
+%!     assert(exception.identifier, 'ricemath:fluidfriction:no_value');
+%!     assert(~isempty(strfind(exception.message, err.message)));
+%! end
+
+%!test
+%! [result, err] = ricemath.fluidfriction.laminar([1e4, 1e5]);
+%! assert(isempty(err));
+%! assert(result, ricemath.fluidfriction.laminar([1e4, 1e5]));
+%! [result, err] = ricemath.fluidfriction.laminar([1e4, -1]);
+%! assert(isempty(result));
+%! assert(err.name, 're');
+%! [result, err] = ricemath.fluidfriction.friction_factor_with(99, 1e5, 0);
+%! assert(isempty(result));
+%! assert(err.kind_name, 'unknown_method');

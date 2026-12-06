@@ -26,3 +26,4 @@ Environment retry has passed Rust/ARM/C/WebAssembly again and reached Excel; onl
 Wine still uses read-only /run/user/1000 despite runtime overrides, blocking the full gate. Running the unchanged downstream Go/Python/Perl/MATLAB gate sections separately, without printing GATE GREEN or claiming the blocked full gate passed.
 Downstream Go build/vet/format passed; staticcheck then hit a read-only cache outside the checkout. Retrying downstream checks with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in target/.
 Writable cache settings resolved staticcheck; Go lint reports zero issues and Go race tests are running. Perl implementation remains complete and validated.
+Go race tests and benchmark checks passed; cross-platform Go builds are still running. Full-gate completion remains blocked only at the Wine runtime location observed earlier.

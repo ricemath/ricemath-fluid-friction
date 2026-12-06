@@ -48,11 +48,11 @@ def generate() -> tuple[dict[str, str], list[str]]:
             f"    end\nend\n")
     for name in ("version", "functions"):
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
-            f"function result = {name}()\n% {name.upper()} Return library {name}.\n"
+            f"function [result, err] = {name}()\n% {name.upper()} Return library {name}.\n"
             f"%   result = ricemath.fluidfriction.{name}()\n"
             "%   Inputs: none. Output: version text or cell array of function names.\n"
             "%   Errors: gateway loading errors.\n" + COPYRIGHT
-            + f"    result = ricemath_fluidfriction_mex('{name}');\nend\n")
+            + f"    err = [];\n    result = ricemath_fluidfriction_mex('{name}');\nend\n")
     files["ricemath_fluidfriction_mex_table.h"] = "".join(table) + (
         "static const Binding bindings[] = {\n" + "".join(entries) + "};\n")
     return files, [name for name, _ in matches]

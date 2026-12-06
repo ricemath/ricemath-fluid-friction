@@ -128,6 +128,7 @@ end
 
 function compare_result(value, err, fields)
     status = str2double(fields{end - 4});
+    assert(fields{end - 3}, '-', 'Error value must be absent');
     assert(isempty(value));
     assert(err.status, status, 'Status differs');
     kinds = {'invalid_input', 'no_value'};

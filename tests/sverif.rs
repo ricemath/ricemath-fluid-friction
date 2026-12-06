@@ -162,14 +162,147 @@ fn pressure_scaling_both_types() {
     pressure_properties::<f32>();
 }
 
+fn neighbor<T: Float>(v: f64, side: i64) -> f64 {
+    if side == 0 {
+        return v;
+    }
+    if T::MANTISSA_DIGITS == 53 {
+        if v == 0.0 && side < 0 {
+            -f64::from_bits(1)
+        } else {
+            f64::from_bits(v.to_bits().checked_add_signed(side).unwrap())
+        }
+    } else {
+        let v = T::from_f64(v).to_f64() as f32;
+        f64::from(if v == 0.0 && side < 0 {
+            -f32::from_bits(1)
+        } else {
+            f32::from_bits(
+                v.to_bits()
+                    .checked_add_signed(i32::try_from(side).unwrap())
+                    .unwrap(),
+            )
+        })
+    }
+}
+fn boundaries<T: Float>(kind: &str) {
+    let rows = common::read_friction(common::friction_file::<T>());
+    let text = std::fs::read_to_string("tests/sverif/generated/boundaries.tsv").unwrap();
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text.lines().skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind {
+            continue;
+        }
+        let re: f64 = f[2].parse().unwrap();
+        let ed: f64 = f[3].parse().unwrap();
+        let axis: usize = f[6].parse().unwrap();
+        let bound: f64 = f[7].parse().unwrap();
+        let side: i64 = f[8].parse().unwrap();
+        assert_eq!(if axis < 2 { re } else { ed }, neighbor::<T>(bound, side));
+        let result = direct(f[0], T::from_f64(re), T::from_f64(ed));
+        let k = rows.iter().find(|r| r.function == f[0]).unwrap().k;
+        if f[4] == "invalid" {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: "ed", .. })),
+                "{line}"
+            );
+        } else if f[4] == "-" {
+            assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
+        } else {
+            let o: f64 = f[4].parse().unwrap();
+            let y = result.unwrap().to_f64();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}, k={k}"
+            );
+            if f[5] != "-" {
+                let x: f64 = f[5].parse().unwrap();
+                assert!((y - x).abs() <= k * T::EPSILON.to_f64() * x.abs() + (x - o).abs());
+            }
+        }
+        *counts.entry((f[0], axis)).or_insert(0) += 1;
+    }
+    assert!(counts.len() >= 70);
+    assert!(counts.values().all(|&n| n == 3));
+    for side in [-1, 0, 1] {
+        let re = T::from_f64(neighbor::<T>(2040.0, side));
+        let ed = T::from_f64(0.000237);
+        for method in Method::ALL {
+            let want = if side < 0 {
+                ff::laminar(re)
+            } else {
+                direct(method.name(), re, ed)
+            };
+            assert_eq!(ff::friction_factor_with(method, re, ed), want);
+        }
+    }
+    tsal_equality::<T>();
+}
+fn tsal_equality<T: Float>() {
+    let t = T::from_f64;
+    let ed = t(0.000237);
+    let threshold = t(0.018);
+    let center = t(68.0 / ((0.018_f64 / 0.11).powi(4) - ed.to_f64())).to_f64();
+    let mut branches = [false; 3];
+    for offset in -32..=32 {
+        let mut re = center;
+        for _ in 0..i32::abs(offset) {
+            re = neighbor::<T>(re, i64::from(offset.signum()));
+        }
+        let re = t(re);
+        // Evaluate the spec's branch argument independently of the public API.
+        let a = t(0.11) * (t(68.0) / re + ed).powf(t(0.25));
+        let index = if a < threshold {
+            0
+        } else if a > threshold {
+            2
+        } else {
+            1
+        };
+        branches[index] = true;
+        let expected = if index == 0 {
+            t(0.0028) + t(0.85) * a
+        } else {
+            a
+        };
+        assert_eq!(ff::tsal_1989(re, ed).unwrap(), expected);
+    }
+    assert_eq!(branches, [true; 3]);
+}
 #[test]
 fn boundary_matrix() {
-    let text = std::fs::read_to_string("tests/sverif/generated/boundaries.tsv").unwrap();
-    assert!(text.lines().count() > 300);
+    boundaries::<f64>("f64");
+    boundaries::<f32>("f32");
 }
-
+fn derived<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text.lines().skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind {
+            continue;
+        }
+        let v: Vec<f64> = f[2..].iter().map(|s| s.parse().unwrap()).collect();
+        let y = direct(f[0], T::from_f64(v[0]), T::from_f64(v[1]))
+            .unwrap()
+            .to_f64();
+        let c = ff::colebrook(T::from_f64(v[0]), T::from_f64(v[1]))
+            .unwrap()
+            .to_f64();
+        let (o, oracle_c, k, band) = (v[2], v[3], v[4], v[5]);
+        let eps = T::EPSILON.to_f64();
+        assert!((y - o).abs() <= k * eps * o, "{line}: {y}");
+        assert!((c - oracle_c).abs() <= 64.0 * eps * oracle_c);
+        let combined = k * eps * o + 64.0 * eps * oracle_c;
+        assert!((y - c).abs() <= band * oracle_c + combined, "{line}");
+        *counts.entry(f[0]).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 30);
+    assert!(counts.values().all(|&n| n == 3));
+}
 #[test]
 fn independent_routes() {
-    let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
-    assert!(text.lines().count() > 30);
+    derived::<f64>("f64");
+    derived::<f32>("f32");
 }

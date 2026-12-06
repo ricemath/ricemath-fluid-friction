@@ -12,3 +12,4 @@ Gate passed aarch64 tests, C checks, WebAssembly parity and Excel lint/tests/bui
 Full gate stopped at the unrelated Wine harness: /run/user/1000/wine is read-only. Rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a writable target/wine-runtime directory.
 The gate rerun uses the writable Wine runtime directory. Implementation and focused checks remain complete; no protected files have been changed.
 Gate rerun continues with cached builds and the Wine environment workaround. Waiting for its final status before handing in the completed Perl fixes.
+Continued the unchanged full gate rerun through its remaining language checks; monitoring direct command output only.

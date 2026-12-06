@@ -68,3 +68,22 @@ end
 %! end
 %! [result, err] = ricemath.fluidfriction.colebrook([1e5, realmax], [4, realmax]);
 %! assert(err.reason, 'the Colebrook equation has no solution (ed >= 3.7)');
+
+%!test
+%! % Given derived input overflow, the unencoded status still retains the Rust name.
+%! [result, err] = ricemath.fluidfriction.one_phase_dp(realmax, 1, 1, 1, 0, 1);
+%! assert(isempty(result));
+%! assert(err.status, 1);
+%! assert(err.name, 're');
+%! [result, err] = ricemath.fluidfriction.one_phase_dp(1, 1000, 0.001, 0.1, realmax, 1);
+%! assert(err.status, 1);
+%! assert(err.name, 'ed');
+%! [result, err] = ricemath.fluidfriction.rao_kumar_2007(1e5, 0);
+%! assert(err.reason, 'the formula gives no positive finite value for these inputs');
+%! try
+%!     result = ricemath.fluidfriction.rao_kumar_2007(1e5, 0);
+%!     error('test:missing', 'Expected no_value');
+%! catch exception
+%!     assert(exception.identifier, 'ricemath:fluidfriction:no_value');
+%!     assert(~isempty(strfind(exception.message, err.message)));
+%! end

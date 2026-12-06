@@ -14,7 +14,7 @@ function test_docs(document)
     tail = document(start:end);
     block = regexp(tail, '```text\n([\s\S]*?)```', 'tokens', 'once');
     assert(~isempty(block), 'Expected output block is missing');
-    actual = strsplit(evalc('run(script)'), '\n');
+    actual = strsplit(evalc('eval(fileread(script))'), '\n');
     expected = strsplit(block{1}, '\n');
     line = numel(strfind(document(1:start), sprintf('\n'))) + 3;
     assert(numel(actual), numel(expected), 'Document output line count differs');

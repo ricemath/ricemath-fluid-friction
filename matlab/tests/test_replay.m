@@ -3,14 +3,16 @@ function test_replay()
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_FLUID_FRICTION_RESULTS');
     assert(~isempty(path), 'RICEMATH_FLUID_FRICTION_RESULTS must name native results');
-    original = strsplit(strtrim(fileread(path)), '\n');
+    original = strtrim(fileread(path));
     % Detail mode adds fields without changing the stream used by other bindings.
     command = ['nice -n 10 cargo run --offline --locked -j 2 --quiet ' ...
                '-p ricemath-fluid-friction-wasm --example fixture_results -- --details'];
     [status, output] = system(command);
     assert(status, 0, 'Native error-detail producer failed');
     rows = strsplit(strtrim(output), '\n');
-    assert(numel(rows), numel(original), 'Detail and value stream lengths differ');
+    plain = regexprep(strtrim(output), ...
+                      '(?m)^R\t(.*)\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*$', '$1');
+    assert(strcmp(plain, original), 'Detail and value streams differ');
     names = ricemath.fluidfriction.functions();
     seen = false(2, numel(names));
     differences = {};
@@ -20,9 +22,9 @@ function test_replay()
         fields = strsplit(rows{line}, '\t');
         name = fields{4};
         try
-            assert(fields{1}, 'R');
-            plain = strjoin(fields(2:end - 3), '\t');
-            assert(plain, original{line}, 'Native streams differ');
+            if ~strcmp(fields{1}, 'R')
+                error('Expected R row');
+            end
             [name, args, precision] = replay_args(fields(2:end - 3));
             counts(precision) = counts(precision) + 1;
             seen(precision, strcmp(names, name)) = true;
@@ -35,7 +37,7 @@ function test_replay()
     end
     ending = strsplit(rows{end}, '\t');
     assert(ending{1}, 'END');
-    assert(rows{end}, original{end});
+    assert(~isempty(regexp(original, ['END\t' ending{2} '$'], 'once')));
     assert(sum(counts), str2double(ending{2}), 'END count differs');
     assert(all(seen(:)), 'Every bound function must have a line in each precision');
     fprintf('MATLAB replay: %d f64, %d f32, %d total, %d errors, %d differences\n', ...
@@ -77,23 +79,21 @@ function [name, args, precision] = replay_args(fields)
 end
 
 function value = decode(bits, precision)
-    assert(~strcmp(bits, '-'), 'Absent field cannot be decoded as bits');
-    if precision == 1
-        integer = bitor(bitshift(uint64(hex2dec(bits(1:8))), 32), ...
-                        uint64(hex2dec(bits(9:16))));
-        value = typecast(integer, 'double');
-    else
-        value = typecast(uint32(hex2dec(bits)), 'single');
+    if strcmp(bits, '-')
+        error('Absent field cannot be decoded as bits');
     end
+    kinds = {'double', 'single'};
+    value = hex2num(bits, kinds{precision});
 end
 
 function compare_result(value, err, fields)
     status = str2double(fields{end - 4});
     if status == 0
-        assert(isempty(err));
         % num2hex compares all bits, including NaN payloads and signed zero.
-        assert(num2hex(value), fields{end - 3}, 'Result bits differ');
-        assert(all(strcmp(fields(end - 2:end), '-')));
+        if ~isempty(err) || ~strcmp(num2hex(value), fields{end - 3}) || ...
+                ~all(strcmp(fields(end - 2:end), '-'))
+            error('Status, result bits or absent fields differ');
+        end
         return
     end
     assert(isempty(value));

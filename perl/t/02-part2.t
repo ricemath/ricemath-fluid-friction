@@ -32,8 +32,15 @@ while ( my $line = <$fh> ) {
 }
 close $fh or croak "results: $!";
 
-sub from_bits { return unpack $PREC{ $_[0] }{pack}, pack 'H*', $_[1] }
-sub to_bits   { return unpack 'H*', pack $PREC{ $_[0] }{pack}, $_[1] }
+sub from_bits {
+    my ( $prec, $bits ) = @_;
+    return unpack $PREC{$prec}{pack}, pack 'H*', $bits;
+}
+
+sub to_bits {
+    my ( $prec, $value ) = @_;
+    return unpack 'H*', pack $PREC{$prec}{pack}, $value;
+}
 
 my %module = (
     colebrook          => [qw(colebrook)],
@@ -44,20 +51,24 @@ my %module = (
     explicit_1984_2002 => [qw(serghides_1 serghides_2 tsal_1989 manadilli_1997 romeo_2002)],
 );
 
-for my $mod ( sort keys %module ) {
-    for my $name ( @{ $module{$mod} } ) {
-        for my $prec ( sort keys %PREC ) {
-            my $code = $FULL->can("$name$PREC{$prec}{suffix}");
-            ok( $code, "$name$PREC{$prec}{suffix} exists" ) or next;
-            my @ok = grep { $_->{status} == 0 } @{ $rows{"$prec/$name"} || [] };
-            ok( @ok >= 2, "$name $prec has two valid inputs" ) or next;
-            for my $row ( @ok[ 0, 1 ] ) {
-                my @input = map { from_bits( $prec, $row->{$_} ) } qw(re ed);
-                my $got   = $code->(@input);
-                is( to_bits( $prec, $got ), $row->{value}, "$name $prec $row->{re} $row->{ed}" );
+sub check_values {
+    for my $mod ( sort keys %module ) {
+        for my $name ( @{ $module{$mod} } ) {
+            for my $prec ( sort keys %PREC ) {
+                my $code = $FULL->can("$name$PREC{$prec}{suffix}");
+                ok( $code, "$name$PREC{$prec}{suffix} exists" ) or next;
+                my @ok = grep { $_->{status} == 0 } @{ $rows{"$prec/$name"} || [] };
+                ok( @ok >= 2, "$name $prec has two valid inputs" ) or next;
+                for my $row ( @ok[ 0, 1 ] ) {
+                    my @input = map { from_bits( $prec, $row->{$_} ) } qw(re ed);
+                    my $got   = $code->(@input);
+                    is( to_bits( $prec, $got ), $row->{value},
+                        "$name $prec $row->{re} $row->{ed}" );
+                }
             }
         }
     }
+
 }
 
 # One error case per module: the class and the fields of the status.
@@ -65,20 +76,27 @@ my %class = (
     1 => "${FULL}::Error::InvalidInput",
     2 => "${FULL}::Error::NoValue",
 );
-for my $mod ( sort keys %module ) {
-    my $name = $module{$mod}[0];
-    my ($bad) = grep { $_->{status} != 0 } @{ $rows{"f64/$name"} || [] };
-    ok( $bad, "$mod: $name has an error row" ) or next;
-    my $status = $bad->{status};
-    my $kind   = $status & 0xFF;
-    my @input  = map { from_bits( 'f64', $bad->{$_} ) } qw(re ed);
-    my $err    = dies { $FULL->can($name)->(@input) };
-    isa_ok( $err, [ $class{$kind} ], "$mod: $name error class" );
-    is( $err->status, $status, "$mod: status" );
-    is( $err->kind,   $kind,   "$mod: kind" );
-    is( $err->position, ( $status >> 8 ) - 1, "$mod: position" );
-    like( "$err", qr/status \Q$status\E/xms, "$mod: message" );
+
+sub check_errors {
+    for my $mod ( sort keys %module ) {
+        my $name = $module{$mod}[0];
+        my ($bad) = grep { $_->{status} != 0 } @{ $rows{"f64/$name"} || [] };
+        ok( $bad, "$mod: $name has an error row" ) or next;
+        my $status = $bad->{status};
+        my $kind   = $status & 0xFF;
+        my @input  = map { from_bits( 'f64', $bad->{$_} ) } qw(re ed);
+        my $err    = dies { $FULL->can($name)->(@input) };
+        isa_ok( $err, [ $class{$kind} ], "$mod: $name error class" );
+        is( $err->status,   $status,              "$mod: status" );
+        is( $err->kind,     $kind,                "$mod: kind" );
+        is( $err->position, ( $status >> 8 ) - 1, "$mod: position" );
+        like( "$err", qr/status \Q$status\E/xms, "$mod: message" );
+    }
+
 }
+
+check_values();
+check_errors();
 
 # Every exported name has POD.
 open my $pm, '<', $INC{'Math/RiceMath/FluidFriction.pm'} or croak "pm: $!";
@@ -89,3 +107,5 @@ for my $export (@Math::RiceMath::FluidFriction::EXPORT_OK) {
 }
 
 done_testing;
+
+1;

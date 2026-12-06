@@ -18,6 +18,7 @@ function test_replay()
     rows = strsplit(strtrim(output), '\n');
     names = ricemath.fluidfriction.functions();
     seen = false(2, numel(names));
+    groups = cell(2, numel(names));
     differences = {};
     counts = [0, 0];
     errors = 0;
@@ -30,14 +31,23 @@ function test_replay()
             end
             [name, args, precision] = replay_args(fields(2:end - 3));
             counts(precision) = counts(precision) + 1;
-            seen(precision, strcmp(names, name)) = true;
-            [value, err] = feval(['ricemath.fluidfriction.' name], args{:});
-            compare_result(value, err, fields);
-            errors = errors + ~isempty(err);
+            binding = find(strcmp(names, name));
+            seen(precision, binding) = true;
+            if strcmp(fields{end - 4}, '0')
+                if ~all(strcmp(fields(end - 2:end), '-'))
+                    error('Success row has error fields');
+                end
+                groups{precision, binding}(end + 1, :) = {args, fields{end - 3}, line};
+            else
+                [value, err] = feval(['ricemath.fluidfriction.' name], args{:});
+                compare_result(value, err, fields);
+                errors = errors + ~isempty(err);
+            end
         catch exception
             differences{end + 1} = sprintf('line %d, %s: %s', line, name, exception.message);
         end
     end
+    differences = [differences, replay_success(groups, names)];
     ending = strsplit(rows{end}, '\t');
     assert(ending{1}, 'END');
     assert(~isempty(regexp(original, ['END\t' ending{2} '$'], 'once')));
@@ -81,6 +91,33 @@ function [name, args, precision] = replay_args(fields)
     end
 end
 
+function differences = replay_success(groups, names)
+    % Batch successful rows through the public broadcast interface; retain each row's bits.
+    differences = {};
+    for precision = 1:2
+        for binding = 1:numel(names)
+            records = groups{precision, binding};
+            if isempty(records)
+                continue
+            end
+            args = cell(size(records{1, 1}));
+            for index = 1:numel(args)
+                args{index} = cellfun(@(row) row{index}, records(:, 1));
+            end
+            [values, err] = feval(['ricemath.fluidfriction.' names{binding}], args{:});
+            if isempty(err)
+                equal = strcmp(cellstr(num2hex(values(:))), records(:, 2));
+            else
+                equal = false(size(records, 1), 1);
+            end
+            for row = find(~equal).'
+                differences{end + 1} = sprintf('line %d, %s: status or result bits differ', ...
+                                              records{row, 3}, names{binding});
+            end
+        end
+    end
+end
+
 function value = decode(bits, precision)
     if strcmp(bits, '-')
         error('Absent field cannot be decoded as bits');
@@ -91,14 +128,6 @@ end
 
 function compare_result(value, err, fields)
     status = str2double(fields{end - 4});
-    if status == 0
-        % num2hex compares all bits, including NaN payloads and signed zero.
-        if ~isempty(err) || ~strcmp(num2hex(value), fields{end - 3}) || ...
-                ~all(strcmp(fields(end - 2:end), '-'))
-            error('Status, result bits or absent fields differ');
-        end
-        return
-    end
     assert(isempty(value));
     assert(err.status, status, 'Status differs');
     kinds = {'invalid_input', 'no_value'};

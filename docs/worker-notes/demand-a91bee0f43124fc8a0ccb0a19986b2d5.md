@@ -18,3 +18,4 @@ Excel type/lint/manifest/build checks and all 17 Node tests passed, including 9,
 First full gate stopped only at Wine: /run/user/1000 is read-only in this sandbox. Retrying the unmodified gate with XDG_RUNTIME_DIR pointing to target/runtime, a private writable process-runtime directory.
 The gate retry is running with a writable Wine runtime directory; all code and focused checks remain complete. Earlier full-gate stages passed without source changes.
 The retry has passed workspace and no_std tests again using cached builds, with the same unmodified gate and private runtime environment. Continuing to the remaining bindings checks.
+The retry again passed SIMD, ARM/QEMU, and the C API checks. No test failed; waiting for the binding stages and Wine to finish under the writable runtime directory.

@@ -51,8 +51,8 @@ sub platypus {
 
 # Binds rm_friction_<name>; the value type is double or float.
 sub value_function {
-    my ( $c_name, $arity, $type ) = @_;
-    my @args = ( ($type) x $arity, "${type}*" );
+    my ( $c_name, $names, $type ) = @_;
+    my @args = ( ( map { $_ eq 'method' ? 'sint32' : $type } @{$names} ), "${type}*" );
     return platypus()->function( "rm_friction_$c_name" => \@args => 'sint32' );
 }
 

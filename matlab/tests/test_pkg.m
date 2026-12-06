@@ -6,7 +6,9 @@ function test_pkg(root)
         mkdir(root);
         cleanup = onCleanup(@() rmdir(root, 's'));
         command = sprintf(['XDG_CONFIG_HOME="%s" octave --no-gui --no-window-system ' ...
-                           '--norc --quiet --eval "addpath(fullfile(pwd(), ''matlab'', ''tests'')); test_pkg(''%s'')"'], ...
+                           '--norc --quiet --eval "' ...
+                           'addpath(fullfile(pwd(), ''matlab'', ''tests'')); ' ...
+                           'test_pkg(''%s'')"'], ...
                           root, root);
         [status, output] = system(command);
         assert(status == 0, output);
@@ -18,6 +20,18 @@ function test_pkg(root)
     addpath(fullfile(pwd(), 'matlab', 'pkg'));
     archive = build_pkg(fullfile(root, 'build'), which('ricemath_fluidfriction_mex'));
     assert(exist(archive, 'file'), 2);
+    files = dir(fullfile(root, 'build'));
+    [folder, name, extension] = fileparts(archive);
+    assert({files(~[files.isdir]).name}, {[name extension]});
+    assert(sum([files.isdir]), 2, 'Staging directories were not removed');
+    forbidden = fullfile(pwd(), 'matlab', 'pkg', 'must_not_be_created');
+    try
+        build_pkg(forbidden, which('ricemath_fluidfriction_mex'));
+        error('test:missing', 'Expected source-tree output rejection');
+    catch exception
+        assert(exception.identifier, 'ricemath:package:output');
+    end
+    assert(exist(forbidden, 'dir'), 0, 'Builder wrote into the source tree');
     pkg('prefix', fullfile(root, 'installed'), fullfile(root, 'arch'));
     pkg('local_list', fullfile(root, 'packages'));
     pkg('install', '-local', archive);
@@ -27,6 +41,7 @@ function test_pkg(root)
     pkg('load', 'ricemath-fluidfriction');
     assert(strncmp(which('ricemath_fluidfriction_mex'), root, numel(root)));
     assert(strncmp(which('ricemath_fluidfriction_call'), root, numel(root)));
+    assert(strncmp(which('ricemath.fluidfriction.laminar'), root, numel(root)));
     assert(ricemath.fluidfriction.laminar(1000), 64 / 1000);
     assert(isa(ricemath.fluidfriction.laminar(single(1000)), 'single'));
     installed = pkg('list');

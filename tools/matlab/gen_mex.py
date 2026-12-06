@@ -34,7 +34,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         result = ("pressure drop (Pa)" if name in ("darcy_weisbach", "one_phase_dp")
                   else "Darcy factor (unitless)")
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
-            f"function [result, err] = {name}({', '.join(args)})\n% {name.upper()} Compute {result}.\n"
+            f"function [result, err] = {name}({', '.join(args)})\n"
+            f"% {name.upper()} Compute {result}.\n"
             f"%   result = ricemath.fluidfriction.{name}({', '.join(args)})\n{inputs}"
             "%   Output: broadcast input shape; single if any input is single.\n"
             "%   [result, err] returns [] and error details on a C error; err is [] on success.\n"

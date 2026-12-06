@@ -39,20 +39,35 @@ sub from_bits {
     return unpack $PACK{$prec}, pack 'H*', $bits;
 }
 
-my %rows;
-open my $fh, '<', $results or croak "results: $!";
-while ( my $line = <$fh> ) {
+sub read_rows {
+    open my $fh, '<', $results or croak "results: $!";
+    my @lines = <$fh>;
+    close $fh or croak "results: $!";
+    my %rows;
+    for my $line (@lines) {
+        my ( $prec, $name, $row ) = parse_row($line);
+        next if !defined $row;
+        my $bucket = $rows{"$prec/$name"} //= [];
+        push @{$bucket}, $row if @{$bucket} < 2;
+    }
+    return %rows;
+}
+
+sub parse_row {
+    my ($line) = @_;
     chomp $line;
     my ( $kind, $prec, @fields ) = split /\t/xms, $line;
-    next if !exists $PACK{$prec};
+    return if !exists $PACK{$prec};
     my ( $name, @input );
     my $value  = pop @fields;
     my $status = pop @fields;
+    return if $status != 0;
+
     if ( $kind eq 'F' || $kind eq 'W' ) {
         my ( $method, $re, $ed ) = @fields;
         $name = $kind eq 'W' ? 'friction_factor_with' : $method;
-        next if !exists $ARGS{$name};
-        next if $kind eq 'W' && $method ne 'clamond';
+        return if !exists $ARGS{$name};
+        return if $kind eq 'W' && $method ne 'clamond';
         my %bits = ( re => $re, ed => $ed );
         @input
             = $kind eq 'W'
@@ -64,30 +79,34 @@ while ( my $line = <$fh> ) {
         @input = map { from_bits( $prec, $_ ) } @fields;
     }
     else {
-        next;
+        return;
     }
-    next if $status != 0;
-    my $bucket = $rows{"$prec/$name"} //= [];
-    next if @{$bucket} >= 2;
-    push @{$bucket}, { input => \@input, value => $value };
+    return ( $prec, $name, { input => \@input, value => $value } );
 }
-close $fh or croak "results: $!";
+
+my %rows = read_rows();
 
 # Given the native Rust run, when every new entry is called, then its bits agree.
-for my $name ( sort keys %ARGS ) {
-    for my $prec ( sort keys %PACK ) {
-        my $export = $name . ( $prec eq 'f32' ? '_f32' : q{} );
-        my $code   = $FULL->can($export);
-        ok( $code, "$export exists" ) or next;
-        my $samples = $rows{"$prec/$name"} || [];
-        is( scalar @{$samples}, 2, "$export has two Rust results" );
-        for my $row ( @{$samples} ) {
-            my $got = $code->( @{ $row->{input} } );
-            is( unpack( 'H*', pack $PACK{$prec}, $got ), $row->{value}, "$export Rust bits" );
+sub check_values {
+    for my $name ( sort keys %ARGS ) {
+        for my $prec ( sort keys %PACK ) {
+            my $export = $name . ( $prec eq 'f32' ? '_f32' : q{} );
+            my $code   = $FULL->can($export);
+            ok( $code, "$export exists" ) or next;
+            my $samples = $rows{"$prec/$name"} || [];
+            is( scalar @{$samples}, 2, "$export has two Rust results" );
+            for my $row ( @{$samples} ) {
+                my $got = $code->( @{ $row->{input} } );
+                is( unpack( 'H*', pack $PACK{$prec}, $got ), $row->{value}, "$export Rust bits" );
+            }
+            like( dies { $code->() }, qr/expects/xms, "$export checks arity" );
         }
-        like( dies { $code->() }, qr/expects/xms, "$export checks arity" );
     }
+
+    return;
 }
+
+check_values();
 
 # Given invalid inputs in each module, then class and C detail fields survive.
 my @errors = (

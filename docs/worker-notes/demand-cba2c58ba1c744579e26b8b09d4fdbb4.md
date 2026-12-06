@@ -10,3 +10,4 @@ Base failed for all 34 missing entry points; implementation now passes all 658 P
 Perlcritic is clean after helper extraction; all 658 assertions still pass. Added a turbulent method-33 check to exercise integer dispatch in both precisions and wrapped POD paragraphs.
 Focused validation is clean: 660 assertions in about one second, perlcritic and perltidy clean, POD syntax OK. Full gate validation continues; no C exports or fixture changes were needed.
 The visible gate run passed prerequisites, fixtures, specs, Rust formatting and clippy; C lint is underway. All bindings and focused checks remain complete.
+Gate passed C, JavaScript, Python-baseline and shell lint, then reached workspace Rust tests. Awaiting full language-chain validation; focused Perl checks already passed.

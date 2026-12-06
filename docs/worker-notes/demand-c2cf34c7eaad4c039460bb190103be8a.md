@@ -49,3 +49,4 @@ The kernel rerun is restricted to the requested mutations (plus one adjacent inp
 Waiting for the final kernel and second chunk-offset checks; all production source remains unchanged. The next gate run is queued after these jobs to avoid the existing prerequisite timeout under competing load.
 Waiting for the final kernel and second chunk-offset checks; all production source remains unchanged. The next gate run is queued after these jobs to avoid the existing prerequisite timeout under competing load.
 The quiet gate run is in progress; mutation checks have finished and no production code was changed. I am retaining the gate output and will report its actual final status.
+The final private-kernel audit caught 14/14 and both chunk-offset reruns caught their mutants. With all mutation jobs finished, the unchanged gate passed every prerequisite test, including malformed JSON, and is continuing through the project checks.

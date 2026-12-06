@@ -53,3 +53,4 @@ The final private-kernel audit caught 14/14 and both chunk-offset reruns caught 
 The quiet gate run is in progress; mutation checks have finished and no production code was changed. I am retaining the gate output and will report its actual final status.
 The quiet gate run is in progress; mutation checks have finished and no production code was changed. I am retaining the gate output and will report its actual final status.
 - 2026-12-06T06:35:17Z launcher: no commit for 60 s; 1883 s elapsed. Files changed so far: docs/mutants/3-float-kernel.md, docs/worker-notes/demand-c2cf34c7eaad4c039460bb190103be8a.md, src/batch/kernel.rs, tests/mutants_3_float_kernel.rs.
+The quiet gate passed Rust, no_std, SIMD, ARM/QEMU, C, wasm, and Excel, then Wine failed because its runtime directory was read-only. I am rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a private writable directory under target/.

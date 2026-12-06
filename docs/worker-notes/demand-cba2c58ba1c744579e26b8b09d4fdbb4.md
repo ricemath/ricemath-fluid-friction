@@ -28,3 +28,4 @@ Downstream Go build/vet/format passed; staticcheck then hit a read-only cache ou
 Writable cache settings resolved staticcheck; Go lint reports zero issues and Go race tests are running. Perl implementation remains complete and validated.
 Go race tests and benchmark checks passed; cross-platform Go builds are still running. Full-gate completion remains blocked only at the Wine runtime location observed earlier.
 Go cross-builds passed; Python Ruff/format and all 94 ctypes tests passed. PyO3 checks are building, followed by the exact Perl gate section and MATLAB checks.
+PyO3 fmt, clippy, and release build passed; wheel build is underway. No additional repository edits were needed for downstream validation.

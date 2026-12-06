@@ -143,10 +143,12 @@ for my $suffix ( q{}, '_f32' ) {
     my $with     = $FULL->can("friction_factor_with$suffix");
     my $laminar  = $FULL->can("laminar$suffix");
     my $clamond  = $FULL->can("clamond$suffix");
-    next if !$dispatch || !$with || !$laminar || !$clamond;
-    is( $dispatch->( 2039, 0 ), $laminar->(2039),      'below transition is laminar' );
-    is( $dispatch->( 2040, 0 ), $clamond->( 2040, 0 ), 'at transition is Clamond' );
-    is( $with->( 33, 2039, 0 ), $laminar->(2039), 'method 33 selects laminar below transition' );
+    my $fang     = $FULL->can("fang_2011$suffix");
+    next if !$dispatch || !$with || !$laminar || !$clamond || !$fang;
+    is( $dispatch->( 2039, 0 ),   $laminar->(2039),      'below transition is laminar' );
+    is( $dispatch->( 2040, 0 ),   $clamond->( 2040, 0 ), 'at transition is Clamond' );
+    is( $with->( 33, 2039, 0 ),   $laminar->(2039), 'method 33 selects laminar below transition' );
+    is( $with->( 33, 1e5, 1e-4 ), $fang->( 1e5, 1e-4 ), 'method 33 selects Fang above transition' );
 }
 
 # Given EXPORT_OK, then every name has POD, including single-precision twins.

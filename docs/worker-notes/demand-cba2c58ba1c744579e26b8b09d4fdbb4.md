@@ -7,3 +7,4 @@ Confirmed all required C exports exist; Rust fixture_results covers all function
 Wrote part-3 tests before implementation: native exact bits, arity, error details, dispatcher boundary, and POD. Focused execution uses the same PERL5LIB as the gate.
 - 2026-12-06T16:54:56Z launcher: no commit for 60 s; 186 s elapsed. Files changed so far: docs/worker-notes/demand-cba2c58ba1c744579e26b8b09d4fdbb4.md, perl/t/03-part3.t.
 Base failed for all 34 missing entry points; implementation now passes all 658 Perl assertions. Split reference parsing and value checks into short helpers to satisfy perlcritic; full gate is running.
+Perlcritic is clean after helper extraction; all 658 assertions still pass. Added a turbulent method-33 check to exercise integer dispatch in both precisions and wrapped POD paragraphs.

@@ -11,3 +11,4 @@ Perlcritic and podchecker pass for all implementation files and the revised test
 Gate passed aarch64 tests, C checks, WebAssembly parity and Excel lint/tests/build. Earlier dependency and ESLint failures did not recur; waiting for XLL and remaining language checks.
 Full gate stopped at the unrelated Wine harness: /run/user/1000/wine is read-only. Rerunning the unchanged gate with XDG_RUNTIME_DIR pointing to a writable target/wine-runtime directory.
 The gate rerun uses the writable Wine runtime directory. Implementation and focused checks remain complete; no protected files have been changed.
+Gate rerun continues with cached builds and the Wine environment workaround. Waiting for its final status before handing in the completed Perl fixes.

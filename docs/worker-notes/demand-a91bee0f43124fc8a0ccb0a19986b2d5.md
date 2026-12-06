@@ -10,3 +10,4 @@ The full gate has passed fixture integrity, specs, rustfmt, workspace clippy, an
 C, JavaScript, Python, and shell lint steps passed; the gate is building workspace Rust tests. No matching baseline entry remains to lower: the only target-file counts are frictioncgo.go revive=1 and fixture.go gosec=1, both outside the requested lints.
 Go race tests passed (13.318 s root, 1.819 s cgo); all four cgo benchmarks passed once, gofumpt/goimports printed nothing, and golangci-lint reports zero issues. The full gate is still compiling Rust test binaries.
 Workspace Rust tests and doctests passed, including fixture replay, and the generated validation report matches. The gate is now compiling no_std tests; no production code needed a change.
+No_std tests, warning-free docs, the thumb microcontroller build, and SIMD clippy passed. The gate is building SIMD test binaries; no failures so far.

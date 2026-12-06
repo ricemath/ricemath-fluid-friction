@@ -13,7 +13,7 @@ function test_replay()
         [status, output] = system(command);
         assert(status, 0, 'Native error-detail producer failed');
         plain = regexprep(strtrim(output), ...
-                          '(?m)^R\t(.*)\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*$', '$1');
+                          '(?m)^R\t([^\n]*)\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*$', '$1');
         assert(strcmp(plain, original), 'Detail and value streams differ');
     end
     rows = strsplit(strtrim(output), '\n');

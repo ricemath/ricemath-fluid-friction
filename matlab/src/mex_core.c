@@ -33,13 +33,14 @@ static void check_inputs(const Binding *binding, const mxArray *const *inputs) {
     }
 }
 
-static mxArray *error_detail(const Binding *binding, int32_t status) {
-    const char *fields[] = {"status", "kind_name", "name"};
+static mxArray *error_detail(const Binding *binding, int32_t status, size_t index) {
+    const char *fields[] = {"status", "kind_name", "index", "name"};
     const int32_t position = rm_friction_status_input(status);
     const int has_name = position >= 0 && position < binding->count;
-    mxArray *detail = mxCreateStructMatrix(1, 1, has_name ? 3 : 2, fields);
+    mxArray *detail = mxCreateStructMatrix(1, 1, has_name ? 4 : 3, fields);
     mxSetField(detail, 0, "status", mxCreateDoubleScalar((double)status));
     mxSetField(detail, 0, "kind_name", mxCreateString(rm_friction_status_name(status)));
+    mxSetField(detail, 0, "index", mxCreateDoubleScalar((double)index + 1.0));
     if (has_name) {
         mxSetField(detail, 0, "name", mxCreateString(binding->arguments[position]));
     }
@@ -74,7 +75,7 @@ static void evaluate(const Binding *binding, mxArray **output, mxArray **detail,
             mxDestroyArray(*output);
             mxDestroyArray(*detail);
             *output = mxCreateDoubleMatrix(0, 0, mxREAL);
-            *detail = error_detail(binding, status);
+            *detail = error_detail(binding, status, i);
             return;
         }
     }

@@ -31,13 +31,19 @@ function [result, err] = ricemath_fluidfriction_call(name, varargin)
 end
 
 function err = describe_error(name, args, err)
+    for index = 1:numel(args)
+        args{index} = args{index}(err.index);
+    end
+    err = rmfield(err, 'index');
     % The C status identifies the input; the core uses two input-domain reasons.
     if strcmp(err.kind_name, 'invalid_input')
         if ~isfield(err, 'name')
             % one_phase_dp can reject derived Re or relative roughness.
             err.name = 're';
-            if isfinite(args{1} / args{3} / args{4} * (4 / pi)) && ...
-                    args{1} / args{3} / args{4} * (4 / pi) > 0
+            velocity = args{1} / (cast(pi / 4, class(args{1})) * args{4} * ...
+                                  args{4} * args{2});
+            reynolds = args{2} * velocity * args{4} / args{3};
+            if isfinite(reynolds) && reynolds > 0
                 err.name = 'ed';
             end
         end

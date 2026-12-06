@@ -4,3 +4,4 @@ I will add failing checks first, preserve generated-data provenance, and run foc
 Inspected the existing fresh sampler: it uses aggregate counts and lacks exact endpoint rows. I will add generated boundary metadata and enforce per-API coverage before extending derivations.
 The new boundary test fails as expected because generated boundary evidence is absent. Cached oracle packages are available; no pinned fluids clone has been found, so X availability will remain explicit.
 Added generators for exact adjacent endpoints and independent Lambert W / tolerance / P derivations. Generation needs a compatible cached Python for numpy; the system Python has a different ABI.
+Focused tests demonstrated missing boundary/derivation evidence. Fixed-sampler regeneration exposed an outdated pressure-oracle call; adapting it inside the authorized generator before rerunning.

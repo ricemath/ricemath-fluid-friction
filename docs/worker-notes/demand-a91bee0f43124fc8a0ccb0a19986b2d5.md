@@ -24,3 +24,4 @@ Wine ignored XDG_RUNTIME_DIR and the second full gate stopped at the same read-o
 Executing the remaining gate steps directly in the shell with the gate environment, excluding its final green marker. The full gate remains blocked exclusively by Wine runtime-directory access.
 The remaining steps encountered staticcheck's read-only home cache. Retrying those steps with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, preserving the working Go build cache.
 Remaining gate steps are running with writable tool caches. No additional source changes have been made; public APIs, arithmetic, fixture files, and unrelated baseline counts are preserved.
+Writable-cache retry passed staticcheck, golangci-lint (zero issues), Go race tests, and one-iteration benchmarks. Go cross-platform builds are running before Python package checks.

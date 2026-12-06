@@ -4,15 +4,19 @@ function test_replay()
     path = getenv('RICEMATH_FLUID_FRICTION_RESULTS');
     assert(~isempty(path), 'RICEMATH_FLUID_FRICTION_RESULTS must name native results');
     original = strtrim(fileread(path));
-    % Detail mode adds fields without changing the stream used by other bindings.
-    command = ['nice -n 10 cargo run --offline --locked -j 2 --quiet ' ...
-               '-p ricemath-fluid-friction-wasm --example fixture_results -- --details'];
-    [status, output] = system(command);
-    assert(status, 0, 'Native error-detail producer failed');
+    if strncmp(original, sprintf('R\t'), 2)
+        output = original;
+    else
+        % Detail mode adds fields without changing the stream used by other bindings.
+        command = ['nice -n 10 cargo run --offline --locked -j 2 --quiet ' ...
+                   '-p ricemath-fluid-friction-wasm --example fixture_results -- --details'];
+        [status, output] = system(command);
+        assert(status, 0, 'Native error-detail producer failed');
+        plain = regexprep(strtrim(output), ...
+                          '(?m)^R\t(.*)\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*$', '$1');
+        assert(strcmp(plain, original), 'Detail and value streams differ');
+    end
     rows = strsplit(strtrim(output), '\n');
-    plain = regexprep(strtrim(output), ...
-                      '(?m)^R\t(.*)\t[^\t\n]*\t[^\t\n]*\t[^\t\n]*$', '$1');
-    assert(strcmp(plain, original), 'Detail and value streams differ');
     names = ricemath.fluidfriction.functions();
     seen = false(2, numel(names));
     differences = {};

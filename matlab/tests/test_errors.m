@@ -49,3 +49,22 @@ end
 %! [result, err] = ricemath.fluidfriction.friction_factor_with(99, 1e5, 0);
 %! assert(isempty(result));
 %! assert(err.kind_name, 'unknown_method');
+
+%!test
+%! % Given nonfinite and nonnegative-domain errors, both forms expose the same detail.
+%! for bad = {NaN, Inf, -0.001}
+%!     [result, err] = ricemath.fluidfriction.haaland(1e5, bad{1});
+%!     assert(isempty(result));
+%!     assert(err.status, 513);
+%!     assert(err.name, 'ed');
+%!     assert(err.reason, 'must be finite and at least 0');
+%!     try
+%!         result = ricemath.fluidfriction.haaland(1e5, bad{1});
+%!         error('test:missing', 'Expected invalid_input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
+%!         assert(~isempty(strfind(exception.message, err.message)));
+%!     end
+%! end
+%! [result, err] = ricemath.fluidfriction.colebrook([1e5, realmax], [4, realmax]);
+%! assert(err.reason, 'the Colebrook equation has no solution (ed >= 3.7)');

@@ -30,3 +30,4 @@ The corrected remaining-gate invocation is running Python ctypes tests and then 
 The extracted-shell attempt was invalid; the original gate itself passes bash -n. Running Python tests directly, then passing the remaining gate text in memory to bash without output extraction avoids the harness issue.
 All 94 Python ctypes tests passed in 2.68 s, including signature and pressure keyword-call contracts. The in-memory gate-tail execution is now running pyo3 checks, then Perl and MATLAB.
 PyO3 formatting and clippy passed. Its release build is still running before wheel tests; all requested code edits are finished and no production source has changed.
+Final review found the second cgo errcheck site: the reflected error type assertion. Its success and nil/failure paths are now explicit with the same returned values; rerunning cgo tests/lint after this small test-helper edit.

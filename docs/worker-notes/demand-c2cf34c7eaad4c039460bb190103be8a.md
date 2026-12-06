@@ -23,3 +23,4 @@ All seven SIMD mutants were caught and the full Rust suite passed. The final NaN
 Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.
 Added exact batch chunk and length-error regressions so the focused audit also covers pre-existing batch checks. Their 65th lane differs from the first, exposing incorrect chunk offsets; a supplemental batch mutation run checks this final version.
 Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.
+Mutation checks are still running; focused tests and fixture integrity checks have passed. I am waiting for complete audit output before finalizing the counts and rerunning the gate without competing mutation jobs.

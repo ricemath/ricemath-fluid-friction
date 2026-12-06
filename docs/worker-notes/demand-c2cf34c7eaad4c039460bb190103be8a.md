@@ -58,3 +58,4 @@ The quiet gate passed Rust, no_std, SIMD, ARM/QEMU, C, wasm, and Excel, then Win
 The gate rerun with a writable Wine runtime and the combined supplied-40 audit are still running; prior focused audits passed and production code is unchanged.
 The gate rerun with a writable Wine runtime and the combined supplied-40 audit are still running; prior focused audits passed and production code is unchanged.
 About five minutes remain: all tests and mutation explanations are written, the gate is using a writable Wine runtime, and the final combined 40-mutant check is running. I will preserve actual verification outcomes and finish within the limit.
+About five minutes remain: the combined run confirms all seven non-equivalent float changes are caught and all eight float survivors match the documented proofs. The gate is at the XLL checks with a writable runtime; all requested code and tests are written.

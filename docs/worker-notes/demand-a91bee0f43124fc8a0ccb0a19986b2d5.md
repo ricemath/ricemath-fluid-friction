@@ -29,3 +29,4 @@ Go cross-builds and Python lint/format passed. The separate process-substitution
 The corrected remaining-gate invocation is running Python ctypes tests and then pyo3/Perl/MATLAB checks. Full-gate success is not claimed because the Wine sandbox blocker persists.
 The extracted-shell attempt was invalid; the original gate itself passes bash -n. Running Python tests directly, then passing the remaining gate text in memory to bash without output extraction avoids the harness issue.
 All 94 Python ctypes tests passed in 2.68 s, including signature and pressure keyword-call contracts. The in-memory gate-tail execution is now running pyo3 checks, then Perl and MATLAB.
+PyO3 formatting and clippy passed. Its release build is still running before wheel tests; all requested code edits are finished and no production source has changed.

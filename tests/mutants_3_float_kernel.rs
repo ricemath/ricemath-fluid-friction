@@ -125,7 +125,7 @@ fn batch_chunk_results_and_length_errors_are_observable() {
         darcy_weisbach_batch, friction_factor_batch, friction_factor_with_batch,
     };
     let re: Vec<f64> = (0..65)
-        .map(|i| if i % 2 == 0 { 64.0 } else { 128.0 })
+        .map(|i| if i % 3 == 0 { 64.0 } else { 128.0 })
         .collect();
     let ed = [0.0; 65];
     let mut out = [Ok(-1.0); 65];
@@ -136,16 +136,16 @@ fn batch_chunk_results_and_length_errors_are_observable() {
             friction_factor_batch(&re, &ed, &mut out).unwrap();
         }
         for (i, value) in out.iter().enumerate() {
-            assert_eq!(*value, Ok(if i % 2 == 0 { 1.0 } else { 0.5 }));
+            assert_eq!(*value, Ok(if i % 3 == 0 { 1.0 } else { 0.5 }));
         }
     }
     let two = [2.0; 65];
     let fd: Vec<f64> = (0..65)
-        .map(|i| if i % 2 == 0 { 2.0 } else { 4.0 })
+        .map(|i| if i % 3 == 0 { 2.0 } else { 4.0 })
         .collect();
     darcy_weisbach_batch(&fd, &two, &two, &two, &two, &mut out).unwrap();
     for (i, value) in out.iter().enumerate() {
-        assert_eq!(*value, Ok(if i % 2 == 0 { 8.0 } else { 16.0 }));
+        assert_eq!(*value, Ok(if i % 3 == 0 { 8.0 } else { 16.0 }));
     }
     let mismatch = Err(BatchError::LengthMismatch {
         expected: 65,

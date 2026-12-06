@@ -1,4 +1,4 @@
-Previously uncaught: 40; killed by this row: 29; equivalent: 11.
+Previously uncaught: 40; killed by this row: 28; equivalent: 12.
 
 Locations below refer to the production lines in the supplied mutation list.
 Tests change no production code, dependencies, fixtures, or specifications.
@@ -10,6 +10,7 @@ Tests change no production code, dependencies, fixtures, or specifications.
 | `src/batch.rs:171`, `friction_factor_with_batch` | Delete `Method::Blasius` arm | `MODE_OTHER` falls back above the transition to the selected scalar Blasius method, preserving its result. |
 | `src/batch.rs:265`, `darcy_weisbach_batch` | Delete `OK` match arm | The fallback repeats the kernel's scalar arithmetic in the same order and returns the same result. |
 | `src/float.rs:114:41`, `narrow` | `\|` to `^` | The shifted high payload occupies bits 3–22 and `low & 7` occupies bits 0–2, so the fields do not overlap. |
+| `src/float.rs:114:62`, `narrow` | `\|` to `^` | XOR binds more tightly than OR, so the mutant is `high_payload \| (low_payload ^ quiet_bit)`, and the low three payload bits never overlap the quiet bit. |
 | `src/float.rs:116:36`, `narrow` | `\|` to `^` | The sign bit and exponent mask occupy disjoint bits. |
 | `src/float.rs:116:50`, `narrow` | `\|` to `^` | The combined sign/exponent mask occupies bits 23–31 and the payload occupies bits 0–22. |
 | `src/float.rs:119:36`, `narrow` | `\|` to `^` | The sign and infinity exponent mask occupy disjoint bits. |

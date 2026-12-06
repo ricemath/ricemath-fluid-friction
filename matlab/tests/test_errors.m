@@ -87,3 +87,11 @@ end
 %!     assert(exception.identifier, 'ricemath:fluidfriction:no_value');
 %!     assert(~isempty(strfind(exception.message, err.message)));
 %! end
+
+%!test
+%! [version, err] = ricemath.fluidfriction.version();
+%! assert(ischar(version));
+%! assert(isempty(err));
+%! [names, err] = ricemath.fluidfriction.functions();
+%! assert(iscell(names));
+%! assert(isempty(err));

@@ -6,3 +6,4 @@ The retained implementation matches the current C status/output-pointer ABI (the
 Reproduced all retained Perl lint findings in 02-part2.t. Extracted value/error checks into subroutines, unpacked bit-helper arguments, and added the required final true value; building the C library for focused tests.
 Focused tests exposed a real FFI binding failure: Platypus does not accept int32; changed status and helper signatures to its signed 32-bit type sint32. The full gate is running.
 After correcting the FFI signatures, all numeric bit comparisons passed; fixed five error-message assertions whose extended regex incorrectly ignored a literal space. Focused prove and lint checks are rerunning while the gate proceeds.
+Focused Perl suite now passes all 260 assertions in 0.45 CPU seconds. Applied perltidy output to the allowed implementation files to eliminate formatting differences; checking POD and Perl lint while the full gate runs.

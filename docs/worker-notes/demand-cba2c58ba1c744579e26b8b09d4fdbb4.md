@@ -19,3 +19,4 @@ SIMD, forced-scalar, microcontroller and ARM build checks passed; ARM runtime te
 - 2026-12-06T17:03:44Z launcher: no commit for 61 s; 714 s elapsed. Files changed so far: docs/worker-notes/demand-cba2c58ba1c744579e26b8b09d4fdbb4.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFriction.pm, perl/lib/Math/RiceMath/FluidFriction/FFI.pm, perl/t/03-part3.t.
 ARM runtime, C API, WebAssembly exact-bit replay, and Excel checks passed. Visible gate is now at XLL build checks; the earlier redirected run exited 126, so the visible run will identify the environment issue without reading a logfile.
 Gate hit an environment failure: Wine cannot create its server directory under read-only /run/user/1000. Retrying the unchanged gate with XDG_RUNTIME_DIR in writable target/runtime and TMPDIR=/tmp.
+Retry uses writable runtime storage only; no gate edits. Checked the existing Python ruff command separately and it passes; cached Rust checks are passing again.

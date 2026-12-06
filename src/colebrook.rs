@@ -70,6 +70,36 @@ pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
             reason: "ed * re overflows",
         });
     }
+    let limit = T::from_f64(3.7);
+    if ed > T::from_f64(3.3) {
+        // Near the limit `a - W` cancels. With `W = x (1 + d)` and `s = (ed - 3.7) / 3.7`,
+        // `d` solves `x (d - s) + ln(1 + d) = 0` and `a - W = ln(1 + d)`.
+        let s = (ed - limit) / limit;
+        if s >= T::ZERO {
+            return Err(Error::NoValue {
+                reason: "the Colebrook equation has no solution (ed >= 3.7)",
+            });
+        }
+        let x = ln_x.exp();
+        let one = T::from_f64(1.0);
+        let mut d = x * s / (x + one);
+        for _ in 0..12 {
+            let g = x * (d - s) + d.ln_1p();
+            let step = g / (x + one / (one + d));
+            let next = d - step;
+            if !(next > -one) {
+                break;
+            }
+            d = next;
+            if step.abs() <= T::EPSILON * d.abs() {
+                break;
+            }
+        }
+        let den = d.ln_1p();
+        if den < T::ZERO && den.is_finite() {
+            return value(T::from_f64(C_SQUARED) / (den * den));
+        }
+    }
     let w = w0_exp(ln_x + a);
     let half = T::from_f64(0.5);
     let den = if a < half * w { a - w } else { w.ln() - ln_x };

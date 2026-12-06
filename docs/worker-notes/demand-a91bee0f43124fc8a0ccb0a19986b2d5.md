@@ -16,3 +16,4 @@ SIMD and forced-scalar batch parity tests passed, as did ARM NEON clippy and no_
 ARM/QEMU tests, all C API tests (541 checks), and WebAssembly smoke/types passed. WebAssembly fixture replay matched Rust bits for all 18,810 calls. Gate is checking Excel next.
 Excel type/lint/manifest/build checks and all 17 Node tests passed, including 9,407 equal-bit comparisons. XLL cross-build passed; static analysis is running before Wine.
 First full gate stopped only at Wine: /run/user/1000 is read-only in this sandbox. Retrying the unmodified gate with XDG_RUNTIME_DIR pointing to target/runtime, a private writable process-runtime directory.
+The gate retry is running with a writable Wine runtime directory; all code and focused checks remain complete. Earlier full-gate stages passed without source changes.

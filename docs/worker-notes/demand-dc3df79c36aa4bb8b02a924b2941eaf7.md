@@ -1,0 +1,5 @@
+Continue the retained Perl FFI implementation and preserve its acceptance criteria.
+Inspect repository rules, the C API contract, and the existing Perl files.
+Fix scoped implementation or lint failures, then run focused Perl tests and the project gate.
+Record environmental blockers separately from source failures; do not change protected gate files.
+The retained implementation matches the current C status/output-pointer ABI (there are no C records). FFI::Platypus and Test2 are available here; reproducing lint failures before edits.

@@ -50,3 +50,21 @@ mutants_3_float_kernel`; the SIMD supplement selects `src/simd/mod.rs` with
 new integration test. The first-line counts concern the supplied 40 mutations,
 combining default and SIMD checks, rather than mutations already caught before
 this row.
+
+The interrupted repeat selected fewer tests than the full audit and therefore
+also reported these previously covered batch mutations; they are not included
+in the supplied-40 counts or classified as equivalent. The final batch tests
+exercise their public effects using exact results and length errors.
+
+| Location in `src/batch.rs` | Additional selected-suite survivor | Check |
+| --- | --- | --- |
+| `43:5` | Return `Ok(())` from `check_lengths` | A mismatched input must return `LengthMismatch`. |
+| `44:36` | `!=` to `==` | Both equal and unequal input lengths are checked. |
+| `91:5` | Return `""` from `batch_kernel` | The default build must name `scalar` exactly. |
+| `91:5` | Return `"xyzzy"` from `batch_kernel` | The default build must name `scalar` exactly. |
+| `102:5` | Return an empty leaked slice from `part` | Exact results require reading every lane. |
+| `102:17` | `*` to `+` | A 65-lane call must preserve each input's position. |
+| `102:17` | `*` to `/` | The three-lane cycle distinguishes lane 64 from lane zero. |
+| `102:40` | `+` to `-` | Both a full chunk and its final lane must be written correctly. |
+| `102:40` | `+` to `*` | Both a full chunk and its final lane must be written correctly. |
+| `102:32` | `*` to `/` | The three-lane cycle distinguishes lane 64 from lane zero. |

@@ -43,13 +43,15 @@ hardware-variant test returns without running, and it must be checked in an
 environment with QEMU before claiming the AVX2/FMA mutation is caught.
 
 Audit commands use `nice -n 10` and two workers, as required by the repository
-CPU limit. The initial audit runs the complete crate suite with the four file
-filters from the task. The repeat audit selects `--lib --test
-mutants_3_float_kernel`; the SIMD supplement selects `src/simd/mod.rs` with
-`--features simd`, and the batch supplement selects `src/batch.rs` with the
-new integration test. The first-line counts concern the supplied 40 mutations,
-combining default and SIMD checks, rather than mutations already caught before
-this row.
+CPU limit. The initial complete-suite audit was interrupted after repeated
+21-second timeouts, including equivalent changes. The repeat selected `--lib
+--test mutants_3_float_kernel` and completed the float checks before interruption;
+it omitted existing batch tests. Completed per-file supplements check SIMD with
+`--features simd`, batch with the new integration test, and the listed private
+kernel mutations with `--lib batch::kernel::tests`. Separate reruns check both
+chunk-division mutations against the final three-lane pattern. The first-line
+counts concern the supplied 40 mutations, combining default and SIMD checks,
+rather than mutations already caught before this row.
 
 The interrupted repeat selected fewer tests than the full audit and therefore
 also reported these previously covered batch mutations; they are not included

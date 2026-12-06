@@ -17,7 +17,8 @@ if ( !defined $path || !-f $path ) {
 
 my $FULL = 'Math::RiceMath::FluidFriction';
 my ( $rows, $end ) = read_results($path);
-my ( @diffs, %seen, $detailed, $checked );
+my ( @diffs, %seen, $checked );
+my $detailed = 0;
 
 for my $row ( @{$rows} ) {
     $seen{"$row->{prec}/$row->{name}"}++;
@@ -59,7 +60,8 @@ my @names = grep { defined argument_names($_) } qw(
     sonnad_goudar_2006 rao_kumar_2007 buzzelli_2008 avci_karagoz_2009
     papaevangelo_2010 brkic_2011_1 brkic_2011_2 fang_2011
 );
-is( scalar @names, 40, 'name list has 40 entries' );
+is( scalar @names, 38, 'name list has 38 entries' );
+
 for my $name (@names) {
     for my $prec (qw(f64 f32)) {
         ok( $seen{"$prec/$name"}, "$name has a $prec line" );

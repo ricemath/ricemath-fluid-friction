@@ -41,15 +41,13 @@ sub argument_names {
 
 sub from_bits {
     my ( $prec, $hex ) = @_;
-    my ( $float, $int ) = @{ $PACK{$prec} };
-    return unpack $float, pack $int, hex $hex;
+    my $bytes = reverse pack 'H*', $hex;
+    return unpack $PACK{$prec}[0], $bytes;
 }
 
 sub bits_of {
     my ( $prec, $value ) = @_;
-    my ( $float, $int ) = @{ $PACK{$prec} };
-    my $format = $prec eq 'f64' ? '%016x' : '%08x';
-    return sprintf $format, unpack $int, pack $float, $value;
+    return unpack 'H*', reverse pack $PACK{$prec}[0], $value;
 }
 
 # Parse one line of either format: "R kind prec ... status value d1 d2 d3" or the short form.
@@ -62,6 +60,7 @@ sub parse_line {
     my ( $kind, @rest ) = @f;
     return if !defined $kind || $kind !~ /\A[FWPQ]\z/xms;
     my %row = ( kind => $kind );
+
     if ($detailed) {
         croak "short detailed line: $line" if @rest < 6;
         $row{details} = [ splice @rest, -3 ];
@@ -88,8 +87,10 @@ sub parse_line {
 sub read_results {
     my ($path) = @_;
     open my $fh, '<', $path or croak "cannot open $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "cannot close $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         if ( $line =~ /\AEND\t(\d+)\s*\z/xms ) {
             $end = $1;
             next;
@@ -97,7 +98,6 @@ sub read_results {
         my $row = parse_line($line);
         push @rows, $row if $row;
     }
-    close $fh or croak "cannot close $path: $!";
     return ( \@rows, $end );
 }
 
@@ -119,10 +119,9 @@ sub call_row {
     my $value = eval { $code->(@args) };
     my $err   = $@;
     return ( 0, bits_of( $row->{prec}, $value ), [qw(- - -)] ) if !$err;
-    croak "unexpected error: $err" if !ref $err || !$err->can('status');
+    croak "unexpected error: $err"                             if !ref $err || !$err->can('status');
     my $position = $err->position;
-    my $field
-        = defined $position && $position >= 0 ? ( $names[$position] // q{-} ) : q{-};
+    my $field    = defined $position && $position >= 0 ? ( $names[$position] // q{-} ) : q{-};
     return ( $err->status, q{-}, [ $field, $err->reason // q{-}, q{-} ] );
 }
 

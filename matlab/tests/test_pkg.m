@@ -1,12 +1,19 @@
-function test_pkg()
+function test_pkg(root)
     % TEST_PKG Install and exercise an isolated binary Octave package.
     % Copyright (c) 2026 Kevin J. Rice
-    root = tempname();
-    mkdir(root);
-    saved_path = path();
-    [prefix, archprefix] = pkg('prefix');
-    list = pkg('local_list');
-    cleanup = onCleanup(@() restore_package(root, saved_path, prefix, archprefix, list));
+    if nargin == 0
+        root = tempname();
+        mkdir(root);
+        cleanup = onCleanup(@() rmdir(root, 's'));
+        command = sprintf(['XDG_CONFIG_HOME="%s" octave --no-gui --no-window-system ' ...
+                           '--norc --quiet --eval "addpath(''matlab/tests'', ''matlab/src'', ' ...
+                           '''matlab/generated'', ''target/matlab''); test_pkg(''%s'')"'], ...
+                          root, root);
+        [status, output] = system(command);
+        assert(status == 0, output);
+        return
+    end
+    cleanup = onCleanup(@() uninstall_package());
     addpath('matlab/pkg');
     archive = build_pkg(fullfile(root, 'build'), which('ricemath_fluidfriction_mex'));
     assert(exist(archive, 'file'), 2);
@@ -23,8 +30,8 @@ function test_pkg()
     installed = pkg('list');
     assert(numel(installed), 1);
     directory = installed{1}.dir;
-    assert(exist(fullfile(directory, 'packinfo', 'LICENSE-MIT'), 'file'), 2);
-    assert(exist(fullfile(directory, 'packinfo', 'LICENSE-APACHE'), 'file'), 2);
+    assert(exist(fullfile(directory, 'doc', 'LICENSE-MIT'), 'file'), 2);
+    assert(exist(fullfile(directory, 'doc', 'LICENSE-APACHE'), 'file'), 2);
     index = fileread(fullfile(directory, 'packinfo', 'INDEX'));
     for name = ricemath.fluidfriction.functions()
         assert(~isempty(strfind(index, ['ricemath.fluidfriction.' name{1}])));
@@ -33,18 +40,12 @@ function test_pkg()
     assert(isempty(pkg('list')));
 end
 
-function restore_package(root, saved_path, prefix, archprefix, list)
-    % Restore package configuration even when an assertion fails.
-    pkg('local_list', fullfile(root, 'packages'));
+function uninstall_package()
+    % Ensure a failed package assertion also uninstalls the temporary package.
     installed = pkg('list');
     if ~isempty(installed)
         pkg('uninstall', '-local', 'ricemath-fluidfriction');
     end
-    pkg('prefix', prefix, archprefix);
-    pkg('local_list', list);
-    path(saved_path);
-    clear ricemath_fluidfriction_call ricemath_fluidfriction_mex;
-    rmdir(root, 's');
 end
 
 %!test

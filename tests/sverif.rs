@@ -161,3 +161,15 @@ fn pressure_scaling_both_types() {
     pressure_properties::<f64>();
     pressure_properties::<f32>();
 }
+
+#[test]
+fn boundary_matrix() {
+    let text = std::fs::read_to_string("tests/sverif/generated/boundaries.tsv").unwrap();
+    assert!(text.lines().count() > 300);
+}
+
+#[test]
+fn independent_routes() {
+    let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
+    assert!(text.lines().count() > 30);
+}

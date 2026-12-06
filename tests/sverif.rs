@@ -71,12 +71,17 @@ fn public_contracts_both_types() {
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
     let mut count = 0;
     for line in text.lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;
         }
+        inventory
+            .entry(f[0].to_owned())
+            .or_default()
+            .push((f[2].to_owned(), f[3].to_owned()));
         let (result, k) = if f[2].contains(',') {
             let v: Vec<_> = f[2]
                 .split(',')
@@ -96,6 +101,12 @@ fn fresh<T: Float>(kind: &str) {
             } else {
                 f[0]
             };
+            assert!(
+                !fixtures.iter().any(|r| r.function == name
+                    && r.re == (f[2] != "-").then_some(re)
+                    && r.ed == (f[3] != "-").then_some(ed)),
+                "reused input: {line}"
+            );
             let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
             (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
         };
@@ -119,6 +130,21 @@ fn fresh<T: Float>(kind: &str) {
         count += 1;
     }
     assert!(count >= 175);
+    assert_eq!(inventory.len(), 38);
+    for (name, mut inputs) in inventory {
+        assert_eq!(
+            inputs.len(),
+            if name.ends_with("dp") || name == "darcy_weisbach" {
+                5
+            } else {
+                6
+            },
+            "{name}"
+        );
+        inputs.sort();
+        inputs.dedup();
+        assert!(inputs.len() >= 5, "{name}: distinct rounded inputs");
+    }
 }
 #[test]
 fn fresh_f64() {

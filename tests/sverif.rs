@@ -199,7 +199,7 @@ fn neighbor<T: Float>(v: f64, side: i64) -> f64 {
             f64::from_bits(v.to_bits().checked_add_signed(side).unwrap())
         }
     } else {
-        let v = T::from_f64(v).to_f64() as f32;
+        let v = <f32 as Float>::from_f64(v);
         f64::from(if v == 0.0 && side < 0 {
             -f32::from_bits(1)
         } else {
@@ -237,7 +237,7 @@ fn boundaries<T: Float>(kind: &str) {
             assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
         } else {
             let o: f64 = f[4].parse().unwrap();
-            let y = result.unwrap().to_f64();
+            let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             assert!(
                 (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
                 "{line}: {y}, k={k}"
@@ -253,7 +253,7 @@ fn boundaries<T: Float>(kind: &str) {
     assert!(counts.values().all(|&n| n == 3));
     for side in [-1, 0, 1] {
         let re = T::from_f64(neighbor::<T>(2040.0, side));
-        let ed = T::from_f64(0.000237);
+        let ed = T::from_f64(0.000_237);
         for method in Method::ALL {
             let want = if side < 0 {
                 ff::laminar(re)
@@ -267,7 +267,7 @@ fn boundaries<T: Float>(kind: &str) {
 }
 fn tsal_equality<T: Float>() {
     let t = T::from_f64;
-    let ed = t(0.000237);
+    let ed = t(0.000_237);
     let threshold = t(0.018);
     let center = t(68.0 / ((0.018_f64 / 0.11).powi(4) - ed.to_f64())).to_f64();
     let mut branches = [false; 3];

@@ -16,15 +16,17 @@ my $LEVELS_TO_ROOT = 5;
 
 sub _default_path {
     my ( $volume, $dir ) = File::Spec->splitpath( File::Spec->rel2abs(__FILE__) );
-    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
     my $root = File::Spec->catdir( $dir, ( File::Spec->updir ) x $LEVELS_TO_ROOT );
-    return File::Spec->catpath( $volume,
+    return File::Spec->catpath(
+        $volume,
         File::Spec->catdir( $root, 'target', 'release' ),
-        "libricemath_fluid_friction_capi.$ext" );
+        "libricemath_fluid_friction_capi.$ext"
+    );
 }
 
 sub library_path {
-    my $env = $ENV{RICEMATH_FLUID_FRICTION_LIB};
+    my $env     = $ENV{RICEMATH_FLUID_FRICTION_LIB};
     my $default = _default_path();
     if ( defined $env && -f $env ) {
         return $env;
@@ -57,10 +59,11 @@ sub value_function {
 sub throw_status {
     my ($status) = @_;
     my $p        = platypus();
-    my $kind     = $p->function( rm_friction_status_kind  => ['sint32'] => 'sint32' )->call($status);
-    my $position = $p->function( rm_friction_status_input => ['sint32'] => 'sint32' )->call($status);
-    my $name     = $p->function( rm_friction_status_name  => ['sint32'] => 'string' )->call($status);
-    my $class    = $ERROR->class_for($name);
+    my $kind     = $p->function( rm_friction_status_kind => ['sint32'] => 'sint32' )->call($status);
+    my $position
+        = $p->function( rm_friction_status_input => ['sint32'] => 'sint32' )->call($status);
+    my $name  = $p->function( rm_friction_status_name => ['sint32'] => 'string' )->call($status);
+    my $class = $ERROR->class_for($name);
     return $class->throw(
         status    => $status,
         kind      => $kind,

@@ -34,7 +34,7 @@ my @TABLE = (
     [ romeo_2002          => 'romeo_2002',          [qw(re ed)] ],
 );
 
-our @EXPORT_OK = map { ( $_->[0], "$_->[0]_f32" ) } @TABLE;
+our @EXPORT_OK   = map { ( $_->[0], "$_->[0]_f32" ) } @TABLE;
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 # The C function is bound at the first call, so loading the module needs no library.

@@ -90,7 +90,7 @@ sub check_errors {
         is( $err->status,   $status,              "$mod: status" );
         is( $err->kind,     $kind,                "$mod: kind" );
         is( $err->position, ( $status >> 8 ) - 1, "$mod: position" );
-        like( "$err", qr/status \Q$status\E/xms, "$mod: message" );
+        like( "$err", qr/status\s\Q$status\E/xms, "$mod: message" );
     }
     return;
 }

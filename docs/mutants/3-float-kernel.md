@@ -70,3 +70,8 @@ exercise their public effects using exact results and length errors.
 | `102:40` | `+` to `-` | Both a full chunk and its final lane must be written correctly. |
 | `102:40` | `+` to `*` | Both a full chunk and its final lane must be written correctly. |
 | `102:32` | `*` to `/` | The three-lane cycle distinguishes lane 64 from lane zero. |
+
+Completed checks caught all 14 selected private-kernel mutations (13 from the
+supplied list), all seven SIMD mutations, and both chunk-offset reruns. No
+production defect was found; the remaining listed survivors are the 12
+equivalents explained above.

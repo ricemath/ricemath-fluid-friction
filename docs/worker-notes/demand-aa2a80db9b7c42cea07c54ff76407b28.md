@@ -5,3 +5,4 @@ Inspected the existing fresh sampler: it uses aggregate counts and lacks exact e
 The new boundary test fails as expected because generated boundary evidence is absent. Cached oracle packages are available; no pinned fluids clone has been found, so X availability will remain explicit.
 Added generators for exact adjacent endpoints and independent Lambert W / tolerance / P derivations. Generation needs a compatible cached Python for numpy; the system Python has a different ABI.
 Focused tests demonstrated missing boundary/derivation evidence. Fixed-sampler regeneration exposed an outdated pressure-oracle call; adapting it inside the authorized generator before rerunning.
+Independent derivations now pass for 30 two-input formulas in both types. Boundary replay exposed a representable endpoint NoValue; identifying it with a precise assertion before deciding whether it is documented float underflow.

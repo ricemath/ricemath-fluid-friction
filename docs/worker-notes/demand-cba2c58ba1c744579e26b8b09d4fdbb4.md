@@ -22,3 +22,4 @@ Gate hit an environment failure: Wine cannot create its server directory under r
 Retry uses writable runtime storage only; no gate edits. Checked the existing Python ruff command separately and it passes; cached Rust checks are passing again.
 - 2026-12-06T17:06:20Z launcher: no commit for 60 s; 870 s elapsed. Files changed so far: docs/worker-notes/demand-cba2c58ba1c744579e26b8b09d4fdbb4.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFriction.pm, perl/lib/Math/RiceMath/FluidFriction/FFI.pm, perl/t/03-part3.t.
 Environment retry has passed Rust/ARM/C/WebAssembly again and reached Excel; only runtime environment differs, and Python Ruff passes unchanged.
+- 2026-12-06T17:07:58Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: docs/worker-notes/demand-cba2c58ba1c744579e26b8b09d4fdbb4.md, perl/MANIFEST, perl/lib/Math/RiceMath/FluidFriction.pm, perl/lib/Math/RiceMath/FluidFriction/FFI.pm, perl/t/03-part3.t.

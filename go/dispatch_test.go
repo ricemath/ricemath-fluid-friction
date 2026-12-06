@@ -97,9 +97,9 @@ func dispatchInputs[T Float](t *testing.T) {
 		explicit, eerr := FrictionFactorWith(MethodClamond, T(re), T(1e-4))
 		lam, lerr := FrictionFactorWith(MethodLaminar, T(re), T(1e-4))
 		lwant, werr := Laminar(T(re))
-			if werr != nil {
-				t.Fatal(werr)
-			}
+		if werr != nil {
+			t.Fatal(werr)
+		}
 		if err != nil || eerr != nil || lerr != nil || got != want || explicit != want || lam != lwant {
 			t.Errorf("transition re=%g: default=%g explicit=%g laminar=%g errors=%v/%v/%v", re, got, explicit, lam, err, eerr, lerr)
 		}

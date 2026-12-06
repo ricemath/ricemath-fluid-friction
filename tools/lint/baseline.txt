@@ -1,14 +1,7 @@
 # Only shrinks; a new exception adds its line in the same change.
-capi/tests/threads.rs 2
-examples/validation_report.rs 1
+excel-xll/tests/replay.h 3
 go/cgo/frictioncgo.go 1
 go/fluidfriction_test.go 1
 go/internal/fixture/fixture.go 1
 src/lib.rs 1
-tests/common/mod.rs 6
-tests/dispatch.rs 1
-tests/edge_inputs.rs 1
-tests/mutants_formulas.rs 1
-tests/properties.rs 1
-tests/validation_pages.rs 1
-wasm/examples/fixture_results.rs 7
+tests/common/mod.rs 2

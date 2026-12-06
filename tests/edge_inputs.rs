@@ -1,7 +1,3 @@
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![doc = "Edge-input contracts for every public friction and pressure function, in both float types."]
 
 use core::panic::{RefUnwindSafe, UnwindSafe};
@@ -254,7 +250,7 @@ fn reynolds_boundaries() {
         b,
         f64::from_bits(b.to_bits() + 1),
     ]);
-    let b = LAMINAR_TRANSITION_PIPE as f32;
+    let b = <f32 as Float>::from_f64(LAMINAR_TRANSITION_PIPE);
     boundaries([
         f32::from_bits(b.to_bits() - 1),
         b,

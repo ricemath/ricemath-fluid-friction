@@ -1,0 +1,313 @@
+// Proves tools/gate.sh fails closed when a required tool or Rust target is missing,
+// and that workflow actions are pinned to a full commit hash.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+const file = fileURLToPath(import.meta.url);
+const repo = join(file, '..', '..', '..');
+const TOOLS = [
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node', 'perl', 'perlcritic',
+  'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'wine', 'x86_64-w64-mingw32-gcc',
+];
+const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',
+  'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const PINNED_USES =
+  /^\s*-?\s*uses:\s+[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*@[0-9a-f]{40} #\s+\S.*$/;
+export function checkWorkflowPins(dir) {
+  let names;
+  try {
+    names = readdirSync(dir).filter((name) => name.endsWith('.yml'));
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const errors = [];
+  for (const name of names.sort()) {
+    const lines = readFileSync(join(dir, name), 'utf8').split(/\r?\n/);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (!/^\s*-?\s*uses:/.test(line)) continue;
+      if (!PINNED_USES.test(line)) errors.push(`${name}:${index + 1}: unpinned uses: ${line.trim()}`);
+    }
+  }
+  return errors;
+}
+const checkArg = process.argv.indexOf('--check-workflows');
+if (checkArg !== -1) {
+  const dir = process.argv[checkArg + 1];
+  if (!dir) throw new Error('--check-workflows needs a directory');
+  const errors = checkWorkflowPins(dir);
+  for (const error of errors) process.stderr.write(`gate: ERROR: ${error}\n`);
+  process.exit(errors.length ? 1 : 0);
+}
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+function writeExecutable(dir, name, body) { writeFileSync(join(dir, name), body, { mode: 0o755 }); }
+function runGate(options) {
+  const home = mkdtempSync(join(tmpdir(), 'gate-prereq-'));
+  const bin = join(home, 'bin');
+  mkdirSync(bin);
+  try {
+    for (const tool of TOOLS) {
+      if (tool === options.missingTool) continue;
+      if (tool === 'cargo') {
+        writeExecutable(bin, tool, '#!/bin/sh\necho unexpected cargo invocation >&2\nexit 73\n');
+      } else if (tool === 'rustup') {
+        if (options.rustupStatus) {
+          writeExecutable(bin, tool, `#!/bin/sh\nexit ${options.rustupStatus}\n`);
+        } else {
+          const installed = TARGETS.filter((target) => target !== options.missingTarget);
+          const args = installed.map((target) => `'${target}'`).join(' ');
+          const pinnedArgs = TARGETS.map((target) => `'${target}'`).join(' ');
+          writeExecutable(bin, tool, `#!/bin/sh\nif [ "$1" = +1.100.1 ] || [ "$RUSTUP_TOOLCHAIN" = 1.100.1 ]; then\n  printf '%s\\n' ${pinnedArgs}\nelse\n  printf '%s\\n' ${args}\nfi\n`);
+        }
+      } else {
+        writeExecutable(bin, tool, '#!/bin/sh\nexit 0\n');
+      }
+    }
+    return spawnSync('/bin/bash', [join(repo, 'tools/gate.sh')], {
+      env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: join(home, 'js-tools') },
+      encoding: 'utf8', timeout: 1000,
+    });
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+function assertGateFailure(result, message) {
+  const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+  assert.equal(result.status, 1, text);
+  assert.match(text, /gate: ERROR:/);
+  assert.match(text, new RegExp(escapeRegExp(message)));
+  assert.equal(text.includes('SKIPPED'), false, text);
+  assert.equal(text.includes('GATE GREEN'), false, text);
+  assert.equal(text.includes('unexpected cargo invocation'), false, text);
+}
+for (const tool of TOOLS) {
+  test(`missing tool ${tool} fails before any cargo command`, () => {
+    assertGateFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const target of TARGETS) {
+  test(`missing Rust target ${target} fails before any cargo command`, () => {
+    assertGateFailure(runGate({ missingTarget: target }), `required Rust target ${target} is not installed`);
+  });
+}
+test('a failing rustup reports that installed targets cannot be listed', () => {
+  assertGateFailure(runGate({ rustupStatus: 9 }), 'cannot list installed Rust targets');
+});
+test('only repository file guards still print SKIPPED', () => {
+  const text = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  const skipped = text.split('\n').filter((line) => line.includes('SKIPPED')).map((line) => line.trim());
+  assert.deepEqual(skipped, [
+    'echo "SKIPPED: no C files"',
+    'echo "SKIPPED: generator not added yet"',
+    'echo "SKIPPED: manifest not added yet"',
+    'echo "SKIPPED: add-in builder not added yet"',
+  ]);
+  assert.doesNotMatch(text, /\bhave_go\b/);
+  assert.doesNotMatch(text, /\bxll_ready\b/);
+  assert.doesNotMatch(text, /^have\(\)/m);
+});
+function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
+function runReleaseCheck(citation, zenodo) {
+  const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, 'the gate defines the release-file check');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.notEqual(end, -1, 'the release-file check has a following step');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    writeFileSync(join(dir, 'CITATION.cff'), citation);
+    writeFileSync(join(dir, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-eu', '-c',
+      `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: dir, encoding: 'utf8', timeout: 1000,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+for (const [name, mutate, status] of [
+  ['real release files pass', () => {}, 0],
+  ['filled CFF doi fails', (data) => { data.citation += '\ndoi: "10.1234/example"\n'; }, 1],
+  ['filled Zenodo doi fails', (data) => { data.zenodo.doi = '10.1234/example'; }, 1],
+  ['filled CFF orcid fails', (data) => { data.citation += '\n    orcid: "0000-0000-0000-0000"\n'; }, 1],
+  ['filled CFF release date fails', (data) => { data.citation += '\ndate-released: "2026-12-04"\n'; }, 1],
+  ['filled Zenodo publication date fails', (data) => { data.zenodo.publication_date = '2026-12-04'; }, 1],
+  ['filled second creator orcid fails', (data) => {
+    data.zenodo.creators.push({ name: 'Example', orcid: '0000-0000-0000-0000' });
+  }, 1],
+  ['mismatched titles fail', (data) => { data.zenodo.title = 'different'; }, 1],
+  ['wrong Zenodo license fails', (data) => { data.zenodo.license = 'MIT'; }, 1],
+  ['wrong CFF license fails', (data) => {
+    data.citation = data.citation.replace('license: "MIT OR Apache-2.0"', 'license: "MIT"');
+  }, 1],
+  ['wrong CFF version fails', (data) => {
+    data.citation = data.citation.replace('cff-version: 1.2.0', 'cff-version: 1.1.0');
+  }, 1],
+  ['explicit empty CFF owner fields pass', (data) => {
+    data.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n';
+  }, 0],
+  ['malformed Zenodo JSON fails', (data) => { data.rawZenodo = '{'; }, 1],
+]) {
+  test(`release files: ${name}`, () => {
+    const data = {
+      citation: readFileSync(join(repo, 'CITATION.cff'), 'utf8'),
+      zenodo: JSON.parse(readFileSync(join(repo, '.zenodo.json'), 'utf8')),
+    };
+    mutate(data);
+    const result = runReleaseCheck(data.citation, data.rawZenodo ?? JSON.stringify(data.zenodo));
+    assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+    assert.equal(result.error, undefined);
+  });
+}
+test('ci runs the gate on push and pull request with pinned actions', () => {
+  const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(text, /^name: gate$/m);
+  assert.match(text, /^on: \[push, pull_request\]$/m);
+  assert.match(text, /^permissions:\n  contents: read$/m);
+  assert.match(text, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(text, /dtolnay\/rust-toolchain/);
+  assert.match(text, /node-version: 22/);
+  assert.match(text, /go-version: '1\.26\.11'\n\s+cache: false/);
+  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
+  assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
+});
+for (const [name, action, status] of [
+  ['an unpinned uses line fails', 'actions/checkout@v4', 1],
+  ['a pinned uses line passes',
+    'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2', 0],
+  ['a folder with no workflow passes', null, 0],
+]) {
+  test(`${name} the workflow pin check`, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gate-wf-'));
+    try {
+      if (action) writeFileSync(join(dir, 'ci.yml'), `jobs:\n  a:\n    steps:\n      - uses: ${action}\n`);
+      const result = runPinCheck(dir);
+      assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+      if (status) assert.match(result.stderr, /actions\/checkout@v4/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+test('repository and release-ci select the same Rust toolchain', () => {
+  const config = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const channel = config.match(/^channel = "([^"]+)"$/m);
+  const ci = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  assert.ok(channel, 'repository declares a Rust channel');
+  assert.ok(ci, 'release-ci declares a Rust toolchain');
+  assert.equal(channel[1], ci[1]);
+});
+test('release-ci runs setup, the prerequisite test, and the gate with pinned actions', () => {
+  const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
+  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
+  assert.match(text, /nice -n 10 tools\/gate\.sh/);
+  assert.match(text, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  for (const name of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
+    assert.match(setup, new RegExp(`${escapeRegExp(name)}@`));
+  }
+  assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
+});
+for (const override of [false, true]) {
+  test(`shared JavaScript tools precede system tools (override=${override})`, () => {
+    const home = mkdtempSync(join(tmpdir(), 'gate-js-path-'));
+    try {
+      const tools = join(home, override ? 'custom-tools' : '.local/share/ricemath-js-tools');
+      const sharedBin = join(tools, 'node_modules/.bin');
+      const systemBin = join(home, 'bin');
+      mkdirSync(sharedBin, { recursive: true });
+      mkdirSync(systemBin);
+      writeExecutable(sharedBin, 'eslint', '#!/bin/sh\necho shared-eslint\n');
+      writeExecutable(systemBin, 'eslint', '#!/bin/sh\necho obsolete-eslint\nexit 2\n');
+      const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+      const prefix = gate.slice(0, gate.indexOf('\nfail()'));
+      const result = spawnSync('/bin/bash', ['-c', `${prefix}\neslint`], {
+        env: { HOME: home, PATH: systemBin, ...(override ? { RICEMATH_JS_TOOLS: tools } : {}) },
+        encoding: 'utf8', timeout: 1000,
+      });
+      assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+      assert.equal(result.stdout.trim(), 'shared-eslint');
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+}
+test('XLL sources compile with the gate warning flags', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-xll-'));
+  try {
+    const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+    const flags = gate.match(/^XLL_FLAGS="([^"]+)"$/m);
+    assert.ok(flags, 'the gate defines the XLL warning flags');
+    for (const source of ['excel-xll/src/xll.c', 'excel-xll/tests/harness.c']) {
+      const result = spawnSync('x86_64-w64-mingw32-gcc', [
+        ...flags[1].split(/\s+/), '-c', source, '-o', join(dir, 'check.o'),
+      ], { cwd: repo, encoding: 'utf8', timeout: 30000 });
+      assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test('Wine receives an absolute Windows path for LoadLibraryW', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate wine path-'));
+  try {
+    const bin = join(home, 'bin');
+    mkdirSync(bin);
+    writeExecutable(bin, 'wine', '#!/bin/sh\nprintf "%s\\n" "$@"\n');
+    const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+    const start = gate.indexOf('step "XLL: UDF harness under wine"');
+    const end = gate.indexOf('\nxll_time', start);
+    assert.ok(start >= 0 && end > start);
+    const result = spawnSync('/bin/bash', ['-c', `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: home, env: { HOME: home, PATH: bin }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    const args = result.stdout.trim().split('\n');
+    assert.deepEqual(args, ['target/xll/harness.exe',
+      `Z:${home.replaceAll('/', '\\')}\\target\\xll\\ricemath_fluid_friction.xll`,
+      'target/wasm/fixture_results.tsv', 'tests/fixtures']);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+test('XLL linker flags include compiler runtime support in the binary', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-xll-runtime-'));
+  try {
+    const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+    const flags = gate.match(/^XLL_FLAGS="([^"]+)"$/m);
+    assert.ok(flags);
+    const exe = join(dir, 'runtime.exe');
+    const result = spawnSync('x86_64-w64-mingw32-gcc', [
+      ...flags[1].split(/\s+/), '-shared', '-x', 'c', '-', '-o', exe,
+    ], { cwd: repo, encoding: 'utf8', timeout: 30000,
+      input: 'void _Unwind_Resume(void *p);\nvoid resume(void *p);\n' +
+        'void resume(void *p) { _Unwind_Resume(p); }\n' });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    assert.equal(readFileSync(exe).includes(Buffer.from('libgcc_s_seh-1.dll')), false,
+      'Wine must not need a separately deployed GCC runtime DLL');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+// Given the local gate and release CI, when Rust selects a toolchain, then both use
+// the same pinned version so installed cross targets belong to the compiler in use.
+test('local Rust toolchain matches the release CI pin', () => {
+  const local = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const pinned = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  assert.ok(pinned, 'release CI defines a pinned Rust toolchain');
+  assert.match(local, new RegExp(`^channel = "${escapeRegExp(pinned[1])}"$`, 'm'));
+});

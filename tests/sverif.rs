@@ -138,7 +138,7 @@ fn below_limit<T: Float>(ed: T) {
     let lhs = 1.0 / y.sqrt();
     let limit = T::from_f64(3.7).to_f64();
     let u = (e - limit) / limit + 2.51 * lhs / re;
-    let rhs = -2.0 * u.ln_1p() / std::f64::consts::LN_10;
+    let rhs = -2.0 * u.ln_1p() / core::f64::consts::LN_10;
     assert!((lhs - rhs).abs() <= 1e-2 * lhs, "ed={e:e}: {lhs} vs {rhs}");
 }
 #[test]

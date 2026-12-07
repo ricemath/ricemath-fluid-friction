@@ -121,7 +121,7 @@ fn narrow(v: f64) -> f32 {
     if exponent < 873 {
         return f32::from_bits(sign);
     }
-    let shift = if exponent <= 897 { 926 - exponent } else { 29 };
+    let shift = if exponent < 897 { 926 - exponent } else { 29 };
     let significand = fraction | (1 << 52);
     let retained = significand >> shift;
     let discarded = significand & ((1 << shift) - 1);

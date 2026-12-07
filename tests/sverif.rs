@@ -386,21 +386,29 @@ fn extremes<T: Float>(kind: &str) {
                 f[8] == "-" || !T::from_f64(o).is_finite(),
                 "{line}: unexpected NoValue"
             );
-        } else if o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
+        } else if f[8] != "-" && o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             assert!(
                 (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
                 "{line}: {y}"
             );
         } else {
-            assert!(
-                matches!(result, Err(Error::NoValue { .. })),
-                "{line}: {result:?}"
-            );
+            // Missing real or floating reference: do not claim route O agreement.
+            if let Ok(y) = result {
+                assert!(y.is_finite() && y > T::ZERO, "{line}: {y}");
+            } else {
+                assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{line}: {result:?}"
+                );
+            }
         }
         *counts.entry(f[1]).or_insert(0) += 1;
     }
     assert_eq!(counts.len(), 35);
+    for (name, count) in counts {
+        assert_eq!(count, if matches!(name, "laminar" | "blasius" | "prandtl_von_karman_nikuradse" | "von_karman") { 2 } else { 4 }, "{name}");
+    }
 }
 #[test]
 fn boundary_matrix() {

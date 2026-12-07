@@ -6,3 +6,4 @@ docs/mutants/7-colebrook-float.md; rerun cargo mutants on the three files; run t
 
 - read sources; cargo-mutants 27.1.0 is present; baseline run started in background.
 - wrote residual tests; found defects at tiny re (see answer); next: run cargo mutants
+- manual mutant run: 11 killed; doc written; running gate

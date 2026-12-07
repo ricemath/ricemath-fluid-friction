@@ -15,3 +15,4 @@ Pressure generation now supports upstream one_phase_dP X whenever the optional p
 Final Python lint required binding root-equation loop variables in lambdas; corrected without numeric changes. Gate has passed host/no_std/SIMD/aarch64 and C smoke/replay stages so far.
 Packed generated records by function to keep the row below its 400-added-line limit; outputs now carry generator/version/Python/numpy/precision/source provenance. Final focused verification is running.
 Gate stopped at Wine because its inherited runtime path is read-only. Rerunning with task-local runtime, temporary, and cache directories; no gate prerequisite is disabled.
+Final audit tightened boundary inventory to all 75 bound axes per type and all three distinct sides, and uses the shared fixture Colebrook tolerance in combined-error bounds.

@@ -13,7 +13,7 @@ from types import ModuleType
 from typing import Any
 
 
-def fluids_value(ff: object, name: str, signature: str, re: float | None, ed: float | None) -> str:
+def fluids_value(ff: ModuleType | None, name: str, signature: str, re: float | None, ed: float | None) -> str:
     """Return a float64 upstream reference, or an explicit missing marker."""
     if ff is None:
         return "-"
@@ -37,7 +37,7 @@ def oracle_value(
         return "-"
 
 
-def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType, ff: object) -> None:
+def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType, ff: ModuleType | None) -> None:
     """Append fresh pressure values from independently composed SI formulas."""
     generator = importlib.import_module("gen_fixtures")
     for kind in ("f64", "f32"):
@@ -80,7 +80,7 @@ def adjacent(value: float, kind: str, direction: int) -> float:
     return struct.unpack("f", struct.pack("I", bits + direction))[0]
 
 
-def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: object) -> list[str]:
+def boundary_rows(formulas: ModuleType, mp: ModuleType, ff: ModuleType | None) -> list[str]:
     """Evaluate exact range neighbors; negative roughness is an input error."""
     rows = ["function\tkind\tre\ted\to\tx\taxis\tbound\tside\tfloat_underflow"]
     for kind in ("f64", "f32"):

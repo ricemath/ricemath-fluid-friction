@@ -8,3 +8,4 @@ Wrapped signatures to satisfy line-length lint; Pyright now reports zero errors.
 Full gate passed Rust, Python lint, C, wasm and Excel checks; Wine could not create its server directory under read-only /run/user/1000. Retrying with a writable runtime directory under target/.
 Gate retry is progressing with a checkout-local Wine runtime directory; no fixture or gate code changes were needed.
 Retry has passed all Rust platform, C, wasm and Excel checks; waiting for XLL and the remaining bindings.
+Final: corrected optional upstream module annotations; Pyright reports 0 errors and focused sverif tests pass (5 passed, 1 existing ignored). Full gate remains blocked at the Wine XLL harness by read-only /run/user/1000/wine despite a checkout-local runtime override; later gate checks could not run.

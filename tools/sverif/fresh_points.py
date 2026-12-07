@@ -140,6 +140,10 @@ def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
                 closed = (c / (w - a)) ** 2
                 implicit = formulas.colebrook_mp(re, ed, 60)
                 assert abs(closed - implicit) < mp.mpf("1e-50") * implicit
+                if ed == 0:
+                    y = 1 / mp.sqrt(implicit)
+                    wrong = y - 2 * mp.log10(re / y) + mp.mpf("0.8")
+                    assert abs(wrong) > mp.mpf("1e-4")
             rows.append("\t".join(map(str, ("colebrook", kind, float(re), float(ed),
                                             float(closed), float(implicit), 64, 0))))
     return rows

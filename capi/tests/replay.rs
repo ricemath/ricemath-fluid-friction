@@ -337,3 +337,183 @@ fn replay_f64() -> Result<(), String> {
 fn replay_f32() -> Result<(), String> {
     replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470)
 }
+
+// Given both precisions and every method, when the transition is crossed,
+// then the ABI agrees with the direct formula and validates both named inputs.
+fn boundary_contract<T: Abi>() -> Result<(), String> {
+    let mut r = Replay::default();
+    let step = T::EPSILON.to_f64() * 1024.0;
+    for (name, id, _) in methods()? {
+        for re in [2040.0 - step, 2040.0, 2040.0 + step, 73129.375] {
+            for ed in [0.0, 0.000_173_29] {
+                let (re, ed) = (T::from_f64(re), T::from_f64(ed));
+                r.context = format!("{name}: re={re:?} ed={ed:?}");
+                let expected = core(
+                    if re.to_f64() < 2040.0 {
+                        "laminar"
+                    } else {
+                        name
+                    },
+                    re,
+                    ed,
+                )
+                .ok_or_else(|| format!("missing direct formula {name}"))?;
+                r.check(T::with(id, re, ed), expected, &["method", "re", "ed"]);
+            }
+        }
+        for re in [2039.0, 2040.0, 2041.0] {
+            for (bad_re, bad_ed, parameter) in [
+                (0.0, 0.0, "re"),
+                (f64::NAN, 0.0, "re"),
+                (f64::NEG_INFINITY, 0.0, "re"),
+                (re, -1.0, "ed"),
+                (re, f64::NAN, "ed"),
+                (re, f64::INFINITY, "ed"),
+            ] {
+                r.context = format!("{name}: {parameter} invalid at {re}");
+                r.check(
+                    T::with(id, T::from_f64(bad_re), T::from_f64(bad_ed)),
+                    Err(Error::InvalidInput {
+                        name: parameter,
+                        reason: "binding witness",
+                    }),
+                    &["method", "re", "ed"],
+                );
+            }
+        }
+    }
+    assert!(r.differences.is_empty(), "{}", r.differences.join("\n"));
+    Ok(())
+}
+
+// Given every exported scalar, when finite extreme inputs or invalid pressure
+// parameters are supplied, then status and untouched output match the core.
+fn scalar_contract<T: Abi>() -> Result<(), String> {
+    let mut r = Replay::default();
+    let narrow = T::EPSILON.to_f64() > f64::EPSILON;
+    let tiny = T::from_f64(if narrow {
+        f64::from(f32::MIN_POSITIVE)
+    } else {
+        f64::MIN_POSITIVE
+    });
+    let mut no_values = BTreeSet::new();
+    for name in methods()?.iter().map(|m| m.0).chain(["friction_factor"]) {
+        for (re, ed) in [
+            (tiny, T::from_f64(0.0)),
+            (T::from_f64(73129.375), T::from_f64(0.000_173_29)),
+            (T::from_f64(2040.0), T::from_f64(3.7)),
+            (
+                T::from_f64(if narrow {
+                    f64::from(f32::MAX)
+                } else {
+                    f64::MAX
+                }),
+                T::from_f64(1e30),
+            ),
+        ] {
+            r.context = format!("{name}: scalar re={re:?} ed={ed:?}");
+            let expected = core(name, re, ed).ok_or_else(|| format!("missing {name}"))?;
+            if matches!(expected, Err(Error::NoValue { .. })) {
+                no_values.insert(name);
+            }
+            r.check(T::direct(name, re, ed), expected, parameters(name));
+        }
+    }
+    for name in ["colebrook", "clamond", "von_karman", "friction_factor"] {
+        assert!(no_values.contains(name), "missing NoValue witness: {name}");
+    }
+    let base = [10.0, 997.0, 0.001, 0.13, 0.000_021, 7.0, 1.23, 1e5, 0.023];
+    for (darcy, slots, names) in [
+        (
+            true,
+            &[8, 5, 3, 1, 6][..],
+            &["fd", "l", "d", "rho", "v"][..],
+        ),
+        (
+            false,
+            &[0, 1, 2, 3, 4, 5][..],
+            &["m", "rho", "mu", "d", "roughness", "l"][..],
+        ),
+    ] {
+        for (&slot, &name) in slots.iter().zip(names) {
+            for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                let mut p = base.map(T::from_f64);
+                *p.get_mut(slot).ok_or("invalid pressure slot")? = T::from_f64(bad);
+                r.context = format!("pressure darcy={darcy}: {name}={bad}");
+                r.check(
+                    T::pressure(p, darcy),
+                    Err(Error::InvalidInput {
+                        name,
+                        reason: "binding witness",
+                    }),
+                    names,
+                );
+            }
+        }
+        let mut p = base.map(T::from_f64);
+        p[5] = tiny;
+        p[6] = T::from_f64(0.0);
+        p[0] = tiny;
+        r.context = format!("pressure darcy={darcy}: NoValue");
+        let [m, rho, mu, d, rough, l, v, _, fd] = p;
+        let expected = if darcy {
+            core::darcy_weisbach(fd, l, d, rho, v)
+        } else {
+            core::one_phase_dp(m, rho, mu, d, rough, l)
+        };
+        assert!(matches!(expected, Err(Error::NoValue { .. })));
+        r.check(T::pressure(p, darcy), expected, names);
+    }
+    assert!(r.differences.is_empty(), "{}", r.differences.join("\n"));
+    Ok(())
+}
+
+#[test]
+fn all_methods_boundary_and_scalar_errors() -> Result<(), String> {
+    boundary_contract::<f64>()?;
+    boundary_contract::<f32>()?;
+    scalar_contract::<f64>()?;
+    scalar_contract::<f32>()
+}
+
+#[test]
+fn fresh_precision_sensitive_points() {
+    // Independent arithmetic witnesses, with no fixture or core evaluation.
+    for re in [1_731.123_456_789, 73_129.375_123, 981_237.812_3] {
+        let r = <f32 as Float>::from_f64(re);
+        assert_eq!(
+            f32::direct("laminar", r, 0.0).1.to_bits(),
+            (64.0_f32 / r).to_bits()
+        );
+        assert_eq!(
+            f64::direct("laminar", re, 0.0).1.to_bits(),
+            (64.0 / re).to_bits()
+        );
+    }
+    {
+        let p = [
+            10.0,
+            997.125,
+            0.001,
+            0.137,
+            0.0,
+            7.3125,
+            1.234_567_89,
+            0.0,
+            0.023_456_789,
+        ];
+        let [_, rho, _, d, _, l, v, _, fd] = p;
+        assert_eq!(
+            f64::pressure(p, true).1.to_bits(),
+            (fd * l / d * rho * v * v / 2.0).to_bits()
+        );
+        let q = p.map(<f32 as Float>::from_f64);
+        let [_, rho, _, d, _, l, v, _, fd] = q;
+        let expected = fd * l / d * rho * v * v / 2.0;
+        assert_eq!(f32::pressure(q, true).1.to_bits(), expected.to_bits());
+        assert_ne!(
+            expected.to_bits(),
+            <f32 as Float>::from_f64(f64::pressure(p, true).1).to_bits()
+        );
+    }
+}

@@ -53,7 +53,8 @@ Statuses pass through unchanged from `capi/`: 0 is success; 2 is no value; 6 is 
 `wasm/js/fluid-friction.js` is an ES module for Node 22 and browsers, with no dependencies.
 Its exports are `STATUS` (frozen status constants), `METHODS` (34 frozen method names in
 method-number order), `LAMINAR_TRANSITION_PIPE` (2040), `FrictionError`, and `load`.
-`load(source)` accepts an ArrayBuffer, typed array, or WebAssembly.Module; it does no fetch.
+`load(source)` accepts an ArrayBuffer, typed array, or WebAssembly.Module. `load()` with no argument
+loads `ricemath_fluid_friction_wasm.wasm` next to `fluid-friction.js` (file read in Node, fetch in a browser).
 It instantiates with `{}` and returns `{ version, exports, f64, f32 }`. `exports` exposes
 `instance.exports` for expert use. A method-count, method-name, or transition mismatch
 throws `Error("module and wrapper do not match")`.
@@ -89,7 +90,8 @@ Its message is, for example, `invalid_input re (status 257)`.
 An invalid method throws status 6, code `unknown_method`, input `method`, before any
 module call. A trapped Rust panic remains a `WebAssembly.RuntimeError`.
 Hand-written declarations in `fluid-friction.d.ts` also export the types `MethodName`,
-`Functions`, and `FluidFriction`. The private package contains no `.wasm` file.
+`Functions`, and `FluidFriction`. The npm package `@ricemath/fluid-friction` ships the `.wasm` file: `wasm/build-npm.sh` stages it in
+`wasm/js/` (git-ignored), and `.github/workflows/npm.yml` publishes on a tag `npm-v*`.
 
 ## Use from Node
 

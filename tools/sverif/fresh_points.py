@@ -182,7 +182,8 @@ def main() -> None:
         ff = importlib.import_module("fluids.friction")
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
             f"v2 python {sys.version.split()[0]} mpmath {mp.__version__} "
-            f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ), "function\tkind\tre\ted\to\tx" ]
+            f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ),
+              "function\tkind\tre\ted\to\tx" ]
     for kind in ("f64", "f32"):
         rounded = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         old = set()

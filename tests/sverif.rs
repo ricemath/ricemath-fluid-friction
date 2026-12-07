@@ -71,12 +71,17 @@ fn public_contracts_both_types() {
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
     let mut count = 0;
     for line in text.lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;
         }
+        inventory
+            .entry(f[0].to_owned())
+            .or_default()
+            .push((f[2].to_owned(), f[3].to_owned()));
         let (result, k) = if f[2].contains(',') {
             let v: Vec<_> = f[2]
                 .split(',')
@@ -96,6 +101,12 @@ fn fresh<T: Float>(kind: &str) {
             } else {
                 f[0]
             };
+            assert!(
+                !fixtures.iter().any(|r| r.function == name
+                    && r.re == (f[2] != "-").then_some(re)
+                    && r.ed == (f[3] != "-").then_some(ed)),
+                "reused input: {line}"
+            );
             let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
             (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
         };
@@ -119,14 +130,21 @@ fn fresh<T: Float>(kind: &str) {
         count += 1;
     }
     assert!(count >= 175);
-}
-#[test]
-fn fresh_f64() {
-    fresh::<f64>("f64");
-}
-#[test]
-fn fresh_f32() {
-    fresh::<f32>("f32");
+    assert_eq!(inventory.len(), 38);
+    for (name, mut inputs) in inventory {
+        assert_eq!(
+            inputs.len(),
+            if name.ends_with("dp") || name == "darcy_weisbach" {
+                5
+            } else {
+                6
+            },
+            "{name}"
+        );
+        inputs.sort();
+        inputs.dedup();
+        assert!(inputs.len() >= 5, "{name}: distinct rounded inputs");
+    }
 }
 fn below_limit<T: Float>(ed: T) {
     // Independent check: the residual of the Colebrook equation, in f64.
@@ -203,4 +221,186 @@ fn core_safety_contract() {
             }
         }
     }
+}
+
+fn neighbor<T: Float>(v: f64, side: i64) -> f64 {
+    if side == 0 {
+        return v;
+    }
+    if T::MANTISSA_DIGITS == 53 {
+        if v == 0.0 && side < 0 {
+            -f64::from_bits(1)
+        } else {
+            f64::from_bits(v.to_bits().checked_add_signed(side).unwrap())
+        }
+    } else {
+        let v = <f32 as Float>::from_f64(v);
+        f64::from(if v == 0.0 && side < 0 {
+            -f32::from_bits(1)
+        } else {
+            f32::from_bits(
+                v.to_bits()
+                    .checked_add_signed(i32::try_from(side).unwrap())
+                    .unwrap(),
+            )
+        })
+    }
+}
+fn boundaries<T: Float>(kind: &str) {
+    let rows = common::read_friction(common::friction_file::<T>());
+    let text = std::fs::read_to_string("tests/sverif/generated/boundaries.tsv").unwrap();
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+        .flat_map(|s| s.split(';'))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind {
+            continue;
+        }
+        let re: f64 = f[2].parse().unwrap();
+        let ed: f64 = f[3].parse().unwrap();
+        let axis: usize = f[6].parse().unwrap();
+        let bound: f64 = f[7].parse().unwrap();
+        let side: i64 = f[8].parse().unwrap();
+        assert_eq!(if axis < 2 { re } else { ed }, neighbor::<T>(bound, side));
+        let result = direct(f[0], T::from_f64(re), T::from_f64(ed));
+        let k = rows.iter().find(|r| r.function == f[0]).unwrap().k;
+        if f[4] == "invalid" {
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name: "ed", .. })),
+                "{line}"
+            );
+        } else if f[4] == "-" || f[9] == "1" {
+            assert!(matches!(result, Err(Error::NoValue { .. })), "{line}");
+        } else {
+            let o: f64 = f[4].parse().unwrap();
+            let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}, k={k}"
+            );
+            if f[5] != "-" {
+                let x: f64 = f[5].parse().unwrap();
+                assert!((y - x).abs() <= k * T::EPSILON.to_f64() * x.abs() + (x - o).abs());
+            }
+        }
+        counts
+            .entry((f[0], axis))
+            .or_insert_with(std::collections::BTreeSet::new)
+            .insert(side);
+    }
+    assert_eq!(counts.len(), 75);
+    assert!(
+        counts
+            .values()
+            .all(|s| *s == std::collections::BTreeSet::from([-1, 0, 1]))
+    );
+    for side in [-1, 0, 1] {
+        let re = T::from_f64(neighbor::<T>(2040.0, side));
+        let ed = T::from_f64(0.000_237);
+        for method in Method::ALL {
+            let want = if side < 0 {
+                ff::laminar(re)
+            } else {
+                direct(method.name(), re, ed)
+            };
+            assert_eq!(ff::friction_factor_with(method, re, ed), want);
+        }
+    }
+    tsal_equality::<T>();
+}
+fn tsal_equality<T: Float>() {
+    let t = T::from_f64;
+    let ed = t(0.000_237);
+    let threshold = t(0.018);
+    let center = t(68.0 / ((0.018_f64 / 0.11).powi(4) - ed.to_f64())).to_f64();
+    let mut branches = [false; 3];
+    for offset in -32..=32 {
+        let mut re = center;
+        for _ in 0..i32::abs(offset) {
+            re = neighbor::<T>(re, i64::from(offset.signum()));
+        }
+        let re = t(re);
+        // Evaluate the spec's branch argument independently of the public API.
+        let a = t(0.11) * (t(68.0) / re + ed).powf(t(0.25));
+        let index = if a < threshold {
+            0
+        } else if a > threshold {
+            2
+        } else {
+            1
+        };
+        branches[index] = true;
+        let expected = if index == 0 {
+            t(0.0028) + t(0.85) * a
+        } else {
+            a
+        };
+        assert_eq!(ff::tsal_1989(re, ed).unwrap(), expected);
+    }
+    assert_eq!(branches, [true; 3]);
+}
+#[test]
+fn boundary_matrix() {
+    boundaries::<f64>("f64");
+    boundaries::<f32>("f32");
+}
+fn derived<T: Float>(kind: &str) {
+    let colebrook_k = common::read_friction(common::friction_file::<T>())
+        .into_iter()
+        .find(|r| r.function == "colebrook")
+        .unwrap()
+        .k;
+    let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
+    let mut previous = std::collections::BTreeMap::<_, (f64, f64, f64)>::new();
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+        .flat_map(|s| s.split(';'))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind {
+            continue;
+        }
+        let v: Vec<f64> = f[2..].iter().map(|s| s.parse().unwrap()).collect();
+        let y = direct(f[0], T::from_f64(v[0]), T::from_f64(v[1]))
+            .unwrap()
+            .to_f64();
+        let c = ff::colebrook(T::from_f64(v[0]), T::from_f64(v[1]))
+            .unwrap()
+            .to_f64();
+        let (o, oracle_c, k, band) = (v[2], v[3], v[4], v[5]);
+        let eps = T::EPSILON.to_f64();
+        assert!((y - o).abs() <= k * eps * o, "{line}: {y}");
+        assert!((c - oracle_c).abs() <= colebrook_k * eps * oracle_c);
+        let combined = k * eps * o + colebrook_k * eps * oracle_c;
+        assert!((y - c).abs() <= band * oracle_c + combined, "{line}");
+        if let Some((old_o, old_y, old_k)) = previous.insert(f[0], (o, y, k)) {
+            if o < old_o {
+                assert!(
+                    y <= old_y + eps * (k * o + old_k * old_o),
+                    "{line}: monotonicity"
+                );
+            }
+        }
+        *counts.entry(f[0]).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 31);
+    assert!(
+        counts
+            .iter()
+            .all(|(&name, &n)| n == if name == "colebrook" { 2 } else { 3 })
+    );
+}
+#[test]
+fn independent_routes() {
+    fresh::<f64>("f64");
+    fresh::<f32>("f32");
+    derived::<f64>("f64");
+    derived::<f32>("f32");
 }

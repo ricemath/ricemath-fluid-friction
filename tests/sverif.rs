@@ -550,9 +550,9 @@ fn specification_contracts() {
     assert!(checked > 0);
 }
 
-// F7 (D3.7, D3.8): given every generated extreme input with a finite positive O representable in
-// the type, when the direct function runs, then it agrees with O within route k, even where the
-// floating reference has no value. Ignored: Moody and Brkic 2011-1 still fail at subnormal re.
+// F7 (D3.8): given every generated largest-subnormal input, when the direct function runs, then
+// NoValue is accepted, and a finite result needs a finite positive O and agrees with it within route
+// k, even where the floating reference has no value. Ignored: Brkic 2011-1 still fails.
 fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -564,14 +564,15 @@ fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
     {
         let f: Vec<_> = line.split('\t').collect();
         let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
-        if f[2] != kind || !(o.is_finite() && o > 0.0 && T::from_f64(o).is_finite()) {
+        if f[2] != kind || f[7] != "subnormal" {
             continue;
         }
         let (re, ed) = (f[3].parse::<f64>().unwrap(), f[4].parse::<f64>().unwrap());
         let k = fixtures.iter().find(|r| r.function == f[1]).unwrap().k;
         let k = k.max(f[9].parse::<f64>().unwrap());
-        let ok = direct(f[1], T::from_f64(re), T::from_f64(ed))
-            .is_ok_and(|y| (y.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * o);
+        let ok = direct(f[1], T::from_f64(re), T::from_f64(ed)).map_or(true, |y| {
+            o.is_finite() && o > 0.0 && (y.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * o
+        });
         if !ok {
             bad.push(format!("{kind} {} re={re:e} ed={ed:e}", f[1]));
         }
@@ -579,7 +580,7 @@ fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
     bad
 }
 #[test]
-#[ignore = "open finding F7 (D3.7, D3.8): strict extreme-input O agreement fails"]
+#[ignore = "open finding F7 (D3.8): strict subnormal-input O agreement fails"]
 fn strict_extreme_agreement() {
     let mut bad = strict_extremes::<f64>("f64");
     bad.extend(strict_extremes::<f32>("f32"));

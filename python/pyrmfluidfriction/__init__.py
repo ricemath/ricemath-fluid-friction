@@ -6,12 +6,17 @@ it is present. Without it (a source checkout with a self-built C library), the c
 supplies the same names, signatures, error classes and messages.
 """
 
+from pkgutil import extend_path
+
 from ._errors import FrictionError as FrictionError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import LibraryNotFoundError as LibraryNotFoundError
 from ._errors import NoValueError as NoValueError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
+
+# A pyo3 build of python/pyo3 alone holds only pyrmfluidfriction/_native_pyo3: search it too.
+__path__ = extend_path(__path__, __name__)
 
 try:
     from . import _native_pyo3 as _impl

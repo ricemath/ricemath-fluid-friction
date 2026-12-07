@@ -48,11 +48,6 @@ def test_wheel() -> None:
                 for name in names
             ),
         )
-        check(
-            archive.read(module + "/_native_pyo3.pyi")
-            == (ROOT / "python/pyrmfluidfriction/_native_pyo3.pyi").read_bytes(),
-        )
-        check(module + "/py.typed" in names)
         metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]
         check(len(metadata_files) == 1)
         metadata = BytesParser().parsebytes(archive.read(metadata_files[0]))

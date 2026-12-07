@@ -3,8 +3,8 @@
 //! The mutants that no test can tell from the real code are listed in
 //! `docs/mutants/5-float-src-mod.md` with the reason.
 
-use ricemath_fluid_friction::batch::batch_kernel;
 use ricemath_fluid_friction::Float;
+use ricemath_fluid_friction::batch::batch_kernel;
 
 /// IEEE 754 quiet NaN in binary64 (exponent all ones, quiet bit 51 set, rest zero).
 const QUIET_NAN_F64: u64 = 0x7ff8_0000_0000_0000;

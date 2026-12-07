@@ -1,0 +1,9 @@
+FLUIDFRICTION-SVERIF-FIX-R3-1: replace bare locator "missing" with "not read: no locator"
+
+All 71 spec citation locators that were "missing" (all read: via or read: none)
+now carry the explicit not-read marker; the validation pages, README and
+src/limits.rs doc comments use the same marker. specification_contracts rejects
+the bare word missing, requires a read locator for read: direct and the marker
+for read: via / read: none. No locator invented; no ignored test turned on.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

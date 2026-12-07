@@ -345,7 +345,7 @@ fn boundary_contract<T: Abi>() -> Result<(), String> {
     let step = T::EPSILON.to_f64() * 1024.0;
     for (name, id, _) in methods()? {
         for re in [2040.0 - step, 2040.0, 2040.0 + step, 73129.375] {
-            for ed in [0.0, 0.00017329] {
+            for ed in [0.0, 0.000_173_29] {
                 let (re, ed) = (T::from_f64(re), T::from_f64(ed));
                 r.context = format!("{name}: re={re:?} ed={ed:?}");
                 let expected = core(
@@ -400,7 +400,7 @@ fn scalar_contract<T: Abi>() -> Result<(), String> {
     for name in methods()?.iter().map(|m| m.0).chain(["friction_factor"]) {
         for (re, ed) in [
             (tiny, T::from_f64(0.0)),
-            (T::from_f64(73129.375), T::from_f64(0.00017329)),
+            (T::from_f64(73129.375), T::from_f64(0.000_173_29)),
             (T::from_f64(2040.0), T::from_f64(3.7)),
             (
                 T::from_f64(if narrow {
@@ -422,7 +422,7 @@ fn scalar_contract<T: Abi>() -> Result<(), String> {
     for name in ["colebrook", "clamond", "von_karman", "friction_factor"] {
         assert!(no_values.contains(name), "missing NoValue witness: {name}");
     }
-    let base = [10.0, 997.0, 0.001, 0.13, 0.000021, 7.0, 1.23, 1e5, 0.023];
+    let base = [10.0, 997.0, 0.001, 0.13, 0.000_021, 7.0, 1.23, 1e5, 0.023];
     for (darcy, slots, names) in [
         (
             true,
@@ -438,7 +438,7 @@ fn scalar_contract<T: Abi>() -> Result<(), String> {
         for (&slot, &name) in slots.iter().zip(names) {
             for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                 let mut p = base.map(T::from_f64);
-                p[slot] = T::from_f64(bad);
+                *p.get_mut(slot).ok_or("invalid pressure slot")? = T::from_f64(bad);
                 r.context = format!("pressure darcy={darcy}: {name}={bad}");
                 r.check(
                     T::pressure(p, darcy),
@@ -479,7 +479,7 @@ fn all_methods_boundary_and_scalar_errors() -> Result<(), String> {
 #[test]
 fn fresh_precision_sensitive_points() {
     // Independent arithmetic witnesses, with no fixture or core evaluation.
-    for re in [1731.123456789, 73129.375123, 981237.8123] {
+    for re in [1_731.123_456_789, 73_129.375_123, 981_237.812_3] {
         let r = <f32 as Float>::from_f64(re);
         assert_eq!(
             f32::direct("laminar", r, 0.0).1.to_bits(),
@@ -490,17 +490,18 @@ fn fresh_precision_sensitive_points() {
             (64.0 / re).to_bits()
         );
     }
-    for p in [[
-        10.0,
-        997.125,
-        0.001,
-        0.137,
-        0.0,
-        7.3125,
-        1.23456789,
-        0.0,
-        0.023456789,
-    ]] {
+    {
+        let p = [
+            10.0,
+            997.125,
+            0.001,
+            0.137,
+            0.0,
+            7.3125,
+            1.234_567_89,
+            0.0,
+            0.023_456_789,
+        ];
         let [_, rho, _, d, _, l, v, _, fd] = p;
         assert_eq!(
             f64::pressure(p, true).1.to_bits(),

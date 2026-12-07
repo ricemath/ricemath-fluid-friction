@@ -440,7 +440,7 @@ python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels 
 WHEELS=$(find target/wheels -name 'pyrmfluidfriction-*.whl' | sort)
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidfriction wheel, found: $WHEELS"
 case "$WHEELS" in
-  target/wheels/pyrmfluidfriction-0.1.0-py3-none-*-any.whl | *-any.whl) fail "wheel is not platform specific: $WHEELS" ;;
+  *-any.whl) fail "wheel is not platform specific: $WHEELS" ;;
   target/wheels/pyrmfluidfriction-0.1.0-py3-none-*.whl) ;;
   *) fail "unexpected wheel name: $WHEELS" ;;
 esac

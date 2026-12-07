@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: INP001
 """Build the C library with cargo and put it inside a platform wheel."""
 
 import os

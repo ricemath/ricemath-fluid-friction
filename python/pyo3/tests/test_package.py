@@ -7,7 +7,7 @@ import inspect
 import tomllib
 from pathlib import Path
 
-from pyrmfluidfriction import _native_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 from test_dispatch import check
 
 PACKAGE = Path(__file__).resolve().parents[1]

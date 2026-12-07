@@ -7,7 +7,7 @@ from array import array
 from pathlib import Path
 
 import pytest
-from pyrmfluidfriction import _native_pyo3 as friction
+from pyrmfluidfriction import _native_pyo3 as friction  # pyright: ignore[reportMissingModuleSource]
 
 # Load by path because both binding suites have a module named test_replay.
 _reference = runpy.run_path(str(Path(__file__).resolve().parents[2] / "tests/test_replay.py"))

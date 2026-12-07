@@ -12,8 +12,8 @@ Stated range: Developed for 3000 < Re < 200000.
 
 ## Sources
 
-- source: Blasius, H.'Das Aehnlichkeitsgesetz bei Reibungsvorgängen in Flüssigkeiten.' In Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens, edited by Verein deutscher Ingenieure, 1-41. Berlin, Heidelberg: Springer Berlin Heidelberg, 1913. http://rd.springer.com/chapter/10.1007/978-3-662-02239-9_1.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Blasius; the source was not read
-- source: Hager, W. H. 'Blasius: A Life in Research and Education.' In Experiments in Fluids, 566-571, 2003.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Blasius; the source was not read
+- source: Blasius, H.'Das Aehnlichkeitsgesetz bei Reibungsvorgängen in Flüssigkeiten.' In Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens, edited by Verein deutscher Ingenieure, 1-41. Berlin, Heidelberg: Springer Berlin Heidelberg, 1913. http://rd.springer.com/chapter/10.1007/978-3-662-02239-9_1.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Blasius; the source was not read
+- source: Hager, W. H. 'Blasius: A Life in Research and Education.' In Experiments in Fluids, 566-571, 2003.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Blasius; the source was not read
 - source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function Blasius (docstring and code); read: direct
 
 ## Validation routes

@@ -33,13 +33,20 @@ fn near_the_limit_the_factor_solves_the_equation() {
     }
 }
 
+// For a tiny `re` the equation is ill-conditioned in the main branch. The function may give an
+// error there, but a value that it gives must solve the equation: a non-positive `den` must not
+// become a factor.
 #[test]
-fn probe() {
-    for ed in [3.0, 3.29, 3.3, 3.31, 3.5, 3.69, 3.699_999_999_999_999_6] {
-        for re in [1e-320, 1e-310, 5e-324, 1e-300, 1e-200, 1e-30, 1e-10, 1e-3] {
-            let r = colebrook(re, ed);
-            eprintln!("re {re:e} ed {ed} -> {r:?}");
+fn a_returned_factor_always_solves_the_equation() {
+    for ed in [2.0, 2.5, 3.0, 3.29, 3.3, 3.31, 3.5, 3.69] {
+        for re in [1e-30, 1e-25, 1e-20, 1e-15, 1e-12, 1e-10, 1e-6, 1e-3, 1.0] {
+            match colebrook(re, ed) {
+                Ok(fd) => {
+                    let r = residual(re, ed, fd);
+                    assert!(r <= 1e-6, "re {re} ed {ed} fd {fd} residual {r}");
+                }
+                Err(e) => assert!(matches!(e, Error::NoValue { .. }), "re {re} ed {ed}: {e:?}"),
+            }
         }
     }
-    let _ = Error::NoValue { reason: "" };
 }

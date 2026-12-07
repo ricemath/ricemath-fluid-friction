@@ -15,6 +15,8 @@ Neither package is published. The ctypes package requires Python 3.10 or newer
 and a compatible shared C library. The pyo3 package builds an abi3 wheel for
 Python 3.11 and newer; see [pyo3 package](#pyo3-package).
 
+The wheel `pyrmfluidfriction` is built with maturin from `python/pyproject.toml` and holds the compiled pyo3 module `pyrmfluidfriction._native_pyo3`; `import pyrmfluidfriction` uses that module when it is present. The functions, parameter names, error classes and error messages are the same as in the ctypes layer (the pyo3 module raises the classes of `pyrmfluidfriction._errors`). The ctypes layer remains in the package for a self-built C library: in a source checkout without the compiled module, the package loads the C library given by `RICEMATH_FLUID_FRICTION_LIB` or built in `target/release/`.
+
 ## Why ctypes
 
 The owner chose both this ctypes binding and a pyo3 package. The ctypes binding
@@ -25,8 +27,8 @@ the Rust core through the C boundary.
 
 ## Install
 
-The package `pyrmfluidfriction` on PyPI is a platform wheel with the C library
-of `capi/` inside (`pyrmfluidfriction/_lib/`); it has no runtime dependency.
+The package `pyrmfluidfriction` on PyPI is an abi3 wheel (Python 3.11 and newer)
+with the compiled pyo3 module `pyrmfluidfriction._native_pyo3` inside; it has no runtime dependency.
 
 ```sh
 pip install pyrmfluidfriction
@@ -182,7 +184,7 @@ bound across the entire domain.
 ## pyo3 package
 
 The compiled binding lives in `python/pyo3/` and imports as
-`ricemath_fluid_friction_pyo3`. It has its own `Cargo.lock` and is not in the
+`pyrmfluidfriction._native_pyo3`. It has its own `Cargo.lock` and is not in the
 Cargo workspace. Build from the repository root with maturin and cached Rust
 dependencies:
 
@@ -196,8 +198,8 @@ wheel from the build output to import the module. It includes type stubs and
 
 Scalar functions use the same names, parameters and calculation exception
 classes as the ctypes package described above, including the `_f32` variants
-and the `Method` constants. Calculation exceptions carry `status`, `code` and
-`input`, plus a `reason` string. The compiled module loads directly from its
+and the `Method` constants. Calculation exceptions are the classes of
+`pyrmfluidfriction._errors` and carry `status`, `code` and `input`. The compiled module loads directly from its
 wheel and does not use the ctypes library loader.
 
 `friction_factor_batch(re, ed, out_value, out_status)`,

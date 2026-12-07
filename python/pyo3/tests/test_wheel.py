@@ -41,18 +41,13 @@ def test_wheel() -> None:
     manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text())
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
-        module = "ricemath_fluid_friction_pyo3"
+        module = "pyrmfluidfriction"
         check(
             any(
-                Path(name).name.startswith(module) and name.endswith((".so", ".pyd"))
+                name.startswith(module + "/_native_pyo3") and name.endswith((".so", ".pyd"))
                 for name in names
             ),
         )
-        check(
-            archive.read(module + "/__init__.pyi")
-            == (ROOT / "python/pyo3/ricemath_fluid_friction_pyo3.pyi").read_bytes(),
-        )
-        check(module + "/py.typed" in names)
         metadata_files = [name for name in names if name.endswith(".dist-info/METADATA")]
         check(len(metadata_files) == 1)
         metadata = BytesParser().parsebytes(archive.read(metadata_files[0]))

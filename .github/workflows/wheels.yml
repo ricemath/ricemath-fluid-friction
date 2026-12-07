@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmfluidfriction (the capi C library inside).
+# Platform wheels of the Python package pyrmfluidfriction (the pyo3 module inside, built with maturin).
 # Builds and tests only: the wheels are uploaded as a workflow artifact. No publish step, no secret.
 name: wheels
 
@@ -18,38 +18,34 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x86_64, os: ubuntu-24.04, archs: x86_64, build: "cp312-manylinux_* cp312-musllinux_*" }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm, archs: aarch64, build: "cp312-manylinux_* cp312-musllinux_*" }
-          - { name: macos-x86_64, os: macos-13, archs: x86_64, build: "cp312-*" }
-          - { name: macos-arm64, os: macos-14, archs: arm64, build: "cp312-*" }
-          - { name: windows-AMD64, os: windows-2022, archs: AMD64, build: "cp312-*" }
+          - { name: linux-x86_64, os: ubuntu-24.04 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm }
+          - { name: macos-x86_64, os: macos-13 }
+          - { name: macos-arm64, os: macos-14 }
+          - { name: windows-AMD64, os: windows-2022 }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
           toolchain: stable
-      - name: Native replay results for the test command
+      - name: Native replay results and the C library for the parity test
         shell: bash
         run: |
           mkdir -p target/python
           cargo run --locked --release --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
-      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
-        with:
-          package-dir: python
-          output-dir: wheelhouse
-        env:
-          CIBW_BUILD: ${{ matrix.build }}
-          CIBW_ARCHS: ${{ matrix.archs }}
-          # Rust in before-all: the Linux builds run in manylinux and musllinux containers.
-          CIBW_BEFORE_ALL_LINUX: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-          CIBW_BEFORE_ALL_MACOS: rustc --version
-          CIBW_BEFORE_ALL_WINDOWS: rustc --version
-          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH" RICEMATH_FLUID_FRICTION_RESULTS=/project/target/python/fixture_results.tsv
-          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0 RICEMATH_FLUID_FRICTION_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
-          CIBW_ENVIRONMENT_WINDOWS: RICEMATH_FLUID_FRICTION_RESULTS="${{ github.workspace }}/target/python/fixture_results.tsv"
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test runs from a temporary folder outside the checkout against the installed wheel.
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+          cargo build --locked --release -p ricemath-fluid-friction-capi
+      # maturin builds the abi3 (cp311) wheel: the pyo3 module pyrmfluidfriction._native_pyo3 plus the ctypes layer.
+      - name: Build the wheel with maturin
+        shell: bash
+        run: |
+          python3 -m pip install "maturin>=1.16,<2" pytest
+          cd python && maturin build --locked --release -o ../wheelhouse
+      - name: Install the wheel and replay the fixtures through the pyo3 module
+        shell: bash
+        run: |
+          python3 -m pip install --no-deps --no-index wheelhouse/*.whl
+          mkdir -p wheel-run && cd wheel-run
+          RICEMATH_FLUID_FRICTION_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: wheels-${{ matrix.name }}

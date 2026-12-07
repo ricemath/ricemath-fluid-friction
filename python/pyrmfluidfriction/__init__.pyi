@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 from ._errors import FrictionError as FrictionError
 from ._errors import InvalidInputError as InvalidInputError
+from ._errors import LibraryNotFoundError as LibraryNotFoundError
 from ._errors import NoValueError as NoValueError
 from ._errors import UnknownMethodError as UnknownMethodError
-from ._functions import Method as Method
-from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._methods import Method as Method
 
 LAMINAR_TRANSITION_PIPE: float
 __version__: str

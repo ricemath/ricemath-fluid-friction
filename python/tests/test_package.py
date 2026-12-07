@@ -46,7 +46,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = str(tmp_path / "absent.so")
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmfluidfriction"],
-        env={**os.environ, "RICEMATH_FLUID_FRICTION_LIB": missing},
+        env=os.environ | {"RICEMATH_FLUID_FRICTION_LIB": missing},
         capture_output=True,
         text=True,
         check=False,

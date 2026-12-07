@@ -6,3 +6,8 @@ build-backend = "maturin"
 name = "ricemath-fluid-friction-pyo3"
 requires-python = ">=3.11"
 dynamic = ["version"]
+
+[tool.maturin]
+# The same module path as the pyrmfluidfriction wheel; python/ holds the package.
+module-name = "pyrmfluidfriction._native_pyo3"
+python-source = ".."

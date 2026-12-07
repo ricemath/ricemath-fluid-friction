@@ -53,8 +53,11 @@ def pressure_points(
             expected = mp.mpf(dw[0]) * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2
             for name, inputs, value in (("one_phase_dp", p, dp), ("darcy_weisbach", dw, expected)):
                 x = "-"
-                if ff is not None and name == "one_phase_dp":
-                    x = format(ff.one_phase_dP(*p[:5], L=p[5]), ".17g")
+                if ff is not None:
+                    # Darcy-Weisbach has no standalone fluids entry: compose in float64.
+                    xv = (ff.one_phase_dP(*p[:5], L=p[5]) if name == "one_phase_dp"
+                          else dw[0] * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2)
+                    x = format(xv, ".17g")
                 lines.append( "\t".join( [ name, kind, ",".join(map(repr, inputs)), "-",
                             format(float(value), ".17g"), x ] ) )
 

@@ -140,6 +140,12 @@ def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
                 closed = (c / (w - a)) ** 2
                 implicit = formulas.colebrook_mp(re, ed, 60)
                 assert abs(closed - implicit) < mp.mpf("1e-50") * implicit
+                x2 = mp.log(re) - mp.log(mp.mpf("5.02") / mp.log(10))
+                root = mp.findroot(lambda f: f + mp.log(a + f) - x2, (1, 100))
+                assert abs((c / root) ** 2 - implicit) < mp.mpf("1e-50") * implicit
+                wrong_x2 = mp.log(re) + mp.log(mp.mpf("5.02") / mp.log(10))
+                wrong_root = mp.findroot(lambda f: f + mp.log(a + f) - wrong_x2, (1, 100))
+                assert abs((c / wrong_root) ** 2 - implicit) > mp.mpf("1e-4") * implicit
                 if ed == 0:
                     y = 1 / mp.sqrt(implicit)
                     wrong = y - 2 * mp.log10(re / y) + mp.mpf("0.8")

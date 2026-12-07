@@ -366,6 +366,15 @@ fn tsal_equality<T: Float>() {
     }
     assert_eq!(branches, [true; 3]);
 }
+fn extreme_input<T: Float>(label: &str) -> f64 {
+    match (T::MANTISSA_DIGITS, label) {
+        (53, "maximum") => f64::MAX,
+        (24, "maximum") => f64::from(f32::MAX),
+        (53, "subnormal") => f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1),
+        (24, "subnormal") => f64::from(f32::from_bits(f32::MIN_POSITIVE.to_bits() - 1)),
+        _ => panic!("unknown extreme input {label}"),
+    }
+}
 fn extremes<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -377,6 +386,7 @@ fn extremes<T: Float>(kind: &str) {
         }
         let re = f[3].parse::<f64>().unwrap();
         let ed = f[4].parse::<f64>().unwrap();
+        assert_eq!(if f[6] == "re" { re } else { ed }, extreme_input::<T>(f[7]));
         let result = direct(f[1], T::from_f64(re), T::from_f64(ed));
         let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
         let k = fixtures

@@ -12,7 +12,7 @@ fn same<T: Float>(a: Result<T, Error>, b: Result<T, Error>) {
 }
 fn friction<T: Float>(re: &[T], ed: &[T]) {
     let mut out = vec![Ok(T::ZERO); re.len()];
-    for method in [Method::Laminar, Method::Blasius, Method::Clamond] {
+    for method in Method::ALL {
         friction_factor_with_batch(method, re, ed, &mut out).unwrap();
         for ((&r, &e), &o) in re.iter().zip(ed).zip(&out) {
             same(o, friction_factor_with(method, r, e));
@@ -54,7 +54,7 @@ fn dispatch_matches_scalar_functions() {
 }
 #[test]
 fn odd_lane_counts() {
-    for n in 1..=17 {
+    for n in (0..=17).chain([31, 32, 33, 63, 64, 65, 127, 128, 129]) {
         fn check<T: Float>(n: i32) {
             let re: Vec<T> = (0..n)
                 .map(|i| T::from_f64(1000.0 + 1000.0 * f64::from(i)))
@@ -72,7 +72,11 @@ fn special_values() {
         ($t:ty) => {{
             let t = <$t as Float>::from_f64(2040.0).to_bits();
             let r = [
+                0.0,
                 -0.0,
+                -1.0,
+                <$t>::NEG_INFINITY,
+                <$t>::MIN_POSITIVE,
                 <$t>::from_bits(1),
                 <$t>::MAX,
                 <$t>::NAN,
@@ -83,11 +87,18 @@ fn special_values() {
                 &[<$t>::from_bits(t - 1), 2040.0, <$t>::from_bits(t + 1), 1.0],
             ]
             .concat();
-            for e in [-0.0, <$t>::NAN] {
-                friction(&r, &[e; 9]);
+            for e in [
+                0.0,
+                -0.0,
+                -1.0,
+                <$t>::INFINITY,
+                <$t>::NEG_INFINITY,
+                <$t>::NAN,
+            ] {
+                friction(&r, &vec![e; r.len()]);
             }
             for k in 0..5 {
-                let ones = [1.0; 9];
+                let ones = vec![1.0; r.len()];
                 let mut c = [&ones[..]; 5];
                 c[k] = &r;
                 pressure(c);

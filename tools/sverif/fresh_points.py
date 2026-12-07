@@ -13,7 +13,9 @@ from types import ModuleType
 from typing import Any
 
 
-def fluids_value(ff: ModuleType | None, name: str, signature: str, re: float | None, ed: float | None) -> str:
+def fluids_value(
+    ff: ModuleType | None, name: str, signature: str, re: float | None, ed: float | None
+) -> str:
     """Return a float64 upstream reference, or an explicit missing marker."""
     if ff is None:
         return "-"
@@ -37,7 +39,9 @@ def oracle_value(
         return "-"
 
 
-def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType, ff: ModuleType | None) -> None:
+def pressure_points(
+    lines: list[str], formulas: ModuleType, mp: ModuleType, ff: ModuleType | None
+) -> None:
     """Append fresh pressure values from independently composed SI formulas."""
     generator = importlib.import_module("gen_fixtures")
     for kind in ("f64", "f32"):

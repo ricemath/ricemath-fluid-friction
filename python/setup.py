@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# ruff: noqa: INP001
+# ruff: noqa: INP001, S603
 """Build the C library with cargo and put it inside a platform wheel."""
 
 import os
@@ -39,7 +39,7 @@ def built_library() -> Path:
         message = "cargo is required to build the pyrmfluidfriction C library"
         raise RuntimeError(message)
     command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-    subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+    subprocess.run(command, cwd=ROOT, check=True)
     target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
     triple = os.environ.get("CARGO_BUILD_TARGET")
     release = target / triple / "release" if triple else target / "release"

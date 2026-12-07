@@ -233,17 +233,17 @@ function repositoryPackageList() {
   }
   return [...packageList];
 }
-for (const [name, mutate, exitCode, message] of [
-  ['the list of this repository passes', (list) => list, 0, /crates\.io package: \d+ files, archive \d+ bytes/],
-  ['an extra path fails', (list) => [...list, 'tools/gate.sh'], 0, /not allowed in the package: tools\/gate\.sh/],
-  ['a list without LICENSE-MIT fails', (list) => list.filter((path) => path !== 'LICENSE-MIT'), 0,
+for (const [name, mutate, exitCode, status, message] of [
+  ['the list of this repository passes', (list) => list, 0, 0, /crates\.io package: \d+ files, archive \d+ bytes/],
+  ['an extra path fails', (list) => [...list, 'tools/gate.sh'], 0, 1, /not allowed in the package: tools\/gate\.sh/],
+  ['a list without LICENSE-MIT fails', (list) => list.filter((path) => path !== 'LICENSE-MIT'), 0, 1,
     /required file missing from the package: LICENSE-MIT/],
-  ['a failing cargo fails', (list) => list, 1, /cargo package --list failed \(exit 1\)/],
+  ['a failing cargo fails', (list) => list, 1, 1, /cargo package --list failed \(exit 1\)/],
 ]) {
   test(`crates.io package: ${name}`, () => {
     const result = runPackageCheck(mutate(repositoryPackageList()), exitCode);
     assert.equal(result.error, undefined);
-    assert.equal(result.status, message.source.startsWith('crates') ? 0 : 1, `${result.stdout}${result.stderr}`);
+    assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
     assert.match(`${result.stdout}${result.stderr}`, message);
   });
 }

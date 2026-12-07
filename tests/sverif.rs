@@ -193,6 +193,36 @@ fn pressure_scaling_both_types() {
     pressure_properties::<f32>();
 }
 
+#[test]
+fn core_safety_contract() {
+    // Given every core source, when inspected, then the prohibition is unconditional
+    // and neither unsafe code nor a scoped exception can bypass it.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let lib = std::fs::read_to_string(root.join("src/lib.rs")).unwrap();
+    assert!(lib.lines().any(|line| line == "#![forbid(unsafe_code)]"));
+    let mut pending = vec![root.join("src")];
+    while let Some(dir) = pending.pop() {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let source = std::fs::read_to_string(&path).unwrap();
+                let tokens: Vec<_> = source
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .collect();
+                assert!(!tokens.contains(&"unsafe"), "{}", path.display());
+                assert_eq!(
+                    tokens.iter().filter(|&&t| t == "unsafe_code").count(),
+                    usize::from(path == root.join("src/lib.rs")),
+                    "scoped safety exception in {}",
+                    path.display()
+                );
+            }
+        }
+    }
+}
+
 fn neighbor<T: Float>(v: f64, side: i64) -> f64 {
     if side == 0 {
         return v;

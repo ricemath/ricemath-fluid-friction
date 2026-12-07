@@ -48,8 +48,9 @@ fn near_the_limit_the_factor_solves_the_equation() {
 // solution: a `den` that rounding made zero or positive must not become a factor.
 #[test]
 fn a_returned_factor_always_solves_the_equation() {
-    for ed in [2.0, 2.5, 3.0, 3.29, 3.3, 3.31, 3.5, 3.69] {
-        for re in [1e-30, 1e-25, 1e-20, 1e-15, 1e-12, 1e-10, 1e-6, 1e-3, 1.0] {
+    for ed in [1.9, 2.0, 2.2, 2.5, 2.8, 3.0, 3.1, 3.2, 3.29, 3.3, 3.31, 3.5, 3.69] {
+        for k in 0..=120 {
+            let re = 10.0_f64.powf(-f64::from(k) / 4.0);
             match colebrook(re, ed) {
                 Ok(fd) => {
                     let r = residual_small_re(re, ed, fd);

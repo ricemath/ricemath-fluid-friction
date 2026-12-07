@@ -549,3 +549,40 @@ fn specification_contracts() {
     }
     assert!(checked > 0);
 }
+
+// F7 (D3.8): given every generated largest-subnormal input, when the direct function runs, then
+// NoValue is accepted, and a finite result needs a finite positive O and agrees with it within route
+// k, even where the floating reference has no value. Ignored: Brkic 2011-1 still fails.
+fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let fixtures = common::read_friction(common::friction_file::<T>());
+    let mut bad = Vec::new();
+    for line in text
+        .lines()
+        .filter(|s| s.starts_with("# extreme\t"))
+        .flat_map(|s| s.split(';'))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
+        if f[2] != kind || f[7] != "subnormal" {
+            continue;
+        }
+        let (re, ed) = (f[3].parse::<f64>().unwrap(), f[4].parse::<f64>().unwrap());
+        let k = fixtures.iter().find(|r| r.function == f[1]).unwrap().k;
+        let k = k.max(f[9].parse::<f64>().unwrap());
+        let ok = direct(f[1], T::from_f64(re), T::from_f64(ed)).map_or(true, |y| {
+            o.is_finite() && o > 0.0 && (y.to_f64() - o).abs() <= k * T::EPSILON.to_f64() * o
+        });
+        if !ok {
+            bad.push(format!("{kind} {} re={re:e} ed={ed:e}", f[1]));
+        }
+    }
+    bad
+}
+#[test]
+#[ignore = "open finding F7 (D3.8): strict subnormal-input O agreement fails"]
+fn strict_extreme_agreement() {
+    let mut bad = strict_extremes::<f64>("f64");
+    bad.extend(strict_extremes::<f32>("f32"));
+    assert!(bad.is_empty(), "{bad:#?}");
+}

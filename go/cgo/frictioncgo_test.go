@@ -274,6 +274,11 @@ func TestScalarErrorReplay(t *testing.T) {
 							_, wantErr := invoke(tc.functions[offset-1], args)
 							got, err := invoke(tc.functions[offset], args)
 							if wantErr != nil {
+								var input *ff.InvalidInputError
+								// Derived inputs have no position in the pressure ABI.
+								if errors.As(wantErr, &input) && !strings.Contains(","+tc.columns+",", ","+input.Name+",") {
+									wantErr = &ff.InvalidInputError{Name: "unknown"}
+								}
 								sameBindingResult(t, got, err, 0, wantErr)
 							} else if err != nil {
 								t.Fatalf("finite extreme %s=%g: unexpected %v", col, extreme, err)

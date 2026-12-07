@@ -27,8 +27,8 @@ the Rust core through the C boundary.
 
 ## Install
 
-The package `pyrmfluidfriction` on PyPI is a platform wheel with the C library
-of `capi/` inside (`pyrmfluidfriction/_lib/`); it has no runtime dependency.
+The package `pyrmfluidfriction` on PyPI is an abi3 wheel (Python 3.11 and newer)
+with the compiled pyo3 module `pyrmfluidfriction._native_pyo3` inside; it has no runtime dependency.
 
 ```sh
 pip install pyrmfluidfriction
@@ -198,8 +198,8 @@ wheel from the build output to import the module. It includes type stubs and
 
 Scalar functions use the same names, parameters and calculation exception
 classes as the ctypes package described above, including the `_f32` variants
-and the `Method` constants. Calculation exceptions carry `status`, `code` and
-`input`, plus a `reason` string. The compiled module loads directly from its
+and the `Method` constants. Calculation exceptions are the classes of
+`pyrmfluidfriction._errors` and carry `status`, `code` and `input`. The compiled module loads directly from its
 wheel and does not use the ctypes library loader.
 
 `friction_factor_batch(re, ed, out_value, out_status)`,

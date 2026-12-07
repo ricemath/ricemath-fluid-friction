@@ -7,3 +7,4 @@ Plan: AGENTS 4.2 mandates 'missing' for unread locators; add specification_contr
 - 2026-12-07T02:57:16Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.
 - 2026-12-07T02:58:17Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.
 - 2026-12-07T02:59:17Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.
+- 2026-12-07T03:00:18Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.

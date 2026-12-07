@@ -4,8 +4,8 @@
 
 import struct
 
-import pytest
 import pyrmfluidfriction as reference
+import pytest
 import ricemath_fluid_friction_pyo3 as native
 
 NAMES = (

@@ -4,8 +4,8 @@
 
 import struct
 
-import pytest
 import pyrmfluidfriction as friction
+import pytest
 from test_package import ROOT, require
 
 NAMES = tuple(m.name.lower() for m in friction.Method if m.value >= friction.Method.MOODY)

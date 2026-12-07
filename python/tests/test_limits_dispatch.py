@@ -6,8 +6,8 @@ import inspect
 import re
 import struct
 
-import pytest
 import pyrmfluidfriction as friction
+import pytest
 from test_package import ROOT, require
 
 # Captured from one direct Rust core run; three inputs per function and precision.

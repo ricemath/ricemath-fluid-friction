@@ -9,8 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmfluidfriction as friction
+import pytest
 
 
 def require(condition: object) -> None:

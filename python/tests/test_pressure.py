@@ -6,8 +6,8 @@ import inspect
 import re
 import struct
 
-import pytest
 import pyrmfluidfriction as friction
+import pytest
 from test_correlations import OUTPUT
 from test_package import ROOT, require
 

@@ -9,8 +9,8 @@ import struct
 from pathlib import Path
 from typing import NamedTuple
 
-import pytest
 import pyrmfluidfriction as friction
+import pytest
 
 RESULTS_VARIABLE = "RICEMATH_FLUID_FRICTION_RESULTS"
 FORMATS = {"f64": ">d", "f32": ">f"}

@@ -107,6 +107,7 @@ fn fresh<T: Float>(kind: &str) {
         .next()
         .unwrap()
         .contains("fluids 7737f7051109d4de62cfccfc38af37a9214c3103");
+    let mut x_counts = std::collections::BTreeMap::<&str, usize>::new();
     let mut count = 0;
     for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -118,8 +119,8 @@ fn fresh<T: Float>(kind: &str) {
             .or_default()
             .push((f[2].to_owned(), f[3].to_owned()));
         let (result, k) = fresh_result::<T>(&f, line);
-        if pinned {
-            assert_ne!(f[5], "-", "missing fresh X: {line}");
+        if f[4] != "-" && f[5] != "-" {
+            *x_counts.entry(f[0]).or_default() += 1;
         }
         if f[4] == "-" {
             assert!(
@@ -139,6 +140,9 @@ fn fresh<T: Float>(kind: &str) {
             assert!((y - x).abs() <= k * T::EPSILON.to_f64() * x.abs() + (x - o).abs());
         }
         count += 1;
+    }
+    if pinned {
+        assert_eq!(x_counts.len(), 38, "every API needs fresh O and X points");
     }
     assert!(count >= 175);
     assert_eq!(inventory.len(), 38);

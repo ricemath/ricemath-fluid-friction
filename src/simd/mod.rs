@@ -1,4 +1,7 @@
-//! Safe per-type dispatch to the scalar reference or architecture kernels.
+//! Safe per-type dispatch with the established architecture labels.
+//!
+//! Architecture paths share the safe lane implementation and its scalar operation order.
+//! Labels describe dispatch selection; vectorization is left to the compiler.
 use crate::batch::kernel;
 #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
 mod aarch64;
@@ -42,14 +45,12 @@ macro_rules! dispatch {
         pub(crate) fn $name($($arg: $ty),+) {
             #[cfg(target_arch = "x86_64")]
             if vector_enabled() {
-                // SAFETY: dispatch checked AVX2 support; kernels use bounded slice chunks.
-                unsafe { x86_64::$name($($arg),+) };
+                x86_64::$name($($arg),+);
                 return;
             }
             #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
             if vector_enabled() {
-                // SAFETY: NEON is enabled at compile time; kernels use bounded slice chunks.
-                unsafe { aarch64::$name($($arg),+) };
+                aarch64::$name($($arg),+);
                 return;
             }
             kernel::$scalar($($arg),+);

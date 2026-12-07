@@ -4,8 +4,8 @@
 
 import struct
 
-import pyrmfluidfriction as reference
 import pytest
+from pyrmfluidfriction import _functions as reference
 from pyrmfluidfriction import _native_pyo3 as native
 
 NAMES = (

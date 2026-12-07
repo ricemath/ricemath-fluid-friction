@@ -71,6 +71,8 @@ def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple
         points[-2:] = [ (threshold * 0.9999, 0.000237), (threshold * 1.0001, 0.000237) ]
     if signature == "ed":
         points = [(1.0, e) for e in (0.000237, 1e-9, 0.0499845, 0.00371, 0.0000371, 0.01731)]
+    if signature == "re":
+        points[3] = (93731.75, 0.0)
     return points
 
 
@@ -163,10 +165,41 @@ def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
     return rows
 
 
+def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
+    """Compute maximum/largest-subnormal O independently, after input rounding."""
+    rows = []
+    for kind, maximum, subnormal in (
+        ("f64", sys.float_info.max, math.nextafter(sys.float_info.min, 0.0)),
+        ("f32", struct.unpack("f", bytes.fromhex("ffff7f7f"))[0],
+         struct.unpack("f", bytes.fromhex("ffff7f00"))[0]),
+    ):
+        cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
+        for name, fn, _, signature, _, _, _ in formulas.FUNCTIONS:
+            for axis in (("ed",) if signature == "ed" else ("re",) if signature == "re" else ("re", "ed")):
+                for label, value in (("maximum", maximum), ("subnormal", subnormal)):
+                    re, ed = cast(82731.5), cast(0.000237)
+                    if axis == "re":
+                        re = value
+                    else:
+                        ed = value
+                    # The general oracle bisects above 1e-300; tiny Re needs a scaled variable.
+                    if name in ("colebrook", "prandtl_von_karman_nikuradse") and re < 1e-100:
+                        rough = mp.mpf(0 if signature == "re" else ed)
+                        z = mp.findroot(lambda z: re*z + 2*mp.log10(rough/mp.mpf("3.7")
+                                            + mp.mpf("2.51")*z), (mp.mpf("0.1"), mp.mpf("0.5")))
+                        o = format(float(1/(mp.mpf(re)*z)**2), ".17g")
+                    else:
+                        o = oracle_value(fn, formulas.MP, mp, re, ed)
+                    rows.append("\t".join(map(str, ("# extreme", name, kind, re, ed, o, axis, label))))
+    return rows
+
+
 def main() -> None:
     """Round inputs before evaluating the independent 60-digit oracle."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fluids-src", type=Path)
+    parser.add_argument("--auxiliary", action="store_true",
+                        help="also regenerate boundary and derivation artifacts")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root / "tools/oracle"))
@@ -212,7 +245,10 @@ def main() -> None:
         for line in tuple(lines) if line.startswith("friction_factor\t") )
     pressure_points(lines, formulas, mp, ff)
     target = root / "tests/sverif/generated/fresh_points.tsv"
+    lines.extend(extreme_rows(formulas, mp))
     target.write_text("\n".join(lines) + "\n")
+    if not args.auxiliary:
+        return
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
         write_packed(target.with_name(filename), rows, lines[0])

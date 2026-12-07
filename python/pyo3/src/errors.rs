@@ -21,10 +21,12 @@ pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     Ok(())
 }
 fn raise(name: &str, status: i32, code: &str, input: Option<&str>) -> PyErr {
-    Python::attach(|py| match class(py, name).and_then(|c| c.call1((status, code, input))) {
-        Ok(value) => PyErr::from_value(value),
-        Err(error) => error,
-    })
+    Python::attach(
+        |py| match class(py, name).and_then(|c| c.call1((status, code, input))) {
+            Ok(value) => PyErr::from_value(value),
+            Err(error) => error,
+        },
+    )
 }
 pub(crate) fn map(error: Error, args: &[&str]) -> PyErr {
     let status = status(error, args);
@@ -33,8 +35,11 @@ pub(crate) fn map(error: Error, args: &[&str]) -> PyErr {
             raise("InvalidInputError", status, "invalid_input", Some(name))
         }
         Error::NoValue { .. } => raise("NoValueError", 2, "no_value", None),
-        _ => raise("FrictionError", status, &error.to_string(), None),
+        _ => other(error),
     }
+}
+pub(crate) fn other(error: impl core::fmt::Display) -> PyErr {
+    raise("FrictionError", 2, &error.to_string(), None)
 }
 pub(crate) fn unknown() -> PyErr {
     raise("UnknownMethodError", 6, "unknown_method", None)

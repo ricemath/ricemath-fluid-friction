@@ -432,19 +432,19 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-# A prerequisite like pytest: a missing setuptools or wheel fails the gate, it does not skip this step.
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+step "Python: wheel build (maturin, pyo3 module), install and replay"
+# A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
+command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmfluidfriction wheel"
 python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
-python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -j 2 -i python3 -o "$OLDPWD/target/wheels")
 WHEELS=$(find target/wheels -name 'pyrmfluidfriction-*.whl' | sort)
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidfriction wheel, found: $WHEELS"
 case "$WHEELS" in
-  *-any.whl) fail "wheel is not platform specific: $WHEELS" ;;
-  target/wheels/pyrmfluidfriction-0.1.0-py3-none-*.whl) ;;
+  target/wheels/pyrmfluidfriction-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $WHEELS" ;;
 esac
-python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidfriction/_lib/' || fail "wheel has no pyrmfluidfriction/_lib/"
+python3 -I -m zipfile -l "$WHEELS" | grep -Eq 'pyrmfluidfriction/_native_pyo3\.[^ ]*(so|pyd) ' || fail "wheel has no pyrmfluidfriction/_native_pyo3 module"
+python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidfriction/_native\.py ' || fail "wheel has no ctypes layer"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
@@ -452,13 +452,17 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset RICEMATH_FLUID_FRICTION_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  INSTALLED=$("$VENV_PY" -I -c 'import pyrmfluidfriction; print(pyrmfluidfriction.__file__)')
+  INSTALLED=$("$VENV_PY" -I -c 'import pyrmfluidfriction as f; assert f._impl is f._native_pyo3, f._BACKEND; print(f._native_pyo3.__file__)')
   case "$INSTALLED" in
     "$OLDPWD/target/wheel-venv/"*) ;;
-    *) fail "pyrmfluidfriction imported from $INSTALLED, not the wheel venv" ;;
+    *) fail "pyrmfluidfriction._native_pyo3 imported from $INSTALLED, not the wheel venv" ;;
   esac
+  # The replay runs through the pyo3 module: no C library is set, so the ctypes layer cannot load.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  # The parity test loads the ctypes layer too, so it needs the self-built C library.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$OLDPWD/target/release/libricemath_fluid_friction_capi.so" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_parity.py"
 )
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 (

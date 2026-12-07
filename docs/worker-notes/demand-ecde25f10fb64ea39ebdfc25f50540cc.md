@@ -1,3 +1,4 @@
 Plan: AGENTS 4.2 mandates 'missing' for unread locators; add specification_contracts test in tests/sverif.rs enforcing locator is read or 'missing' with read!=direct; reconcile scope wording README/PLAN.
 - 2026-12-07T02:52:14Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.
 - 2026-12-07T02:53:14Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.
+- 2026-12-07T02:54:15Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-ecde25f10fb64ea39ebdfc25f50540cc.md, tests/doc_examples.rs, tests/sverif.rs.

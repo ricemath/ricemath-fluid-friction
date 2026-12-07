@@ -200,6 +200,76 @@ for (const [name, action, status] of [
     }
   });
 }
+function runPackageCheck(list, exitCode) {
+  const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  const marker = 'step "crates.io package: file list and size"';
+  const start = gate.indexOf(marker);
+  assert.notEqual(start, -1, 'the gate defines the crates.io package check');
+  const end = gate.indexOf('\nstep ', start + marker.length);
+  assert.notEqual(end, -1, 'the crates.io package check has a following step');
+  const dir = mkdtempSync(join(tmpdir(), 'gate-package-'));
+  try {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(dir, 'list.txt'), list.map((path) => `${path}\n`).join(''));
+    writeExecutable(bin, 'cargo', `#!/bin/sh\ncat "${join(dir, 'list.txt')}"\nexit ${exitCode}\n`);
+    writeFileSync(join(dir, 'Cargo.toml'), '[package]\n');
+    return spawnSync('/bin/bash', ['-eu', '-c', `step() { :; }\n${gate.slice(start, end)}`], {
+      cwd: dir, encoding: 'utf8', timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+let packageList;
+function repositoryPackageList() {
+  if (!packageList) {
+    const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: repo, encoding: 'utf8', timeout: 30000,
+    });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    packageList = result.stdout.split('\n').filter(Boolean);
+  }
+  return [...packageList];
+}
+for (const [name, mutate, exitCode, message] of [
+  ['the list of this repository passes', (list) => list, 0, /crates\.io package: \d+ files, archive \d+ bytes/],
+  ['an extra path fails', (list) => [...list, 'tools/gate.sh'], 0, /not allowed in the package: tools\/gate\.sh/],
+  ['a list without LICENSE-MIT fails', (list) => list.filter((path) => path !== 'LICENSE-MIT'), 0,
+    /required file missing from the package: LICENSE-MIT/],
+  ['a failing cargo fails', (list) => list, 1, /cargo package --list failed \(exit 1\)/],
+]) {
+  test(`crates.io package: ${name}`, () => {
+    const result = runPackageCheck(mutate(repositoryPackageList()), exitCode);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, message.source.startsWith('crates') ? 0 : 1, `${result.stdout}${result.stderr}`);
+    assert.match(`${result.stdout}${result.stderr}`, message);
+  });
+}
+test('release workflow publishes on a v tag through trusted publishing only', () => {
+  const text = readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
+  assert.match(text, /^name: release$/m);
+  assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\n/m);
+  assert.equal(text.match(/^on:/gm).length, 1);
+  assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule/);
+  assert.doesNotMatch(text, /secrets\./);
+  assert.match(text, /^# This file has never run\./);
+  const [, check, publish] = text.split(/^  (?=check:|publish-crate:)/m);
+  assert.ok(check.startsWith('check:') && publish.startsWith('publish-crate:'));
+  assert.equal(text.match(/id-token: write/g).length, 1);
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  for (const job of [check, publish]) assert.match(job, /^    runs-on: ubuntu-24\.04$/m);
+  assert.match(check, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
+  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-fluid-friction[\s\S]*found=true[\s\S]*found=false/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  const uses = text.match(/uses: .*/g);
+  assert.ok(uses.length >= 5);
+  for (const line of uses) assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # v\d+(\.\d+)*$/);
+});
 test('repository and release-ci select the same Rust toolchain', () => {
   const config = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
   const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');

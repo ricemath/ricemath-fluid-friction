@@ -16,3 +16,4 @@ Packed generated extreme records by function to stay within the repository row-s
 Latest focused suite passed in 8.13 s. Final lint cleanup uses ordinary error-message variables and a separate pinned-source loader; no lint suppression was introduced.
 Generation and the strengthened eight-test suite pass with packed records. Remaining scope is explicitly partial: obtain pinned source for X/inventory, and resolve or authorize handling of strict extreme-O failures and missing pressure/explicit-dispatch extremes.
 Full gate has passed default/no_std Rust tests and reached emulated AArch64 tests. Latest focused suite: 8 passed, zero ignored, 12.56 s; Ruff passed.
+Removed repeated fixture parsing introduced by the helper split: fresh replay now loads fixtures once per type and passes them by slice. This keeps the new tests fast on emulated targets as well as the host.

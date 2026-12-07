@@ -175,7 +175,8 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
     ):
         cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         for name, fn, _, signature, _, _, _ in formulas.FUNCTIONS:
-            for axis in (("ed",) if signature == "ed" else ("re",) if signature == "re" else ("re", "ed")):
+            axes = ("ed",) if signature == "ed" else ("re",) if signature == "re" else ("re", "ed")
+            for axis in axes:
                 for label, value in (("maximum", maximum), ("subnormal", subnormal)):
                     re, ed = cast(82731.5), cast(0.000237)
                     if axis == "re":
@@ -183,14 +184,15 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
                     else:
                         ed = value
                     # The general oracle bisects above 1e-300; tiny Re needs a scaled variable.
-                    if name in ("colebrook", "prandtl_von_karman_nikuradse") and re < 1e-100:
+                    if name in ("colebrook", "prandtl_von_karman_nikuradse") and re < 1e-10:
                         rough = mp.mpf(0 if signature == "re" else ed)
-                        z = mp.findroot(lambda z: re*z + 2*mp.log10(rough/mp.mpf("3.7")
+                        z = mp.findroot(lambda z, re=re, rough=rough: re*z + 2*mp.log10(rough/mp.mpf("3.7")
                                             + mp.mpf("2.51")*z), (mp.mpf("0.1"), mp.mpf("0.5")))
                         o = format(float(1/(mp.mpf(re)*z)**2), ".17g")
                     else:
                         o = oracle_value(fn, formulas.MP, mp, re, ed)
-                    rows.append("\t".join(map(str, ("# extreme", name, kind, re, ed, o, axis, label))))
+                    row = ("# extreme", name, kind, re, ed, o, axis, label)
+                    rows.append("\t".join(map(str, row)))
     return rows
 
 
@@ -247,11 +249,16 @@ def main() -> None:
     target = root / "tests/sverif/generated/fresh_points.tsv"
     lines.extend(extreme_rows(formulas, mp))
     target.write_text("\n".join(lines) + "\n")
-    if not args.auxiliary:
-        return
+    if args.auxiliary:
+        auxiliary_outputs(target, formulas, mp, ff, lines[0])
+
+
+def auxiliary_outputs(target: Path, formulas: ModuleType, mp: ModuleType,
+                      ff: ModuleType | None, provenance: str) -> None:
+    """Regenerate the optional artifact set only when explicitly requested."""
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
-        write_packed(target.with_name(filename), rows, lines[0])
+        write_packed(target.with_name(filename), rows, provenance)
 
 
 def write_packed(target: Path, rows: list[str], provenance: str) -> None:

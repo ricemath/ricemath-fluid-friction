@@ -147,14 +147,6 @@ fn fresh<T: Float>(kind: &str) {
     }
 }
 #[test]
-fn fresh_f64() {
-    fresh::<f64>("f64");
-}
-#[test]
-fn fresh_f32() {
-    fresh::<f32>("f32");
-}
-#[test]
 #[ignore = "SVERIF F1: Colebrook rejects a finite root just below ed=3.7"]
 fn colebrook_below_domain_limit() {
     let ed = f64::from_bits(3.7_f64.to_bits() - 1);
@@ -342,6 +334,8 @@ fn derived<T: Float>(kind: &str) {
 }
 #[test]
 fn independent_routes() {
+    fresh::<f64>("f64");
+    fresh::<f32>("f32");
     derived::<f64>("f64");
     derived::<f32>("f32");
 }

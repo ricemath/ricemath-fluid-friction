@@ -320,5 +320,7 @@ fn release_scope_agrees_with_plan() {
     assert!(plan.contains("laminar below Re = 2040"));
     assert!(dispatch.contains("LAMINAR_TRANSITION_PIPE: f64 = 2040.0"));
     assert!(readme.contains("`publish = false`"));
+    assert!(readme.contains("the 28 explicit correlations"));
+    assert!(readme.contains("the locator `missing`"));
     assert!(plan.contains("`publish = false` until the owner publishes"));
 }

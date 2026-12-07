@@ -36,6 +36,8 @@ Use the [guide index and “Which function do I need?” map](docs/guide/index.m
 ## Install and compute a pipe friction factor
 
 The package is not published yet (`publish = false`); the owner controls the first release.
+Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids, as PLAN.md states.
+A spec citation that no one read has the locator `missing` and `read: via` or `read: none`; no locator is invented.
 After publication, add this dependency to your Cargo manifest:
 
 ```toml

@@ -181,7 +181,8 @@ def main() -> None:
         sys.path.insert(0, str(args.fluids_src))
         ff = importlib.import_module("fluids.friction")
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-            f"mpmath {mp.__version__} fluids {commit}" ), "function\tkind\tre\ted\to\tx" ]
+            f"v2 python {sys.version.split()[0]} mpmath {mp.__version__} "
+            f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ), "function\tkind\tre\ted\to\tx" ]
     for kind in ("f64", "f32"):
         rounded = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
         old = set()
@@ -209,17 +210,17 @@ def main() -> None:
     target.write_text("\n".join(lines) + "\n")
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
-        write_packed(target.with_name(filename), rows)
+        write_packed(target.with_name(filename), rows, lines[0])
 
 
-def write_packed(target: Path, rows: list[str]) -> None:
-    """Write one line per function/type; semicolons separate complete TSV records."""
+def write_packed(target: Path, rows: list[str], provenance: str) -> None:
+    """Write one line per function; semicolons separate complete TSV records."""
     grouped = {}
     for row in rows[1:]:
-        key = tuple(row.split("\t")[:2])
+        key = row.split("\t")[0]
         grouped.setdefault(key, []).append(row)
     packed = [rows[0], *(";".join(group) for group in grouped.values())]
-    target.write_text("\n".join(packed) + "\n")
+    target.write_text(provenance + "\n" + "\n".join(packed) + "\n")
 
 
 if __name__ == "__main__":

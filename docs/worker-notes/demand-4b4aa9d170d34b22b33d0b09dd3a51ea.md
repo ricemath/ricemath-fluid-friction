@@ -18,3 +18,5 @@ Generation and the strengthened eight-test suite pass with packed records. Remai
 Full gate has passed default/no_std Rust tests and reached emulated AArch64 tests. Latest focused suite: 8 passed, zero ignored, 12.56 s; Ruff passed.
 Removed repeated fixture parsing introduced by the helper split: fresh replay now loads fixtures once per type and passes them by slice. This keeps the new tests fast on emulated targets as well as the host.
 After caching fixture reads, the complete focused suite passes in 0.28 s. Final workspace clippy passes with warnings denied. The full gate has reached XLL checks.
+Waiting for the remaining full-gate binding checks; no implementation or production API paths were edited.
+The full gate stopped at Wine: its default server directory under /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR, TMPDIR and XDG_CACHE_HOME inside target/ fixes the environment without changing gate behavior.

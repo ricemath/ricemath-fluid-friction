@@ -68,8 +68,38 @@ fn public_contracts_both_types() {
     contracts::<f64>();
     contracts::<f32>();
 }
-fn fresh<T: Float>(kind: &str) {
+fn fresh_result<T: Float>(f: &[&str], line: &str) -> (Result<T, Error>, f64) {
     let fixtures = common::read_friction(common::friction_file::<T>());
+    if f[2].contains(',') {
+        let v: Vec<_> = f[2]
+            .split(',')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
+        let y = if f[0] == "darcy_weisbach" {
+            ff::darcy_weisbach(v[0], v[1], v[2], v[3], v[4])
+        } else {
+            ff::one_phase_dp(v[0], v[1], v[2], v[3], v[4], v[5])
+        };
+        (y, common::read_pressure::<T>()[0].k)
+    } else {
+        let re = f[2].parse::<f64>().unwrap_or(1.0);
+        let ed = f[3].parse::<f64>().unwrap_or(0.0);
+        let name = if f[0] == "friction_factor_with" {
+            "friction_factor"
+        } else {
+            f[0]
+        };
+        assert!(
+            !fixtures.iter().any(|r| r.function == name
+                && r.re == (f[2] != "-").then_some(re)
+                && r.ed == (f[3] != "-").then_some(ed)),
+            "reused input: {line}"
+        );
+        let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
+        (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
+    }
+}
+fn fresh<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
     let pinned = text
@@ -87,34 +117,7 @@ fn fresh<T: Float>(kind: &str) {
             .entry(f[0].to_owned())
             .or_default()
             .push((f[2].to_owned(), f[3].to_owned()));
-        let (result, k) = if f[2].contains(',') {
-            let v: Vec<_> = f[2]
-                .split(',')
-                .map(|s| T::from_f64(s.parse().unwrap()))
-                .collect();
-            let y = if f[0] == "darcy_weisbach" {
-                ff::darcy_weisbach(v[0], v[1], v[2], v[3], v[4])
-            } else {
-                ff::one_phase_dp(v[0], v[1], v[2], v[3], v[4], v[5])
-            };
-            (y, common::read_pressure::<T>()[0].k)
-        } else {
-            let re = f[2].parse::<f64>().unwrap_or(1.0);
-            let ed = f[3].parse::<f64>().unwrap_or(0.0);
-            let name = if f[0] == "friction_factor_with" {
-                "friction_factor"
-            } else {
-                f[0]
-            };
-            assert!(
-                !fixtures.iter().any(|r| r.function == name
-                    && r.re == (f[2] != "-").then_some(re)
-                    && r.ed == (f[3] != "-").then_some(ed)),
-                "reused input: {line}"
-            );
-            let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
-            (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
-        };
+        let (result, k) = fresh_result::<T>(&f, line);
         if pinned {
             assert_ne!(f[5], "-", "missing fresh X: {line}");
         }
@@ -373,7 +376,12 @@ fn extremes<T: Float>(kind: &str) {
         let result = direct(f[1], T::from_f64(re), T::from_f64(ed));
         let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
         let k = fixtures.iter().find(|r| r.function == f[1]).unwrap().k;
-        if o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
+        if matches!(result, Err(Error::NoValue { .. })) {
+            assert!(
+                f[8] == "-" || !T::from_f64(o).is_finite(),
+                "{line}: unexpected NoValue"
+            );
+        } else if o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
             let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
             assert!(
                 (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),

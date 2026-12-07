@@ -186,12 +186,19 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
                     # The general oracle bisects above 1e-300; tiny Re needs a scaled variable.
                     if name in ("colebrook", "prandtl_von_karman_nikuradse") and re < 1e-10:
                         rough = mp.mpf(0 if signature == "re" else ed)
-                        z = mp.findroot(lambda z, re=re, rough=rough: re*z + 2*mp.log10(rough/mp.mpf("3.7")
-                                            + mp.mpf("2.51")*z), (mp.mpf("0.1"), mp.mpf("0.5")))
+                        z = mp.findroot(
+                            lambda z, re=re, rough=rough: re*z + 2*mp.log10(
+                                rough/mp.mpf("3.7") + mp.mpf("2.51")*z),
+                            (mp.mpf("0.1"), mp.mpf("0.5")))
                         o = format(float(1/(mp.mpf(re)*z)**2), ".17g")
                     else:
                         o = oracle_value(fn, formulas.MP, mp, re, ed)
-                    row = ("# extreme", name, kind, re, ed, o, axis, label)
+                    generator = importlib.import_module("gen_fixtures")
+                    backend = formulas.F64 if kind == "f64" else formulas.F32
+                    fv = generator.ev(fn, backend, re, ed) if name not in (
+                        "colebrook", "prandtl_von_karman_nikuradse") else None
+                    row = ("# extreme", name, kind, re, ed, o, axis, label,
+                           "-" if fv is None else format(float(fv), ".17g"))
                     rows.append("\t".join(map(str, row)))
     return rows
 

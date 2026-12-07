@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-07 v3 python 3.14.4 mpmath 1.3.0 numpy 2.5.5 dps 60 fluids none
+# generator: tools/sverif/fresh_points.py 2026-12-07 v3 python 3.14.4 mpmath 1.4.1 numpy 2.5.5 dps 60 fluids none
 function	kind	re	ed	o	x
 moody	f64	73123.25	0.000237	0.020024154154695196	-
 moody	f64	4001.2400000000002	0.000237	0.040361898641864	-

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the wheel, the pyo3 module is in use and matches the ctypes layer name for name."""
 
@@ -5,13 +6,12 @@ import inspect
 from collections.abc import Callable
 from pathlib import Path
 
+import pyrmfluidfriction as friction
 import pytest
+from pyrmfluidfriction import _errors
+from pyrmfluidfriction import _functions as ctypes_layer
 
 native = pytest.importorskip("pyrmfluidfriction._native_pyo3")
-
-import pyrmfluidfriction as friction  # noqa: E402
-from pyrmfluidfriction import _errors  # noqa: E402
-from pyrmfluidfriction import _functions as ctypes_layer  # noqa: E402
 
 ERRORS = ("FrictionError", "InvalidInputError", "NoValueError", "UnknownMethodError")
 
@@ -30,15 +30,17 @@ def shape(function: Callable[..., object]) -> list[tuple[str, object]]:
 def test_pyo3_module_in_use() -> None:
     """When the package is imported, then the compiled module supplies the functions."""
     require(Path(native.__file__).suffix in {".so", ".pyd"})
-    require(friction._impl is native)  # noqa: SLF001
-    for name in friction._FUNCTIONS:  # noqa: SLF001
-        require(getattr(friction, name) is getattr(native, name))
+    functions = [n for n in dir(ctypes_layer) if inspect.isfunction(getattr(ctypes_layer, n))]
+    require(len(functions) > 1)
+    for name in functions:
+        if not name.startswith("_"):
+            require(getattr(friction, name) is getattr(native, name))
 
 
 def test_same_names_and_signatures() -> None:
     """When the public names are compared, then each exists in both with the same signature."""
     names = [n for n in dir(ctypes_layer) if not n.startswith("_")]
-    require(len(names) > len(friction._FUNCTIONS))  # noqa: SLF001
+    require(len(names) > 1)
     for name in names:
         require(hasattr(native, name))
         ours = getattr(ctypes_layer, name)

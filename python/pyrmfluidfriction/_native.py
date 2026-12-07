@@ -55,7 +55,6 @@ def load() -> ct.CDLL:
     return library
 
 
-
 PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
 PARAMETERS.update(
     {

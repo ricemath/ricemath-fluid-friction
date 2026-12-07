@@ -9,6 +9,14 @@ readme = "README.md"
 keywords = ["friction-factor", "colebrook", "pipe-flow", "fluid", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-friction-rust"
+# Files of the crates.io package. tools/gate.sh checks the list (extra paths: docs/RELEASE.md).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/benches/batch.rs", "/docs/benchmarks.md", "/docs/guide/**",
+    "/docs/metadata.toml", "/docs/validation/**", "/docs/validation-report.json", "/spec/**",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 

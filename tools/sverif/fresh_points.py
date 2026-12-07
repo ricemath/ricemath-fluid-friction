@@ -209,7 +209,29 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
                     row = ("# extreme", name, kind, re, ed, o, axis, label,
                            "-" if fv is None else format(float(fv), ".17g"), k)
                     rows.append("\t".join(map(str, row)))
-    return rows
+    grouped: dict[str, list[str]] = {}
+    for row in rows:
+        grouped.setdefault(row.split("\t")[1], []).append(row)
+    return [";".join(group) for group in grouped.values()]
+
+
+def load_fluids(source: Path | None) -> tuple[ModuleType | None, str]:
+    """Require the clean pinned file and reject imports from another installation."""
+    if source is None:
+        return None, "none"
+    commit = subprocess.check_output(
+        ["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True ).strip()
+    if commit != "7737f7051109d4de62cfccfc38af37a9214c3103":
+        raise RuntimeError
+    sys.path.insert(0, str(source))
+    ff = importlib.import_module("fluids.friction")
+    if Path(ff.__file__).resolve() != (source / "fluids/friction.py").resolve():
+        message = "fluids was imported from a different source"
+        raise RuntimeError(message)
+    subprocess.run(["/usr/bin/git", "diff", "--exit-code", "HEAD", "--",
+                    "fluids/friction.py"], cwd=source, check=True,
+                   stdout=subprocess.DEVNULL)
+    return ff, commit
 
 
 def main() -> None:
@@ -227,19 +249,7 @@ def main() -> None:
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
     assert mp.mp.dps == 60
-    ff, commit = None, "none"
-    if args.fluids_src:
-        commit = subprocess.check_output(
-            ["/usr/bin/git", "rev-parse", "HEAD"], cwd=args.fluids_src, text=True ).strip()
-        if commit != "7737f7051109d4de62cfccfc38af37a9214c3103":
-            raise RuntimeError
-        sys.path.insert(0, str(args.fluids_src))
-        ff = importlib.import_module("fluids.friction")
-        if Path(ff.__file__).resolve() != (args.fluids_src / "fluids/friction.py").resolve():
-            raise RuntimeError("fluids was imported from a different source")
-        subprocess.run(["/usr/bin/git", "diff", "--exit-code", "HEAD", "--",
-                        "fluids/friction.py"], cwd=args.fluids_src, check=True,
-                       stdout=subprocess.DEVNULL)
+    ff, commit = load_fluids(args.fluids_src)
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
             f"v3 python {sys.version.split()[0]} mpmath {mp.__version__} "
             f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ),

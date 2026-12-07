@@ -244,10 +244,17 @@ fn boundaries<T: Float>(kind: &str) {
                 assert!((y - x).abs() <= k * T::EPSILON.to_f64() * x.abs() + (x - o).abs());
             }
         }
-        *counts.entry((f[0], axis)).or_insert(0) += 1;
+        counts
+            .entry((f[0], axis))
+            .or_insert_with(std::collections::BTreeSet::new)
+            .insert(side);
     }
-    assert!(counts.len() >= 70);
-    assert!(counts.values().all(|&n| n == 3));
+    assert_eq!(counts.len(), 75);
+    assert!(
+        counts
+            .values()
+            .all(|s| *s == std::collections::BTreeSet::from([-1, 0, 1]))
+    );
     for side in [-1, 0, 1] {
         let re = T::from_f64(neighbor::<T>(2040.0, side));
         let ed = T::from_f64(0.000_237);
@@ -299,6 +306,11 @@ fn boundary_matrix() {
     boundaries::<f32>("f32");
 }
 fn derived<T: Float>(kind: &str) {
+    let colebrook_k = common::read_friction(common::friction_file::<T>())
+        .into_iter()
+        .find(|r| r.function == "colebrook")
+        .unwrap()
+        .k;
     let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
     let mut previous = std::collections::BTreeMap::<_, (f64, f64, f64)>::new();
     let mut counts = std::collections::BTreeMap::new();
@@ -322,8 +334,8 @@ fn derived<T: Float>(kind: &str) {
         let (o, oracle_c, k, band) = (v[2], v[3], v[4], v[5]);
         let eps = T::EPSILON.to_f64();
         assert!((y - o).abs() <= k * eps * o, "{line}: {y}");
-        assert!((c - oracle_c).abs() <= 64.0 * eps * oracle_c);
-        let combined = k * eps * o + 64.0 * eps * oracle_c;
+        assert!((c - oracle_c).abs() <= colebrook_k * eps * oracle_c);
+        let combined = k * eps * o + colebrook_k * eps * oracle_c;
         assert!((y - c).abs() <= band * oracle_c + combined, "{line}");
         if let Some((old_o, old_y, old_k)) = previous.insert(f[0], (o, y, k)) {
             if o < old_o {

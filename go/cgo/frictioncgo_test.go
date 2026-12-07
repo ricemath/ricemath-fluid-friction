@@ -177,3 +177,152 @@ func BenchmarkColebrookGo(b *testing.B)  { bench(b, ff.Colebrook[float64]) }
 func BenchmarkColebrookCgo(b *testing.B) { bench(b, Colebrook) }
 func BenchmarkClamondGo(b *testing.B)    { bench(b, ff.Clamond[float64]) }
 func BenchmarkClamondCgo(b *testing.B)   { bench(b, Clamond) }
+
+func sameBindingResult(t *testing.T, got float64, err error, want float64, wantErr error) {
+	t.Helper()
+	if wantErr == nil {
+		if err != nil || math.Float64bits(got) != math.Float64bits(want) {
+			t.Fatalf("got %g (%v), want %g (%v)", got, err, want, wantErr)
+		}
+		return
+	}
+	var input *ff.InvalidInputError
+	if errors.As(wantErr, &input) {
+		var actual *ff.InvalidInputError
+		if !errors.Is(err, ff.ErrInvalidInput) || !errors.As(err, &actual) || actual.Name != input.Name {
+			t.Fatalf("got %v, want named error %s", err, input.Name)
+		}
+	} else if !errors.Is(wantErr, ff.ErrNoValue) || !errors.Is(err, ff.ErrNoValue) {
+		t.Fatalf("got %v, want NoValue (%v)", err, wantErr)
+	}
+	if got != 0 {
+		t.Fatalf("error returned nonzero output %g", got)
+	}
+}
+
+// Given every method and precision, when crossing 2040, then dispatch selects
+// laminar below the boundary and the named direct scalar at and above it.
+func TestAllMethods(t *testing.T) {
+	methods := ff.Methods()
+	if len(methods) != 34 {
+		t.Fatal("expected 34 methods")
+	}
+	for _, m := range methods {
+		t.Run(m.Name(), func(t *testing.T) {
+			for _, narrow := range []bool{false, true} {
+				offset, below, above := 1, math.Nextafter(2040, 0), math.Nextafter(2040, math.Inf(1))
+				if narrow {
+					offset, below, above = 3, float64(math.Nextafter32(2040, 0)), float64(math.Nextafter32(2040, float32(math.Inf(1))))
+				}
+				for _, re := range []float64{below, 2040, above, 73129.375} {
+					for _, ed := range []float64{0, 0.00017329} {
+						index := int(m)
+						if re < 2040 {
+							index = 0
+						}
+						tc := agreementCases[index]
+						args := []float64{re, ed}
+						if tc.columns == "re" {
+							args = args[:1]
+						} else if tc.columns == "ed" {
+							args = args[1:]
+						}
+						want, wantErr := invoke(tc.functions[offset], args)
+						got, err := invoke(agreementCases[35].functions[offset], []float64{float64(m), re, ed})
+						sameBindingResult(t, got, err, want, wantErr)
+					}
+					for _, bad := range []struct {
+						re, ed float64
+						name   string
+					}{
+						{0, 0, "re"},
+						{math.NaN(), 0, "re"},
+						{math.Inf(-1), 0, "re"},
+						{re, -1, "ed"},
+						{re, math.NaN(), "ed"},
+						{re, math.Inf(1), "ed"},
+					} {
+						got, err := invoke(agreementCases[35].functions[offset], []float64{float64(m), bad.re, bad.ed})
+						sameBindingResult(t, got, err, 0, &ff.InvalidInputError{Name: bad.name})
+					}
+				}
+			}
+		})
+	}
+}
+
+// Given every scalar and both types, when each parameter is invalid, then its
+// name survives the binding; finite extremes also replay both error categories.
+func TestScalarErrorReplay(t *testing.T) {
+	for _, tc := range agreementCases {
+		t.Run(tc.name, func(t *testing.T) {
+			columns := strings.Split(tc.columns, ",")
+			base := make([]float64, len(columns))
+			for i, col := range columns {
+				base[i] = map[string]float64{"method": 2, "re": 73129.375, "ed": 0.00017329, "fd": 0.023, "l": 7, "d": 0.13, "rho": 997, "v": 1.23, "m": 10, "mu": 0.001, "roughness": 0.000021}[col]
+			}
+			for _, offset := range []int{1, 3} {
+				for i, col := range columns {
+					badValues := []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)}
+					if col == "method" {
+						badValues = []float64{-1, 34, 2147483647}
+					} else if col != "ed" && col != "roughness" && col != "v" {
+						badValues = append(badValues, 0)
+					}
+					for _, bad := range badValues {
+						args := append([]float64(nil), base...)
+						args[i] = bad
+						got, err := invoke(tc.functions[offset], args)
+						sameBindingResult(t, got, err, 0, &ff.InvalidInputError{Name: col})
+					}
+				}
+			}
+		})
+	}
+	for _, offset := range []int{1, 3} {
+		for _, tc := range []struct {
+			index int
+			args  []float64
+		}{
+			{0, []float64{math.SmallestNonzeroFloat32}},
+			{5, []float64{0}},
+			{34, []float64{math.SmallestNonzeroFloat32, 0}},
+			{35, []float64{5, 2040, 0}},
+			{36, []float64{0.023, 7, 0.13, 997, 0}},
+			{37, []float64{10, 997, 0.001, 0.13, 0, math.SmallestNonzeroFloat64}},
+		} {
+			// The laminar overflow witnesses use the smallest value in each type.
+			if tc.index == 0 || tc.index == 34 {
+				if offset == 1 {
+					tc.args[0] = math.SmallestNonzeroFloat64
+				}
+			}
+			if tc.index == 37 && offset == 3 {
+				tc.args[5] = math.SmallestNonzeroFloat32
+			}
+			got, err := invoke(agreementCases[tc.index].functions[offset], tc.args)
+			sameBindingResult(t, got, err, 0, ff.ErrNoValue)
+		}
+	}
+}
+
+func TestFreshPrecisionPoints(t *testing.T) {
+	for _, re := range []float64{1731.123456789, 73129.375123, 981237.8123} {
+		got, err := Laminar(re)
+		sameBindingResult(t, got, err, 64/re, nil)
+		r := float32(re)
+		narrow, err := LaminarF32(r)
+		sameBindingResult(t, float64(narrow), err, float64(float32(64)/r), nil)
+	}
+	fd, l, d, rho, v := 0.023456789, 7.3125, 0.137, 997.125, 1.23456789
+	want := fd * l / d * rho * v * v / 2
+	got, err := DarcyWeisbach(fd, l, d, rho, v)
+	sameBindingResult(t, got, err, want, nil)
+	f, length, diameter, density, velocity := float32(fd), float32(l), float32(d), float32(rho), float32(v)
+	want32 := f * length / diameter * density * velocity * velocity / 2
+	narrow, err := DarcyWeisbachF32(f, length, diameter, density, velocity)
+	sameBindingResult(t, float64(narrow), err, float64(want32), nil)
+	if want32 == float32(want) {
+		t.Fatal("precision witness must distinguish f32 operations from f64 evaluation")
+	}
+}

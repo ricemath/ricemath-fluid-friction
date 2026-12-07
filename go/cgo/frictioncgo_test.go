@@ -263,6 +263,23 @@ func TestScalarErrorReplay(t *testing.T) {
 			}
 			for _, offset := range []int{1, 3} {
 				for i, col := range columns {
+					if col != "method" {
+						tiny, huge := math.SmallestNonzeroFloat64, math.MaxFloat64
+						if offset == 3 {
+							tiny, huge = math.SmallestNonzeroFloat32, math.MaxFloat32
+						}
+						for _, extreme := range []float64{tiny, huge} {
+							args := append([]float64(nil), base...)
+							args[i] = extreme
+							_, wantErr := invoke(tc.functions[offset-1], args)
+							got, err := invoke(tc.functions[offset], args)
+							if wantErr != nil {
+								sameBindingResult(t, got, err, 0, wantErr)
+							} else if err != nil {
+								t.Fatalf("finite extreme %s=%g: unexpected %v", col, extreme, err)
+							}
+						}
+					}
 					badValues := []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)}
 					if col == "method" {
 						badValues = []float64{-1, 34, 2147483647}

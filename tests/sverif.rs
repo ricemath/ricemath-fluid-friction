@@ -68,8 +68,11 @@ fn public_contracts_both_types() {
     contracts::<f64>();
     contracts::<f32>();
 }
-fn fresh_result<T: Float>(f: &[&str], line: &str) -> (Result<T, Error>, f64) {
-    let fixtures = common::read_friction(common::friction_file::<T>());
+fn fresh_result<T: Float>(
+    f: &[&str],
+    line: &str,
+    fixtures: &[common::Row],
+) -> (Result<T, Error>, f64) {
     if f[2].contains(',') {
         let v: Vec<_> = f[2]
             .split(',')
@@ -100,6 +103,7 @@ fn fresh_result<T: Float>(f: &[&str], line: &str) -> (Result<T, Error>, f64) {
     }
 }
 fn fresh<T: Float>(kind: &str) {
+    let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
     let pinned = text
@@ -118,7 +122,7 @@ fn fresh<T: Float>(kind: &str) {
             .entry(f[0].to_owned())
             .or_default()
             .push((f[2].to_owned(), f[3].to_owned()));
-        let (result, k) = fresh_result::<T>(&f, line);
+        let (result, k) = fresh_result::<T>(&f, line, &fixtures);
         if f[4] != "-" && f[5] != "-" {
             *x_counts.entry(f[0]).or_default() += 1;
         }

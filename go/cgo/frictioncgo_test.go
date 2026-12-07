@@ -222,9 +222,10 @@ func TestAllMethods(t *testing.T) {
 						}
 						tc := agreementCases[index]
 						args := []float64{re, ed}
-						if tc.columns == "re" {
+						switch tc.columns {
+						case "re":
 							args = args[:1]
-						} else if tc.columns == "ed" {
+						case "ed":
 							args = args[1:]
 						}
 						want, wantErr := invoke(tc.functions[offset], args)
@@ -251,6 +252,33 @@ func TestAllMethods(t *testing.T) {
 	}
 }
 
+func checkScalarExtremes(t *testing.T, functions [4]any, columns string, base []float64, offset, parameter int) {
+	t.Helper()
+	if strings.Split(columns, ",")[parameter] == "method" {
+		return
+	}
+	tiny, huge := math.SmallestNonzeroFloat64, math.MaxFloat64
+	if offset == 3 {
+		tiny, huge = math.SmallestNonzeroFloat32, math.MaxFloat32
+	}
+	for _, extreme := range []float64{tiny, huge} {
+		args := append([]float64(nil), base...)
+		args[parameter] = extreme
+		_, wantErr := invoke(functions[offset-1], args)
+		got, err := invoke(functions[offset], args)
+		if wantErr != nil {
+			var input *ff.InvalidInputError
+			// Derived inputs have no position in the pressure ABI.
+			if errors.As(wantErr, &input) && !strings.Contains(","+columns+",", ","+input.Name+",") {
+				wantErr = &ff.InvalidInputError{Name: "unknown"}
+			}
+			sameBindingResult(t, got, err, 0, wantErr)
+		} else if err != nil {
+			t.Fatalf("finite extreme args=%v: unexpected %v", args, err)
+		}
+	}
+}
+
 // Given every scalar and both types, when each parameter is invalid, then its
 // name survives the binding; finite extremes also replay both error categories.
 func TestScalarErrorReplay(t *testing.T) {
@@ -263,28 +291,7 @@ func TestScalarErrorReplay(t *testing.T) {
 			}
 			for _, offset := range []int{1, 3} {
 				for i, col := range columns {
-					if col != "method" {
-						tiny, huge := math.SmallestNonzeroFloat64, math.MaxFloat64
-						if offset == 3 {
-							tiny, huge = math.SmallestNonzeroFloat32, math.MaxFloat32
-						}
-						for _, extreme := range []float64{tiny, huge} {
-							args := append([]float64(nil), base...)
-							args[i] = extreme
-							_, wantErr := invoke(tc.functions[offset-1], args)
-							got, err := invoke(tc.functions[offset], args)
-							if wantErr != nil {
-								var input *ff.InvalidInputError
-								// Derived inputs have no position in the pressure ABI.
-								if errors.As(wantErr, &input) && !strings.Contains(","+tc.columns+",", ","+input.Name+",") {
-									wantErr = &ff.InvalidInputError{Name: "unknown"}
-								}
-								sameBindingResult(t, got, err, 0, wantErr)
-							} else if err != nil {
-								t.Fatalf("finite extreme %s=%g: unexpected %v", col, extreme, err)
-							}
-						}
-					}
+					checkScalarExtremes(t, tc.functions, tc.columns, base, offset, i)
 					badValues := []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)}
 					if col == "method" {
 						badValues = []float64{-1, 34, 2147483647}

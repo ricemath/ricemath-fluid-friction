@@ -54,4 +54,19 @@ Tools: cached mpmath 1.3.0/numpy 2.3.5 enabled generation without downloads. SKI
 | D7.9 | yes | Review recheck at 2d1253e035e2e308d3aec90b5485c8dee2bb930f: `mkdir -p target/sverif-tmp target/sverif-cache`, then `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh`: exit 0, final line GATE GREEN. Go staticcheck/golangci-lint: 0 issues; process-local temporary/cache directories avoid the reported shared lint lock without changing project settings. Focused SVERIF rerun: 4 passed, 1 ignored (0.04s); ignored F1 fails as documented (exit 101, 0.00s). |
 | D7.10 | yes | Four new nonignored Rust tests complete together in 0.01s; ignored regression fails in 0.00s. Tests read only repository references, with no service, database, board, log or Petri access. |
 
-SVERIF: C 2026-12-02 723467a39511e533e837466c789a308dd05681b5
+## Recheck 1 (2026-12-06; base 34ad3902c0e677d734f864c96327521cddfbb77c)
+
+Commands: `cargo test --offline --test sverif`: 8 passed, 0 failed, 0 ignored, 0.20s. No `#[ignore]` remains in tests/sverif.rs. `bash tools/gate.sh`: exit 0, last line GATE GREEN. mpmath is not importable by `python3 -I`; the fallback interpreter was not run in this session, so no oracle digits were regenerated and tests/sverif/generated/fresh_points.tsv is unchanged.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 (D2.2) | closed | colebrook_below_domain_limit and colebrook_below_domain_limit_f32 pass, no longer ignored. |
+| F2 (D2.13) | closed | spec/clamond.yaml formula_tex now defines f_1, x_1, x_2 and f_0 and states its provenance; gate spec checks pass. The Colebrook and Zigrang notation rows were not re-audited symbol by symbol here. |
+| F3 (D6.3, D6.4, D6.7) | open, B | src/limits.rs blasius now has an f32 per-item accuracy statement. Many spec citations (for example spec/blasius.yaml, spec/clamond.yaml) still have locator "missing"; no locator is invented. PLAN.md scope wording is unchanged and was not edited here. |
+| F4 (D1.43, D2.x, D3.x, D4.x, D7.4 to D7.8) | open, B | Pinned fluids source is still unavailable, so fresh X and the upstream inventory stay SKIPPED. tests boundary_matrix and independent_routes pass and cover adjacent boundaries and Tsal equality; they close the boundary part of D3.1, D3.2, D3.14. The other SKIPPED rows were not re-proved. |
+| F5 (D1.45) | closed | core_safety_contract passes. |
+| F6 (D5.x) | closed | go/cgo/frictioncgo_test.go has TestAllMethods, TestScalarErrorReplay and TestFreshPrecisionPoints; the gate runs the binding suites and ends GATE GREEN. |
+
+Rows D2.1 to D2.12, D2.15, D3.7, D3.8, D3.12, D3.18, D4.2 to D4.6, D5.1 to D5.6 and D7.4 to D7.8 keep SKIPPED (source or exhaustive proof missing); D1.45, D2.2, D5.4, D5.7, D5.8 and D5.12 are now yes through the closed findings above. D2.13 is yes; D6.3, D6.4 and D6.7 stay no.
+
+SVERIF: B 2026-12-06 34ad3902c0e677d734f864c96327521cddfbb77c

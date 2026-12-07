@@ -30,22 +30,31 @@ def shape(function: Callable[..., object]) -> list[tuple[str, object]]:
 def test_pyo3_module_in_use() -> None:
     """When the package is imported, then the compiled module supplies the functions."""
     require(Path(native.__file__).suffix in {".so", ".pyd"})
-    functions = [n for n in dir(ctypes_layer) if inspect.isfunction(getattr(ctypes_layer, n))]
+    functions = [
+        name
+        for name, value in vars(ctypes_layer).items()
+        if not name.startswith("_")
+        and inspect.isfunction(value)
+        and value.__module__ == ctypes_layer.__name__
+    ]
     require(len(functions) > 1)
     for name in functions:
-        if not name.startswith("_"):
-            require(getattr(friction, name) is getattr(native, name))
+        require(getattr(friction, name) is getattr(native, name))
 
 
 def test_same_names_and_signatures() -> None:
     """When the public names are compared, then each exists in both with the same signature."""
-    names = [n for n in dir(ctypes_layer) if not n.startswith("_")]
+    names = [
+        name
+        for name, value in vars(ctypes_layer).items()
+        if not name.startswith("_")
+        and inspect.isfunction(value)
+        and value.__module__ == ctypes_layer.__name__
+    ]
     require(len(names) > 1)
     for name in names:
         require(hasattr(native, name))
-        ours = getattr(ctypes_layer, name)
-        if inspect.isfunction(ours):
-            require(shape(getattr(native, name)) == shape(ours))
+        require(shape(getattr(native, name)) == shape(getattr(ctypes_layer, name)))
     require(native.LAMINAR_TRANSITION_PIPE == ctypes_layer.LAMINAR_TRANSITION_PIPE)
     require(native.__version__ == friction.__version__)
 

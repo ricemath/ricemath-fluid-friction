@@ -12,7 +12,7 @@ formula_tex: |
 range_note: "Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.43447321097365"
 citations:
   - source: "Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009."
-    locator: "missing"
+    locator: "not read: no locator"
     read: via
     via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of one_phase_dP; the source was not read"
   - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"

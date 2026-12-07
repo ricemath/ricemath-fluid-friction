@@ -12,7 +12,7 @@ Stated range: Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.4
 
 ## Sources
 
-- source: Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of one_phase_dP; the source was not read
+- source: Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of one_phase_dP; the source was not read
 - source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function one_phase_dP (docstring and code); read: direct
 
 ## Validation routes

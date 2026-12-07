@@ -37,5 +37,5 @@ gives the same bits and the same error, so only the speed changes.
 | src/batch.rs:265:17 `darcy_weisbach_batch` | delete match arm `(Some(&kernel::OK), Some(&x))` | The kernel computes `fd * l / d * rho * v * v / 2` only after the checks that `darcy_weisbach` (src/pressure.rs:44) also makes, and in the same order, so the fallback gives the same bits. |
 
 Note: these four are equivalent only in the default build. In the `simd` feature build, `src/simd/`
-supplies the lanes. The gate keeps those lanes bit-identical to the scalar kernel (see
-`docs/mutants/3-float-kernel.md`).
+supplies the lanes. Its module doc says that the architecture paths share the safe lane implementation
+and its scalar operation order, so the same reasons apply there.

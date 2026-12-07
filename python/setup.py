@@ -27,7 +27,12 @@ LIBRARY = {
 
 def built_library() -> Path:
     """Build the C library in the repository root and return its path."""
-    cargo = shutil.which("cargo")
+    home_cargo = Path.home() / ".cargo" / "bin" / "cargo"
+    cargo = (
+        os.environ.get("CARGO")
+        or shutil.which("cargo")
+        or (str(home_cargo) if home_cargo.exists() else None)
+    )
     if cargo is None:
         message = "cargo is required to build the pyrmfluidfriction C library"
         raise RuntimeError(message)

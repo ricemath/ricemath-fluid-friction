@@ -303,6 +303,7 @@ fn boundary_matrix() {
 }
 fn derived<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/derivations.tsv").unwrap();
+    let mut previous = std::collections::BTreeMap::<_, (f64, f64, f64)>::new();
     let mut counts = std::collections::BTreeMap::new();
     for line in text.lines().skip(1).flat_map(|s| s.split(';')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -322,6 +323,14 @@ fn derived<T: Float>(kind: &str) {
         assert!((c - oracle_c).abs() <= 64.0 * eps * oracle_c);
         let combined = k * eps * o + 64.0 * eps * oracle_c;
         assert!((y - c).abs() <= band * oracle_c + combined, "{line}");
+        if let Some((old_o, old_y, old_k)) = previous.insert(f[0], (o, y, k)) {
+            if o < old_o {
+                assert!(
+                    y <= old_y + eps * (k * o + old_k * old_o),
+                    "{line}: monotonicity"
+                );
+            }
+        }
         *counts.entry(f[0]).or_insert(0) += 1;
     }
     assert_eq!(counts.len(), 31);

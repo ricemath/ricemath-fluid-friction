@@ -46,9 +46,14 @@ fn batch_kernel_label_follows_the_selection_rule() {
     );
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     {
-        let forced = std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() == Ok("scalar");
+        let forced =
+            std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() == Ok("scalar");
         let cpu = std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma");
-        let expected = if !forced && cpu { "x86-64-v3 avx2" } else { "scalar" };
+        let expected = if !forced && cpu {
+            "x86-64-v3 avx2"
+        } else {
+            "scalar"
+        };
         assert_eq!(label, expected);
     }
     #[cfg(not(feature = "simd"))]

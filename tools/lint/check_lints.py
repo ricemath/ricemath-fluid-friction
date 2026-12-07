@@ -139,6 +139,21 @@ def scan_rust(source: str) -> tuple[bool, bool, int]:
     return allow, bare, count
 
 
+def check_core_safety(root: Path, faults: Faults) -> None:
+    """Require the frozen core safety prohibition in every feature configuration."""
+    library = (root / "src/lib.rs").read_text()
+    if "#![forbid(unsafe_code)]" not in library.splitlines():
+        faults.append(("src/lib.rs", "requires unconditional forbid(unsafe_code)"))
+    for name, path in files(root):
+        if not name.startswith("src/") or path.suffix != ".rs":
+            continue
+        tokens = re.findall(r"\b\w+\b", path.read_text())
+        if "unsafe" in tokens:
+            faults.append((name, "core source must contain no unsafe code"))
+        if tokens.count("unsafe_code") != int(name == "src/lib.rs"):
+            faults.append((name, "core source must contain no scoped unsafe exceptions"))
+
+
 def check_tables(root: Path, faults: Faults) -> None:
     """R1 and R2: the lint tables, the manifests, src/lib.rs and the configuration files."""
     for name, path in files(root):
@@ -156,26 +171,7 @@ def check_tables(root: Path, faults: Faults) -> None:
     ordered = {key: list(value.items()) for key, value in tables.items()}
     if ordered != {key: list(value.items()) for key, value in LINT_TABLES.items()}:
         faults.append(("Cargo.toml", "[workspace.lints.*] tables differ from lint standard v1"))
-    library = (root / "src/lib.rs").read_text()
-    exceptions = [
-        name for name, path in files(root)
-        if name.startswith("src/") and path.suffix == ".rs"
-        for _ in re.finditer(r"expect\s*\(\s*unsafe_code\b", path.read_text())
-    ]
-    simd = re.search(
-        r'#\[cfg\(feature = "simd"\)\]\s*'
-        r'#\[cfg_attr\(\s*'
-        r'any\(\s*target_arch = "x86_64",\s*target_arch = "aarch64"\s*\),\s*'
-        r'expect\(\s*unsafe_code,\s*'
-        r'reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"'
-        r'\s*\)\s*\)\]\s*mod simd;', library,
-    )
-    if not (
-        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]' in library
-        and '#![cfg_attr(feature = "simd", deny(unsafe_code))]' in library
-        and exceptions == ["src/lib.rs"] and simd
-    ):
-        faults.append(("src/lib.rs", "requires conditional forbid/deny and gated SIMD exception"))
+    check_core_safety(root, faults)
     gate = (root / "tools/gate.sh").read_text()
     if 'export CLIPPY_CONF_DIR="$(pwd)/tools/lint"' not in gate:
         faults.append(("tools/gate.sh", "missing CLIPPY_CONF_DIR export to tools/lint"))
@@ -294,7 +290,7 @@ def self_test() -> int:
     mutations = [
         ("weakened pyo3 pedantic", "python/pyo3/Cargo.toml",
          r"(?m)^pedantic = .*$", 'pedantic = "warn"'),
-        ("second unsafe exception", "src/batch.rs", r"\Z",
+        ("scoped unsafe exception", "src/batch.rs", r"\Z",
          '\n#[expect(unsafe_code, reason = "x")]\nfn extra() {}\n'),
         ("allow attribute", "src/lib.rs", r"\Z", "\n#[allow(dead_code)]\nfn a() {}\n"),
         ("weakened pedantic", "Cargo.toml", r"(?m)^pedantic = .*$", 'pedantic = "warn"'),
@@ -326,7 +322,7 @@ def self_test() -> int:
             if status != 1:
                 print(f"check_lints: self-test: not detected: {label}")
                 return 1
-        if not simd_exception_self_test(copy):
+        if not core_safety_self_test(copy):
             return 1
         # The generator's lint-only mode updates source hashes and rejects fixture edits.
         generator = copy / "tools/oracle/gen_fixtures.py"
@@ -362,41 +358,42 @@ def self_test() -> int:
     return 0
 
 
-def simd_exception_self_test(copy: Path) -> bool:
-    """R6: accept the feature-gated exception and reject unsafe policy weakenings."""
+def core_safety_self_test(copy: Path) -> bool:
+    """R6: reject removal, conditional prohibition and scoped safety exceptions."""
     library = copy / "src/lib.rs"
     original = library.read_text()
-    forbid = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'
-    deny = '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
-    gate = '#[cfg(feature = "simd")]'
+    forbid = "#![forbid(unsafe_code)]"
     rejected = (
         original.replace(forbid, ""),
-        original.replace(deny, ""),
-        original.replace(forbid, "#![deny(unsafe_code)]").replace(deny, ""),
-        original.replace(forbid, "#![forbid(unsafe_code)]").replace(deny, ""),
-        original.replace(gate, ""),
-        original.replace(gate, '#[cfg(feature = "std")]'),
-        original.replace('target_arch = "aarch64"', 'target_arch = "riscv64"'),
-        original.replace(
-            'any(target_arch = "x86_64", target_arch = "aarch64")',
-            'target_arch = "x86_64"',
-        ),
-        original.replace(
-            "SIMD kernels: std::arch intrinsics, scalar kernels are the reference",
-            "other reason",
-        ),
-        original.replace("mod simd;", "mod other;"),
+        original.replace(forbid, "#![deny(unsafe_code)]"),
+        original.replace(forbid, '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]'),
+        original.replace(forbid, '#![cfg_attr(feature = "std", forbid(unsafe_code))]'),
+        original + '\n#[expect(unsafe_code, reason = "x")]\nmod extra {}\n',
+        original + "\n#[allow(unsafe_code)]\nmod extra {}\n",
+        original + "\nunsafe fn extra() {}\n",
     )
     for index, source in enumerate(rejected):
         library.write_text(source)
-        with contextlib.redirect_stdout(io.StringIO()):
-            faults: Faults = []
-            check_tables(copy, faults)
+        faults: Faults = []
+        check_tables(copy, faults)
         if not any(name == "src/lib.rs" for name, _ in faults):
             library.write_text(original)
             print(f"check_lints: self-test: unsafe policy weakening accepted: {index}")
             return False
     library.write_text(original)
+    nested = copy / "src/simd/mod.rs"
+    original = nested.read_text()
+    for addition in (
+        '\n#[cfg_attr(feature = "simd", expect(unsafe_code, reason = "x"))]\nmod extra {}\n',
+        "\nunsafe fn extra() {}\n",
+    ):
+        nested.write_text(original + addition)
+        faults = []
+        check_tables(copy, faults)
+        nested.write_text(original)
+        if not any(name == "src/simd/mod.rs" for name, _ in faults):
+            print("check_lints: self-test: nested unsafe policy weakening accepted")
+            return False
     return True
 
 

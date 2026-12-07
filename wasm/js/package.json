@@ -1,9 +1,13 @@
 {
   "name": "@ricemath/fluid-friction",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-fluid-friction WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-fluid-friction WebAssembly module: Darcy friction factor correlations.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-friction-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./fluid-friction.js",
   "types": "./fluid-friction.d.ts",
@@ -12,5 +16,20 @@
       "types": "./fluid-friction.d.ts",
       "default": "./fluid-friction.js"
     }
+  },
+  "files": [
+    "fluid-friction.js",
+    "fluid-friction.d.ts",
+    "ricemath_fluid_friction_wasm.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

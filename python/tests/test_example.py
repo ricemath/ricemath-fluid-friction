@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_fluid_friction as friction
+import pyrmfluidfriction as friction
 from test_package import ROOT, require
 
 

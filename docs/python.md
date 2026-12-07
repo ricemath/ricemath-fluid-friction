@@ -23,6 +23,19 @@ library. Users need no compiler when a compatible shared library is supplied;
 building that library from source requires Rust and Cargo. Calculations run in
 the Rust core through the C boundary.
 
+## Install
+
+The package `pyrmfluidfriction` on PyPI is a platform wheel with the C library
+of `capi/` inside (`pyrmfluidfriction/_lib/`); it has no runtime dependency.
+
+```sh
+pip install pyrmfluidfriction
+```
+
+```python
+import pyrmfluidfriction
+```
+
 ## Setup
 
 From the repository root, build the shared C library:
@@ -32,8 +45,9 @@ cargo build --release -p ricemath-fluid-friction-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes `ricemath_fluid_friction` importable. The loader looks
-in the repository's `target/release/` for the platform library:
+`PYTHONPATH=python` makes `pyrmfluidfriction` importable. The loader tries, in
+order, `RICEMATH_FLUID_FRICTION_LIB`, the `_lib/` folder next to `_native.py`
+(installed wheel), and the repository's `target/release/` for the platform library:
 `libricemath_fluid_friction_capi.so` on Linux,
 `libricemath_fluid_friction_capi.dylib` on macOS, or
 `ricemath_fluid_friction_capi.dll` on Windows. To select another build, set
@@ -45,12 +59,12 @@ PYTHONPATH=python RICEMATH_FLUID_FRICTION_LIB=/path/to/libricemath_fluid_frictio
 
 The override selects the native library; the Python package must still be on
 the Python import path. A missing or unloadable library raises
-`LibraryNotFoundError` with the selected and default library paths.
+`LibraryNotFoundError` that names all three places.
 
 ## API
 
 ```python
-import ricemath_fluid_friction as friction
+import pyrmfluidfriction as friction
 fd = friction.colebrook(1e5, 1e-4)
 fd32 = friction.colebrook_f32(1e5, 1e-4)
 ```

@@ -9,7 +9,7 @@ import timeit
 from array import array
 from functools import partial
 
-import ricemath_fluid_friction as ctypes
+import pyrmfluidfriction as ctypes
 import ricemath_fluid_friction_pyo3 as pyo3
 
 

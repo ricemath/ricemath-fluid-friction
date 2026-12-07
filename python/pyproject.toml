@@ -1,0 +1,36 @@
+[build-system]
+# setuptools 77 is the first release that reads an SPDX `license` expression.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmfluidfriction"
+version = "0.1.0"
+description = "Darcy friction factors and pipe pressure drop from the Rust ricemath-fluid-friction C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-fluid-friction-rust"
+
+[tool.setuptools]
+packages = ["pyrmfluidfriction"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmfluidfriction = ["_lib/*", "py.typed", "*.pyi"]

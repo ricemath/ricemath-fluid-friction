@@ -128,15 +128,28 @@ fn fresh_f64() {
 fn fresh_f32() {
     fresh::<f32>("f32");
 }
+fn below_limit<T: Float>(ed: T) {
+    // Independent check: the residual of the Colebrook equation, in f64.
+    let re = 1e5_f64;
+    let result = ff::colebrook(T::from_f64(re), ed);
+    let y = result.expect("finite root below the limit").to_f64();
+    assert!(y.is_finite() && y > 0.0, "ed={:e}: {y}", ed.to_f64());
+    let e = ed.to_f64();
+    let lhs = 1.0 / y.sqrt();
+    let limit = T::from_f64(3.7).to_f64();
+    let u = (e - limit) / limit + 2.51 * lhs / re;
+    let rhs = -2.0 * u.ln_1p() / core::f64::consts::LN_10;
+    assert!((lhs - rhs).abs() <= 1e-2 * lhs, "ed={e:e}: {lhs} vs {rhs}");
+}
 #[test]
-#[ignore = "SVERIF F1: Colebrook rejects a finite root just below ed=3.7"]
 fn colebrook_below_domain_limit() {
-    let ed = f64::from_bits(3.7_f64.to_bits() - 1);
-    let result = ff::colebrook(1e5_f64, ed);
-    assert!(
-        result.is_ok_and(|y| y.is_finite() && y > 0.0),
-        "ed={ed:.17e}: {result:?}"
-    );
+    below_limit(f64::from_bits(3.7_f64.to_bits() - 1));
+    below_limit(f64::from_bits(3.7_f64.to_bits() - 1000));
+}
+#[test]
+fn colebrook_below_domain_limit_f32() {
+    below_limit(f32::from_bits(3.7_f32.to_bits() - 1));
+    below_limit(f32::from_bits(3.7_f32.to_bits() - 100));
 }
 fn pressure_properties<T: Float>() {
     let t = T::from_f64;

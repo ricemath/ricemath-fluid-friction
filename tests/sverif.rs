@@ -375,7 +375,12 @@ fn extremes<T: Float>(kind: &str) {
         let ed = f[4].parse::<f64>().unwrap();
         let result = direct(f[1], T::from_f64(re), T::from_f64(ed));
         let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
-        let k = fixtures.iter().find(|r| r.function == f[1]).unwrap().k;
+        let k = fixtures
+            .iter()
+            .find(|r| r.function == f[1])
+            .unwrap()
+            .k
+            .max(f[9].parse::<f64>().unwrap());
         if matches!(result, Err(Error::NoValue { .. })) {
             assert!(
                 f[8] == "-" || !T::from_f64(o).is_finite(),

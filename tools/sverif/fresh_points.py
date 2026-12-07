@@ -197,8 +197,13 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
                     backend = formulas.F64 if kind == "f64" else formulas.F32
                     fv = generator.ev(fn, backend, re, ed) if name not in (
                         "colebrook", "prandtl_von_karman_nikuradse") else None
+                    error = 0.0
+                    if fv is not None and o != "-" and math.isfinite(float(o)):
+                        eps = 2 ** (-52 if kind == "f64" else -23)
+                        error = abs(float(fv) - float(o)) / float(o) / eps
+                    k = max(16, generator.pow2ceil(4 * error))
                     row = ("# extreme", name, kind, re, ed, o, axis, label,
-                           "-" if fv is None else format(float(fv), ".17g"))
+                           "-" if fv is None else format(float(fv), ".17g"), k)
                     rows.append("\t".join(map(str, row)))
     return rows
 

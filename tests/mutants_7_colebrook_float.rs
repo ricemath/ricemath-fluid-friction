@@ -14,7 +14,7 @@ use ricemath_fluid_friction::colebrook::colebrook;
 fn residual(re: f64, ed: f64, fd: f64) -> f64 {
     let y = 1.0 / fd.sqrt();
     let t = (3.7 - ed) / 3.7;
-    let rhs = -2.0 * (-t + 2.51 * y / re).ln_1p() / std::f64::consts::LN_10;
+    let rhs = -2.0 * (-t + 2.51 * y / re).ln_1p() / core::f64::consts::LN_10;
     ((y - rhs) / y).abs()
 }
 

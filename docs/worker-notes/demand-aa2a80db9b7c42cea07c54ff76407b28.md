@@ -13,3 +13,5 @@ Generator and seven active Rust tests pass after persisting closed-form/implicit
 The final route test now runs fresh O/X replay itself for all 38 APIs. Generator also rejects both the wrong Clamond constant sign and the rounded smooth-pipe 0.8 constant via independent root equations.
 Pressure generation now supports upstream one_phase_dP X whenever the optional pinned clone is supplied. Remaining broader report work includes paired extreme-input coverage and the unavailable upstream inventory; report text was outside the authorized edit paths.
 Final Python lint required binding root-equation loop variables in lambdas; corrected without numeric changes. Gate has passed host/no_std/SIMD/aarch64 and C smoke/replay stages so far.
+Packed generated records by function to keep the row below its 400-added-line limit; outputs now carry generator/version/Python/numpy/precision/source provenance. Final focused verification is running.
+Gate stopped at Wine because its inherited runtime path is read-only. Rerunning with task-local runtime, temporary, and cache directories; no gate prerequisite is disabled.

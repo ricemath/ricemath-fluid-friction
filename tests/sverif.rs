@@ -68,12 +68,52 @@ fn public_contracts_both_types() {
     contracts::<f64>();
     contracts::<f32>();
 }
+fn fresh_result<T: Float>(
+    f: &[&str],
+    line: &str,
+    fixtures: &[common::Row],
+) -> (Result<T, Error>, f64) {
+    if f[2].contains(',') {
+        let v: Vec<_> = f[2]
+            .split(',')
+            .map(|s| T::from_f64(s.parse().unwrap()))
+            .collect();
+        let y = if f[0] == "darcy_weisbach" {
+            ff::darcy_weisbach(v[0], v[1], v[2], v[3], v[4])
+        } else {
+            ff::one_phase_dp(v[0], v[1], v[2], v[3], v[4], v[5])
+        };
+        (y, common::read_pressure::<T>()[0].k)
+    } else {
+        let re = f[2].parse::<f64>().unwrap_or(1.0);
+        let ed = f[3].parse::<f64>().unwrap_or(0.0);
+        let name = if f[0] == "friction_factor_with" {
+            "friction_factor"
+        } else {
+            f[0]
+        };
+        assert!(
+            !fixtures.iter().any(|r| r.function == name
+                && r.re == (f[2] != "-").then_some(re)
+                && r.ed == (f[3] != "-").then_some(ed)),
+            "reused input: {line}"
+        );
+        let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
+        (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
+    }
+}
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
+    let pinned = text
+        .lines()
+        .next()
+        .unwrap()
+        .contains("fluids 7737f7051109d4de62cfccfc38af37a9214c3103");
+    let mut x_counts = std::collections::BTreeMap::<&str, usize>::new();
     let mut count = 0;
-    for line in text.lines().skip(2) {
+    for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;
@@ -82,34 +122,10 @@ fn fresh<T: Float>(kind: &str) {
             .entry(f[0].to_owned())
             .or_default()
             .push((f[2].to_owned(), f[3].to_owned()));
-        let (result, k) = if f[2].contains(',') {
-            let v: Vec<_> = f[2]
-                .split(',')
-                .map(|s| T::from_f64(s.parse().unwrap()))
-                .collect();
-            let y = if f[0] == "darcy_weisbach" {
-                ff::darcy_weisbach(v[0], v[1], v[2], v[3], v[4])
-            } else {
-                ff::one_phase_dp(v[0], v[1], v[2], v[3], v[4], v[5])
-            };
-            (y, common::read_pressure::<T>()[0].k)
-        } else {
-            let re = f[2].parse::<f64>().unwrap_or(1.0);
-            let ed = f[3].parse::<f64>().unwrap_or(0.0);
-            let name = if f[0] == "friction_factor_with" {
-                "friction_factor"
-            } else {
-                f[0]
-            };
-            assert!(
-                !fixtures.iter().any(|r| r.function == name
-                    && r.re == (f[2] != "-").then_some(re)
-                    && r.ed == (f[3] != "-").then_some(ed)),
-                "reused input: {line}"
-            );
-            let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
-            (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
-        };
+        let (result, k) = fresh_result::<T>(&f, line, &fixtures);
+        if f[4] != "-" && f[5] != "-" {
+            *x_counts.entry(f[0]).or_default() += 1;
+        }
         if f[4] == "-" {
             assert!(
                 matches!(result, Err(Error::NoValue { .. })),
@@ -129,6 +145,9 @@ fn fresh<T: Float>(kind: &str) {
         }
         count += 1;
     }
+    if pinned {
+        assert_eq!(x_counts.len(), 38, "every API needs fresh O and X points");
+    }
     assert!(count >= 175);
     assert_eq!(inventory.len(), 38);
     for (name, mut inputs) in inventory {
@@ -143,7 +162,15 @@ fn fresh<T: Float>(kind: &str) {
         );
         inputs.sort();
         inputs.dedup();
-        assert!(inputs.len() >= 5, "{name}: distinct rounded inputs");
+        assert_eq!(
+            inputs.len(),
+            if name.ends_with("dp") || name == "darcy_weisbach" {
+                5
+            } else {
+                6
+            },
+            "{name}: distinct rounded inputs"
+        );
     }
 }
 fn below_limit<T: Float>(ed: T) {
@@ -343,8 +370,83 @@ fn tsal_equality<T: Float>() {
     }
     assert_eq!(branches, [true; 3]);
 }
+fn extreme_input<T: Float>(label: &str) -> f64 {
+    match (T::MANTISSA_DIGITS, label) {
+        (53, "maximum") => f64::MAX,
+        (24, "maximum") => f64::from(f32::MAX),
+        (53, "subnormal") => f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1),
+        (24, "subnormal") => f64::from(f32::from_bits(f32::MIN_POSITIVE.to_bits() - 1)),
+        _ => panic!("unknown extreme input {label}"),
+    }
+}
+fn extremes<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let fixtures = common::read_friction(common::friction_file::<T>());
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text
+        .lines()
+        .filter(|s| s.starts_with("# extreme\t"))
+        .flat_map(|s| s.split(';'))
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[2] != kind {
+            continue;
+        }
+        let re = f[3].parse::<f64>().unwrap();
+        let ed = f[4].parse::<f64>().unwrap();
+        assert_eq!(if f[6] == "re" { re } else { ed }, extreme_input::<T>(f[7]));
+        let result = direct(f[1], T::from_f64(re), T::from_f64(ed));
+        let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
+        let k = fixtures
+            .iter()
+            .find(|r| r.function == f[1])
+            .unwrap()
+            .k
+            .max(f[9].parse::<f64>().unwrap());
+        if matches!(result, Err(Error::NoValue { .. })) {
+            assert!(
+                f[8] == "-" || !T::from_f64(o).is_finite(),
+                "{line}: unexpected NoValue"
+            );
+        } else if f[8] != "-" && o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
+            let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}"
+            );
+        } else {
+            // Missing real or floating reference: do not claim route O agreement.
+            if let Ok(y) = result {
+                assert!(y.is_finite() && y > T::ZERO, "{line}: {y}");
+            } else {
+                assert!(
+                    matches!(result, Err(Error::NoValue { .. })),
+                    "{line}: {result:?}"
+                );
+            }
+        }
+        *counts.entry(f[1]).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 35);
+    for (name, count) in counts {
+        assert_eq!(
+            count,
+            if matches!(
+                name,
+                "laminar" | "blasius" | "prandtl_von_karman_nikuradse" | "von_karman"
+            ) {
+                2
+            } else {
+                4
+            },
+            "{name}"
+        );
+    }
+}
 #[test]
 fn boundary_matrix() {
+    extremes::<f64>("f64");
+    extremes::<f32>("f32");
     boundaries::<f64>("f64");
     boundaries::<f32>("f32");
 }

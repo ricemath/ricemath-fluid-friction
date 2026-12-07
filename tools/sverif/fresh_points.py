@@ -37,7 +37,7 @@ def oracle_value(
         return "-"
 
 
-def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType) -> None:
+def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType, ff: object) -> None:
     """Append fresh pressure values from independently composed SI formulas."""
     generator = importlib.import_module("gen_fixtures")
     for kind in ("f64", "f32"):
@@ -48,8 +48,11 @@ def pressure_points(lines: list[str], formulas: ModuleType, mp: ModuleType) -> N
             dw = tuple(convert(float(x)) for x in (fd, p[5], p[3], p[1], v))
             expected = mp.mpf(dw[0]) * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2
             for name, inputs, value in (("one_phase_dp", p, dp), ("darcy_weisbach", dw, expected)):
+                x = "-"
+                if ff is not None and name == "one_phase_dp":
+                    x = format(ff.one_phase_dP(*p[:5], L=p[5]), ".17g")
                 lines.append( "\t".join( [ name, kind, ",".join(map(repr, inputs)), "-",
-                            format(float(value), ".17g"), "-" ] ) )
+                            format(float(value), ".17g"), x ] ) )
 
 
 def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple[float, float]]:
@@ -200,7 +203,7 @@ def main() -> None:
                 lines.append("\t".join(fields))
     lines.extend( line.replace("friction_factor\t", "friction_factor_with\t", 1)
         for line in tuple(lines) if line.startswith("friction_factor\t") )
-    pressure_points(lines, formulas, mp)
+    pressure_points(lines, formulas, mp, ff)
     target = root / "tests/sverif/generated/fresh_points.tsv"
     target.write_text("\n".join(lines) + "\n")
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),

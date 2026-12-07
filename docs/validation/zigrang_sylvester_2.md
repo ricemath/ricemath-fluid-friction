@@ -12,8 +12,8 @@ Stated range: Range is 4E3 <= Re <= 1E8; 4E-5 <= eD <= 5E-2
 
 ## Sources
 
-- source: Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_2; the source was not read
-- source: Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_2; the source was not read
+- source: Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_2; the source was not read
+- source: Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Zigrang_Sylvester_2; the source was not read
 - source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function Zigrang_Sylvester_2 (docstring and code); read: direct
 
 ## Validation routes

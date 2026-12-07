@@ -37,7 +37,7 @@ Use the [guide index and “Which function do I need?” map](docs/guide/index.m
 
 The package is not published yet (`publish = false`); the owner controls the first release.
 Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids, as PLAN.md states.
-A spec citation that no one read has the locator `missing` and `read: via` or `read: none`; no locator is invented.
+A spec citation that no one read has `read: via` or `read: none` and the explicit not-read marker `not read: no locator`; the specification test rejects the locator `missing`, and no locator is invented.
 After publication, add this dependency to your Cargo manifest:
 
 ```toml
@@ -174,52 +174,52 @@ See the [Python documentation](docs/python.md) for setup, API and a checked exam
 
 The specs record fluids by Caleb Bell (MIT), `fluids/friction.py`, commit
 `7737f7051109d4de62cfccfc38af37a9214c3103`, as `read: direct`, with each function's docstring and code as locator.
-The papers below are `read: via` fluids, with `locator: missing`; their source texts were not read.
+The papers below are `read: via` fluids, with `locator: not read: no locator`; their source texts were not read.
 The per-function spec links in the index preserve the full citation and its provenance.
 
 <details>
 <summary>Correlation and pipe-flow references recorded in the specs</summary>
 
-- Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7 ([record](spec/alshul_1952.yaml); `read: via`, `locator: missing`).
-- Avci, Atakan, and Irfan Karagoz. 'A Novel Explicit Equation for Friction Factor in Smooth and Rough Pipes.' Journal of Fluids Engineering 131, no. 6 (2009): 061203. doi:10.1115/1.3129132. ([record](spec/avci_karagoz_2009.yaml); `read: via`, `locator: missing`).
-- Barr, Dih, and Colebrook White. 'Technical Note. Solutions Of The Colebrook-White Function For Resistance To Uniform Turbulent Flow.' ICE Proceedings 71, no. 2 (January 6, 1981): 529-35. doi:10.1680/iicep.1981.1895. ([record](spec/barr_1981.yaml); `read: via`, `locator: missing`).
-- Blasius, H.'Das Aehnlichkeitsgesetz bei Reibungsvorgängen in Flüssigkeiten.' In Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens, edited by Verein deutscher Ingenieure, 1-41. Berlin, Heidelberg: Springer Berlin Heidelberg, 1913. http://rd.springer.com/chapter/10.1007/978-3-662-02239-9_1. ([record](spec/blasius.yaml); `read: via`, `locator: missing`).
-- Hager, W. H. 'Blasius: A Life in Research and Education.' In Experiments in Fluids, 566-571, 2003. ([record](spec/blasius.yaml); `read: via`, `locator: missing`).
-- Brkic, Dejan. 'Review of Explicit Approximations to the Colebrook Relation for Flow Friction.' Journal of Petroleum Science and Engineering 77, no. 1 (April 2011): 34-48. doi:10.1016/j.petrol.2011.02.006. ([record](spec/brkic_2011_1.yaml); `read: via`, `locator: missing`).
-- Buzzelli, D.: Calculating friction in one step. Mach. Des. 80, 54-55 (2008) ([record](spec/buzzelli_2008.yaml); `read: via`, `locator: missing`).
-- Chen, Ning Hsing. 'An Explicit Equation for Friction Factor in Pipe.' Industrial & Engineering Chemistry Fundamentals 18, no. 3 (August 1, 1979): 296-97. doi:10.1021/i160071a019. ([record](spec/chen_1979.yaml); `read: via`, `locator: missing`).
-- Churchill, Stuart W. 'Empirical Expressions for the Shear Stress in Turbulent Flow in Commercial Pipe.' AIChE Journal 19, no. 2 (March 1, 1973): 375-76. doi:10.1002/aic.690190228. ([record](spec/churchill_1973.yaml); `read: via`, `locator: missing`).
-- Churchill, S.W.: Friction factor equation spans all fluid flow regimes. Chem. Eng. J. 91, 91-92 (1977) ([record](spec/churchill_1977.yaml); `read: via`, `locator: missing`).
-- Clamond, Didier. 'Efficient Resolution of the Colebrook Equation.' Industrial & Engineering Chemistry Research 48, no. 7 (April 1, 2009): 3665-71. doi:10.1021/ie801626g. http://math.unice.fr/%7Edidierc/DidPublis/ICR_2009.pdf ([record](spec/clamond.yaml); `read: via`, `locator: missing`).
-- Colebrook, C F.'Turbulent Flow in Pipes, with Particular Reference to the Transition Region Between the Smooth and Rough Pipe Laws.' Journal of the ICE 11, no. 4 (February 1, 1939): 133-156. doi:10.1680/ijoti.1939.13150. ([record](spec/colebrook.yaml); `read: via`, `locator: missing`).
-- Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009. ([record](spec/darcy_weisbach.yaml); `read: via`, `locator: missing`).
-- Eck, B.: Technische Strömungslehre. Springer, New York (1973) ([record](spec/eck_1973.yaml); `read: via`, `locator: missing`).
-- Fang, Xiande, Yu Xu, and Zhanru Zhou. 'New Correlations of Single-Phase Friction Factor for Turbulent Pipe Flow and Evaluation of Existing Single-Phase Friction Factor Correlations.' Nuclear Engineering and Design, The International Conference on Structural Mechanics in Reactor Technology (SMiRT19) Special Section, 241, no. 3 (March 2011): 897-902. doi:10.1016/j.nucengdes.2010.12.019. ([record](spec/fang_2011.yaml); `read: via`, `locator: missing`).
-- Avila, Kerstin, David Moxey, Alberto de Lozar, Marc Avila, Dwight Barkley, and Björn Hof. 'The Onset of Turbulence in Pipe Flow.' Science 333, no. 6039 (July 8, 2011): 192-96. doi:10.1126/science.1203223. ([record](spec/friction_factor.yaml); `read: via`, `locator: missing`).
-- Haaland, S. E. 'Simple and Explicit Formulas for the Friction Factor in Turbulent Pipe Flow.' Journal of Fluids Engineering 105, no. 1 (March 1, 1983): 89-90. doi:10.1115/1.3240948. ([record](spec/haaland.yaml); `read: via`, `locator: missing`).
-- Jain, Akalank K. 'Accurate Explicit Equation for Friction Factor.' Journal of the Hydraulics Division 102, no. 5 (May 1976): 674-77. ([record](spec/jain_1976.yaml); `read: via`, `locator: missing`).
-- Cengel, Yunus, and John Cimbala. Fluid Mechanics: Fundamentals and Applications. Boston: McGraw Hill Higher Education, 2006. ([record](spec/laminar.yaml); `read: via`, `locator: missing`).
-- McKEON, B. J., C. J. SWANSON, M. V. ZAGAROLA, R. J. DONNELLY, and A. J. SMITS. 'Friction Factors for Smooth Pipe Flow.' Journal of Fluid Mechanics 511 (July 1, 2004): 41-44. doi:10.1017/S0022112004009796. ([record](spec/laminar.yaml); `read: via`, `locator: missing`).
-- Manadilli, G.: Replace implicit equations with signomial functions. Chem. Eng. 104, 129 (1997) ([record](spec/manadilli_1997.yaml); `read: via`, `locator: missing`).
-- Moody, L.F.: An approximate formula for pipe friction factors. Trans. Am. Soc. Mech. Eng. 69,1005-1006 (1947) ([record](spec/moody.yaml); `read: via`, `locator: missing`).
-- Papaevangelou, G., Evangelides, C., Tzimopoulos, C.: A New Explicit Relation for the Friction Factor Coefficient in the Darcy-Weisbach Equation, pp. 166-172. Protection and Restoration of the Environment Corfu, Greece: University of Ioannina Greece and Stevens Institute of Technology New Jersey (2010) ([record](spec/papaevangelo_2010.yaml); `read: via`, `locator: missing`).
-- Rennels, Donald C., and Hobart M. Hudson. Pipe Flow: A Practical and Comprehensive Guide. 1st edition. Hoboken, N.J: Wiley, 2012. ([record](spec/prandtl_von_karman_nikuradse.yaml); `read: via`, `locator: missing`).
-- McGovern, Jim. 'Technical Note: Friction Factor Diagrams for Pipe Flow.' Paper, October 3, 2011. http://arrow.dit.ie/engschmecart/28. ([record](spec/prandtl_von_karman_nikuradse.yaml); `read: via`, `locator: missing`).
-- Rao, A.R., Kumar, B.: Friction factor for turbulent pipe flow. Division of Mechanical Sciences, Civil Engineering Indian Institute of Science Bangalore, India ID Code 9587 (2007) ([record](spec/rao_kumar_2007.yaml); `read: via`, `locator: missing`).
-- Romeo, Eva, Carlos Royo, and Antonio Monzon. 'Improved Explicit Equations for Estimation of the Friction Factor in Rough and Smooth Pipes.' Chemical Engineering Journal 86, no. 3 (April 28, 2002): 369-74. doi:10.1016/S1385-8947(01)00254-6. ([record](spec/romeo_2002.yaml); `read: via`, `locator: missing`).
-- Round, G. F. 'An Explicit Approximation for the Friction Factor-Reynolds Number Relation for Rough and Smooth Pipes.' The Canadian Journal of Chemical Engineering 58, no. 1 (February 1, 1980): 122-23. doi:10.1002/cjce.5450580119. ([record](spec/round_1980.yaml); `read: via`, `locator: missing`).
-- Serghides, T. K. (1984). 'Estimate friction factor accurately' Chemical Engineering, Vol. 91(5), pp. 63-64. ([record](spec/serghides_1.yaml); `read: via`, `locator: missing`).
-- Shacham, M. 'Comments on: 'An Explicit Equation for Friction Factor in Pipe.'' Industrial & Engineering Chemistry Fundamentals 19, no. 2 (May 1, 1980): 228-228. doi:10.1021/i160074a019. ([record](spec/shacham_1980.yaml); `read: via`, `locator: missing`).
-- Goudar, Chetan T., and Jagadeesh R. Sonnad. 'Explicit Friction Factor Correlation for Turbulent Flow in Smooth Pipes.' Industrial & Engineering Chemistry Research 42, no. 12 (2003): 2878-80. https://doi.org/10.1021/ie0300676. ([record](spec/sonnad_goudar_2006.yaml); `read: via`, `locator: missing`).
-- Swamee, Prabhata K., and Akalank K. Jain. 'Explicit Equations for Pipe-Flow Problems.' Journal of the Hydraulics Division 102, no. 5 (May 1976): 657-664. ([record](spec/swamee_jain_1976.yaml); `read: via`, `locator: missing`).
-- Tsal, R.J.: Altshul-Tsal friction factor equation. Heat-Piping-Air Cond. 8, 30-45 (1989) ([record](spec/tsal_1989.yaml); `read: via`, `locator: missing`).
-- Wood, D.J.: An Explicit Friction Factor Relationship, vol. 60. Civil Engineering American Society of Civil Engineers (1966) ([record](spec/wood_1966.yaml); `read: via`, `locator: missing`).
-- Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323. ([record](spec/zigrang_sylvester_1.yaml); `read: via`, `locator: missing`).
+- Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7 ([record](spec/alshul_1952.yaml); `read: via`, `locator: not read: no locator`).
+- Avci, Atakan, and Irfan Karagoz. 'A Novel Explicit Equation for Friction Factor in Smooth and Rough Pipes.' Journal of Fluids Engineering 131, no. 6 (2009): 061203. doi:10.1115/1.3129132. ([record](spec/avci_karagoz_2009.yaml); `read: via`, `locator: not read: no locator`).
+- Barr, Dih, and Colebrook White. 'Technical Note. Solutions Of The Colebrook-White Function For Resistance To Uniform Turbulent Flow.' ICE Proceedings 71, no. 2 (January 6, 1981): 529-35. doi:10.1680/iicep.1981.1895. ([record](spec/barr_1981.yaml); `read: via`, `locator: not read: no locator`).
+- Blasius, H.'Das Aehnlichkeitsgesetz bei Reibungsvorgängen in Flüssigkeiten.' In Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens, edited by Verein deutscher Ingenieure, 1-41. Berlin, Heidelberg: Springer Berlin Heidelberg, 1913. http://rd.springer.com/chapter/10.1007/978-3-662-02239-9_1. ([record](spec/blasius.yaml); `read: via`, `locator: not read: no locator`).
+- Hager, W. H. 'Blasius: A Life in Research and Education.' In Experiments in Fluids, 566-571, 2003. ([record](spec/blasius.yaml); `read: via`, `locator: not read: no locator`).
+- Brkic, Dejan. 'Review of Explicit Approximations to the Colebrook Relation for Flow Friction.' Journal of Petroleum Science and Engineering 77, no. 1 (April 2011): 34-48. doi:10.1016/j.petrol.2011.02.006. ([record](spec/brkic_2011_1.yaml); `read: via`, `locator: not read: no locator`).
+- Buzzelli, D.: Calculating friction in one step. Mach. Des. 80, 54-55 (2008) ([record](spec/buzzelli_2008.yaml); `read: via`, `locator: not read: no locator`).
+- Chen, Ning Hsing. 'An Explicit Equation for Friction Factor in Pipe.' Industrial & Engineering Chemistry Fundamentals 18, no. 3 (August 1, 1979): 296-97. doi:10.1021/i160071a019. ([record](spec/chen_1979.yaml); `read: via`, `locator: not read: no locator`).
+- Churchill, Stuart W. 'Empirical Expressions for the Shear Stress in Turbulent Flow in Commercial Pipe.' AIChE Journal 19, no. 2 (March 1, 1973): 375-76. doi:10.1002/aic.690190228. ([record](spec/churchill_1973.yaml); `read: via`, `locator: not read: no locator`).
+- Churchill, S.W.: Friction factor equation spans all fluid flow regimes. Chem. Eng. J. 91, 91-92 (1977) ([record](spec/churchill_1977.yaml); `read: via`, `locator: not read: no locator`).
+- Clamond, Didier. 'Efficient Resolution of the Colebrook Equation.' Industrial & Engineering Chemistry Research 48, no. 7 (April 1, 2009): 3665-71. doi:10.1021/ie801626g. http://math.unice.fr/%7Edidierc/DidPublis/ICR_2009.pdf ([record](spec/clamond.yaml); `read: via`, `locator: not read: no locator`).
+- Colebrook, C F.'Turbulent Flow in Pipes, with Particular Reference to the Transition Region Between the Smooth and Rough Pipe Laws.' Journal of the ICE 11, no. 4 (February 1, 1939): 133-156. doi:10.1680/ijoti.1939.13150. ([record](spec/colebrook.yaml); `read: via`, `locator: not read: no locator`).
+- Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009. ([record](spec/darcy_weisbach.yaml); `read: via`, `locator: not read: no locator`).
+- Eck, B.: Technische Strömungslehre. Springer, New York (1973) ([record](spec/eck_1973.yaml); `read: via`, `locator: not read: no locator`).
+- Fang, Xiande, Yu Xu, and Zhanru Zhou. 'New Correlations of Single-Phase Friction Factor for Turbulent Pipe Flow and Evaluation of Existing Single-Phase Friction Factor Correlations.' Nuclear Engineering and Design, The International Conference on Structural Mechanics in Reactor Technology (SMiRT19) Special Section, 241, no. 3 (March 2011): 897-902. doi:10.1016/j.nucengdes.2010.12.019. ([record](spec/fang_2011.yaml); `read: via`, `locator: not read: no locator`).
+- Avila, Kerstin, David Moxey, Alberto de Lozar, Marc Avila, Dwight Barkley, and Björn Hof. 'The Onset of Turbulence in Pipe Flow.' Science 333, no. 6039 (July 8, 2011): 192-96. doi:10.1126/science.1203223. ([record](spec/friction_factor.yaml); `read: via`, `locator: not read: no locator`).
+- Haaland, S. E. 'Simple and Explicit Formulas for the Friction Factor in Turbulent Pipe Flow.' Journal of Fluids Engineering 105, no. 1 (March 1, 1983): 89-90. doi:10.1115/1.3240948. ([record](spec/haaland.yaml); `read: via`, `locator: not read: no locator`).
+- Jain, Akalank K. 'Accurate Explicit Equation for Friction Factor.' Journal of the Hydraulics Division 102, no. 5 (May 1976): 674-77. ([record](spec/jain_1976.yaml); `read: via`, `locator: not read: no locator`).
+- Cengel, Yunus, and John Cimbala. Fluid Mechanics: Fundamentals and Applications. Boston: McGraw Hill Higher Education, 2006. ([record](spec/laminar.yaml); `read: via`, `locator: not read: no locator`).
+- McKEON, B. J., C. J. SWANSON, M. V. ZAGAROLA, R. J. DONNELLY, and A. J. SMITS. 'Friction Factors for Smooth Pipe Flow.' Journal of Fluid Mechanics 511 (July 1, 2004): 41-44. doi:10.1017/S0022112004009796. ([record](spec/laminar.yaml); `read: via`, `locator: not read: no locator`).
+- Manadilli, G.: Replace implicit equations with signomial functions. Chem. Eng. 104, 129 (1997) ([record](spec/manadilli_1997.yaml); `read: via`, `locator: not read: no locator`).
+- Moody, L.F.: An approximate formula for pipe friction factors. Trans. Am. Soc. Mech. Eng. 69,1005-1006 (1947) ([record](spec/moody.yaml); `read: via`, `locator: not read: no locator`).
+- Papaevangelou, G., Evangelides, C., Tzimopoulos, C.: A New Explicit Relation for the Friction Factor Coefficient in the Darcy-Weisbach Equation, pp. 166-172. Protection and Restoration of the Environment Corfu, Greece: University of Ioannina Greece and Stevens Institute of Technology New Jersey (2010) ([record](spec/papaevangelo_2010.yaml); `read: via`, `locator: not read: no locator`).
+- Rennels, Donald C., and Hobart M. Hudson. Pipe Flow: A Practical and Comprehensive Guide. 1st edition. Hoboken, N.J: Wiley, 2012. ([record](spec/prandtl_von_karman_nikuradse.yaml); `read: via`, `locator: not read: no locator`).
+- McGovern, Jim. 'Technical Note: Friction Factor Diagrams for Pipe Flow.' Paper, October 3, 2011. http://arrow.dit.ie/engschmecart/28. ([record](spec/prandtl_von_karman_nikuradse.yaml); `read: via`, `locator: not read: no locator`).
+- Rao, A.R., Kumar, B.: Friction factor for turbulent pipe flow. Division of Mechanical Sciences, Civil Engineering Indian Institute of Science Bangalore, India ID Code 9587 (2007) ([record](spec/rao_kumar_2007.yaml); `read: via`, `locator: not read: no locator`).
+- Romeo, Eva, Carlos Royo, and Antonio Monzon. 'Improved Explicit Equations for Estimation of the Friction Factor in Rough and Smooth Pipes.' Chemical Engineering Journal 86, no. 3 (April 28, 2002): 369-74. doi:10.1016/S1385-8947(01)00254-6. ([record](spec/romeo_2002.yaml); `read: via`, `locator: not read: no locator`).
+- Round, G. F. 'An Explicit Approximation for the Friction Factor-Reynolds Number Relation for Rough and Smooth Pipes.' The Canadian Journal of Chemical Engineering 58, no. 1 (February 1, 1980): 122-23. doi:10.1002/cjce.5450580119. ([record](spec/round_1980.yaml); `read: via`, `locator: not read: no locator`).
+- Serghides, T. K. (1984). 'Estimate friction factor accurately' Chemical Engineering, Vol. 91(5), pp. 63-64. ([record](spec/serghides_1.yaml); `read: via`, `locator: not read: no locator`).
+- Shacham, M. 'Comments on: 'An Explicit Equation for Friction Factor in Pipe.'' Industrial & Engineering Chemistry Fundamentals 19, no. 2 (May 1, 1980): 228-228. doi:10.1021/i160074a019. ([record](spec/shacham_1980.yaml); `read: via`, `locator: not read: no locator`).
+- Goudar, Chetan T., and Jagadeesh R. Sonnad. 'Explicit Friction Factor Correlation for Turbulent Flow in Smooth Pipes.' Industrial & Engineering Chemistry Research 42, no. 12 (2003): 2878-80. https://doi.org/10.1021/ie0300676. ([record](spec/sonnad_goudar_2006.yaml); `read: via`, `locator: not read: no locator`).
+- Swamee, Prabhata K., and Akalank K. Jain. 'Explicit Equations for Pipe-Flow Problems.' Journal of the Hydraulics Division 102, no. 5 (May 1976): 657-664. ([record](spec/swamee_jain_1976.yaml); `read: via`, `locator: not read: no locator`).
+- Tsal, R.J.: Altshul-Tsal friction factor equation. Heat-Piping-Air Cond. 8, 30-45 (1989) ([record](spec/tsal_1989.yaml); `read: via`, `locator: not read: no locator`).
+- Wood, D.J.: An Explicit Friction Factor Relationship, vol. 60. Civil Engineering American Society of Civil Engineers (1966) ([record](spec/wood_1966.yaml); `read: via`, `locator: not read: no locator`).
+- Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323. ([record](spec/zigrang_sylvester_1.yaml); `read: via`, `locator: not read: no locator`).
 
 </details>
 
 Fritsch, Shafer and Crowley (1973), for the Lambert W iteration, and Winitzki (2003), for its start value,
-are `read: none`, `locator: missing` in [the Colebrook spec](spec/colebrook.yaml).
+are `read: none`, `locator: not read: no locator` in [the Colebrook spec](spec/colebrook.yaml).
 [Provenance](PROVENANCE.md) also records mpmath 1.3.0 (BSD-3-Clause) and numpy 2.3.5 (BSD-3-Clause) as oracle tools.
 See [NOTICE](NOTICE) for third-party notices.
 

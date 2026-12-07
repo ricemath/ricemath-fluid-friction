@@ -44,7 +44,9 @@ try {
   equalNames(methods, wrapper.METHODS, "MethodName");
   assert.equal(methods.length, 34, "MethodName must declare 34 names");
   const pkg = JSON.parse(await read("../../wasm/js/package.json"));
-  assert.equal(pkg.private, true, "package.private must be true");
+  assert.ok(!Object.hasOwn(pkg, "private"), "package must have no private field (npm package)");
+  assert.equal(pkg.publishConfig?.access, "public", "package.publishConfig.access must be public");
+  assert.ok(pkg.files?.includes("ricemath_fluid_friction_wasm.wasm"), "package.files must list the .wasm file");
   assert.equal(pkg.name, "@ricemath/fluid-friction", "package.name mismatch");
   assert.equal(pkg.type, "module", "package.type must be module");
   assert.ok(!Object.hasOwn(pkg, "dependencies"), "package must have no dependencies field");

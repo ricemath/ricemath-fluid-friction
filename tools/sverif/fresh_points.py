@@ -53,8 +53,11 @@ def pressure_points(
             expected = mp.mpf(dw[0]) * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2
             for name, inputs, value in (("one_phase_dp", p, dp), ("darcy_weisbach", dw, expected)):
                 x = "-"
-                if ff is not None and name == "one_phase_dp":
-                    x = format(ff.one_phase_dP(*p[:5], L=p[5]), ".17g")
+                if ff is not None:
+                    # Darcy-Weisbach has no standalone fluids entry: compose in float64.
+                    xv = (ff.one_phase_dP(*p[:5], L=p[5]) if name == "one_phase_dp"
+                          else dw[0] * dw[1] / dw[2] * dw[3] * dw[4] * dw[4] / 2)
+                    x = format(xv, ".17g")
                 lines.append( "\t".join( [ name, kind, ",".join(map(repr, inputs)), "-",
                             format(float(value), ".17g"), x ] ) )
 
@@ -71,6 +74,8 @@ def sample_points(name: str, signature: str, bounds: tuple | None) -> list[tuple
         points[-2:] = [ (threshold * 0.9999, 0.000237), (threshold * 1.0001, 0.000237) ]
     if signature == "ed":
         points = [(1.0, e) for e in (0.000237, 1e-9, 0.0499845, 0.00371, 0.0000371, 0.01731)]
+    if signature == "re":
+        points[3] = (93731.75, 0.0)
     return points
 
 
@@ -163,10 +168,78 @@ def derivations(formulas: ModuleType, mp: ModuleType) -> list[str]:
     return rows
 
 
+def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
+    """Compute maximum/largest-subnormal O independently, after input rounding."""
+    rows = []
+    for kind, maximum, subnormal in (
+        ("f64", sys.float_info.max, math.nextafter(sys.float_info.min, 0.0)),
+        ("f32", struct.unpack("f", bytes.fromhex("ffff7f7f"))[0],
+         struct.unpack("f", bytes.fromhex("ffff7f00"))[0]),
+    ):
+        cast = float if kind == "f64" else lambda x: struct.unpack("f", struct.pack("f", x))[0]
+        for name, fn, _, signature, _, _, _ in formulas.FUNCTIONS:
+            axes = ("ed",) if signature == "ed" else ("re",) if signature == "re" else ("re", "ed")
+            for axis in axes:
+                for label, value in (("maximum", maximum), ("subnormal", subnormal)):
+                    re, ed = cast(82731.5), cast(0.000237)
+                    if axis == "re":
+                        re = value
+                    else:
+                        ed = value
+                    # The general oracle bisects above 1e-300; tiny Re needs a scaled variable.
+                    if name in ("colebrook", "prandtl_von_karman_nikuradse") and re < 1e-10:
+                        rough = mp.mpf(0 if signature == "re" else ed)
+                        z = mp.findroot(
+                            lambda z, re=re, rough=rough: re*z + 2*mp.log10(
+                                rough/mp.mpf("3.7") + mp.mpf("2.51")*z),
+                            (mp.mpf("0.1"), mp.mpf("0.5")))
+                        o = format(float(1/(mp.mpf(re)*z)**2), ".17g")
+                    else:
+                        o = oracle_value(fn, formulas.MP, mp, re, ed)
+                    generator = importlib.import_module("gen_fixtures")
+                    backend = formulas.F64 if kind == "f64" else formulas.F32
+                    fv = generator.ev(fn, backend, re, ed) if name not in (
+                        "colebrook", "prandtl_von_karman_nikuradse") else None
+                    error = 0.0
+                    if fv is not None and o != "-" and math.isfinite(float(o)):
+                        eps = 2 ** (-52 if kind == "f64" else -23)
+                        exact = fn(formulas.MP, mp.mpf(re), mp.mpf(ed))
+                        error = float(abs(mp.mpf(float(fv)) - exact) / exact / eps)
+                    k = max(16, generator.pow2ceil(4 * error))
+                    row = ("# extreme", name, kind, re, ed, o, axis, label,
+                           "-" if fv is None else format(float(fv), ".17g"), k)
+                    rows.append("\t".join(map(str, row)))
+    grouped: dict[str, list[str]] = {}
+    for row in rows:
+        grouped.setdefault(row.split("\t")[1], []).append(row)
+    return [";".join(group) for group in grouped.values()]
+
+
+def load_fluids(source: Path | None) -> tuple[ModuleType | None, str]:
+    """Require the clean pinned file and reject imports from another installation."""
+    if source is None:
+        return None, "none"
+    commit = subprocess.check_output(
+        ["/usr/bin/git", "rev-parse", "HEAD"], cwd=source, text=True ).strip()
+    if commit != "7737f7051109d4de62cfccfc38af37a9214c3103":
+        raise RuntimeError
+    sys.path.insert(0, str(source))
+    ff = importlib.import_module("fluids.friction")
+    if Path(ff.__file__).resolve() != (source / "fluids/friction.py").resolve():
+        message = "fluids was imported from a different source"
+        raise RuntimeError(message)
+    subprocess.run(["/usr/bin/git", "diff", "--exit-code", "HEAD", "--",
+                    "fluids/friction.py"], cwd=source, check=True,
+                   stdout=subprocess.DEVNULL)
+    return ff, commit
+
+
 def main() -> None:
     """Round inputs before evaluating the independent 60-digit oracle."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fluids-src", type=Path)
+    parser.add_argument("--auxiliary", action="store_true",
+                        help="also regenerate boundary and derivation artifacts")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root / "tools/oracle"))
@@ -176,16 +249,9 @@ def main() -> None:
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
     assert mp.mp.dps == 60
-    ff, commit = None, "none"
-    if args.fluids_src:
-        commit = subprocess.check_output(
-            ["/usr/bin/git", "rev-parse", "HEAD"], cwd=args.fluids_src, text=True ).strip()
-        if commit != "7737f7051109d4de62cfccfc38af37a9214c3103":
-            raise RuntimeError
-        sys.path.insert(0, str(args.fluids_src))
-        ff = importlib.import_module("fluids.friction")
+    ff, commit = load_fluids(args.fluids_src)
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-            f"v2 python {sys.version.split()[0]} mpmath {mp.__version__} "
+            f"v3 python {sys.version.split()[0]} mpmath {mp.__version__} "
             f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ),
               "function\tkind\tre\ted\to\tx" ]
     for kind in ("f64", "f32"):
@@ -212,10 +278,18 @@ def main() -> None:
         for line in tuple(lines) if line.startswith("friction_factor\t") )
     pressure_points(lines, formulas, mp, ff)
     target = root / "tests/sverif/generated/fresh_points.tsv"
+    lines.extend(extreme_rows(formulas, mp))
     target.write_text("\n".join(lines) + "\n")
+    if args.auxiliary:
+        auxiliary_outputs(target, formulas, mp, ff, lines[0])
+
+
+def auxiliary_outputs(target: Path, formulas: ModuleType, mp: ModuleType,
+                      ff: ModuleType | None, provenance: str) -> None:
+    """Regenerate the optional artifact set only when explicitly requested."""
     for filename, rows in (("boundaries.tsv", boundary_rows(formulas, mp, ff)),
                            ("derivations.tsv", derivations(formulas, mp))):
-        write_packed(target.with_name(filename), rows, lines[0])
+        write_packed(target.with_name(filename), rows, provenance)
 
 
 def write_packed(target: Path, rows: list[str], provenance: str) -> None:

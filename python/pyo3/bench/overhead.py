@@ -42,7 +42,7 @@ def main() -> None:
     loop = timeit.Timer(
         "for lane in range(lanes):\n"
         "    values[lane] = pyo3.friction_factor_with(method, re[lane], ed[lane])",
-        globals={**locals(), "pyo3": pyo3},
+        globals=locals() | {"pyo3": pyo3},
     )
     batch = timeit.Timer(
         partial(pyo3.friction_factor_with_batch, method, re, ed, values, statuses),

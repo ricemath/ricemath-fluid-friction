@@ -1,0 +1,7 @@
+# Worker notes: FLUIDFRICTION-MUTANTS-7-COLEBROOK-FLOAT-SRC-MOD
+
+Plan: read colebrook.rs, float.rs, simd/mod.rs; write tests in tests/mutants_7_colebrook_float.rs
+that kill the 37 missed mutants (boundary inputs, bits, status); list equivalents in
+docs/mutants/7-colebrook-float.md; rerun cargo mutants on the three files; run tools/gate.sh.
+
+- read sources; cargo-mutants 27.1.0 is present; baseline run started in background.

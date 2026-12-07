@@ -95,6 +95,8 @@ Commands: `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored. N
 | F3 (D6.3, D6.4, D6.7) | open, B | 71 spec citation locators are still "missing" (for example spec/blasius.yaml, spec/brkic_2011_1.yaml). Fix row R2-1 did not read them, and none is invented. |
 | F4 (D1.43, D2.x, D3.x, D4.x, D7.4 to D7.8) | open, B | The pinned fluids source is still unavailable (header says `fluids none`), so fresh X and the upstream inventory stay SKIPPED. The oracle O digits regenerate identically with mpmath 1.4.1. The strict extreme-input mismatches noted in Recheck 2 (Moody f64 subnormal, Brkic 2011-1) are not fixed here; the code is not changed in this row. |
 
+Fix row R3-2 (fresh X source): no clone of fluids at commit 7737f7051109d4de62cfccfc38af37a9214c3103 is on this box, `import fluids` fails, and the row may not use the network to fetch one. The generator was not run with `--fluids-src`, and fresh_points.tsv is unchanged (header `fluids none`). `cargo test --offline --test sverif -- independent_routes boundary_matrix`: 2 passed. The pinned-source assertion in `independent_routes` (38 APIs with fresh O and X) runs when the header names the pinned commit. F4 and its SKIPPED rows stay open until a run has the pinned source.
+
 SKIPPED rows keep SKIPPED: X source missing (D1.43, D2.1 to D2.12, D2.15, D3.1, D3.2, D3.7, D3.8, D3.12, D3.14, D3.18, D4.2 to D4.6, D5.1 to D5.6, D7.4 to D7.8). D6.3, D6.4 and D6.7 stay no. Grade is the lowest open grade: B.
 
 SVERIF: B 2026-12-06 1d28643220ce9daf1e75d881f605817e3a924117

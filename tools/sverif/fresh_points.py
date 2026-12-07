@@ -203,7 +203,8 @@ def extreme_rows(formulas: ModuleType, mp: ModuleType) -> list[str]:
                     error = 0.0
                     if fv is not None and o != "-" and math.isfinite(float(o)):
                         eps = 2 ** (-52 if kind == "f64" else -23)
-                        error = abs(float(fv) - float(o)) / float(o) / eps
+                        exact = fn(formulas.MP, mp.mpf(re), mp.mpf(ed))
+                        error = float(abs(mp.mpf(float(fv)) - exact) / exact / eps)
                     k = max(16, generator.pow2ceil(4 * error))
                     row = ("# extreme", name, kind, re, ed, o, axis, label,
                            "-" if fv is None else format(float(fv), ".17g"), k)
@@ -234,8 +235,13 @@ def main() -> None:
             raise RuntimeError
         sys.path.insert(0, str(args.fluids_src))
         ff = importlib.import_module("fluids.friction")
+        if Path(ff.__file__).resolve() != (args.fluids_src / "fluids/friction.py").resolve():
+            raise RuntimeError("fluids was imported from a different source")
+        subprocess.run(["/usr/bin/git", "diff", "--exit-code", "HEAD", "--",
+                        "fluids/friction.py"], cwd=args.fluids_src, check=True,
+                       stdout=subprocess.DEVNULL)
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-            f"v2 python {sys.version.split()[0]} mpmath {mp.__version__} "
+            f"v3 python {sys.version.split()[0]} mpmath {mp.__version__} "
             f"numpy {importlib.import_module('numpy').__version__} dps 60 fluids {commit}" ),
               "function\tkind\tre\ted\to\tx" ]
     for kind in ("f64", "f32"):

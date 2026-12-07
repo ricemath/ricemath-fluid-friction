@@ -1,61 +1,51 @@
-//! Structured Python exceptions preserving native reasons.
-use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
+//! Python exceptions: the classes of `pyrmfluidfriction._errors`, shared with the ctypes layer.
 use pyo3::prelude::*;
 use ricemath_fluid_friction::Error;
-macro_rules! exceptions {
-    ($($name:ident: $base:ty);+ $(;)?) => {
-        pyo3::create_exception!(ricemath_fluid_friction_pyo3, FrictionError, PyException);
-        $(pyo3::create_exception!(ricemath_fluid_friction_pyo3, $name, FrictionError);)+
-        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-            let py = m.py();
-            let base = py.get_type::<FrictionError>();
-            $(let class = py.get_type::<$name>();
-            class.setattr("__bases__", (base.clone(), py.get_type::<$base>()))?;
-            m.add(stringify!($name), class)?;)+
-            m.add("FrictionError", base)
-        }
-    };
+/// The pure-Python module that defines the exception classes of both layers.
+const ERRORS: &str = "pyrmfluidfriction._errors";
+/// The exception classes the module re-exports.
+const CLASSES: [&str; 5] = [
+    "FrictionError",
+    "InvalidInputError",
+    "NoValueError",
+    "UnknownMethodError",
+    "LengthMismatchError",
+];
+fn class<'py>(py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyAny>> {
+    py.import(ERRORS)?.getattr(name)
 }
-exceptions!(InvalidInputError: PyValueError; NoValueError: PyArithmeticError;
-    UnknownMethodError: PyValueError; LengthMismatchError: PyValueError);
-fn tagged(error: PyErr, (status, code, input, reason): (i32, &str, Option<&str>, &str)) -> PyErr {
-    Python::attach(|py| {
-        let value = error.value(py);
-        value.setattr("status", status)?;
-        value.setattr("code", code)?;
-        value.setattr("input", input)?;
-        value.setattr("reason", reason)?;
-        Ok::<_, PyErr>(())
+pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    for name in CLASSES {
+        m.add(name, class(m.py(), name)?)?;
+    }
+    Ok(())
+}
+fn raise(name: &str, status: i32, code: &str, input: Option<&str>) -> PyErr {
+    Python::attach(|py| match class(py, name).and_then(|c| c.call1((status, code, input))) {
+        Ok(value) => PyErr::from_value(value),
+        Err(error) => error,
     })
-    .err()
-    .unwrap_or(error)
 }
 pub(crate) fn map(error: Error, args: &[&str]) -> PyErr {
     let status = status(error, args);
     match error {
-        Error::InvalidInput { name, reason } => {
-            let error = InvalidInputError::new_err(reason);
-            tagged(error, (status, "invalid_input", Some(name), reason))
+        Error::InvalidInput { name, .. } => {
+            raise("InvalidInputError", status, "invalid_input", Some(name))
         }
-        Error::NoValue { reason } => {
-            tagged(NoValueError::new_err(reason), (2, "no_value", None, reason))
-        }
-        _ => FrictionError::new_err(error.to_string()),
+        Error::NoValue { .. } => raise("NoValueError", 2, "no_value", None),
+        _ => raise("FrictionError", status, &error.to_string(), None),
     }
 }
 pub(crate) fn unknown() -> PyErr {
-    let reason = "unknown method";
-    let error = UnknownMethodError::new_err(reason);
-    tagged(error, (6, "unknown_method", None, reason))
+    raise("UnknownMethodError", 6, "unknown_method", None)
 }
 pub(crate) fn length(expected: usize, found: usize) -> PyErr {
-    let error = LengthMismatchError::new_err("buffer length mismatch");
     Python::attach(|py| {
-        error.value(py).setattr("expected", expected)?;
-        error.value(py).setattr("found", found)
+        match class(py, "LengthMismatchError").and_then(|c| c.call1((expected, found))) {
+            Ok(value) => PyErr::from_value(value),
+            Err(error) => error,
+        }
     })
-    .err()
-    .unwrap_or(error)
 }
 pub(crate) fn status(error: Error, args: &[&str]) -> i32 {
     match error {

@@ -4,12 +4,10 @@
 import ctypes as ct
 import os
 import sys
-from enum import IntEnum
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured or repository C library could not be loaded."""
+from ._errors import LibraryNotFoundError
+from ._methods import Method
 
 
 def load() -> ct.CDLL:
@@ -57,16 +55,6 @@ def load() -> ct.CDLL:
     return library
 
 
-Method = IntEnum(
-    "Method",
-    "LAMINAR COLEBROOK CLAMOND BLASIUS PRANDTL_VON_KARMAN_NIKURADSE VON_KARMAN MOODY "
-    "ALSHUL_1952 WOOD_1966 CHURCHILL_1973 ECK_1973 JAIN_1976 SWAMEE_JAIN_1976 CHURCHILL_1977 "
-    "CHEN_1979 ROUND_1980 SHACHAM_1980 BARR_1981 ZIGRANG_SYLVESTER_1 ZIGRANG_SYLVESTER_2 "
-    "HAALAND SERGHIDES_1 SERGHIDES_2 TSAL_1989 MANADILLI_1997 ROMEO_2002 SONNAD_GOUDAR_2006 "
-    "RAO_KUMAR_2007 BUZZELLI_2008 AVCI_KARAGOZ_2009 PAPAEVANGELO_2010 BRKIC_2011_1 BRKIC_2011_2 "
-    "FANG_2011 ",
-    start=0,
-)
 
 PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
 PARAMETERS.update(

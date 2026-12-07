@@ -3,3 +3,4 @@ I will inspect the SIMD dispatch and preserve scalar result bits and lane errors
 I will update focused regression checks and run the declared gate before handing off.
 Only authorized task paths and this required work record will change.
 Resolved the merge by retaining the core safety contract and incoming numeric checks; safe kernels were already present. The lint checker fails because it still requires the removed SIMD exception; next update that obsolete contract and its self-tests.
+SIMD batch parity and all eight SVERIF tests pass. Updated the lint safety contract and removed the obsolete baseline exception; refactored the check to meet existing lint limits without suppressions. Full gate now running.

@@ -12,7 +12,7 @@ use crate::{Error, Float};
 /// The spec states no numerical range; this is a turbulent-flow formula.
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function `Clamond` with
-/// `fast=False`. Clamond (2009), paper read: via fluids; locator: missing.
+/// `fast=False`. Clamond (2009), paper read: via fluids; locator: not read: no locator.
 ///
 /// # Usage
 ///
@@ -69,7 +69,7 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Developed for `3000 < re < 200000`.
 /// Source: fluids (MIT), `fluids/friction.py`, function `Blasius`.
-/// Blasius (1913) and Hager (2003), papers read: via fluids; locators: missing.
+/// Blasius (1913) and Hager (2003), papers read: via fluids; locators: not read: no locator.
 ///
 /// # Usage
 ///
@@ -119,7 +119,7 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function
 /// `Prandtl_von_Karman_Nikuradse`. Rennels and Hudson (2012), and `McGovern` (2011),
-/// sources read: via fluids; locators: missing.
+/// sources read: via fluids; locators: not read: no locator.
 ///
 /// # Usage
 ///
@@ -164,7 +164,7 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// Source: fluids (MIT), `fluids/friction.py`, function `von_Karman`.
 /// Rennels and Hudson (2012), and `McGovern` (2011), sources read: via fluids;
-/// locators: missing.
+/// locators: not read: no locator.
 ///
 /// # Usage
 ///

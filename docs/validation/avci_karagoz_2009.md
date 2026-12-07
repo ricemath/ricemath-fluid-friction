@@ -12,8 +12,8 @@ Stated range: No range of validity specified for this equation.
 
 ## Sources
 
-- source: Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Avci_Karagoz_2009; the source was not read
-- source: Avci, Atakan, and Irfan Karagoz. 'A Novel Explicit Equation for Friction Factor in Smooth and Rough Pipes.' Journal of Fluids Engineering 131, no. 6 (2009): 061203. doi:10.1115/1.3129132.; locator: missing; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Avci_Karagoz_2009; the source was not read
+- source: Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Avci_Karagoz_2009; the source was not read
+- source: Avci, Atakan, and Irfan Karagoz. 'A Novel Explicit Equation for Friction Factor in Smooth and Rough Pipes.' Journal of Fluids Engineering 131, no. 6 (2009): 061203. doi:10.1115/1.3129132.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Avci_Karagoz_2009; the source was not read
 - source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function Avci_Karagoz_2009 (docstring and code); read: direct
 
 ## Validation routes

@@ -507,8 +507,11 @@ fn independent_routes() {
     derived::<f32>("f32");
 }
 
-// Given every spec citation, when the specification test runs, then each locator is a read locator
-// or the explicit not-read marker `missing`, and `missing` never goes with `read: direct`.
+// Given every spec citation, when the specification test runs, then no locator is the bare word
+// `missing`; a citation with `read: direct` has a read locator, and a citation not read directly
+// (`read: via` or `read: none`) carries the explicit not-read marker `not read: no locator`.
+const NOT_READ: &str = "not read: no locator";
+
 #[test]
 fn specification_contracts() {
     let mut checked = 0;
@@ -531,13 +534,15 @@ fn specification_contracts() {
                 "{}: bad read value",
                 path.display()
             );
-            if loc == "missing" {
-                assert_ne!(
-                    read,
-                    Some("direct"),
-                    "{}: read locator needed",
-                    path.display()
-                );
+            assert!(
+                !loc.eq_ignore_ascii_case("missing"),
+                "{}: bare locator `missing`; write a read locator or `{NOT_READ}`",
+                path.display()
+            );
+            if read == Some("direct") {
+                assert_ne!(loc, NOT_READ, "{}: read locator needed", path.display());
+            } else {
+                assert_eq!(loc, NOT_READ, "{}: not-read marker needed", path.display());
             }
             checked += 1;
         }

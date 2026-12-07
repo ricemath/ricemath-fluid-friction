@@ -12,14 +12,14 @@ formula_tex: |
 range_note: "The solution is as follows:"
 citations:
   - source: "Colebrook, C F.'Turbulent Flow in Pipes, with Particular Reference to the Transition Region Between the Smooth and Rough Pipe Laws.' Journal of the ICE 11, no. 4 (February 1, 1939): 133-156. doi:10.1680/ijoti.1939.13150."
-    locator: "missing"
+    locator: "not read: no locator"
     read: via
     via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Colebrook; the source was not read"
   - source: "Fritsch, F. N., Shafer, R. E. and Crowley, W. P. (1973), the iteration for w exp(w) = x used in src/lambert.rs (written from the formula as commonly given; the paper was not read)"
-    locator: "missing"
+    locator: "not read: no locator"
     read: none
   - source: "Winitzki, S. (2003), the start value ln(1+y)(1 - ln(1+ln(1+y))/(2+ln(1+y))) of src/lambert.rs (written from the formula as commonly given; the paper was not read)"
-    locator: "missing"
+    locator: "not read: no locator"
     read: none
   - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
     locator: "function Colebrook (docstring and code)"

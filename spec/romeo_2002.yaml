@@ -12,11 +12,11 @@ formula_tex: |
 range_note: "Range is 3E3 <= Re <= 1.5E8; 0 <= eD <= 5E-2"
 citations:
   - source: "Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7"
-    locator: "missing"
+    locator: "not read: no locator"
     read: via
     via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Romeo_2002; the source was not read"
   - source: "Romeo, Eva, Carlos Royo, and Antonio Monzon. 'Improved Explicit Equations for Estimation of the Friction Factor in Rough and Smooth Pipes.' Chemical Engineering Journal 86, no. 3 (April 28, 2002): 369-74. doi:10.1016/S1385-8947(01)00254-6."
-    locator: "missing"
+    locator: "not read: no locator"
     read: via
     via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Romeo_2002; the source was not read"
   - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"

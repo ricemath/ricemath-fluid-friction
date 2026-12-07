@@ -165,9 +165,9 @@ See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun t
 
 ## Python
 
-The package `ricemath_fluid_friction` in `python/` binds the C library with
+The package `pyrmfluidfriction` in `python/` binds the C library with
 ctypes (standard library only), with every function in f64 and f32, replayed
-bit for bit against the fixtures. It is not published.
+bit for bit against the fixtures. Platform wheels carry the C library inside.
 The PyPI package is `pyrmfluidfriction` (`pip install pyrmfluidfriction`, then `import pyrmfluidfriction`).
 See the [Python documentation](docs/python.md) for setup, API and a checked example.
 

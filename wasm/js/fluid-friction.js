@@ -90,11 +90,33 @@ export class FrictionError extends Error {
   }
 }
 
-/** Instantiate caller-supplied bytes or a compiled module, with no imports.
- * @param {BufferSource | WebAssembly.Module} source Module bytes or compiled module.
+/** File name of the module that the npm package ships next to this file. */
+export const WASM_FILE = "ricemath_fluid_friction_wasm.wasm";
+
+/** Read the packaged module: from the file system for a file: URL (Node), else with fetch.
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the wrapper keeps no dependency on Node type declarations.
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate caller-supplied bytes or a compiled module, with no imports. With no
+ * argument, load the module packaged next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source] Module bytes or compiled module.
  * @returns {Promise<FluidFriction>} Independent instance and both numeric APIs.
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   // The runtime overload returns an Instance for a Module, or a result for bytes.
   const result = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
     await WebAssembly.instantiate(source, {}));

@@ -95,6 +95,26 @@ Commands: `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored. N
 | F3 (D6.3, D6.4, D6.7) | open, B | 71 spec citation locators are still "missing" (for example spec/blasius.yaml, spec/brkic_2011_1.yaml). Fix row R2-1 did not read them, and none is invented. |
 | F4 (D1.43, D2.x, D3.x, D4.x, D7.4 to D7.8) | open, B | The pinned fluids source is still unavailable (header says `fluids none`), so fresh X and the upstream inventory stay SKIPPED. The oracle O digits regenerate identically with mpmath 1.4.1. The strict extreme-input mismatches noted in Recheck 2 (Moody f64 subnormal, Brkic 2011-1) are not fixed here; the code is not changed in this row. |
 
+Fix row R3-2 (fresh X source): no clone of fluids at commit 7737f7051109d4de62cfccfc38af37a9214c3103 is on this box, `import fluids` fails, and the row may not use the network to fetch one. The generator was not run with `--fluids-src`, and fresh_points.tsv is unchanged (header `fluids none`). `cargo test --offline --test sverif -- independent_routes boundary_matrix`: 2 passed. The pinned-source assertion in `independent_routes` (38 APIs with fresh O and X) runs when the header names the pinned commit. F4 and its SKIPPED rows stay open until a run has the pinned source.
+
 SKIPPED rows keep SKIPPED: X source missing (D1.43, D2.1 to D2.12, D2.15, D3.1, D3.2, D3.7, D3.8, D3.12, D3.14, D3.18, D4.2 to D4.6, D5.1 to D5.6, D7.4 to D7.8). D6.3, D6.4 and D6.7 stay no. Grade is the lowest open grade: B.
 
 SVERIF: B 2026-12-06 1d28643220ce9daf1e75d881f605817e3a924117
+
+## Fix row R3-2, round 2: fresh X from the pinned source (2026-12-06; commit 32757b50bcd9d297d13451d1ce09ce3bc75789d2)
+
+Source: a read-only clean checkout of fluids at commit 7737f7051109d4de62cfccfc38af37a9214c3103 (the generator checks the commit with `git rev-parse HEAD`, checks that `fluids/friction.py` has no edits, and checks that the module came from that path). Command: `python3 -I tools/sverif/fresh_points.py --fluids-src <checkout> --auxiliary`. No network was used and nothing was written to the checkout. The generator change: an upstream `TypeError` (Fang_2011 gives `log` a complex argument at a boundary input) is now recorded as a missing X (`-`), the same as `ValueError`. Before this change the run stopped.
+
+Commit 32757b50bcd9d297d13451d1ce09ce3bc75789d2 regenerates tests/sverif/generated/fresh_points.tsv, boundaries.tsv and derivations.tsv. All three headers now say `fluids 7737f7051109d4de62cfccfc38af37a9214c3103`. The only change in derivations.tsv is the header. `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored. In `independent_routes`, the pinned-source assertion now runs: all 38 APIs have fresh O and X points with distinct rounded inputs in both types, and each result is in tolerance of O and of X. `boundary_matrix` passes on the regenerated boundaries.tsv.
+
+Upstream inventory: the pinned `fluids.friction` defines 70 public functions. All 30 straight-pipe Darcy methods in `fluids.friction.fmethods` map to a generator route. The 35 mapped upstream names (30 methods, plus `friction_factor`, `friction_laminar`, `Blasius`, `von_Karman`, `Prandtl_von_Karman_Nikuradse`), plus `one_phase_dP` and a float64 Darcy-Weisbach composition, cover the 38 APIs. The unmapped functions are curved-pipe, helical, plate, roughness lookup, other pressure terms and method-list helpers. None of them is a straight-pipe Darcy friction factor, so they are out of scope.
+
+| Row | Verdict | Evidence |
+|---|---|---|
+| D1.43 | yes | Upstream inventory above, from the pinned source. Commit 32757b50bcd9d297d13451d1ce09ce3bc75789d2. |
+| D2.1, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11 | yes | Fresh X is now present for all 38 APIs in both types, and `independent_routes` checks each result against O and X. Commit 32757b50bcd9d297d13451d1ce09ce3bc75789d2. |
+| D7.8 | yes | All 38 APIs have fresh O and X values on inputs that are not reused from either fixture after rounding (the generator rejects a reused input). Commit 32757b50bcd9d297d13451d1ce09ce3bc75789d2. |
+
+F4 stays open, B, only for its exhaustive-proof rows. These rows do not depend on the X source, and this row did not re-prove them: D2.12, D2.15, D3.1, D3.2, D3.7, D3.8, D3.12, D3.14, D3.18, D4.2 to D4.6 and D7.4 to D7.6. D5.1 to D5.6 stay SKIPPED under F6 (cross-binding O/X). D6.3, D6.4 and D6.7 stay no. Grade is the lowest open grade: B.
+
+SVERIF: B 2026-12-06 32757b50bcd9d297d13451d1ce09ce3bc75789d2

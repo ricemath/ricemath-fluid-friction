@@ -118,3 +118,19 @@ Upstream inventory: the pinned `fluids.friction` defines 70 public functions. Al
 F4 stays open, B, only for its exhaustive-proof rows. These rows do not depend on the X source, and this row did not re-prove them: D2.12, D2.15, D3.1, D3.2, D3.7, D3.8, D3.12, D3.14, D3.18, D4.2 to D4.6 and D7.4 to D7.6. D5.1 to D5.6 stay SKIPPED under F6 (cross-binding O/X). D6.3, D6.4 and D6.7 stay no. Grade is the lowest open grade: B.
 
 SVERIF: B 2026-12-06 32757b50bcd9d297d13451d1ce09ce3bc75789d2
+
+## Recheck 4, after fix rows R3-1 and R3-2 (2026-12-07; base 42b48799b212e8ebac83bce03af613fa48d35b1d)
+
+Commands: `cargo test --offline --test sverif`: 9 passed, 0 failed, 1 ignored. `cargo test --offline --test sverif -- --ignored`: exit 101; `strict_extreme_agreement` fails for `f64 brkic_2011_1 re=2.225073858507201e-308` and `f32 brkic_2011_1 re=1.1754942106924411e-38` (both ed=2.37e-4). The fix rows left no `#[ignore]`; this row adds that one ignored test for the new finding F7. `python3 -I -c 'import mpmath'` fails; the oracle was not regenerated here because fix row R3-2 regenerated it from the pinned source (all headers name fluids 7737f7051109d4de62cfccfc38af37a9214c3103), so fresh_points.tsv is unchanged.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1, F2, F5, F6 | closed | Unchanged; colebrook_below_domain_limit, colebrook_below_domain_limit_f32, core_safety_contract and specification_contracts pass. |
+| F3, part D6.3 | closed | Fix row R3-1: no locator is the bare word missing; 71 citations not read directly carry `not read: no locator`, and specification_contracts enforces it. No locator is invented, so provenance is explicit. |
+| F3 (D6.4, D6.7) | open, B | D6.4: a scan of the `///` block above each public function finds no f32 rounding/accuracy statement for colebrook, friction_factor, moody, wood_1966, eck_1973, jain_1976, swamee_jain_1976, churchill_1977, chen_1979, round_1980, laminar, clamond, prandtl_von_karman_nikuradse, von_karman, darcy_weisbach and one_phase_dp. D6.7: PLAN.md still defers other languages and Python while bindings exist; owner wording, not changed here. |
+| F4 (exhaustive rows) | open, B | X and the upstream inventory are closed by R3-2 (D1.43, D2.1, D2.3 to D2.11, D7.8 yes). Not re-proved in this row: D2.12, D2.15, D3.1, D3.2, D3.7, D3.12, D3.14, D3.18, D4.2 to D4.6, D5.1 to D5.6 (fresh cross-binding O/X), D7.4 to D7.6. They keep SKIPPED. |
+| F7 (C, D3.8) | open, C | New. Brkic 2011-1 at the largest subnormal Reynolds number: in f32 it returns a finite value far from O; in f64 it returns a finite value where O has no real value. D3.8 accepts NoValue there but not a wrong finite value. Ignored test strict_extreme_agreement fails as shown above. Moody's f64 subnormal NoValue (intermediate overflow) is accepted by D3.8. The code is not changed in this row. |
+
+Statement changes: D6.3 is now yes. D3.8 is now no (F7). D6.4 and D6.7 stay no. The rows listed under F4 stay SKIPPED. Grade is the lowest open grade: C.
+
+SVERIF: C 2026-12-07 42b48799b212e8ebac83bce03af613fa48d35b1d

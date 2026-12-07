@@ -309,3 +309,18 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
     }
     Ok(())
 }
+
+// Given the binding documents, when they are read, then the release scope agrees with PLAN.md.
+#[test]
+fn release_scope_agrees_with_plan() {
+    let plan = include_str!("../PLAN.md");
+    let dispatch = include_str!("../src/dispatch.rs");
+    let readme = include_str!("../README.md");
+    assert!(plan.contains("28 explicit"));
+    assert!(plan.contains("laminar below Re = 2040"));
+    assert!(dispatch.contains("LAMINAR_TRANSITION_PIPE: f64 = 2040.0"));
+    assert!(readme.contains("`publish = false`"));
+    assert!(readme.contains("the 28 explicit correlations"));
+    assert!(readme.contains("the locator `missing`"));
+    assert!(plan.contains("`publish = false` until the owner publishes"));
+}

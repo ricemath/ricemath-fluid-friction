@@ -13,3 +13,4 @@ docs/mutants/7-colebrook-float.md; rerun cargo mutants on the three files; run t
 - 2026-12-07T13:56:23Z launcher: no commit for 60 s; 542 s elapsed. Files changed so far: docs/mutants/7-colebrook-float.md, docs/worker-notes/demand-ff493f83efbb4fb3877de0839a7cc1b3.md, tests/mutants_7_colebrook_float.rs.
 - 2026-12-07T13:57:23Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/mutants/7-colebrook-float.md, docs/worker-notes/demand-ff493f83efbb4fb3877de0839a7cc1b3.md, tests/mutants_7_colebrook_float.rs.
 - 2026-12-07T13:58:23Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: docs/mutants/7-colebrook-float.md, docs/worker-notes/demand-ff493f83efbb4fb3877de0839a7cc1b3.md, tests/mutants_7_colebrook_float.rs.
+- gate green; done. Reported tiny-re defects of colebrook in the answer.

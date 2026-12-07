@@ -79,6 +79,12 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// or [`prandtl_von_karman_nikuradse`] for the implicit smooth-pipe law.
 /// Do not use this approximation for laminar flow or treat it as a Fanning factor.
 ///
+/// # Precision
+///
+/// For `f32` the result is rounded per item: `re.powf(0.25)` and the division each round once,
+/// so expect a relative error of a few `f32::EPSILON`, not `f64` accuracy. Very large `re`
+/// gives a small positive `fd`; it may underflow to zero, which returns [`Error::NoValue`].
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `re` or `re <= 0`, and

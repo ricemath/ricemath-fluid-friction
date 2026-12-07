@@ -10,3 +10,4 @@ Workspace tests, doctests, host no-default-features tests and the microcontrolle
 SIMD and forced-scalar tests passed, including AArch64 emulated parity and no_std builds. C API and WebAssembly checks passed; remaining gate steps cover other language bindings and packaging.
 The gate reached the XLL Wine harness but Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR in writable target output; no source or gate weakening is needed.
 The rerun with a writable XDG_RUNTIME_DIR has passed core, SIMD, no_std and lint checks again and is progressing through binding checks. The resolved SVERIF file retains both sides of the merge.
+Excel checks passed on the rerun; XLL lint is running before the Wine retry. No code or fixture changes have been made since the successful focused tests.

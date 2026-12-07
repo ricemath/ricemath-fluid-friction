@@ -506,3 +506,41 @@ fn independent_routes() {
     derived::<f64>("f64");
     derived::<f32>("f32");
 }
+
+// Given every spec citation, when the specification test runs, then each locator is a read locator
+// or the explicit not-read marker `missing`, and `missing` never goes with `read: direct`.
+#[test]
+fn specification_contracts() {
+    let mut checked = 0;
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/spec")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "yaml") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        let lines: Vec<_> = text.lines().map(str::trim).collect();
+        for (i, line) in lines.iter().enumerate() {
+            let Some(loc) = line.strip_prefix("locator:") else {
+                continue;
+            };
+            let loc = loc.trim().trim_matches('"');
+            let read = lines[i + 1].strip_prefix("read:").map(str::trim);
+            assert!(!loc.is_empty(), "{}: empty locator", path.display());
+            assert!(
+                matches!(read, Some("direct" | "via" | "none")),
+                "{}: bad read value",
+                path.display()
+            );
+            if loc == "missing" {
+                assert_ne!(
+                    read,
+                    Some("direct"),
+                    "{}: read locator needed",
+                    path.display()
+                );
+            }
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+}

@@ -34,8 +34,7 @@ def compare(name: str, args: tuple) -> None:
             getattr(native, name)(*args)
         actual = caught.value
         check((actual.status, actual.code, actual.input) == metadata)
-        check(isinstance(actual.reason, str))
-        check(actual.reason)
+        check(str(actual) == str(error))
         check(isinstance(actual, native.FrictionError))
         check(isinstance(actual, builtin))
     else:

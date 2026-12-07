@@ -43,7 +43,7 @@ XOR of the signs and the magnitude is unchanged), so the result `C / (term * ter
 | src/explicit_1980_1983.rs:187 (zigrang_sylvester_2) | col 16 delete `-` | The negated constant is a factor of `term`, and only `term * term` is used. |
 | src/explicit_1980_1983.rs:230 (haaland) | col 16 delete `-` | `-T::from_f64(3.6)` is a factor of `term`, and only `term * term` is used. |
 | src/explicit_1984_2002.rs:194 (manadilli_1997) | col 24 delete `-` | `-T::from_f64(2.0)` is a factor of `inverse_sqrt`, and only `inverse_sqrt * inverse_sqrt` is used. |
-| src/explicit_1984_2002.rs:242 (romeo_2002) | col 24 delete `-` | The negated constant is a factor of the term that is squared, and only its square is used. |
+| src/explicit_1984_2002.rs:242 (romeo_2002) | col 24 delete `-` | `-T::from_f64(2.0)` is a factor of `inverse_sqrt`, and only `inverse_sqrt * inverse_sqrt` is used. |
 
 ### src/batch.rs: the lane fast path and the scalar fallback give the same value
 

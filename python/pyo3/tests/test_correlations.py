@@ -6,7 +6,7 @@ import inspect
 
 import pyrmfluidfriction as reference
 import pytest
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native
 from test_dispatch import check, compare
 
 VALID_COUNT = 16

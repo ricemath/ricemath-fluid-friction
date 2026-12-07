@@ -6,7 +6,7 @@ import struct
 
 import pyrmfluidfriction as reference
 import pytest
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native
 
 NAMES = (
     "laminar blasius prandtl_von_karman_nikuradse von_karman colebrook clamond "

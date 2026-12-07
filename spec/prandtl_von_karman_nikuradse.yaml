@@ -8,7 +8,7 @@ summary: "Calculates Darcy friction factor for smooth pipes as a function of Rey
 fluids_function: "Prandtl_von_Karman_Nikuradse"
 fixture: prandtl_von_karman_nikuradse
 formula_tex: |
-  \frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{2.51}{Re\sqrt{f}}\right) ; \frac{1}{\sqrt{f}}\approx 2\log_{10}(\text{Re}\sqrt{f})-0.8 ; f_d = \frac{\frac{1}{4}\log_{10}^2}{\left(\text{lambertW}\left(\frac{ \log(10)Re}{2(2.51)}\right)\right)^2}
+  \frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{2.51}{Re\sqrt{f}}\right) ; \frac{1}{\sqrt{f}}\approx 2\log_{10}(\text{Re}\sqrt{f})-0.8 ; f_d = \frac{\frac{1}{4}\ln^2(10)}{\left(\text{lambertW}\left(\frac{\ln(10)\,\text{Re}}{2(2.51)}\right)\right)^2}
 range_note: "This equation is often stated as follows; the correct constant is not 0.8, but 2log10(2.51) or approximately 0.7993474:"
 citations:
   - source: "Rennels, Donald C., and Hobart M. Hudson. Pipe Flow: A Practical and Comprehensive Guide. 1st edition. Hoboken, N.J: Wiley, 2012."

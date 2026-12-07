@@ -8,7 +8,10 @@ summary: "Calculates Darcy friction factor using a solution accurate to almost m
 fluids_function: "Clamond"
 fixture: clamond
 formula_tex: |
-  missing
+  f_d = \frac{(\ln 10)^2}{4}\,f^2 ; f = \frac{b}{b\,f_1 - (x_{1f1}+e/2)\,e\,x_{1f}} ; x_1 = \frac{\ln 10}{18.574}\,\frac{\epsilon}{D}\,\text{Re} ; x_2 = \ln\text{Re} - \ln\frac{5.02}{\ln 10} ; f_0 = x_2 - 0.2 ; x_{1f} = x_1 + f_1 ; x_{1f1} = 1 + x_{1f} ; e = (\ln x_{1f} + f_1 - x_2)/x_{1f1} ; b = x_{1f1} + e(1 + e/3)
+  # f_1 is the iterate after the first correction of f_0; ln is the natural logarithm. Notation follows the two-step
+  # form in tools/oracle/formulas.py (clamond), which names the constants of fluids Clamond. The paper
+  # equations were not read (citation read: via).
 range_note: "This is a highly optimized function, 4 times faster than the solution using the LambertW function, and faster than many other approximations which are much less accurate."
 citations:
   - source: "Clamond, Didier. 'Efficient Resolution of the Colebrook Equation.' Industrial & Engineering Chemistry Research 48, no. 7 (April 1, 2009): 3665-71. doi:10.1021/ie801626g. http://math.unice.fr/%7Edidierc/DidPublis/ICR_2009.pdf"

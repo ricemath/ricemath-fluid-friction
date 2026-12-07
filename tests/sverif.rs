@@ -72,6 +72,9 @@ fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
+    let pinned = text.lines().next().unwrap().contains(
+        "fluids 7737f7051109d4de62cfccfc38af37a9214c3103",
+    );
     let mut count = 0;
     for line in text.lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
@@ -110,6 +113,9 @@ fn fresh<T: Float>(kind: &str) {
             let k = fixtures.iter().find(|r| r.function == name).unwrap().k;
             (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
         };
+        if pinned {
+            assert_ne!(f[5], "-", "missing fresh X: {line}");
+        }
         if f[4] == "-" {
             assert!(
                 matches!(result, Err(Error::NoValue { .. })),
@@ -143,7 +149,7 @@ fn fresh<T: Float>(kind: &str) {
         );
         inputs.sort();
         inputs.dedup();
-        assert!(inputs.len() >= 5, "{name}: distinct rounded inputs");
+        assert_eq!(inputs.len(), if name.ends_with("dp") || name == "darcy_weisbach" { 5 } else { 6 }, "{name}: distinct rounded inputs");
     }
 }
 fn below_limit<T: Float>(ed: T) {

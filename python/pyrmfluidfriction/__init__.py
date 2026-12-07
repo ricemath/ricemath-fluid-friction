@@ -20,12 +20,12 @@ except ImportError:
     from ._native import LIB as _LIB
 
     __version__: str = _LIB.rm_friction_version().decode()
-    BACKEND: str = "ctypes"
+    _BACKEND: str = "ctypes"
 else:
     __version__ = _impl.__version__
-    BACKEND = "pyo3"
+    _BACKEND = "pyo3"
 
-FUNCTIONS: tuple[str, ...] = (
+_FUNCTIONS: tuple[str, ...] = (
     "alshul_1952",
     "alshul_1952_f32",
     "avci_karagoz_2009",
@@ -104,10 +104,8 @@ FUNCTIONS: tuple[str, ...] = (
     "zigrang_sylvester_2_f32",
 )
 LAMINAR_TRANSITION_PIPE: float = _impl.LAMINAR_TRANSITION_PIPE
-globals().update({name: getattr(_impl, name) for name in FUNCTIONS})
+globals().update({name: getattr(_impl, name) for name in _FUNCTIONS})
 __all__ = [
-    "BACKEND",
-    "FUNCTIONS",
     "LAMINAR_TRANSITION_PIPE",
     "FrictionError",
     "InvalidInputError",
@@ -116,5 +114,5 @@ __all__ = [
     "NoValueError",
     "UnknownMethodError",
     "__version__",
-    *FUNCTIONS,
+    *_FUNCTIONS,
 ]

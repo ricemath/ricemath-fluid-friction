@@ -11,3 +11,4 @@ Report updated with the exact unresolved source and boundary limitations. Genera
 All eight focused verification tests pass (12.94 s total). The full gate has reached cargo test. Pinned-source coverage checks require at least one O/X pair per API, rather than demanding X at mathematically undefined points.
 Added exact bit-pattern checks for every generated maximum/largest-subnormal input so a mislabeled ordinary input cannot satisfy extreme coverage. The full gate is proceeding through no_std host checks.
 Final checks are in progress. No source-dependent SKIPPED row is marked closed, and the report separates numeric comparisons from diagnostic-only extreme rows.
+Generation v3 computes extreme k against unrounded mpmath O. Pinned-source mode also verifies the imported friction.py is the clean file from the requested checkout, preventing an installed package from being mislabeled as pinned X.

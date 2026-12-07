@@ -379,7 +379,11 @@ fn extremes<T: Float>(kind: &str) {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let fixtures = common::read_friction(common::friction_file::<T>());
     let mut counts = std::collections::BTreeMap::new();
-    for line in text.lines().filter(|s| s.starts_with("# extreme\t")) {
+    for line in text
+        .lines()
+        .filter(|s| s.starts_with("# extreme\t"))
+        .flat_map(|s| s.split(';'))
+    {
         let f: Vec<_> = line.split('\t').collect();
         if f[2] != kind {
             continue;

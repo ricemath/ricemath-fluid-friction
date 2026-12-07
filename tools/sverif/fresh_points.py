@@ -23,7 +23,8 @@ def fluids_value(
         call = getattr(ff, name)
         value = call(ed) if signature == "ed" else call(re) if signature == "re" else call(re, ed)
         return format(value, ".17g") if math.isfinite(value) and value > 0 else "-"
-    except (ValueError, ZeroDivisionError, OverflowError):
+    except (ValueError, ZeroDivisionError, OverflowError, TypeError):
+        # TypeError: upstream math.log received a complex value outside its domain.
         return "-"
 
 

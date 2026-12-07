@@ -3,3 +3,4 @@ I will generate independent fresh and boundary reference points from the pinned 
 I will extend only the authorized verification paths, demonstrate failing tests, and run the project gate.
 The current generator permits missing X and rewrites two out-of-scope artifacts; I will make output scope explicit and enforce pinned-source coverage when supplied. Python currently lacks oracle dependencies; checking local caches without network.
 The strengthened fresh-input test failed on duplicated Blasius inputs, as intended. Cached wheels enabled offline O generation; no pinned fluids source was found. Extreme-row coverage now has a failing-first assertion before generation.
+Extreme generation exposed the existing oracle bisection floor/residual limit at tiny Reynolds numbers. A scaled implicit Colebrook solve in the verification generator avoids that limit without editing protected oracle sources.

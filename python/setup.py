@@ -18,6 +18,8 @@ except ImportError:  # setuptools before 70.1
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+BUILD = ROOT / "target" / "python-build"
+BUILD.mkdir(parents=True, exist_ok=True)
 CRATE = "ricemath-fluid-friction-capi"
 LIBRARY = {
     "darwin": "libricemath_fluid_friction_capi.dylib",
@@ -76,5 +78,8 @@ class BinaryDistribution(Distribution):
 setup(
     distclass=BinaryDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
-    options={"build": {"build_base": str(ROOT / "target" / "python-build")}},
+    options={
+        "build": {"build_base": str(BUILD)},
+        "egg_info": {"egg_base": str(BUILD)},
+    },
 )

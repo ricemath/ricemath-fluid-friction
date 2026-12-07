@@ -407,7 +407,18 @@ fn extremes<T: Float>(kind: &str) {
     }
     assert_eq!(counts.len(), 35);
     for (name, count) in counts {
-        assert_eq!(count, if matches!(name, "laminar" | "blasius" | "prandtl_von_karman_nikuradse" | "von_karman") { 2 } else { 4 }, "{name}");
+        assert_eq!(
+            count,
+            if matches!(
+                name,
+                "laminar" | "blasius" | "prandtl_von_karman_nikuradse" | "von_karman"
+            ) {
+                2
+            } else {
+                4
+            },
+            "{name}"
+        );
     }
 }
 #[test]

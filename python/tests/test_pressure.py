@@ -7,7 +7,7 @@ import re
 import struct
 
 import pytest
-import ricemath_fluid_friction as friction
+import pyrmfluidfriction as friction
 from test_correlations import OUTPUT
 from test_package import ROOT, require
 

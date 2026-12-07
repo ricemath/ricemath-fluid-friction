@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_friction as friction
+import pyrmfluidfriction as friction
 
 
 def require(condition: object) -> None:
@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_package_contract() -> None:
     """Given exports, when inspected, then stubs and version match."""
-    tree = ast.parse((ROOT / "python/ricemath_fluid_friction/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmfluidfriction/__init__.pyi").read_text())
     names = set()
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
@@ -45,7 +45,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then loading fails clearly."""
     missing = str(tmp_path / "absent.so")
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_fluid_friction"],
+        [sys.executable, "-c", "import pyrmfluidfriction"],
         env={**os.environ, "RICEMATH_FLUID_FRICTION_LIB": missing},
         capture_output=True,
         text=True,

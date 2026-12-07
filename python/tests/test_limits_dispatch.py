@@ -7,7 +7,7 @@ import re
 import struct
 
 import pytest
-import ricemath_fluid_friction as friction
+import pyrmfluidfriction as friction
 from test_package import ROOT, require
 
 # Captured from one direct Rust core run; three inputs per function and precision.

@@ -72,11 +72,13 @@ fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let mut inventory = std::collections::BTreeMap::<_, Vec<_>>::new();
-    let pinned = text.lines().next().unwrap().contains(
-        "fluids 7737f7051109d4de62cfccfc38af37a9214c3103",
-    );
+    let pinned = text
+        .lines()
+        .next()
+        .unwrap()
+        .contains("fluids 7737f7051109d4de62cfccfc38af37a9214c3103");
     let mut count = 0;
-    for line in text.lines().skip(2) {
+    for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
         if f[1] != kind {
             continue;
@@ -149,7 +151,15 @@ fn fresh<T: Float>(kind: &str) {
         );
         inputs.sort();
         inputs.dedup();
-        assert_eq!(inputs.len(), if name.ends_with("dp") || name == "darcy_weisbach" { 5 } else { 6 }, "{name}: distinct rounded inputs");
+        assert_eq!(
+            inputs.len(),
+            if name.ends_with("dp") || name == "darcy_weisbach" {
+                5
+            } else {
+                6
+            },
+            "{name}: distinct rounded inputs"
+        );
     }
 }
 fn below_limit<T: Float>(ed: T) {
@@ -349,8 +359,40 @@ fn tsal_equality<T: Float>() {
     }
     assert_eq!(branches, [true; 3]);
 }
+fn extremes<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let fixtures = common::read_friction(common::friction_file::<T>());
+    let mut counts = std::collections::BTreeMap::new();
+    for line in text.lines().filter(|s| s.starts_with("# extreme\t")) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[2] != kind {
+            continue;
+        }
+        let re = f[3].parse::<f64>().unwrap();
+        let ed = f[4].parse::<f64>().unwrap();
+        let result = direct(f[1], T::from_f64(re), T::from_f64(ed));
+        let o = f[5].parse::<f64>().unwrap_or(f64::NAN);
+        let k = fixtures.iter().find(|r| r.function == f[1]).unwrap().k;
+        if o.is_finite() && o > 0.0 && T::from_f64(o).is_finite() {
+            let y = result.unwrap_or_else(|e| panic!("{line}: {e}")).to_f64();
+            assert!(
+                (y - o).abs() <= k * T::EPSILON.to_f64() * o.abs(),
+                "{line}: {y}"
+            );
+        } else {
+            assert!(
+                matches!(result, Err(Error::NoValue { .. })),
+                "{line}: {result:?}"
+            );
+        }
+        *counts.entry(f[1]).or_insert(0) += 1;
+    }
+    assert_eq!(counts.len(), 35);
+}
 #[test]
 fn boundary_matrix() {
+    extremes::<f64>("f64");
+    extremes::<f32>("f32");
     boundaries::<f64>("f64");
     boundaries::<f32>("f32");
 }

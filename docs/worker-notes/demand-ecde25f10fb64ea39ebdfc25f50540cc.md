@@ -1,0 +1,1 @@
+Plan: AGENTS 4.2 mandates 'missing' for unread locators; add specification_contracts test in tests/sverif.rs enforcing locator is read or 'missing' with read!=direct; reconcile scope wording README/PLAN.

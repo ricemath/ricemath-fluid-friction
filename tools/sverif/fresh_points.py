@@ -244,8 +244,8 @@ def main() -> None:
     root = Path(__file__).resolve().parents[2]
     sys.path.insert(0, str(root / "tools/oracle"))
     mp = importlib.import_module("mpmath")
-    if mp.__version__ != "1.3.0":
-        raise RuntimeError
+    if tuple(int(x) for x in mp.__version__.split(".")[:2]) < (1, 3):
+        raise RuntimeError("mpmath 1.3 or newer is required")
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
     assert mp.mp.dps == 60

@@ -84,3 +84,17 @@ The strict boundary criterion is not met: Moody at largest f64 subnormal Reynold
 Validation: all eight focused tests passed, with zero ignored tests; the final full-gate result is recorded below. Fail-first runs demonstrated duplicate unary inputs and absent extreme rows before generation. Each generated extreme input is checked against the exact maximum or largest-subnormal bit pattern for its type. Pinned artifacts require at least one fresh O/X pair for each API; Darcy-Weisbach's X is an independent float64 composition because fluids has no standalone entry for it.
 
 After eliminating repeated fixture parsing, the final focused command `nice -n 10 cargo test --offline -j 2 --test sverif` reports 8 passed, 0 failed, 0 ignored in 0.28 s. Final workspace clippy with the gate's lint configuration and warnings denied passes; Ruff passes.
+
+## Recheck 3 (2026-12-06; base 1d28643220ce9daf1e75d881f605817e3a924117)
+
+Commands: `cargo test --offline --test sverif`: 9 passed, 0 failed, 0 ignored. No `#[ignore]` remains in tests/sverif.rs, so no test turns on an open finding. `python3 -I -c 'import mpmath'` fails; `~/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py` now runs (the generator accepted only mpmath 1.3.0 and now accepts 1.3 or newer; the box has 1.4.1). The regenerated tests/sverif/generated/fresh_points.tsv differs from the old file only in the header version field, so every oracle digit is unchanged.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1, F2, F5, F6 | closed | Unchanged since recheck 1; all focused tests pass. |
+| F3 (D6.3, D6.4, D6.7) | open, B | 71 spec citation locators are still "missing" (for example spec/blasius.yaml, spec/brkic_2011_1.yaml). Fix row R2-1 did not read them, and none is invented. |
+| F4 (D1.43, D2.x, D3.x, D4.x, D7.4 to D7.8) | open, B | The pinned fluids source is still unavailable (header says `fluids none`), so fresh X and the upstream inventory stay SKIPPED. The oracle O digits regenerate identically with mpmath 1.4.1. The strict extreme-input mismatches noted in Recheck 2 (Moody f64 subnormal, Brkic 2011-1) are not fixed here; the code is not changed in this row. |
+
+SKIPPED rows keep SKIPPED: X source missing (D1.43, D2.1 to D2.12, D2.15, D3.1, D3.2, D3.7, D3.8, D3.12, D3.14, D3.18, D4.2 to D4.6, D5.1 to D5.6, D7.4 to D7.8). D6.3, D6.4 and D6.7 stay no. Grade is the lowest open grade: B.
+
+SVERIF: B 2026-12-06 1d28643220ce9daf1e75d881f605817e3a924117

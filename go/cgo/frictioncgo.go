@@ -8,42 +8,48 @@ package frictioncgo
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm
 #include "ricemath_fluid_friction.h"
 typedef struct { double value; int32_t status; } result;
-static result call_re(void *fn, int width, double re) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float *))fn)((float)re, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double *))fn)((double)re, &out); r.value = out; } return r; }
-static result call_pair(void *fn, int width, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float *))fn)((float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double *))fn)((double)re, (double)ed, &out); r.value = out; } return r; }
-static result call_method(void *fn, int width, int32_t method, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(int32_t, float, float, float *))fn)((int32_t)method, (float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(int32_t, double, double, double *))fn)((int32_t)method, (double)re, (double)ed, &out); r.value = out; } return r; }
-static result call_darcy(void *fn, int width, double fd, double l, double d, double rho, double v) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float, float, float, float *))fn)((float)fd, (float)l, (float)d, (float)rho, (float)v, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double, double, double, double *))fn)((double)fd, (double)l, (double)d, (double)rho, (double)v, &out); r.value = out; } return r; }
-static result call_pressure(void *fn, int width, double m, double rho, double mu, double d, double roughness, double l) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float, float, float, float, float *))fn)((float)m, (float)rho, (float)mu, (float)d, (float)roughness, (float)l, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double, double, double, double, double *))fn)((double)m, (double)rho, (double)mu, (double)d, (double)roughness, (double)l, &out); r.value = out; } return r; }
+typedef void *fnptr;
+static result call_re(fnptr fn, int width, double re) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float *))fn)((float)re, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double *))fn)((double)re, &out); r.value = out; } return r; }
+static result call_pair(fnptr fn, int width, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float *))fn)((float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double *))fn)((double)re, (double)ed, &out); r.value = out; } return r; }
+static result call_method(fnptr fn, int width, int32_t method, double re, double ed) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(int32_t, float, float, float *))fn)((int32_t)method, (float)re, (float)ed, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(int32_t, double, double, double *))fn)((int32_t)method, (double)re, (double)ed, &out); r.value = out; } return r; }
+static result call_darcy(fnptr fn, int width, double fd, double l, double d, double rho, double v) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float, float, float, float *))fn)((float)fd, (float)l, (float)d, (float)rho, (float)v, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double, double, double, double *))fn)((double)fd, (double)l, (double)d, (double)rho, (double)v, &out); r.value = out; } return r; }
+static result call_pressure(fnptr fn, int width, double m, double rho, double mu, double d, double roughness, double l) { result r; if (width == 4) { float out = 0; r.status = ((int32_t (*)(float, float, float, float, float, float, float *))fn)((float)m, (float)rho, (float)mu, (float)d, (float)roughness, (float)l, &out); r.value = out; } else { double out = 0; r.status = ((int32_t (*)(double, double, double, double, double, double, double *))fn)((double)m, (double)rho, (double)mu, (double)d, (double)roughness, (double)l, &out); r.value = out; } return r; }
 */
 import "C"
 
 import (
-	"unsafe"
+	"reflect"
 
 	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
 )
 
-func unary[T ff.Float](fn unsafe.Pointer, re T, name string) (T, error) {
-	r := C.call_re(fn, C.int(unsafe.Sizeof(re)), C.double(re))
+// width returns the byte size of the float type of x: 4 for float32, 8 for float64.
+func width[T ff.Float](x T) C.int {
+	return C.int(reflect.TypeOf(x).Size())
+}
+
+func unary[T ff.Float](fn C.fnptr, re T, name string) (T, error) {
+	r := C.call_re(fn, width(re), C.double(re))
 	return T(r.value), statusError(r.status, name)
 }
 
-func pair[T ff.Float](fn unsafe.Pointer, re, ed T) (T, error) {
-	r := C.call_pair(fn, C.int(unsafe.Sizeof(re)), C.double(re), C.double(ed))
+func pair[T ff.Float](fn C.fnptr, re, ed T) (T, error) {
+	r := C.call_pair(fn, width(re), C.double(re), C.double(ed))
 	return T(r.value), statusError(r.status, "re,ed")
 }
 
-func method[T ff.Float](fn unsafe.Pointer, m ff.Method, re, ed T) (T, error) {
-	r := C.call_method(fn, C.int(unsafe.Sizeof(re)), C.int32_t(m), C.double(re), C.double(ed))
+func method[T ff.Float](fn C.fnptr, m ff.Method, re, ed T) (T, error) {
+	r := C.call_method(fn, width(re), C.int32_t(m), C.double(re), C.double(ed))
 	return T(r.value), statusError(r.status, "method,re,ed")
 }
 
-func darcy[T ff.Float](fn unsafe.Pointer, fd, l, d, rho, v T) (T, error) {
-	r := C.call_darcy(fn, C.int(unsafe.Sizeof(fd)), C.double(fd), C.double(l), C.double(d), C.double(rho), C.double(v))
+func darcy[T ff.Float](fn C.fnptr, fd, l, d, rho, v T) (T, error) {
+	r := C.call_darcy(fn, width(fd), C.double(fd), C.double(l), C.double(d), C.double(rho), C.double(v))
 	return T(r.value), statusError(r.status, "fd,l,d,rho,v")
 }
 
-func pressure[T ff.Float](fn unsafe.Pointer, m, rho, mu, d, roughness, l T) (T, error) {
-	r := C.call_pressure(fn, C.int(unsafe.Sizeof(m)), C.double(m), C.double(rho), C.double(mu), C.double(d), C.double(roughness), C.double(l))
+func pressure[T ff.Float](fn C.fnptr, m, rho, mu, d, roughness, l T) (T, error) {
+	r := C.call_pressure(fn, width(m), C.double(m), C.double(rho), C.double(mu), C.double(d), C.double(roughness), C.double(l))
 	return T(r.value), statusError(r.status, "m,rho,mu,d,roughness,l")
 }
 

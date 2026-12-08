@@ -22,7 +22,7 @@ func trimmedLines(text string) []string {
 
 // fenced returns the body of each fenced block of the given language.
 func fenced(doc, language string) []string {
-	re := regexp.MustCompile("(?ms)^```(\\w*)\n(.*?)^```$")
+	re := regexp.MustCompile("(?m)^```(\\w*)\n((?:[^\n]*\n)*?)```$")
 	var out []string
 	for _, m := range re.FindAllStringSubmatch(doc, -1) {
 		if m[1] == language {
@@ -34,7 +34,7 @@ func fenced(doc, language string) []string {
 
 // markedParts returns the code between each "docs:start" and "docs:end" line.
 func markedParts(source string) []string {
-	re := regexp.MustCompile(`(?ms)^[ \t]*// docs:start\n(.*?)^[ \t]*// docs:end$`)
+	re := regexp.MustCompile(`(?m)^[ \t]*// docs:start\n((?:[^\n]*\n)*?)[ \t]*// docs:end$`)
 	matches := re.FindAllStringSubmatch(source, -1)
 	out := make([]string, 0, len(matches))
 	for _, m := range matches {

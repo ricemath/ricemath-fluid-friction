@@ -61,11 +61,11 @@ func (t *Table) Col(name string) int {
 
 // Float parses a numeric field. The marker "-" is absent data: ok is false
 // and err is nil. Any other field is parsed as a base-10 float64.
-func Float(field string) (float64, bool, error) {
+func Float(field string) (v float64, ok bool, err error) {
 	if field == "-" {
 		return 0, false, nil
 	}
-	v, err := strconv.ParseFloat(field, 64)
+	v, err = strconv.ParseFloat(field, 64)
 	if err != nil {
 		return 0, false, err
 	}

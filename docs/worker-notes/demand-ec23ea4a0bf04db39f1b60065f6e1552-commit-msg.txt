@@ -1,0 +1,3 @@
+FLUIDFRICTION-PYPI-PUBLISH-JOB: shrink the wheels.yml gate check (bloat finding)
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

@@ -21,3 +21,16 @@ class NoValueError(FrictionError, ArithmeticError):
 
 class UnknownMethodError(FrictionError, ValueError):
     """The method number is unknown."""
+
+
+class LengthMismatchError(FrictionError, ValueError):
+    """A batch buffer length differs from the input length (pyo3 module only)."""
+
+    def __init__(self, expected: int, found: int) -> None:
+        """Preserve the expected and found buffer lengths."""
+        self.expected, self.found = expected, found
+        ValueError.__init__(self, "buffer length mismatch")
+
+
+class LibraryNotFoundError(OSError):
+    """The configured or repository C library could not be loaded."""

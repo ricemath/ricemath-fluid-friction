@@ -52,7 +52,7 @@ fn run<T: Element + Float + Send + Sync>(
     py.detach(|| compute(&inputs, &mut results))
         .map_err(|error| match error {
             api::BatchError::LengthMismatch { expected, found } => errors::length(expected, found),
-            _ => errors::FrictionError::new_err(error.to_string()),
+            _ => errors::other(error),
         })?;
     let (values_out, status_out): (Vec<_>, Vec<_>) = results
         .into_iter()

@@ -16,7 +16,8 @@ export declare class FrictionError extends Error {
   input: string | null;
   constructor(status: number, code: string, input: string | null);
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<FluidFriction>;
+export declare const WASM_FILE: "ricemath_fluid_friction_wasm.wasm";
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<FluidFriction>;
 
 export type MethodName =
   | "laminar"

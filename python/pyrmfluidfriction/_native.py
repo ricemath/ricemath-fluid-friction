@@ -4,12 +4,10 @@
 import ctypes as ct
 import os
 import sys
-from enum import IntEnum
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured or repository C library could not be loaded."""
+from ._errors import LibraryNotFoundError
+from ._methods import Method
 
 
 def load() -> ct.CDLL:
@@ -18,13 +16,22 @@ def load() -> ct.CDLL:
         "darwin": "libricemath_fluid_friction_capi.dylib",
         "win32": "ricemath_fluid_friction_capi.dll",
     }.get(sys.platform, "libricemath_fluid_friction_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
-    selected = os.environ.get("RICEMATH_FLUID_FRICTION_LIB", str(default))
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
+    override = os.environ.get("RICEMATH_FLUID_FRICTION_LIB")
+    if override is not None:
+        candidates = [override]
+    else:
+        candidates = [str(path) for path in (bundled, default) if path.is_file()] or [str(default)]
+    selected = candidates[0]
     try:
         library = ct.CDLL(selected)
     except OSError as cause:
         message = (
-            f"Cannot load RICEMATH_FLUID_FRICTION_LIB={selected!r}; repository library: {default}"
+            f"Cannot load RICEMATH_FLUID_FRICTION_LIB={override!r}; "
+            f"installed wheel library: {bundled}; repository library: {default}; "
+            f"selected: {selected!r}"
         )
         raise LibraryNotFoundError(message) from cause
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
@@ -47,17 +54,6 @@ def load() -> ct.CDLL:
         function.argtypes, function.restype = arguments, result
     return library
 
-
-Method = IntEnum(
-    "Method",
-    "LAMINAR COLEBROOK CLAMOND BLASIUS PRANDTL_VON_KARMAN_NIKURADSE VON_KARMAN MOODY "
-    "ALSHUL_1952 WOOD_1966 CHURCHILL_1973 ECK_1973 JAIN_1976 SWAMEE_JAIN_1976 CHURCHILL_1977 "
-    "CHEN_1979 ROUND_1980 SHACHAM_1980 BARR_1981 ZIGRANG_SYLVESTER_1 ZIGRANG_SYLVESTER_2 "
-    "HAALAND SERGHIDES_1 SERGHIDES_2 TSAL_1989 MANADILLI_1997 ROMEO_2002 SONNAD_GOUDAR_2006 "
-    "RAO_KUMAR_2007 BUZZELLI_2008 AVCI_KARAGOZ_2009 PAPAEVANGELO_2010 BRKIC_2011_1 BRKIC_2011_2 "
-    "FANG_2011 ",
-    start=0,
-)
 
 PARAMETERS = {m.name.lower(): ("re", "ed") for m in Method}
 PARAMETERS.update(

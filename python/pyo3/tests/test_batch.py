@@ -7,7 +7,7 @@ import struct
 from array import array
 
 import pytest
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 from test_dispatch import check
 
 

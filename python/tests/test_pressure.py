@@ -6,8 +6,8 @@ import inspect
 import re
 import struct
 
+import pyrmfluidfriction as friction
 import pytest
-import ricemath_fluid_friction as friction
 from test_correlations import OUTPUT
 from test_package import ROOT, require
 
@@ -45,7 +45,7 @@ def test_pressure(
             if bad == 0.0 and parameter in {"roughness", "v"}:
                 continue
             with pytest.raises(friction.InvalidInputError) as error:
-                function(**{**dict(zip(parameters, values, strict=True)), parameter: bad})
+                function(**dict(zip(parameters, values, strict=True)) | {parameter: bad})
             require(error.value.input == parameter)
 
 

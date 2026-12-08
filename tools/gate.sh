@@ -100,6 +100,63 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", "each creator orcid must be empty")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+PREFIXES = ("src/", "tests/", "examples/")
+# Paths outside the default list that a test reads; Cargo.toml `include` and docs/RELEASE.md name them.
+EXTRA = ("PLAN.md", "benches/batch.rs", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
+         "docs/excel.md", "docs/go.md", "docs/guide/", "docs/matlab.md", "docs/metadata.toml",
+         "docs/perl.md", "docs/python.md", "docs/validation/", "docs/validation-report.json",
+         "docs/wasm.md", "spec/")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    sys.exit("gate: ERROR: crates.io package: " + message)
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(PREFIXES):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                        capture_output=True, text=True, check=False)
+if result.returncode != 0:
+    fail("cargo package --list failed (exit " + str(result.returncode) + "): " + result.stderr.strip())
+files = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in files:
+    if not allowed(path):
+        fail("path not allowed in the package: " + path)
+for path in REQUIRED:
+    if path not in files:
+        fail("required file missing from the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in files:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, larger than " + str(LIMIT))
+print("crates.io package: " + str(len(files)) + " files, archive " + str(size) + " bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -353,7 +410,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && golangci-lint run --allow-parallel-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go; CGO_ENABLED=1 go test -race -count=1 ./...; CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -375,6 +432,38 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build (maturin, pyo3 module), install and replay"
+# A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
+command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmfluidfriction wheel"
+python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+(cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -j 2 -i python3 -o "$OLDPWD/target/wheels")
+WHEELS=$(find target/wheels -name 'pyrmfluidfriction-*.whl' | sort)
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidfriction wheel, found: $WHEELS"
+case "$WHEELS" in
+  target/wheels/pyrmfluidfriction-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name: $WHEELS" ;;
+esac
+python3 -I -m zipfile -l "$WHEELS" | grep -Eq 'pyrmfluidfriction/_native_pyo3\.[^ ]*(so|pyd) ' || fail "wheel has no pyrmfluidfriction/_native_pyo3 module"
+python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidfriction/_native\.py ' || fail "wheel has no ctypes layer"
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  unset RICEMATH_FLUID_FRICTION_LIB PYTHONPATH
+  VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
+  INSTALLED=$("$VENV_PY" -I -c 'import pyrmfluidfriction as f; assert f._impl is f._native_pyo3, f._BACKEND; print(f._native_pyo3.__file__)')
+  case "$INSTALLED" in
+    "$OLDPWD/target/wheel-venv/"*) ;;
+    *) fail "pyrmfluidfriction._native_pyo3 imported from $INSTALLED, not the wheel venv" ;;
+  esac
+  # The replay runs through the pyo3 module: no C library is set, so the ctypes layer cannot load.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_replay.py"
+  # The parity test loads the ctypes layer too, so it needs the self-built C library.
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$OLDPWD/target/release/libricemath_fluid_friction_capi.so" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --rootdir . "$OLDPWD/python/tests/test_pyo3_parity.py"
+)
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 (
   export CARGO_TARGET_DIR="$PWD/target/pyo3"

@@ -7,7 +7,7 @@ import inspect
 import tomllib
 from pathlib import Path
 
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 from test_dispatch import check
 
 PACKAGE = Path(__file__).resolve().parents[1]
@@ -15,7 +15,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 
 def test_package() -> None:
     """When the wheel loads, then each public name has a complete stub."""
-    tree = ast.parse((PACKAGE / "ricemath_fluid_friction_pyo3.pyi").read_text())
+    tree = ast.parse((PACKAGE.parent / "pyrmfluidfriction/_native_pyo3.pyi").read_text())
     declarations = {
         node.name if isinstance(node, (ast.FunctionDef, ast.ClassDef)) else node.target.id: node
         for node in tree.body

@@ -119,3 +119,42 @@ Cargo also lists its generated `Cargo.toml.orig`; this is package metadata.
 - `tools/oracle/README.md`
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
+
+## crates.io package
+
+`Cargo.toml` has an `include` list. The gate step `crates.io package: file list and size` runs
+`cargo package --list --allow-dirty --offline`, refuses a path outside the list, requires
+`Cargo.toml`, `README.md`, `LICENSE-MIT`, `LICENSE-APACHE` and `src/lib.rs`, and limits the gzip tar
+archive to 5000000 bytes. Its output line on this repository:
+
+    crates.io package: 161 files, archive 412240 bytes
+
+Extra paths (tuple `EXTRA` of the gate step) and the test that reads each:
+
+- `PLAN.md`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/guide/`: `tests/doc_examples.rs` (guide pages and their links).
+- `docs/benchmarks.md`, `benches/batch.rs`: `tests/benchmarks_doc.rs`.
+- `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`,
+  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`: `tests/doc_examples.rs`
+  (`readme_and_all_guide_links_and_rust_blocks_resolve`: each local link of `README.md` must exist).
+- `docs/validation/`, `docs/validation-report.json`, `spec/`: `tests/validation_pages.rs`
+  (also `tests/sverif.rs` reads `spec/`).
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate settings of `ricemath-fluid-friction`, Trusted Publishing: add GitHub with
+   repository `ricemath/ricemath-fluid-friction-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments: add `crates-io` with required reviewers.
+3. Remove `publish = false` from `Cargo.toml`, set the version, and push a tag `v<version>`.
+   `.github/workflows/release.yml` runs the gate, checks the tag against the version, runs
+   `cargo publish --dry-run --locked`, and publishes only when the version is not on crates.io.
+
+Proof, run once on 2026-12-07 (not a gate step). Last line of `cargo package --allow-dirty --offline`:
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.62s
+
+Last line of `cargo test --offline` in a copy of `package/ricemath-fluid-friction-0.1.0/` of the
+cargo target folder, in a temporary folder outside the repository (exit 0, 27 test suites ok):
+
+    all doctests ran in 0.58s; merged doctests compilation took 0.53s

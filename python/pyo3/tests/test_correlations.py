@@ -4,9 +4,9 @@
 
 import inspect
 
+import pyrmfluidfriction as reference
 import pytest
-import ricemath_fluid_friction as reference
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 from test_dispatch import check, compare
 
 VALID_COUNT = 16
@@ -31,7 +31,7 @@ def test_correlations(suffix: str) -> None:
                     (index - VALID_COUNT) // len(args) % 4
                 ]
             compare(name + suffix, tuple(args))
-    expected = sum(inspect.isfunction(getattr(reference, name)) for name in reference.__all__)
+    expected = sum(inspect.isroutine(getattr(reference, name)) for name in reference.__all__)
     actual = sum(
         inspect.isbuiltin(getattr(native, name)) and "batch" not in name for name in dir(native)
     )

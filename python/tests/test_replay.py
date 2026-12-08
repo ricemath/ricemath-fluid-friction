@@ -9,8 +9,8 @@ import struct
 from pathlib import Path
 from typing import NamedTuple
 
+import pyrmfluidfriction as friction
 import pytest
-import ricemath_fluid_friction as friction
 
 RESULTS_VARIABLE = "RICEMATH_FLUID_FRICTION_RESULTS"
 FORMATS = {"f64": ">d", "f32": ">f"}
@@ -144,7 +144,7 @@ def test_every_function_is_replayed(replay_results: tuple[list[Row], int]) -> No
         for row in rows
     }
     exports = {
-        name for name in vars(friction)["__all__"] if inspect.isfunction(getattr(friction, name))
+        name for name in vars(friction)["__all__"] if inspect.isroutine(getattr(friction, name))
     }
     check(seen == exports, f"Missing functions: {exports - seen}; unexpected: {seen - exports}")
     for precision in FORMATS:

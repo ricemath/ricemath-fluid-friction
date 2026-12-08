@@ -5,8 +5,8 @@
 import struct
 
 import pytest
-import ricemath_fluid_friction as reference
-import ricemath_fluid_friction_pyo3 as native
+from pyrmfluidfriction import _functions as reference
+from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 
 NAMES = (
     "laminar blasius prandtl_von_karman_nikuradse von_karman colebrook clamond "
@@ -34,8 +34,7 @@ def compare(name: str, args: tuple) -> None:
             getattr(native, name)(*args)
         actual = caught.value
         check((actual.status, actual.code, actual.input) == metadata)
-        check(isinstance(actual.reason, str))
-        check(actual.reason)
+        check(str(actual) == str(error))
         check(isinstance(actual, native.FrictionError))
         check(isinstance(actual, builtin))
     else:

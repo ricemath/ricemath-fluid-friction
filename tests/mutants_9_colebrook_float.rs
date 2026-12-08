@@ -38,7 +38,13 @@ fn both_sides_of_the_branch_limit_solve_the_equation() {
 // below -1, also for the largest finite `re`: the result is finite and solves the equation.
 #[test]
 fn newton_loop_near_the_limit_stays_finite_for_extreme_re() {
-    for ed in [3.300_000_000_000_001, 3.5, 3.69, 3.699_999_999_999_999_6] {
+    // Each pair is an `f64` value and the same literal read as `f32` (round to nearest).
+    for (ed, ed32) in [
+        (3.300_000_000_000_001, 3.300_000_000_000_001_f32),
+        (3.5, 3.5_f32),
+        (3.69, 3.69_f32),
+        (3.699_999_999_999_999_6, 3.699_999_999_999_999_6_f32),
+    ] {
         for re in [f64::MIN_POSITIVE, 1e-300, 1e300, f64::MAX / 4.0] {
             match colebrook(re, ed) {
                 Ok(fd) => assert!(
@@ -49,7 +55,6 @@ fn newton_loop_near_the_limit_stays_finite_for_extreme_re() {
             }
         }
         // In f32 `3.300_000_000_000_001` rounds to the limit 3.3 itself, which is not this branch.
-        let ed32 = ed as f32;
         if ed32 <= 3.3 || ed32 >= 3.7 {
             continue;
         }
@@ -90,14 +95,22 @@ fn plain_residual(re: f64, ed: f64, fd: f64) -> f64 {
 // `den = ln(W) - ln(x)` subtracts two numbers near `ln(re)`, so the bound is 1e-12, not a few ulp.
 #[test]
 fn every_ok_value_solves_the_equation() {
-    for ed in [0.0, 1e-4, 0.1, 1.0, 2.0, 3.0, 3.29, 3.3] {
+    for (ed, ed32) in [
+        (0.0, 0.0_f32),
+        (1e-4, 1e-4_f32),
+        (0.1, 0.1_f32),
+        (1.0, 1.0_f32),
+        (2.0, 2.0_f32),
+        (3.0, 3.0_f32),
+        (3.29, 3.29_f32),
+        (3.3, 3.3_f32),
+    ] {
         for re in [1e7, 1e20, 1e100, 1e200, 1e300, f64::MAX / 4.0] {
             if let Ok(fd) = colebrook(re, ed) {
                 let r = plain_residual(re, ed, fd);
                 assert!(r <= 1e-12, "re {re} ed {ed} fd {fd} residual {r}");
             }
         }
-        let ed32 = ed as f32;
         for re in [1e7_f32, 1e12, 1e20, 1e30, f32::MAX / 4.0] {
             if let Ok(fd) = colebrook(re, ed32) {
                 let r = plain_residual(f64::from(re), f64::from(ed32), f64::from(fd));

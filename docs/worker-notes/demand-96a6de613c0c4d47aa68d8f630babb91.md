@@ -2,3 +2,4 @@
 Plan: clear go::gocritic findings in 4 Go files (frictioncgo.go, docs_test.go, fixture.go, replay_test.go), lower tools/lint/baseline.txt counts.
 Keep behaviour: no arithmetic change; run tools/gate.sh.
 - frictioncgo: replaced unsafe import (dupImport with cgo C) by C typedef fnptr + reflect size
+- all 6 gocritic sites fixed (enable-all gocritic: 0 on 4 files); limits_replay_test.go caller takes &rows[0]; running gate

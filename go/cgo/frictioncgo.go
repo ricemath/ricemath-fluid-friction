@@ -66,6 +66,7 @@ func Clamond(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_cla
 func ClamondF32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_clamond_f32), r, e) }
 func Blasius(r f64) (f64, error)         { return unary(C.fnptr(C.rm_friction_blasius), r, "re") }
 func BlasiusF32(r f32) (f32, error)      { return unary(C.fnptr(C.rm_friction_blasius_f32), r, "re") }
+
 func PrandtlVonKarmanNikuradse(r f64) (f64, error) {
 	return unary(C.fnptr(C.rm_friction_prandtl_von_karman_nikuradse), r, "re")
 }
@@ -73,76 +74,153 @@ func PrandtlVonKarmanNikuradse(r f64) (f64, error) {
 func PrandtlVonKarmanNikuradseF32(r f32) (f32, error) {
 	return unary(C.fnptr(C.rm_friction_prandtl_von_karman_nikuradse_f32), r, "re")
 }
-func VonKarman(e f64) (f64, error)            { return unary(C.fnptr(C.rm_friction_von_karman), e, "ed") }
-func VonKarmanF32(e f32) (f32, error)         { return unary(C.fnptr(C.rm_friction_von_karman_f32), e, "ed") }
-func Moody(r, e f64) (f64, error)             { return pair(C.fnptr(C.rm_friction_moody), r, e) }
-func MoodyF32(r, e f32) (f32, error)          { return pair(C.fnptr(C.rm_friction_moody_f32), r, e) }
-func Alshul1952(r, e f64) (f64, error)        { return pair(C.fnptr(C.rm_friction_alshul_1952), r, e) }
-func Alshul1952F32(r, e f32) (f32, error)     { return pair(C.fnptr(C.rm_friction_alshul_1952_f32), r, e) }
-func Wood1966(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_wood_1966), r, e) }
-func Wood1966F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_wood_1966_f32), r, e) }
-func Churchill1973(r, e f64) (f64, error)     { return pair(C.fnptr(C.rm_friction_churchill_1973), r, e) }
-func Churchill1973F32(r, e f32) (f32, error)  { return pair(C.fnptr(C.rm_friction_churchill_1973_f32), r, e) }
-func Eck1973(r, e f64) (f64, error)           { return pair(C.fnptr(C.rm_friction_eck_1973), r, e) }
-func Eck1973F32(r, e f32) (f32, error)        { return pair(C.fnptr(C.rm_friction_eck_1973_f32), r, e) }
-func Jain1976(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_jain_1976), r, e) }
-func Jain1976F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_jain_1976_f32), r, e) }
-func SwameeJain1976(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_swamee_jain_1976), r, e) }
-func SwameeJain1976F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_swamee_jain_1976_f32), r, e) }
-func Churchill1977(r, e f64) (f64, error)     { return pair(C.fnptr(C.rm_friction_churchill_1977), r, e) }
-func Churchill1977F32(r, e f32) (f32, error)  { return pair(C.fnptr(C.rm_friction_churchill_1977_f32), r, e) }
-func Chen1979(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_chen_1979), r, e) }
-func Chen1979F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_chen_1979_f32), r, e) }
-func Round1980(r, e f64) (f64, error)         { return pair(C.fnptr(C.rm_friction_round_1980), r, e) }
-func Round1980F32(r, e f32) (f32, error)      { return pair(C.fnptr(C.rm_friction_round_1980_f32), r, e) }
-func Shacham1980(r, e f64) (f64, error)       { return pair(C.fnptr(C.rm_friction_shacham_1980), r, e) }
-func Shacham1980F32(r, e f32) (f32, error)    { return pair(C.fnptr(C.rm_friction_shacham_1980_f32), r, e) }
-func Barr1981(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_barr_1981), r, e) }
-func Barr1981F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_barr_1981_f32), r, e) }
-func ZigrangSylvester1(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_zigrang_sylvester_1), r, e) }
+
+func VonKarman(e f64) (f64, error) { return unary(C.fnptr(C.rm_friction_von_karman), e, "ed") }
+
+func VonKarmanF32(e f32) (f32, error) { return unary(C.fnptr(C.rm_friction_von_karman_f32), e, "ed") }
+func Moody(r, e f64) (f64, error)     { return pair(C.fnptr(C.rm_friction_moody), r, e) }
+func MoodyF32(r, e f32) (f32, error)  { return pair(C.fnptr(C.rm_friction_moody_f32), r, e) }
+
+func Alshul1952(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_alshul_1952), r, e) }
+
+func Alshul1952F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_alshul_1952_f32), r, e) }
+
+func Wood1966(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_wood_1966), r, e) }
+
+func Wood1966F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_wood_1966_f32), r, e) }
+
+func Churchill1973(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_churchill_1973), r, e) }
+
+func Churchill1973F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_churchill_1973_f32), r, e)
+}
+func Eck1973(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_eck_1973), r, e) }
+func Eck1973F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_eck_1973_f32), r, e) }
+
+func Jain1976(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_jain_1976), r, e) }
+
+func Jain1976F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_jain_1976_f32), r, e) }
+
+func SwameeJain1976(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_swamee_jain_1976), r, e)
+}
+
+func SwameeJain1976F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_swamee_jain_1976_f32), r, e)
+}
+
+func Churchill1977(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_churchill_1977), r, e) }
+
+func Churchill1977F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_churchill_1977_f32), r, e)
+}
+
+func Chen1979(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_chen_1979), r, e) }
+
+func Chen1979F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_chen_1979_f32), r, e) }
+
+func Round1980(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_round_1980), r, e) }
+
+func Round1980F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_round_1980_f32), r, e) }
+
+func Shacham1980(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_shacham_1980), r, e) }
+
+func Shacham1980F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_shacham_1980_f32), r, e)
+}
+
+func Barr1981(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_barr_1981), r, e) }
+
+func Barr1981F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_barr_1981_f32), r, e) }
+
+func ZigrangSylvester1(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_1), r, e)
+}
 
 func ZigrangSylvester1F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_1_f32), r, e)
 }
 
-func ZigrangSylvester2(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_zigrang_sylvester_2), r, e) }
+func ZigrangSylvester2(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_2), r, e)
+}
 
 func ZigrangSylvester2F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_2_f32), r, e)
 }
-func Haaland(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_haaland), r, e) }
-func HaalandF32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_haaland_f32), r, e) }
-func Serghides1(r, e f64) (f64, error)       { return pair(C.fnptr(C.rm_friction_serghides_1), r, e) }
-func Serghides1F32(r, e f32) (f32, error)    { return pair(C.fnptr(C.rm_friction_serghides_1_f32), r, e) }
-func Serghides2(r, e f64) (f64, error)       { return pair(C.fnptr(C.rm_friction_serghides_2), r, e) }
-func Serghides2F32(r, e f32) (f32, error)    { return pair(C.fnptr(C.rm_friction_serghides_2_f32), r, e) }
-func Tsal1989(r, e f64) (f64, error)         { return pair(C.fnptr(C.rm_friction_tsal_1989), r, e) }
-func Tsal1989F32(r, e f32) (f32, error)      { return pair(C.fnptr(C.rm_friction_tsal_1989_f32), r, e) }
-func Manadilli1997(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_manadilli_1997), r, e) }
-func Manadilli1997F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_manadilli_1997_f32), r, e) }
-func Romeo2002(r, e f64) (f64, error)        { return pair(C.fnptr(C.rm_friction_romeo_2002), r, e) }
-func Romeo2002F32(r, e f32) (f32, error)     { return pair(C.fnptr(C.rm_friction_romeo_2002_f32), r, e) }
-func SonnadGoudar2006(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_sonnad_goudar_2006), r, e) }
+func Haaland(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_haaland), r, e) }
+func HaalandF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_haaland_f32), r, e) }
+
+func Serghides1(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_serghides_1), r, e) }
+
+func Serghides1F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_serghides_1_f32), r, e) }
+
+func Serghides2(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_serghides_2), r, e) }
+
+func Serghides2F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_serghides_2_f32), r, e) }
+func Tsal1989(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_tsal_1989), r, e) }
+func Tsal1989F32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_tsal_1989_f32), r, e) }
+
+func Manadilli1997(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_manadilli_1997), r, e) }
+
+func Manadilli1997F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_manadilli_1997_f32), r, e)
+}
+
+func Romeo2002(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_romeo_2002), r, e) }
+
+func Romeo2002F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_romeo_2002_f32), r, e) }
+
+func SonnadGoudar2006(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_sonnad_goudar_2006), r, e)
+}
+
 func SonnadGoudar2006F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_sonnad_goudar_2006_f32), r, e)
 }
-func RaoKumar2007(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_rao_kumar_2007), r, e) }
-func RaoKumar2007F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_rao_kumar_2007_f32), r, e) }
-func Buzzelli2008(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_buzzelli_2008), r, e) }
-func Buzzelli2008F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_buzzelli_2008_f32), r, e) }
-func AvciKaragoz2009(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_avci_karagoz_2009), r, e) }
+
+func RaoKumar2007(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_rao_kumar_2007), r, e) }
+
+func RaoKumar2007F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_rao_kumar_2007_f32), r, e)
+}
+
+func Buzzelli2008(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_buzzelli_2008), r, e) }
+
+func Buzzelli2008F32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_buzzelli_2008_f32), r, e)
+}
+
+func AvciKaragoz2009(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_avci_karagoz_2009), r, e)
+}
+
 func AvciKaragoz2009F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_avci_karagoz_2009_f32), r, e)
 }
-func Papaevangelo2010(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_papaevangelo_2010), r, e) }
+
+func Papaevangelo2010(r, e f64) (f64, error) {
+	return pair(C.fnptr(C.rm_friction_papaevangelo_2010), r, e)
+}
+
 func Papaevangelo2010F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_papaevangelo_2010_f32), r, e)
 }
-func Brkic2011One(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_brkic_2011_1), r, e) }
-func Brkic2011OneF32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_brkic_2011_1_f32), r, e) }
-func Brkic2011Two(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_brkic_2011_2), r, e) }
-func Brkic2011TwoF32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_brkic_2011_2_f32), r, e) }
-func Fang2011(r, e f64) (f64, error)          { return pair(C.fnptr(C.rm_friction_fang_2011), r, e) }
+
+func Brkic2011One(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_brkic_2011_1), r, e) }
+
+func Brkic2011OneF32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_brkic_2011_1_f32), r, e)
+}
+
+func Brkic2011Two(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_brkic_2011_2), r, e) }
+
+func Brkic2011TwoF32(r, e f32) (f32, error) {
+	return pair(C.fnptr(C.rm_friction_brkic_2011_2_f32), r, e)
+}
+
+func Fang2011(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_fang_2011), r, e) }
+
 func Fang2011F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_fang_2011_f32), r, e) }
 func FrictionFactor(r, e f64) (f64, error)    { return FrictionFactorWith(ff.MethodClamond, r, e) }
 func FrictionFactorF32(r, e f32) (f32, error) { return FrictionFactorWithF32(ff.MethodClamond, r, e) }

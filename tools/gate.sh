@@ -67,74 +67,46 @@ from pathlib import Path
 PIN = re.compile(r"\s*-?\s*uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40} # \S.*")
 
 
-def jobs_of(text):
-    jobs = {}
-    current = None
-    in_jobs = False
-    for line in text.splitlines():
-        if line == "jobs:":
-            in_jobs = True
-            continue
-        if not in_jobs:
-            continue
-        if re.fullmatch(r"  [A-Za-z0-9_-]+:", line):
-            current = line.strip()[:-1]
-            jobs[current] = []
-        elif current is not None:
-            jobs[current].append(line)
-    return {name: "\n".join(lines) for name, lines in jobs.items()}
-
-
 def check(text):
-    errors = []
-    head = text.split("\njobs:", 1)[0]
+    head, _, body = text.partition("\njobs:\n")
+    parts = re.split(r"^  (\w[\w-]*):$", body, flags=re.M)
+    jobs = dict(zip(parts[1::2], parts[2::2]))
+    if "publish" not in jobs:
+        return ["no publish job"]
+    pub = jobs["publish"]
     tags = re.findall(r"^    tags: \[(.*)\]$", head, re.M)
     tag_list = [t.strip().strip("\"'") for t in tags[0].split(",")] if len(tags) == 1 else None
-    if tag_list != ["py-v*"]:
-        errors.append("the only tag trigger must be py-v*")
-    if not re.search(r"^  workflow_dispatch:", head, re.M):
-        errors.append("workflow_dispatch trigger missing")
-    if "id-token" in head:
-        errors.append("id-token outside a job")
-    jobs = jobs_of(text)
-    if "publish" not in jobs:
-        return errors + ["no publish job"]
-    pub = jobs["publish"]
-    builds = [name for name in jobs if name != "publish"]
-    if not builds:
-        errors.append("no build job")
     needs = re.search(r"^    needs: \[(.*)\]$", pub, re.M)
     needed = [item.strip() for item in needs.group(1).split(",")] if needs else []
-    for build in builds:
-        if build not in needed:
-            errors.append("publish does not need " + build)
-    if "startsWith(github.ref, 'refs/tags/py-v')" not in pub:
-        errors.append("publish is not limited to refs/tags/py-v")
-    if "runs-on: ubuntu-24.04" not in pub:
-        errors.append("publish does not run on ubuntu-24.04")
-    if "name: pypi" not in pub or "url: https://pypi.org/p/pyrmathfluidfriction" not in pub:
-        errors.append("publish environment is not pypi with the project url")
-    if not re.search(r"^      id-token: write$", pub, re.M):
-        errors.append("publish has no id-token: write")
-    for name, body in jobs.items():
-        if name != "publish" and "id-token" in body:
-            errors.append(name + " has id-token")
-    if "pattern: wheels-*" not in pub or "merge-multiple: true" not in pub or "path: dist" not in pub:
-        errors.append("publish does not download the wheels-* artifacts into dist")
-    if "python/pyproject.toml" not in pub or "${GITHUB_REF_NAME#py-v}" not in pub:
-        errors.append("publish has no version check against the tag")
-    if "pyrmathfluidfriction-*" not in pub:
-        errors.append("publish has no file name check on dist")
-    if "pypa/gh-action-pypi-publish" not in pub or "packages-dir: dist" not in pub:
-        errors.append("publish does not use pypa/gh-action-pypi-publish with packages-dir: dist")
-    for line in text.splitlines():
-        if re.match(r"\s*-?\s*uses:", line) and not PIN.fullmatch(line):
-            errors.append("unpinned: " + line.strip())
+    builds = [name for name in jobs if name != "publish"]
+    checks = {
+        "the only tag trigger must be py-v*": tag_list == ["py-v*"],
+        "workflow_dispatch trigger missing": bool(re.search(r"^  workflow_dispatch:", head, re.M)),
+        "id-token outside a job": "id-token" not in head,
+        "no build job": bool(builds),
+        "publish does not need the build jobs": bool(builds) and all(b in needed for b in builds),
+        "publish is not limited to refs/tags/py-v": "startsWith(github.ref, 'refs/tags/py-v')" in pub,
+        "publish does not run on ubuntu-24.04": "runs-on: ubuntu-24.04" in pub,
+        "publish environment is not pypi with the project url": "name: pypi" in pub
+        and "url: https://pypi.org/p/pyrmathfluidfriction" in pub,
+        "publish has no id-token: write": bool(re.search(r"^      id-token: write$", pub, re.M)),
+        "publish does not download the wheels-* artifacts into dist": all(
+            s in pub for s in ("pattern: wheels-*", "merge-multiple: true", "path: dist")
+        ),
+        "publish has no version check against the tag": "python/pyproject.toml" in pub
+        and "${GITHUB_REF_NAME#py-v}" in pub,
+        "publish has no file name check on dist": "pyrmathfluidfriction-*" in pub,
+        "publish does not use pypa/gh-action-pypi-publish with packages-dir: dist": "pypa/gh-action-pypi-publish" in pub
+        and "packages-dir: dist" in pub,
+    }
+    errors = [msg for msg, ok in checks.items() if not ok]
+    errors += [name + " has id-token" for name, job in jobs.items() if name != "publish" and "id-token" in job]
+    errors += ["unpinned: " + line.strip() for line in text.splitlines()
+               if re.match(r"\s*-?\s*uses:", line) and not PIN.fullmatch(line)]
     return errors
 
 
-path = Path(".github/workflows/wheels.yml")
-text = path.read_text(encoding="utf-8")
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
 errors = check(text)
 if errors:
     sys.exit("gate: ERROR: wheels.yml: " + "; ".join(errors))

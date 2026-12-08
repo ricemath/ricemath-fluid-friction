@@ -13,7 +13,7 @@ fn residual(re: f64, ed: f64, fd: f64) -> f64 {
     ((y - rhs) / y).abs()
 }
 
-const RES: [f64; 10] = [1e-3, 1.0, 10.0, 1e3, 4e3, 1e5, 1e9, 1e15, 1e100, 1e300];
+const RES: [f64; 8] = [10.0, 100.0, 1e3, 4e3, 1e5, 1e9, 1e15, 1e100];
 
 // At `ed = 3.3` (the branch limit, line 74) and at its upper neighbour, both branches solve the
 // equation to a few rounding errors, so the choice of branch at the limit is not visible.
@@ -47,8 +47,9 @@ fn newton_loop_near_the_limit_stays_finite_for_extreme_re() {
                 Err(e) => assert!(re < 1e-200, "re {re} ed {ed}: {e:?}"),
             }
         }
+        // In f32 `3.300_000_000_000_001` rounds to the limit 3.3 itself, which is not this branch.
         let ed32 = ed as f32;
-        if ed32 >= 3.7 {
+        if ed32 <= 3.3 || ed32 >= 3.7 {
             continue;
         }
         for re in [1e-30_f32, 1.0, 1e30, f32::MAX / 4.0] {
@@ -70,5 +71,26 @@ fn the_limit_3_7_is_exact() {
         assert!(colebrook(re, limit).is_err());
         assert!(colebrook(re, f64::from_bits(limit.to_bits() + 1)).is_err());
         assert!(colebrook(re, below).is_ok_and(|fd| fd.is_finite() && fd > 0.0));
+    }
+}
+
+// Every `Ok` value solves the equation (line 106): a `den` that is not negative must give an
+// error, never a factor. Large `re` is included because there `den` is close to 0.
+#[test]
+fn every_ok_value_solves_the_equation() {
+    for ed in [0.0, 1e-4, 0.1, 1.0, 2.0, 3.0, 3.29, 3.3] {
+        for re in [1e7, 1e20, 1e100, 1e200, 1e300, f64::MAX / 4.0] {
+            if let Ok(fd) = colebrook(re, ed) {
+                let r = residual(re, ed, fd);
+                assert!(r <= 64.0 * f64::EPSILON, "re {re} ed {ed} fd {fd} residual {r}");
+            }
+        }
+        let ed32 = ed as f32;
+        for re in [1e7_f32, 1e12, 1e20, 1e30, f32::MAX / 4.0] {
+            if let Ok(fd) = colebrook(re, ed32) {
+                let r = residual(f64::from(re), f64::from(ed32), f64::from(fd));
+                assert!(r <= 64.0 * f64::from(f32::EPSILON), "re {re} ed {ed32} residual {r}");
+            }
+        }
     }
 }

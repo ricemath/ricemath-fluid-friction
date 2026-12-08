@@ -9,8 +9,8 @@ import timeit
 from array import array
 from functools import partial
 
-import pyrmfluidfriction as ctypes
-from pyrmfluidfriction import _native_pyo3 as pyo3  # pyright: ignore[reportMissingModuleSource]
+import pyrmathfluidfriction as ctypes
+from pyrmathfluidfriction import _native_pyo3 as pyo3  # pyright: ignore[reportMissingModuleSource]
 
 
 def main() -> None:

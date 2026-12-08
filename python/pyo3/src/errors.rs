@@ -1,8 +1,8 @@
-//! Python exceptions: the classes of `pyrmfluidfriction._errors`, shared with the ctypes layer.
+//! Python exceptions: the classes of `pyrmathfluidfriction._errors`, shared with the ctypes layer.
 use pyo3::prelude::*;
 use ricemath_fluid_friction::Error;
 /// The pure-Python module that defines the exception classes of both layers.
-const ERRORS: &str = "pyrmfluidfriction._errors";
+const ERRORS: &str = "pyrmathfluidfriction._errors";
 /// The exception classes the module re-exports.
 const CLASSES: [&str; 5] = [
     "FrictionError",

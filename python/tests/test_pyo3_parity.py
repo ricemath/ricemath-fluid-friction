@@ -6,12 +6,12 @@ import inspect
 from collections.abc import Callable
 from pathlib import Path
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 import pytest
-from pyrmfluidfriction import _errors
-from pyrmfluidfriction import _functions as ctypes_layer
+from pyrmathfluidfriction import _errors
+from pyrmathfluidfriction import _functions as ctypes_layer
 
-native = pytest.importorskip("pyrmfluidfriction._native_pyo3")
+native = pytest.importorskip("pyrmathfluidfriction._native_pyo3")
 
 ERRORS = ("FrictionError", "InvalidInputError", "NoValueError", "UnknownMethodError")
 

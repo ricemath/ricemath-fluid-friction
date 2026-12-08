@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmfluidfriction (the pyo3 module inside, built with maturin).
+# Platform wheels of the Python package pyrmathfluidfriction (the pyo3 module inside, built with maturin).
 # Builds and tests only: the wheels are uploaded as a workflow artifact. No publish step, no secret.
 name: wheels
 
@@ -34,7 +34,7 @@ jobs:
           mkdir -p target/python
           cargo run --locked --release --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
           cargo build --locked --release -p ricemath-fluid-friction-capi
-      # maturin builds the abi3 (cp311) wheel: the pyo3 module pyrmfluidfriction._native_pyo3 plus the ctypes layer.
+      # maturin builds the abi3 (cp311) wheel: the pyo3 module pyrmathfluidfriction._native_pyo3 plus the ctypes layer.
       - name: Build the wheel with maturin
         shell: bash
         run: |

@@ -1,14 +1,14 @@
-# pyrmfluidfriction
+# pyrmathfluidfriction
 
 Darcy friction factors and pipe pressure drop from the Rust crate `ricemath-fluid-friction`.
 The wheel holds the crate's C library (`capi/`) and calls it through `ctypes`.
 
 ```sh
-pip install pyrmfluidfriction
+pip install pyrmathfluidfriction
 ```
 
 ```python
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 
 fd = friction.colebrook(1e5, 1e-4)
 ```

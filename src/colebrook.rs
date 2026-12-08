@@ -82,7 +82,7 @@ pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
         }
         let x = ln_x.exp();
         let one = T::from_f64(1.0);
-        let mut d = x * s / (x - one);
+        let mut d = x * s / (x + one);
         for _ in 0..12 {
             let g = x * (d - s) + d.ln_1p();
             let step = g / (x + one / (one + d));

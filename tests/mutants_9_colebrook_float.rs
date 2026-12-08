@@ -75,25 +75,26 @@ fn the_limit_3_7_is_exact() {
     }
 }
 
-/// Relative residual of the Colebrook equation, written directly (good when `ed / 3.7` is not
-/// near 1).
+/// Relative residual of the Colebrook equation, written directly when `ed / 3.7` is far from 1
+/// and through [`residual`] (exact `3.7 - ed`) for `ed >= 1.85`.
 fn plain_residual(re: f64, ed: f64, fd: f64) -> f64 {
+    if ed >= 1.85 {
+        return residual(re, ed, fd);
+    }
     let y = 1.0 / fd.sqrt();
     ((y + 2.0 * (ed / 3.7 + 2.51 * y / re).log10()) / y).abs()
 }
 
 // Every `Ok` value solves the equation (line 106): a `den` that is not negative must give an
-// error, never a factor. Large `re` is included because there `den` is close to 0.
+// error, never a factor. Large `re` is included because there `den` is close to 0. At large `re`
+// `den = ln(W) - ln(x)` subtracts two numbers near `ln(re)`, so the bound is 1e-12, not a few ulp.
 #[test]
 fn every_ok_value_solves_the_equation() {
     for ed in [0.0, 1e-4, 0.1, 1.0, 2.0, 3.0, 3.29, 3.3] {
         for re in [1e7, 1e20, 1e100, 1e200, 1e300, f64::MAX / 4.0] {
             if let Ok(fd) = colebrook(re, ed) {
                 let r = plain_residual(re, ed, fd);
-                assert!(
-                    r <= 256.0 * f64::EPSILON,
-                    "re {re} ed {ed} fd {fd} residual {r}"
-                );
+                assert!(r <= 1e-12, "re {re} ed {ed} fd {fd} residual {r}");
             }
         }
         let ed32 = ed as f32;

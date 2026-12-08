@@ -1,0 +1,8 @@
+FLUIDFRICTION-PYPI-NAME-PYRMATH: rename Python package pyrm to pyrmath
+
+Rename the Python package prefix pyrmfluidfriction to pyrmathfluidfriction
+(folder, pyproject name, pyo3 module, env var names, docs, workflows).
+Add gate step "Python: package name prefix is pyrmath" that fails on the old prefix.
+No alias or shim is kept; nothing was published under the old name.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

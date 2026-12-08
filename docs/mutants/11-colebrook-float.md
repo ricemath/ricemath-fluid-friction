@@ -5,7 +5,8 @@ Mutants not caught before this row: 29; killed by this row: 1; listed as equival
 Command (default features):
 `CARGO_NET_OFFLINE=true cargo mutants -p ricemath-fluid-friction -f src/colebrook.rs -f src/float.rs -f src/simd/mod.rs -f src/batch.rs --no-shuffle -j 4 -o target/mutants-colebrook-float`
 
-Line numbers are those of the task list; find each place by its function and its operator. The rows
+The run at the head of this row: 165 mutants, 129 caught, 8 unviable, 28 missed (exactly the 28
+entries of the tables below), no timeout. Line numbers are those of the task list; find each place by its function and its operator. The rows
 5, 7, 8 and 9 (`docs/mutants/9-colebrook-float.md`) give the same reasons for most places; this row
 checked them again in the code.
 

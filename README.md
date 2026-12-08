@@ -1,52 +1,37 @@
 # ricemath-fluid-friction
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate calculates the Darcy friction factor (dimensionless) and the Darcy-Weisbach pressure drop (Pa) in Rust.
+It is for engineers and scientists who model single-phase flow in round pipes.
+It has laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids.
+The formulas follow fluids by Caleb Bell. Tests compare each formula with an mpmath oracle at 60 digits.
 
-Updated: 2026-12-07 21:09:11 UTC
-Development branch: `dev-003`
-Commits main..dev-003: 40
-Commits to the 500 close: 460
+- `no_std` support: disable the default `std` feature.
+- No allocation.
+- No unsafe code in the default build.
+- Each function accepts `f32` and `f64`.
+- Same bits on every platform: all transcendental math uses `libm`.
+- One dependency: `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 130 | 0 | 0 | 0 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
+Add the crate with Cargo:
 
-In work now:
-- None.
-
-Last cycle close: dev-002 → dev-003 at 2026-12-05 01:40:09 UTC
-<!-- factory-progress:end -->
-
-
-
-Compute Darcy friction factors (dimensionless) and Darcy-Weisbach pressure drop (Pa) for engineers and scientists modelling single-phase flow in round pipes, using laminar flow, Colebrook, Clamond and explicit correlations in Rust.
-
-## What you can compute
-
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to find a task and its runnable example.
-
-- [Compute pipe friction factors from Reynolds number and relative roughness](docs/guide/pipe-friction-factor-from-reynolds-number.md): default method, laminar flow and Colebrook.
-- [Choose a pipe friction correlation](docs/guide/choose-pipe-friction-correlation.md): Clamond, Haaland, Swamee-Jain and the other explicit methods.
-- [Compute Darcy-Weisbach pipe pressure drop](docs/guide/darcy-weisbach-pipe-pressure-drop.md): supplied friction factor or mass flow and fluid properties.
-
-## Install and compute a pipe friction factor
-
-The package is not published yet (`publish = false`); the owner controls the first release.
-Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids, as PLAN.md states.
-A spec citation that no one read has `read: via` or `read: none` and the explicit not-read marker `not read: no locator`; the specification test rejects the locator `missing`, and no locator is invented.
-After publication, add this dependency to your Cargo manifest:
-
-```toml
-[dependencies]
-ricemath-fluid-friction = "0.1.0"
+```sh
+cargo add ricemath-fluid-friction
 ```
 
-This quick start computes a Darcy factor and a pipe pressure drop with the default method.
-The block is the body of a function returning `Result<(), ricemath_fluid_friction::Error>`.
+Or add this line to the `[dependencies]` section of your Cargo.toml:
+
+```toml
+ricemath-fluid-friction = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency entry.
+
+## Example
+
+This example calculates a Darcy factor and a pipe pressure drop with the default method.
+The block is the body of a function that returns `Result<(), ricemath_fluid_friction::Error>`.
 
 ```rust
 use ricemath_fluid_friction::{friction_factor, one_phase_dp};
@@ -61,12 +46,20 @@ assert!(dp.is_finite() && dp > 0.0);
 Ok(())
 ```
 
-## Find a function and its units
+## What you can calculate
+
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to find a task and its runnable example.
+
+- [Calculate pipe friction factors from Reynolds number and relative roughness](docs/guide/pipe-friction-factor-from-reynolds-number.md): default method, laminar flow and Colebrook.
+- [Select a pipe friction correlation](docs/guide/choose-pipe-friction-correlation.md): Clamond, Haaland, Swamee-Jain and the other explicit methods.
+- [Calculate the Darcy-Weisbach pipe pressure drop](docs/guide/darcy-weisbach-pipe-pressure-drop.md): from a known friction factor, or from mass flow and fluid properties.
+
+## Functions and units
 
 This index follows the function re-exports in [the crate root](src/lib.rs).
-`re` is Reynolds number and `ed` is absolute roughness / pipe diameter; both are dimensionless.
-All functions return `Result<T, Error>`; `T` is `f32` or `f64`.
-The friction factor is the Darcy factor. Each method link records its formula, stated range and citations.
+`re` is the Reynolds number. `ed` is the absolute roughness divided by the pipe diameter. Both are dimensionless.
+All functions return `Result<T, Error>`. `T` is `f32` or `f64`.
+The friction factor is the Darcy factor. Each method link gives its formula, stated range and citations.
 
 | Function | Returns | Main inputs | Note |
 |---|---|---|---|

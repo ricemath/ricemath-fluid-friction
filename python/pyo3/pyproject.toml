@@ -8,6 +8,6 @@ requires-python = ">=3.11"
 dynamic = ["version"]
 
 [tool.maturin]
-# The same module path as the pyrmfluidfriction wheel; python/ holds the package.
-module-name = "pyrmfluidfriction._native_pyo3"
+# The same module path as the pyrmathfluidfriction wheel; python/ holds the package.
+module-name = "pyrmathfluidfriction._native_pyo3"
 python-source = ".."

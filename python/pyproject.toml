@@ -1,11 +1,11 @@
 [build-system]
-# maturin builds the pyo3 module `pyrmfluidfriction._native_pyo3` from python/pyo3 and
+# maturin builds the pyo3 module `pyrmathfluidfriction._native_pyo3` from python/pyo3 and
 # packs it with the pure-Python ctypes layer, which stays as the fallback.
 requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmfluidfriction"
+name = "pyrmathfluidfriction"
 version = "0.1.0"
 description = "Darcy friction factors and pipe pressure drop from the Rust ricemath-fluid-friction library."
 readme = "README.md"
@@ -32,5 +32,5 @@ Repository = "https://github.com/ricemath/ricemath-fluid-friction-rust"
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmfluidfriction._native_pyo3"
+module-name = "pyrmathfluidfriction._native_pyo3"
 python-source = "."

@@ -5,8 +5,8 @@
 import struct
 
 import pytest
-from pyrmfluidfriction import _functions as reference
-from pyrmfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
+from pyrmathfluidfriction import _functions as reference
+from pyrmathfluidfriction import _native_pyo3 as native  # pyright: ignore[reportMissingModuleSource]
 
 NAMES = (
     "laminar blasius prandtl_von_karman_nikuradse von_karman colebrook clamond "

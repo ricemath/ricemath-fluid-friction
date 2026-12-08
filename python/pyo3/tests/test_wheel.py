@@ -41,7 +41,7 @@ def test_wheel() -> None:
     manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text())
     with zipfile.ZipFile(wheel) as archive:
         names = archive.namelist()
-        module = "pyrmfluidfriction"
+        module = "pyrmathfluidfriction"
         check(
             any(
                 name.startswith(module + "/_native_pyo3") and name.endswith((".so", ".pyd"))

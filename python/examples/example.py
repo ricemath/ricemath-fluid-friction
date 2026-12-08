@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 
 sys.stdout.write(f"{friction.colebrook(1e5, 1e-4):.15g}\n")
 sys.stdout.write(f"{friction.haaland_f32(1e5, 1e-4):.6g}\n")

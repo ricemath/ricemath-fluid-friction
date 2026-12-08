@@ -102,69 +102,113 @@ The friction factor is the Darcy factor. Each method link gives its formula, sta
 | `darcy_weisbach` | Pressure drop (Pa) | fd (dimensionless), l, d (m), rho (kg/m³), v (m/s) | [Darcy-Weisbach equation with a supplied Darcy factor.](spec/darcy_weisbach.yaml) |
 | `one_phase_dp` | Pressure drop (Pa) | m (kg/s), rho (kg/m³), mu (Pa·s), d, roughness, l (m) | [Computes Reynolds number and uses the default friction factor.](spec/one_phase_dp.yaml) |
 
-## Handle errors and choose float or no_std support
+## Errors
 
 All scalar functions return the non-exhaustive [`Error`](src/input.rs) type:
-`InvalidInput { name, reason }` identifies a nonfinite input or an input outside its domain;
-`NoValue { reason }` means the formula produced no positive finite value or could not resolve a solution.
 
-- Friction functions require finite `re > 0` and finite `ed >= 0` where those inputs are present. Both dispatchers check both inputs, even if a method uses only one.
-- `darcy_weisbach` requires finite positive `fd`, `l`, `d` and `rho`, and finite `v >= 0`. Zero velocity returns `NoValue`.
-- `one_phase_dp` requires finite positive `m`, `rho`, `mu`, `d` and `l`, and finite `roughness >= 0`. It propagates friction-factor and pressure errors.
+- `InvalidInput { name, reason }`: an input is not finite, or it is outside its domain.
+- `NoValue { reason }`: the formula gave no positive finite value, or it found no solution.
 
-Stated correlation ranges are documented in the linked specs; inputs outside them are not rejected solely for that reason.
+Input rules:
+
+- Friction functions require a finite `re > 0` and a finite `ed >= 0` where these inputs occur. Both dispatchers check both inputs, also when a method uses only one.
+- `darcy_weisbach` requires finite positive `fd`, `l`, `d` and `rho`, and a finite `v >= 0`. Zero velocity returns `NoValue`.
+- `one_phase_dp` requires finite positive `m`, `rho`, `mu`, `d` and `l`, and a finite `roughness >= 0`. It passes on the errors of the friction factor and of the pressure drop.
+
+The linked specs give the stated range of each correlation. A function does not reject an input only because it is outside that range.
 `von_karman(0)` returns `NoValue`. Formula overflow, underflow to zero and invalid intermediate values can also return `NoValue`.
-The dispatchers use laminar flow below `LAMINAR_TRANSITION_PIPE = 2040`, including with an explicitly selected method.
-Call a named correlation directly to bypass that selection rule.
+The dispatchers use laminar flow below `LAMINAR_TRANSITION_PIPE = 2040`, also when you select a method.
+To bypass this rule, call a named correlation directly.
 
-The sealed `Float` trait supports `f32` and `f64`; choose the type with a suffix such as `1e5_f32` or `1e5_f64`.
-Disable the default `std` feature with `default-features = false` in the dependency entry for `no_std`.
-The core crate allocates nothing and forbids unsafe code in the default build. Transcendental math uses `libm`.
+## Number types and no_std
 
-## Interpret accuracy and validation
+The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix, for example `1e5_f32` or `1e5_f64`.
+For `no_std`, set `default-features = false` in the dependency entry. This disables the default `std` feature.
+The core crate allocates nothing. It forbids unsafe code in the default build. Transcendental math uses `libm`.
 
-The [validation report](docs/validation-report.json) has 36 entries per type: 4,484 fixture rows for `f64` and 4,482 for `f32`, including 29 `NoValue` rows per type.
-Route O compares each formula with an mpmath oracle at 60 digits; `max_o_err` is error in relative machine-epsilon units, checked against the fixture's `k`.
-Route X compares with fluids in float64; its tolerance also accounts for the fluids-to-oracle difference.
-Route P checks properties, including measured bands around Colebrook: 2,891 band rows for `f64` and 2,540 for `f32`; these are subsets of the reported rows.
-These measurements describe fixture inputs, not an error bound over the full domain; `friction_factor_with` is covered per method and `darcy_weisbach` has no separate report entry.
+## Accuracy and validation
+
+The [validation report](docs/validation-report.json) has 36 entries for each type.
+It has 4,484 fixture rows for `f64` and 4,482 for `f32`. These include 29 `NoValue` rows for each type.
+
+- Route O compares each formula with an mpmath oracle at 60 digits. `max_o_err` is the error in relative machine-epsilon units. The test compares it with the `k` of the fixture.
+- Route X compares with fluids in float64. Its tolerance also includes the difference between fluids and the oracle.
+- Route P checks properties, which include measured bands around Colebrook. There are 2,891 band rows for `f64` and 2,540 for `f32`. These rows are subsets of the reported rows.
+
+These measurements apply to the fixture inputs. They are not an error bound over the full domain.
+The report covers `friction_factor_with` for each method. `darcy_weisbach` has no separate report entry.
 
 ## Batch API and SIMD
 
-`friction_factor_with_batch`, `friction_factor_batch` and `darcy_weisbach_batch`
-compute many inputs in one call: slices in, slices out, with
-`BatchError::LengthMismatch` for unequal slice lengths. Results have the same bits
-as the scalar functions. Vector code handles laminar, Blasius and Darcy-Weisbach
-lanes; the other methods call libm and stay scalar per lane.
+`friction_factor_with_batch`, `friction_factor_batch` and `darcy_weisbach_batch` calculate many inputs in one call.
+They read input slices and write output slices.
+Slices of different lengths give `BatchError::LengthMismatch`.
+The results have the same bits as the scalar functions.
+Vector code handles the laminar, Blasius and Darcy-Weisbach lanes. The other methods call `libm` and stay scalar for each lane.
 
-The default build uses scalar kernels. Enable SIMD with
-`cargo add ricemath-fluid-friction --features simd`; unsafe code is confined to
-`src/simd/`, compiled only with this opt-in feature.
+The default build uses scalar kernels. To enable SIMD, use `cargo add ricemath-fluid-friction --features simd`.
+Unsafe code is only in `src/simd/`. Only this opt-in feature compiles it.
 
-With `simd`, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
-and in `no_std` without the target feature.
+With `simd`, the crate selects the kernel at run time: x86-64-v3 AVX2, aarch64 NEON, or scalar on other targets.
+In `no_std` without the target feature, the kernel is scalar.
 `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
-See the [measured benchmarks](docs/benchmarks.md) for timings and how to rerun them.
+The [measured benchmarks](docs/benchmarks.md) give the timings and how to run them again.
 
-## Use C, JavaScript, WebAssembly or Go
+## Other languages
 
-- [C library](docs/c-api.md): static and shared libraries in `capi/`.
-- [JavaScript and WebAssembly](docs/wasm.md): Node and browser wrapper in `wasm/`.
-- [Excel add-in](docs/excel.md): Office.js custom functions in `excel/` (`=FLUIDFRICTION.COLEBROOK(A2, B2)`) over the WebAssembly module.
-- [Excel XLL](docs/excel-xll.md): a native 64-bit Excel add-in in `excel-xll/` over the C library, with the same function names.
-- [Go](docs/go.md): standard-library port in `go/` for `float32` and `float64`.
-- Perl: FFI::Platypus binding over the C library; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions: [docs/matlab.md](docs/matlab.md), over the C library through a MEX gateway.
+### Python
 
-## Python
+The repository of this crate also contains a binding over the C library for Python (`pyrmfluidfriction`, ctypes).
+Status: complete, not yet published.
+See [docs/python.md](docs/python.md).
 
-The package `pyrmfluidfriction` in `python/` binds the C library with
-ctypes (standard library only), with every function in f64 and f32, replayed
-bit for bit against the fixtures. Platform wheels carry the C library inside.
-The PyPI package is `pyrmfluidfriction` (`pip install pyrmfluidfriction`, then `import pyrmfluidfriction`).
-See the [Python documentation](docs/python.md) for setup, API and a checked example.
+### C
+
+The repository of this crate also contains a binding over the Rust core for C: static and shared libraries in `capi/`.
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (Node and browser).
+Status: complete, not yet published.
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (standard library only, `float32` and `float64`).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (FFI::Platypus).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the WebAssembly module for Excel (Office.js custom functions, for example `=FLUIDFRICTION.COLEBROOK(A2, B2)`).
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for 64-bit Excel (a native XLL with the same function names).
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
+
+Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids.
+A spec citation that no one read has `read: via` or `read: none`, and the not-read marker `not read: no locator`.
+The specification test rejects the locator `missing`. No locator is invented.
 
 The specs record fluids by Caleb Bell (MIT), `fluids/friction.py`, commit
 `7737f7051109d4de62cfccfc38af37a9214c3103`, as `read: direct`, with each function's docstring and code as locator.
@@ -218,4 +262,3 @@ are `read: none`, `locator: not read: no locator` in [the Colebrook spec](spec/c
 See [NOTICE](NOTICE) for third-party notices.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
-Development cycle dev-003 starts from main commit dfa969ef48422305a1b06b73543cb1bcbad82ed4.

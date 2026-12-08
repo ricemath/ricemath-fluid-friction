@@ -27,15 +27,15 @@ fn readme_indexes_every_root_function() {
     assert_eq!(
         headings,
         [
-            "## Factory progress",
-            "## What you can compute",
-            "## Install and compute a pipe friction factor",
-            "## Find a function and its units",
-            "## Handle errors and choose float or no_std support",
-            "## Interpret accuracy and validation",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
+            "## Functions and units",
+            "## Errors",
+            "## Number types and no_std",
+            "## Accuracy and validation",
             "## Batch API and SIMD",
-            "## Use C, JavaScript, WebAssembly or Go",
-            "## Python",
+            "## Other languages",
             "## Citations and licence",
         ]
     );
@@ -243,7 +243,7 @@ fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::e
         }
     }
     let tasks = readme
-        .split("## What you can compute\n")
+        .split("## What you can calculate\n")
         .nth(1)
         .ok_or("missing README task groups")?
         .split("\n## ")
@@ -319,7 +319,6 @@ fn release_scope_agrees_with_plan() {
     assert!(plan.contains("28 explicit"));
     assert!(plan.contains("laminar below Re = 2040"));
     assert!(dispatch.contains("LAMINAR_TRANSITION_PIPE: f64 = 2040.0"));
-    assert!(readme.contains("`publish = false`"));
     assert!(readme.contains("the 28 explicit correlations"));
     assert!(readme.contains("the locator `missing`"));
     assert!(plan.contains("`publish = false` until the owner publishes"));

@@ -58,6 +58,75 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
+python3 -I - <<'PYWHEELS'
+import re
+import sys
+from pathlib import Path
+
+PIN = re.compile(r"\s*-?\s*uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40} # \S.*")
+
+
+def check(text):
+    head, _, body = text.partition("\njobs:\n")
+    parts = re.split(r"^  (\w[\w-]*):$", body, flags=re.M)
+    jobs = dict(zip(parts[1::2], parts[2::2]))
+    if "publish" not in jobs:
+        return ["no publish job"]
+    pub = jobs["publish"]
+    tags = re.findall(r"^    tags: \[(.*)\]$", head, re.M)
+    tag_list = [t.strip().strip("\"'") for t in tags[0].split(",")] if len(tags) == 1 else None
+    needs = re.search(r"^    needs: \[(.*)\]$", pub, re.M)
+    needed = [item.strip() for item in needs.group(1).split(",")] if needs else []
+    builds = [name for name in jobs if name != "publish"]
+    checks = {
+        "the only tag trigger must be py-v*": tag_list == ["py-v*"],
+        "workflow_dispatch trigger missing": bool(re.search(r"^  workflow_dispatch:", head, re.M)),
+        "id-token outside a job": "id-token" not in head,
+        "no build job": bool(builds),
+        "publish does not need the build jobs": bool(builds) and all(b in needed for b in builds),
+        "publish is not limited to refs/tags/py-v": "startsWith(github.ref, 'refs/tags/py-v')" in pub,
+        "publish does not run on ubuntu-24.04": "runs-on: ubuntu-24.04" in pub,
+        "publish environment is not pypi with the project url": "name: pypi" in pub
+        and "url: https://pypi.org/p/pyrmathfluidfriction" in pub,
+        "publish has no id-token: write": bool(re.search(r"^      id-token: write$", pub, re.M)),
+        "publish does not download the wheels-* artifacts into dist": all(
+            s in pub for s in ("pattern: wheels-*", "merge-multiple: true", "path: dist")
+        ),
+        "publish has no version check against the tag": "python/pyproject.toml" in pub
+        and "${GITHUB_REF_NAME#py-v}" in pub,
+        "publish has no file name check on dist": "pyrmathfluidfriction-*" in pub,
+        "publish does not use pypa/gh-action-pypi-publish with packages-dir: dist": "pypa/gh-action-pypi-publish" in pub
+        and "packages-dir: dist" in pub,
+    }
+    errors = [msg for msg, ok in checks.items() if not ok]
+    errors += [name + " has id-token" for name, job in jobs.items() if name != "publish" and "id-token" in job]
+    errors += ["unpinned: " + line.strip() for line in text.splitlines()
+               if re.match(r"\s*-?\s*uses:", line) and not PIN.fullmatch(line)]
+    return errors
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+errors = check(text)
+if errors:
+    sys.exit("gate: ERROR: wheels.yml: " + "; ".join(errors))
+mutants = {
+    "no publish job": text.replace("  publish:\n", "  notpublish:\n", 1),
+    "unpinned action": text.replace("@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3", "@v1.14.3", 1),
+    "v* tag trigger": text.replace('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]', 1),
+    "id-token in a build job": text.replace(
+        "    steps:\n      - uses: actions/checkout",
+        "    permissions:\n      id-token: write\n    steps:\n      - uses: actions/checkout",
+        1,
+    ),
+    "publish without needs": text.replace("    needs: [wheels]", "    needs: []", 1),
+}
+for name, mutant in mutants.items():
+    if mutant == text or not check(mutant):
+        sys.exit("gate: ERROR: wheels.yml self-test: the check did not catch: " + name)
+print("wheels.yml: publish job, trigger, pins and self-test OK")
+PYWHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json

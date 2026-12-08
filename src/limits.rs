@@ -198,6 +198,6 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 /// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
 pub fn von_karman<T: Float>(ed: T) -> Result<T, Error> {
     check_ed(ed)?;
-    let den = T::from_f64(2.0) * (ed / T::from_f64(3.7)).log10();
+    let den = T::from_f64(-2.0) * (ed / T::from_f64(3.7)).log10();
     value(T::ONE / (den * den))
 }

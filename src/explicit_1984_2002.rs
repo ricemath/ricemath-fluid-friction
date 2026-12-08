@@ -191,7 +191,7 @@ pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_ed(ed)?;
     let argument = ed / T::from_f64(3.7) + T::from_f64(95.0) / re.powf(T::from_f64(0.983))
         - T::from_f64(96.82) / re;
-    let inverse_sqrt = T::from_f64(2.0) * argument.log10();
+    let inverse_sqrt = -T::from_f64(2.0) * argument.log10();
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
@@ -239,6 +239,6 @@ pub fn romeo_2002<T: Float>(re: T, ed: T) -> Result<T, Error> {
         + (T::from_f64(5.3326) / (T::from_f64(208.815) + re)).powf(T::from_f64(0.9345));
     let middle = ed / T::from_f64(3.827) - T::from_f64(4.567) / re * inner.log10();
     let outer = ed / T::from_f64(3.7065) - T::from_f64(5.0272) / re * middle.log10();
-    let inverse_sqrt = T::from_f64(2.0) * outer.log10();
+    let inverse_sqrt = -T::from_f64(2.0) * outer.log10();
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }

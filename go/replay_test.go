@@ -210,7 +210,7 @@ func readPressure[T Float](t *testing.T) []pressureRow {
 	return rows
 }
 
-func checkDP[T Float](at string, y T, err error, row pressureRow) []string {
+func checkDP[T Float](at string, y T, err error, row *pressureRow) []string {
 	if err != nil {
 		return []string{fmt.Sprintf("%s: error %v", at, err)}
 	}
@@ -231,7 +231,7 @@ func replayPressure[T Float](t *testing.T, f func(T, T, T, T, T, T) (T, error)) 
 	failures := make([]string, 0, len(rows))
 	for _, row := range rows {
 		y, err := f(T(row.m), T(row.rho), T(row.mu), T(row.d), T(row.roughness), T(row.l))
-		failures = append(failures, checkDP(fmt.Sprintf("one_phase_dp %+v", row), y, err, row)...)
+		failures = append(failures, checkDP(fmt.Sprintf("one_phase_dp %+v", row), y, err, &row)...)
 	}
 	reportFailures(t, "pressure", failures)
 	return len(rows)
@@ -243,7 +243,7 @@ func replayDarcyWeisbach[T Float](t *testing.T, f func(T, T, T, T, T) (T, error)
 	failures := make([]string, 0, len(rows))
 	for _, row := range rows {
 		y, err := f(T(row.fd), T(row.l), T(row.d), T(row.rho), T(row.v))
-		failures = append(failures, checkDP(fmt.Sprintf("darcy_weisbach %+v", row), y, err, row)...)
+		failures = append(failures, checkDP(fmt.Sprintf("darcy_weisbach %+v", row), y, err, &row)...)
 	}
 	reportFailures(t, "pressure", failures)
 	return len(rows)

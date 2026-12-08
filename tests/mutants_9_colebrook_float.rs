@@ -38,12 +38,12 @@ fn both_sides_of_the_branch_limit_solve_the_equation() {
 // below -1, also for the largest finite `re`: the result is finite and solves the equation.
 #[test]
 fn newton_loop_near_the_limit_stays_finite_for_extreme_re() {
-    // Each pair is an `f64` value and the same literal read as `f32` (round to nearest).
+    // Each pair is an `f64` value and its nearest `f32` (the two end values round to 3.3 and 3.7).
     for (ed, ed32) in [
-        (3.300_000_000_000_001, 3.300_000_000_000_001_f32),
+        (3.300_000_000_000_001, 3.3_f32),
         (3.5, 3.5_f32),
         (3.69, 3.69_f32),
-        (3.699_999_999_999_999_6, 3.699_999_999_999_999_6_f32),
+        (3.699_999_999_999_999_6, 3.7_f32),
     ] {
         for re in [f64::MIN_POSITIVE, 1e-300, 1e300, f64::MAX / 4.0] {
             match colebrook(re, ed) {

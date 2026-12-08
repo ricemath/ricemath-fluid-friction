@@ -114,7 +114,7 @@ func checkPressureAdapters[T Float](t *testing.T) {
 	if pressure != 129 || darcy != 129 {
 		t.Errorf("pressure=%d Darcy-Weisbach=%d rows, want 129 each", pressure, darcy)
 	}
-	row := rows[0]
+	row := &rows[0]
 	if len(checkDP("pressure", T(2*row.dp), nil, row)) == 0 || len(checkDP("pressure", T(0), ErrNoValue, row)) == 0 {
 		t.Fatal("pressure checks accepted an incorrect value or error")
 	}

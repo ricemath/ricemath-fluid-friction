@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-fluid-friction"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Darcy pipe friction factor and Darcy-Weisbach pressure drop: Colebrook, Clamond, Haaland, Swamee-Jain and other correlations for f32/f64 Rust, with no_std support."
@@ -19,9 +19,6 @@ include = [
     "/docs/perl.md", "/docs/python.md", "/docs/validation/**", "/docs/validation-report.json",
     "/docs/wasm.md", "/spec/**",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [features]
 default = ["std"]
 std = []

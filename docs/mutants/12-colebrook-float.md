@@ -14,15 +14,14 @@ The full cargo-mutants run was not done in this row.
 
 | Location | Mutation | Status | Test |
 |---|---|---|---|
-| src/colebrook.rs:74 | `>` to `>=` | killed (reason) | `tiny_re_errors_keep_their_reason`: at `ed = 3.3`, `re = 1e-300` the general path gives the "no solution" reason; the Newton branch gives the "no positive finite value" reason. |
-| src/colebrook.rs:99 | `<` to `<=` | killed (reason) | `subnormal_re_near_the_limit`: `den = -0` at `re = 1e-315`, `ed = 3.699999999`; the change returns `value(inf)` with the other reason. |
-| src/colebrook.rs:99 | `&&` to `\|\|` | killed (reason) | same test: `-0 < 0` is false but `-0` is finite. |
-| src/colebrook.rs:106 | `\|\|` to `&&` | killed (reason) | `tiny_re_errors_keep_their_reason`: `den >= 0` must give the "no solution" reason, not the reason of `value`. |
-| src/float.rs:114 col 62 | `\|` to `^` | killed (reason) | `narrowing_keeps_the_quiet_bit_of_a_nan`: the f64 quiet bit lands on f32 bit 22, the same bit as `0x0040_0000`, so XOR clears it and `f64::NAN` becomes infinity. |
+| src/colebrook.rs:74 | `>` to `>=` | killed (hand) | `tiny_re_errors_keep_their_reason`: at `ed = 3.3`, `re = 1e-300` the general path gives the "no solution" reason; the Newton branch gives the "no positive finite value" reason. |
+| src/colebrook.rs:99 | `<` to `<=` | killed (hand) | `subnormal_re_near_the_limit`: `den = -0` at `re = 1e-315`, `ed = 3.699999999`; the change returns `value(inf)` with the other reason. |
+| src/colebrook.rs:99 | `&&` to `\|\|` | killed (hand) | same test: `-0 < 0` is false but `-0` is finite. |
+| src/colebrook.rs:106 | `\|\|` to `&&` | killed (hand) | `tiny_re_errors_keep_their_reason`: `den >= 0` must give the "no solution" reason, not the reason of `value`. |
 | src/simd/mod.rs:11 | `vector_enabled` -> `false` | killed (reason), only with `--features simd` on an AVX2+FMA host | `kernel_label_follows_detection_and_override` |
-| src/simd/mod.rs:20 | `!=` to `==` | killed (reason), same condition | same test |
+| src/simd/mod.rs:20 | `!=` to `==` | killed (hand), same condition | same test |
 | src/simd/mod.rs:33 | `kernel_name` -> `""` | killed (reason), only with `--features simd` | same test |
-| src/simd/mod.rs:33 | `kernel_name` -> `"xyzzy"` | killed (reason), only with `--features simd` | same test |
+| src/simd/mod.rs:33 | `kernel_name` -> `"xyzzy"` | killed (hand), only with `--features simd` | same test |
 
 Note: the cargo-mutants command of the row uses the default features, which do not compile
 `src/simd/mod.rs`; under that command every mutant of that file stays MISSED.
@@ -49,6 +48,7 @@ Note: the cargo-mutants command of the row uses the default features, which do n
 | src/explicit_1980_1983.rs:187 | delete `-` | Same: the sign of `term` is squared away. |
 | src/explicit_1980_1983.rs:230 | delete `-` | Same: the sign of `term` is squared away. |
 | src/float.rs:114 col 41 | `\|` to `^` | `(high & 0xfffff) << 3` has bits 3..22 and `low & 7` has bits 0..2: no common bit, so XOR equals OR. |
+| src/float.rs:114 col 62 | `\|` to `^` | `^` binds tighter than `\|`, so the change only XORs `u32::from(low & 7)` (bits 0..2) with `0x0040_0000` (bit 22), which have no common bit. |
 | src/float.rs:116 col 36 | `\|` to `^` | `sign` (bit 31) and `0x7f80_0000` (bits 23..30) have no common bit. |
 | src/float.rs:116 col 50 | `\|` to `^` | The payload has only bits 0..22, apart from the sign and exponent bits. |
 | src/float.rs:119 | `\|` to `^` | `sign` and `0x7f80_0000` have no common bit. |

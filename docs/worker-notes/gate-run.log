@@ -2251,3 +2251,8 @@ warning: called from
     test_pkg at line 37 column 5
 
 test_pkg.m: 1/1 passed
+MATLAB replay: 9407 f64, 9403 f32, 18810 total, 580 errors, 0 differences
+test_replay.m: 2/2 passed
+MATLAB step seconds: 32
+
+GATE GREEN

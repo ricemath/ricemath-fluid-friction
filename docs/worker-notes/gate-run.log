@@ -1955,3 +1955,141 @@ Excel step seconds: 7
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
 Checking formatting...
+All matched files use Prettier code style!
+Excel step seconds: 6
+
+== Excel: manifest checks
+Excel step seconds: 0
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given changed param text, when metadata is checked, then the function is named
+ok 1 - Given changed param text, when metadata is checked, then the function is named
+  ---
+  duration_ms: 71.971335
+  type: 'test'
+  ...
+# Subtest: Given missing JSDoc text, when generated, then the function is named
+ok 2 - Given missing JSDoc text, when generated, then the function is named
+  ---
+  duration_ms: 143.9863
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest resources or namespace, when checked, then validation fails
+ok 3 - Given invalid manifest resources or namespace, when checked, then validation fails
+  ---
+  duration_ms: 282.71445
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registration is read, then every one of 38 ids occurs once
+ok 4 - Given metadata, when registration is read, then every one of 38 ids occurs once
+  ---
+  duration_ms: 2.698568
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when wasm loads, then registration and error mapping work
+ok 5 - Given Office readiness, when wasm loads, then registration and error mapping work
+  ---
+  duration_ms: 152.284846
+  type: 'test'
+  ...
+# Subtest: Given the runtime page, when built, then the page and module layout are preserved
+ok 6 - Given the runtime page, when built, then the page and module layout are preserved
+  ---
+  duration_ms: 2716.329107
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then a plain unloaded error is thrown
+ok 7 - Given no engine, when accessed, then a plain unloaded error is thrown
+  ---
+  duration_ms: 2.702675
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Excel functions run, then f64 results have equal bits
+ok 8 - Given wasm, when Excel functions run, then f64 results have equal bits
+  ---
+  duration_ms: 6.318139
+  type: 'test'
+  ...
+# Subtest: Given bad inputs, when dispatched, then Excel errors name the failure
+ok 9 - Given bad inputs, when dispatched, then Excel errors name the failure
+  ---
+  duration_ms: 1.49398
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then codes and other errors survive
+ok 10 - Given wrapper errors, when mapped, then codes and other errors survive
+  ---
+  duration_ms: 3.400109
+  type: 'test'
+  ...
+# Subtest: the output of the example equals the text block of the document
+ok 11 - the output of the example equals the text block of the document
+  ---
+  duration_ms: 136.651609
+  type: 'test'
+  ...
+# Subtest: the ts block of the document equals the example source
+ok 12 - the ts block of the document equals the example source
+  ---
+  duration_ms: 0.509735
+  type: 'test'
+  ...
+# Subtest: the document names every function id and the namespace
+ok 13 - the document names every function id and the namespace
+  ---
+  duration_ms: 1.337705
+  type: 'test'
+  ...
+# equal bits: 9407 lines, 0 differences
+# friction.tsv: 4472 lines, 0 differences
+# pressure.tsv: 129 lines, 0 differences
+# Subtest: every method has a custom function
+ok 14 - every method has a custom function
+  ---
+  duration_ms: 3.282518
+  type: 'test'
+  ...
+# Subtest: equal bits
+ok 15 - equal bits
+  ---
+  duration_ms: 151.666579
+  type: 'test'
+  ...
+# Subtest: routes: friction.tsv through route O
+ok 16 - routes: friction.tsv through route O
+  ---
+  duration_ms: 48.739132
+  type: 'test'
+  ...
+# Subtest: routes: pressure.tsv through route O
+ok 17 - routes: pressure.tsv through route O
+  ---
+  duration_ms: 2.357429
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3614.995773
+Excel step seconds: 4
+
+== Excel: add-in build into target/excel/dist
+Excel step seconds: 3
+
+== XLL: capi static library for x86_64-pc-windows-gnu
+    Finished `release` profile [optimized] target(s) in 0.05s
+XLL step seconds: 0
+
+== XLL: cross build with -Wall -Wextra -Werror
+XLL step seconds: 4
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117452-a1ed719bc66a4b9687586803a5907954/demand-5b1390b1287741c4ad97c57077436f5c-20261208-222522/work/excel-xll/src/xll.c.
+80265 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117452-a1ed719bc66a4b9687586803a5907954/demand-5b1390b1287741c4ad97c57077436f5c-20261208-222522/work/excel-xll/tests/harness.c.

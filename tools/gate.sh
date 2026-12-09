@@ -58,6 +58,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "action pins: no missing pypa/gh-action-pypi-publish commit, every uses: pin is a 40-character sha (standard-library check, with self-test)"
+python3 -I tools/check_action_pins.py --self-test .github/workflows
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
 python3 -I - <<'PYWHEELS'
 import re
@@ -112,7 +115,7 @@ if errors:
     sys.exit("gate: ERROR: wheels.yml: " + "; ".join(errors))
 mutants = {
     "no publish job": text.replace("  publish:\n", "  notpublish:\n", 1),
-    "unpinned action": text.replace("@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3", "@v1.14.3", 1),
+    "unpinned action": text.replace("@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3", "@v1.14.3", 1),
     "v* tag trigger": text.replace('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]', 1),
     "id-token in a build job": text.replace(
         "    steps:\n      - uses: actions/checkout",

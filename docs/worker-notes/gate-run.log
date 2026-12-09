@@ -1432,3 +1432,476 @@ all doctests ran in 0.81s; merged doctests compilation took 0.75s
     Checking ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.07s
    Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 07s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-friction/ee75dd35f9ec6939/out/ricemath_fluid_friction-ee75dd35f9ec6939)
+
+running 20 tests
+test batch::kernel::tests::friction_status_marks_computed_and_fallback_lanes ... ok
+test input::tests::checks ... ok
+test float::tests::libm_functions_are_used ... ok
+test batch::kernel::tests::positive_requires_finite_and_strictly_above_zero ... ok
+test colebrook::tests::errors ... ok
+test lambert::tests::defining_equation_at_branch_neighbors_f64 ... ok
+test input::tests::errors_display ... ok
+test lambert::tests::defining_equation_at_branch_neighbors_f32 ... ok
+test lambert::tests::f32_values ... ok
+test float::tests::narrowing_rounds_ties_and_preserves_special_values ... ok
+test lambert::tests::identity_holds_over_a_wide_range ... ok
+test batch::kernel::tests::pressure_rejects_each_invalid_input_even_when_result_would_be_positive ... ok
+test colebrook::tests::docstring_example_of_fluids ... ok
+test float::tests::conversions_and_flags ... ok
+test lambert::tests::rounded_roots_f32_include_subnormals_and_iteration_boundaries ... ok
+test lambert::tests::underflow_returns_positive_zero ... ok
+test laminar::tests::values_and_errors ... ok
+test simd::tests::kernel_label_follows_detection_and_override ... ok
+test tests::version_is_set ... ok
+test lambert::tests::known_values_f64 ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-friction/60922a796266cd56/out/batch-60922a796266cd56)
+
+running 8 tests
+test kernel_name ... ok
+test pressure_lanes_equal_scalar ... ok
+test length_mismatch ... ok
+test edge_lanes ... ok
+test chunk_edges ... ok
+test common::shared_replay_entry_points ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-fluid-friction/504d13b1fd63191a/out/batch_kernels-504d13b1fd63191a)
+
+running 5 tests
+test special_values ... ok
+test common::shared_replay_entry_points ... ok
+test batch_paths_have_identical_bits ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.03s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-fluid-friction/d2e18d51dc2171e4/out/benchmarks_doc-d2e18d51dc2171e4)
+
+running 2 tests
+test harness_uses_batch_entry_points_and_kernel_override ... ok
+test measured_document_has_all_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/colebrook.rs (target/debug/build/ricemath-fluid-friction/d184a23f942d401c/out/colebrook-d184a23f942d401c)
+
+running 4 tests
+test residual_of_the_equation_is_small ... ok
+test common::shared_replay_entry_points ... ok
+test colebrook_replays_the_f64_fixtures ... ok
+test colebrook_replays_the_f32_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/dispatch.rs (target/debug/build/ricemath-fluid-friction/62a934811f72f9f9/out/dispatch-62a934811f72f9f9)
+
+running 5 tests
+test validates_inputs_and_transition_for_both_types ... ok
+test all_methods_have_distinct_fixture_names ... ok
+test common::shared_replay_entry_points ... ok
+test replays_f64 ... ok
+test replays_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-friction/3e718794a3105d59/out/doc_examples-3e718794a3105d59)
+
+running 12 tests
+test choose_pipe_friction_correlation_block_1 ... ok
+test colebrook_pipe_friction_factor_block_1 ... ok
+test darcy_weisbach_pipe_pressure_drop_block_1 ... ok
+test guide_index_covers_readme_tasks_and_all_pages ... ok
+test metadata_has_bounded_search_fields ... ok
+test readme_quick_start_block_1 ... ok
+test release_scope_agrees_with_plan ... ok
+test guide_pages_have_sections_and_matching_rust_tests ... ok
+test readme_indexes_every_root_function ... ok
+test pipe_friction_factor_from_reynolds_number_block_1 ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test readme_and_all_guide_links_and_rust_blocks_resolve ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/edge_inputs.rs (target/debug/build/ricemath-fluid-friction/02ebb2cbee820107/out/edge_inputs-02ebb2cbee820107)
+
+running 5 tests
+test reynolds_boundaries ... ok
+test pressure_special_values ... ok
+test re_special_values ... ok
+test ed_special_values ... ok
+test colebrook_extremes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/explicit_1947_1973.rs (target/debug/build/ricemath-fluid-friction/8a92d9f4525f483c/out/explicit_1947_1973-8a92d9f4525f483c)
+
+running 11 tests
+test alshul_1952_replays_the_f32_fixtures ... ok
+test moody_replays_the_f32_fixtures ... ok
+test churchill_1973_replays_the_f64_fixtures ... ok
+test alshul_1952_replays_the_f64_fixtures ... ok
+test eck_1973_replays_the_f64_fixtures ... ok
+test common::shared_replay_entry_points ... ok
+test churchill_1973_replays_the_f32_fixtures ... ok
+test eck_1973_replays_the_f32_fixtures ... ok
+test wood_1966_replays_the_f64_fixtures ... ok
+test moody_replays_the_f64_fixtures ... ok
+test wood_1966_replays_the_f32_fixtures ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/explicit_1976_1980.rs (target/debug/build/ricemath-fluid-friction/69198430a219e8cd/out/explicit_1976_1980-69198430a219e8cd)
+
+running 11 tests
+test common::shared_replay_entry_points ... ok
+test chen_1979_replays_the_f32_fixtures ... ok
+test jain_1976_replays_the_f64_fixtures ... ok
+test churchill_1977_replays_the_f32_fixtures ... ok
+test jain_1976_replays_the_f32_fixtures ... ok
+test round_1980_replays_the_f32_fixtures ... ok
+test round_1980_replays_the_f64_fixtures ... ok
+test swamee_jain_1976_replays_the_f32_fixtures ... ok
+test chen_1979_replays_the_f64_fixtures ... ok
+test churchill_1977_replays_the_f64_fixtures ... ok
+test swamee_jain_1976_replays_the_f64_fixtures ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/explicit_1980_1983.rs (target/debug/build/ricemath-fluid-friction/5ffbccd94159b1e1/out/explicit_1980_1983-5ffbccd94159b1e1)
+
+running 11 tests
+test shacham_1980_replays_the_f32_fixtures ... ok
+test barr_1981_replays_the_f64_fixtures ... ok
+test zigrang_sylvester_1_replays_the_f64_fixtures ... ok
+test haaland_replays_the_f32_fixtures ... ok
+test zigrang_sylvester_1_replays_the_f32_fixtures ... ok
+test common::shared_replay_entry_points ... ok
+test haaland_replays_the_f64_fixtures ... ok
+test barr_1981_replays_the_f32_fixtures ... ok
+test zigrang_sylvester_2_replays_the_f64_fixtures ... ok
+test shacham_1980_replays_the_f64_fixtures ... ok
+test zigrang_sylvester_2_replays_the_f32_fixtures ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/explicit_1984_2002.rs (target/debug/build/ricemath-fluid-friction/461c39ed196ce458/out/explicit_1984_2002-461c39ed196ce458)
+
+running 11 tests
+test serghides_1_replays_the_f64_fixtures ... ok
+test manadilli_1997_replays_the_f32_fixtures ... ok
+test common::shared_replay_entry_points ... ok
+test manadilli_1997_replays_the_f64_fixtures ... ok
+test serghides_2_replays_the_f64_fixtures ... ok
+test tsal_1989_replays_the_f64_fixtures ... ok
+test romeo_2002_replays_the_f64_fixtures ... ok
+test serghides_1_replays_the_f32_fixtures ... ok
+test tsal_1989_replays_the_f32_fixtures ... ok
+test romeo_2002_replays_the_f32_fixtures ... ok
+test serghides_2_replays_the_f32_fixtures ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/explicit_2006_2009.rs (target/debug/build/ricemath-fluid-friction/ce643c8bea7ed974/out/explicit_2006_2009-ce643c8bea7ed974)
+
+running 9 tests
+test rao_kumar_2007_replays_f32 ... ok
+test sonnad_goudar_2006_replays_f32 ... ok
+test buzzelli_2008_replays_f32 ... ok
+test rao_kumar_2007_replays_f64 ... ok
+test avci_karagoz_2009_replays_f64 ... ok
+test avci_karagoz_2009_replays_f32 ... ok
+test sonnad_goudar_2006_replays_f64 ... ok
+test buzzelli_2008_replays_f64 ... ok
+test common::shared_replay_entry_points ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/explicit_2010_2011.rs (target/debug/build/ricemath-fluid-friction/af461461df2e5b23/out/explicit_2010_2011-af461461df2e5b23)
+
+running 9 tests
+test brkic_2011_1_replays_f64 ... ok
+test brkic_2011_2_replays_f64 ... ok
+test fang_2011_replays_f64 ... ok
+test papaevangelo_2010_replays_f64 ... ok
+test brkic_2011_1_replays_f32 ... ok
+test fang_2011_replays_f32 ... ok
+test common::shared_replay_entry_points ... ok
+test papaevangelo_2010_replays_f32 ... ok
+test brkic_2011_2_replays_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-fluid-friction/3410b8a2fe780bec/out/fixtures-3410b8a2fe780bec)
+
+running 3 tests
+test pressure_files_have_rows ... ok
+test common::shared_replay_entry_points ... ok
+test both_files_hold_the_functions_of_the_plan ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/laminar.rs (target/debug/build/ricemath-fluid-friction/5c0974f4b7a75ea4/out/laminar-5c0974f4b7a75ea4)
+
+running 4 tests
+test product_with_re_is_64 ... ok
+test laminar_replays_the_f64_fixtures ... ok
+test laminar_replays_the_f32_fixtures ... ok
+test common::shared_replay_entry_points ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/limits.rs (target/debug/build/ricemath-fluid-friction/a71b4d8b2b49b9d9/out/limits-a71b4d8b2b49b9d9)
+
+running 9 tests
+test blasius_replays_the_f64_fixtures ... ok
+test prandtl_von_karman_nikuradse_replays_the_f64_fixtures ... ok
+test clamond_replays_the_f64_fixtures ... ok
+test prandtl_von_karman_nikuradse_replays_the_f32_fixtures ... ok
+test von_karman_replays_the_f32_fixtures ... ok
+test blasius_replays_the_f32_fixtures ... ok
+test clamond_replays_the_f32_fixtures ... ok
+test common::shared_replay_entry_points ... ok
+test von_karman_replays_the_f64_fixtures ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_11_colebrook_float.rs (target/debug/build/ricemath-fluid-friction/7db15cc28fdc2bd1/out/mutants_11_colebrook_float-7db15cc28fdc2bd1)
+
+running 1 test
+test branch_near_the_limit_solves_the_equation_when_x_is_near_one ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_12_colebrook_float.rs (target/debug/build/ricemath-fluid-friction/feaf140c1b6e9faa/out/mutants_12_colebrook_float-feaf140c1b6e9faa)
+
+running 4 tests
+test general_branch_solves_the_equation ... ok
+test near_limit_branch_solves_the_equation ... ok
+test subnormal_re_near_the_limit ... ok
+test tiny_re_errors_keep_their_reason ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float_kernel.rs (target/debug/build/ricemath-fluid-friction/1dac715f96829467/out/mutants_3_float_kernel-1dac715f96829467)
+
+running 6 tests
+test batch_chunk_results_and_length_errors_are_observable ... ok
+test batch_error_preserves_both_lengths ... ok
+test narrowing_at_smallest_normal_binary64_exponent_boundary ... ok
+test narrowing_preserves_nan_sign_and_leading_payload ... ok
+test kernel_selection_in_fresh_processes ... ok
+test kernel_selection_with_masked_cpu_features ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running tests/mutants_5_float_src_mod.rs (target/debug/build/ricemath-fluid-friction/2ec1d3c29cddcf69/out/mutants_5_float_src_mod-2ec1d3c29cddcf69)
+
+running 4 tests
+test narrowing_a_quiet_nan_keeps_it_quiet ... ok
+test batch_kernel_label_is_stable ... ok
+test batch_kernel_label_follows_the_selection_rule ... ok
+test narrowing_a_signaling_nan_sets_the_quiet_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_7_colebrook_float.rs (target/debug/build/ricemath-fluid-friction/feea90059f982727/out/mutants_7_colebrook_float-feea90059f982727)
+
+running 1 test
+test near_the_limit_the_factor_solves_the_equation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_9_colebrook_float.rs (target/debug/build/ricemath-fluid-friction/ce43de727c7b2c39/out/mutants_9_colebrook_float-ce43de727c7b2c39)
+
+running 4 tests
+test newton_loop_near_the_limit_stays_finite_for_extreme_re ... ok
+test every_ok_value_solves_the_equation ... ok
+test both_sides_of_the_branch_limit_solve_the_equation ... ok
+test the_limit_3_7_is_exact ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_formulas.rs (target/debug/build/ricemath-fluid-friction/b911561bbff1b602/out/mutants_formulas-b911561bbff1b602)
+
+running 5 tests
+test colebrook_exact_roots_on_both_sides_of_cancellation_switch ... ok
+test colebrook_cancellation_switch_rounded_roots_f32 ... ok
+test common::shared_replay_entry_points ... ok
+test explicit_range_neighbors_f32 ... ok
+test explicit_range_neighbors_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/pressure.rs (target/debug/build/ricemath-fluid-friction/2f6c3d4ad183b2eb/out/pressure-2f6c3d4ad183b2eb)
+
+running 8 tests
+test zero_velocity_has_no_positive_value ... ok
+test one_phase_dp_replays_f64 ... ok
+test one_phase_dp_replays_f32 ... ok
+test darcy_weisbach_replays_f64 ... ok
+test darcy_weisbach_replays_f32 ... ok
+test one_phase_dp_rejects_bad_inputs ... ok
+test darcy_weisbach_rejects_bad_inputs ... ok
+test common::shared_replay_entry_points ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/properties.rs (target/debug/build/ricemath-fluid-friction/12d0d67094820622/out/properties-12d0d67094820622)
+
+running 13 tests
+test exact_u53_preserves_integer_boundaries ... ok
+test common::shared_replay_entry_points ... ok
+test laminar_law ... ok
+test rough_limit ... ok
+test manadilli_sample_index_regression ... ok
+test tsal_branch_crossing_regression ... ok
+test smooth_limit ... ok
+test pressure_scaling ... ok
+test colebrook_residual ... ok
+test monotonic_in_roughness ... ok
+test dispatch_identity ... ok
+test explicit_band ... ok
+test monotonic_in_re ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-friction/91e47c2460f1c497/out/readme_for_users-91e47c2460f1c497)
+
+running 6 tests
+test description_comes_before_the_first_section ... ok
+test first_line_is_the_crate_name ... ok
+test main_headings_are_in_order ... ok
+test each_language_has_header_status_and_link ... ok
+test install_has_cargo_add ... ok
+test no_factory_text ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-friction/1102c50d95f45e5e/out/replay_guard-1102c50d95f45e5e)
+
+running 9 tests
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test a_wrong_pressure_drop_fails - should panic ... ok
+test the_pressure_helper_accepts_a_correct_chain ... ok
+test a_rise_with_re_fails_the_monotone_check - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+test common::shared_replay_entry_points ... ok
+test a_missing_input_check_fails - should panic ... ok
+test a_value_outside_the_band_fails - should panic ... ok
+test a_value_where_the_formula_has_none_fails - should panic ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-friction/ef09352c37d55d60/out/sverif-ef09352c37d55d60)
+
+running 10 tests
+test colebrook_below_domain_limit_f32 ... ok
+test colebrook_below_domain_limit ... ok
+test pressure_scaling_both_types ... ok
+test strict_extreme_agreement ... ignored, open finding F7 (D3.8): strict subnormal-input O agreement fails
+test public_contracts_both_types ... ok
+test specification_contracts ... ok
+test common::shared_replay_entry_points ... ok
+test core_safety_contract ... ok
+test boundary_matrix ... ok
+test independent_routes ... ok
+
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-fluid-friction/da8ba24ee7dc5df6/out/validation_pages-da8ba24ee7dc5df6)
+
+running 7 tests
+test every_public_function_has_a_page ... ok
+test routes_match_specs ... ok
+test every_spec_has_a_page ... ok
+test no_page_without_spec ... ok
+test sources_match_specs ... ok
+test report_values_match ... ok
+test row_counts_match_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+   Doc-tests ricemath_fluid_friction
+
+running 44 tests
+test src/batch.rs - batch::darcy_weisbach_batch (line 234) ... ok
+test src/dispatch.rs - dispatch::friction_factor (line 203) ... ok
+test src/batch.rs - batch::batch_kernel (line 64) ... ok
+test src/dispatch.rs - dispatch::friction_factor_with (line 237) ... ok
+test src/dispatch.rs - dispatch::Method::name (line 136) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::alshul_1952 (line 69) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::moody (line 32) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::wood_1966 (line 109) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::chen_1979 (line 156) ... ok
+test src/batch.rs - batch::friction_factor_batch (line 195) ... ok
+test src/batch.rs - batch::friction_factor_with_batch (line 150) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::churchill_1973 (line 149) ... ok
+test src/colebrook.rs - colebrook::colebrook (line 53) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::eck_1973 (line 187) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::jain_1976 (line 30) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::swamee_jain_1976 (line 70) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::zigrang_sylvester_1 (line 121) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::round_1980 (line 198) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::manadilli_1997 (line 175) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::churchill_1977 (line 110) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::shacham_1980 (line 30) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::barr_1981 (line 73) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::romeo_2002 (line 221) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::tsal_1989 (line 128) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::zigrang_sylvester_2 (line 167) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::avci_karagoz_2009 (line 169) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::serghides_1 (line 31) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::rao_kumar_2007 (line 76) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::brkic_2011_2 (line 138) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::brkic_2011_1 (line 89) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::fang_2011 (line 184) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::haaland (line 213) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::sonnad_goudar_2006 (line 31) ... ok
+test src/limits.rs - limits::clamond (line 33) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::papaevangelo_2010 (line 34) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::buzzelli_2008 (line 124) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::serghides_2 (line 80) ... ok
+test src/pressure.rs - pressure::darcy_weisbach (line 32) ... ok
+test src/pressure.rs - pressure::one_phase_dp (line 78) ... ok
+test src/lib.rs - (line 14) ... ok
+test src/limits.rs - limits::blasius (line 95) ... ok
+test src/laminar.rs - laminar::laminar (line 26) ... ok
+test src/limits.rs - limits::von_karman (line 186) ... ok
+test src/limits.rs - limits::prandtl_von_karman_nikuradse (line 139) ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+all doctests ran in 0.86s; merged doctests compilation took 0.81s
+   Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-friction/60922a796266cd56/out/batch-60922a796266cd56)
+
+running 8 tests
+test kernel_name ... ok
+test edge_lanes ... ok
+test pressure_lanes_equal_scalar ... ok
+test chunk_edges ... ok
+test common::shared_replay_entry_points ... ok
+test length_mismatch ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-fluid-friction/504d13b1fd63191a/out/batch_kernels-504d13b1fd63191a)
+
+running 5 tests
+test special_values ... ok
+test common::shared_replay_entry_points ... ok

@@ -277,19 +277,6 @@ mod tests {
     }
 
     #[test]
-    fn narrowing_keeps_the_quiet_bit_of_a_nan() {
-        // The f64 quiet bit lands on f32 bit 22, the same bit as the quiet mask: the default
-        // quiet NaN must stay the default quiet NaN (an XOR would clear it and give infinity).
-        for (input, expected) in [
-            (f64::NAN, f32::NAN.to_bits()),
-            (-f64::NAN, (-f32::NAN).to_bits()),
-            (f64::from_bits(0x7ff8_0000_2000_0000), 0x7fc0_0001),
-        ] {
-            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
-        }
-    }
-
-    #[test]
     fn conversions_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);

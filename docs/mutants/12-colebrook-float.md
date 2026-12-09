@@ -1,14 +1,14 @@
-Not caught before this row: 36. Killed by this row (expected, see status): 9. Listed as equivalent or not killed: 27.
+Not caught before this row: 36. Killed by this row: 8. Listed as equivalent or not killed: 28.
 
 # Mutants of row 12: colebrook, float, simd, batch, explicit 1976-1983
 
-Tests: `tests/mutants_12_colebrook_float.rs`, `src/float.rs` (`narrowing_keeps_the_quiet_bit_of_a_nan`)
-and `src/simd/mod.rs` (`kernel_label_follows_detection_and_override`).
+Tests: `tests/mutants_12_colebrook_float.rs` and `src/simd/mod.rs`
+(`kernel_label_follows_detection_and_override`).
 
 Status words: *killed (hand)* means the change was made by hand and a new test failed;
-*killed (reason)* means a new test checks the exact value that the change alters, but the full
-cargo-mutants run was not done in this row; *survived (hand)* means the change was made by hand
-and every test passed.
+*killed (reason)* means a new test checks the exact value that the change alters, but that change
+was not made by hand; *survived (hand)* means the change was made by hand and every test passed.
+The full cargo-mutants run was not done in this row.
 
 ## Killed
 

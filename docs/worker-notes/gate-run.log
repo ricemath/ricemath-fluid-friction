@@ -2152,3 +2152,19 @@ All checks passed!
 📡 Using build options bindings from pyproject.toml
     Finished `release` profile [optimized] target(s) in 0.10s
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-117452-a1ed719bc66a4b9687586803a5907954/demand-5b1390b1287741c4ad97c57077436f5c-20261208-222522/work/target/wheels/pyrmathfluidfriction-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+....                                                                     [100%]
+4 passed in 0.38s
+........                                                                 [100%]
+8 passed in 0.05s
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-fluid-friction-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117452-a1ed719bc66a4b9687586803a5907954/demand-5b1390b1287741c4ad97c57077436f5c-20261208-222522/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 14.41s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1

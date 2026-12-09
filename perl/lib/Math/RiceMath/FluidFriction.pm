@@ -7,7 +7,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::FluidFriction::FFI;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 # Row: name, C name, argument names; makes the function and its _f32 twin.
 my @TABLE = (

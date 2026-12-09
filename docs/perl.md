@@ -4,7 +4,7 @@
 
 ## Status
 
-`Math::RiceMath::FluidFriction` version 0.1.0 is not on CPAN. The distribution
+`Math::RiceMath::FluidFriction` version 0.1.1 is not on CPAN. The distribution
 lives in `perl/`; nothing is published by the gate.
 
 ## Why this route

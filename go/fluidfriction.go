@@ -6,7 +6,7 @@ package fluidfriction
 import "math"
 
 // Version is the module version, the same as the Rust crate.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // LaminarTransitionPipe is the Reynolds number below which flow is laminar.
 const LaminarTransitionPipe = 2040.0

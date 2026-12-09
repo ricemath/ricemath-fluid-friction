@@ -57,7 +57,7 @@ await test("Given invalid manifest resources or namespace, when checked, then va
     ["FLUIDFRICTION", "WRONG", /namespace/],
     ["functions.json", "missing.json", /missing/],
     ["</OfficeApp>", "</Wrong>", /tag/],
-    ["0.1.0.0", "0.2.0.0", /version/],
+    ["0.1.1.0", "0.2.0.0", /version/],
   ] as const) {
     const dir = copy();
     const file = path.join(dir, "excel/manifest.xml");

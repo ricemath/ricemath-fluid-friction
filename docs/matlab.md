@@ -31,7 +31,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-fluidfriction');
 ```
 
-`build_pkg` returns the absolute path of `ricemath-fluidfriction-0.1.0.tar.gz`. It stages the source helpers, generated namespace, supplied MEX binary, DESCRIPTION, INDEX and both licences under `out_dir`, removes staging on exit, and leaves the archive. Choose a directory outside the checkout; output inside the source tree is rejected. The package contains a prebuilt binary for the current platform and Octave ABI, so build it again for another platform. Loading the package adds its installed functions to the path; remove checkout binding paths when testing the installed copy. Use `pkg uninstall ricemath-fluidfriction` to remove it.
+`build_pkg` returns the absolute path of `ricemath-fluidfriction-0.1.1.tar.gz`. It stages the source helpers, generated namespace, supplied MEX binary, DESCRIPTION, INDEX and both licences under `out_dir`, removes staging on exit, and leaves the archive. Choose a directory outside the checkout; output inside the source tree is rejected. The package contains a prebuilt binary for the current platform and Octave ABI, so build it again for another platform. Loading the package adds its installed functions to the path; remove checkout binding paths when testing the installed copy. Use `pkg uninstall ricemath-fluidfriction` to remove it.
 
 The package layout and metadata follow the installed Octave manual pages [Creating Packages](https://docs.octave.org/latest/Creating-Packages.html), [The DESCRIPTION File](https://docs.octave.org/latest/The-DESCRIPTION-File.html), [The INDEX File](https://docs.octave.org/latest/The-INDEX-File.html) and [Installing and Removing Packages](https://docs.octave.org/latest/Installing-and-Removing-Packages.html).
 

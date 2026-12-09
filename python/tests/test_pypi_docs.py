@@ -1,9 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pytest"]
+# ///
 """Check the documents that the PyPI page links: files, links, text rules and code."""
 
 import re
-import subprocess
-import sys
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -60,17 +63,11 @@ def test_project_urls_and_readme_links() -> None:
 
 
 @pytest.mark.parametrize("name", RUNNABLE)
-def test_python_blocks_run(name: str) -> None:
+def test_python_blocks_run(name: str, tmp_path: Path) -> None:
     """Given each Python block, when run alone, then it has no error."""
     blocks = python_blocks(name)
     require(blocks)
-    for block in blocks:
-        result = subprocess.run(
-            [sys.executable, "-c", block],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=20,
-        )
-        if result.returncode != 0:
-            pytest.fail(f"{name}:\n{block}\n{result.stderr}")
+    for number, block in enumerate(blocks):
+        script = tmp_path / f"block_{number}.py"
+        script.write_text(block, encoding="utf-8")
+        runpy.run_path(str(script))

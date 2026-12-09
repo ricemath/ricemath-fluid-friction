@@ -7,7 +7,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathfluidfriction"
 version = "0.1.0"
-description = "Darcy friction factors and pipe pressure drop from the Rust ricemath-fluid-friction library."
+description = "Calculate Darcy friction factors and pipe pressure drop in Python."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -27,7 +27,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-fluid-friction-rust"
+Homepage = "https://github.com/ricemath/ricemath-fluid-friction"
+Documentation = "https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-fluid-friction"
+Issues = "https://github.com/ricemath/ricemath-fluid-friction/issues"
 
 [tool.maturin]
 bindings = "pyo3"

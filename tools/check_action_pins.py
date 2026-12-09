@@ -33,13 +33,18 @@ def check_text(text: str, name: str = "<text>") -> list[str]:
 
 def self_test() -> None:
     """Fail the process when the bad pin, a short sha or a correct file is judged wrongly."""
+    right = "7245906fb61fa33a13554f9d5fb856fe61758086"
     good = (
         "jobs:\n  publish:\n    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@" + right + " # v1.14.3\n"
     )
-    bad_pin = good.replace("7245906fb61fa33a13554f9d5fb856fe61758086", "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b")
-    short_sha = good.replace("7245906fb61fa33a13554f9d5fb856fe61758086", "7245906fb61f")
-    cases = {"bad pin": (bad_pin, True), "short sha": (short_sha, True), "correct file": (good, False)}
+    bad_pin = good.replace(right, "aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b")
+    short_sha = good.replace(right, "7245906fb61f")
+    cases = {
+        "bad pin": (bad_pin, True),
+        "short sha": (short_sha, True),
+        "correct file": (good, False),
+    }
     for label, (text, should_fail) in cases.items():
         if bool(check_text(text, label)) != should_fail:
             sys.exit("check_action_pins: self-test failed: " + label)

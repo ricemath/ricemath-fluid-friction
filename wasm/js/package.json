@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/fluid-friction",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-fluid-friction WebAssembly module: Darcy friction factor correlations.",
   "license": "MIT OR Apache-2.0",
   "repository": {

@@ -1984,3 +1984,140 @@ Excel step seconds: 0
 Excel step seconds: 15
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+Excel step seconds: 10
+
+== Excel: manifest checks
+Excel step seconds: 0
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given changed param text, when metadata is checked, then the function is named
+ok 1 - Given changed param text, when metadata is checked, then the function is named
+  ---
+  duration_ms: 116.340493
+  type: 'test'
+  ...
+# Subtest: Given missing JSDoc text, when generated, then the function is named
+ok 2 - Given missing JSDoc text, when generated, then the function is named
+  ---
+  duration_ms: 191.137343
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest resources or namespace, when checked, then validation fails
+ok 3 - Given invalid manifest resources or namespace, when checked, then validation fails
+  ---
+  duration_ms: 455.606361
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registration is read, then every one of 38 ids occurs once
+ok 4 - Given metadata, when registration is read, then every one of 38 ids occurs once
+  ---
+  duration_ms: 2.357716
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when wasm loads, then registration and error mapping work
+ok 5 - Given Office readiness, when wasm loads, then registration and error mapping work
+  ---
+  duration_ms: 193.257208
+  type: 'test'
+  ...
+# Subtest: Given the runtime page, when built, then the page and module layout are preserved
+ok 6 - Given the runtime page, when built, then the page and module layout are preserved
+  ---
+  duration_ms: 4252.283693
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then a plain unloaded error is thrown
+ok 7 - Given no engine, when accessed, then a plain unloaded error is thrown
+  ---
+  duration_ms: 9.854576
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Excel functions run, then f64 results have equal bits
+ok 8 - Given wasm, when Excel functions run, then f64 results have equal bits
+  ---
+  duration_ms: 6.258283
+  type: 'test'
+  ...
+# Subtest: Given bad inputs, when dispatched, then Excel errors name the failure
+ok 9 - Given bad inputs, when dispatched, then Excel errors name the failure
+  ---
+  duration_ms: 1.423234
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then codes and other errors survive
+ok 10 - Given wrapper errors, when mapped, then codes and other errors survive
+  ---
+  duration_ms: 1.266972
+  type: 'test'
+  ...
+# Subtest: the output of the example equals the text block of the document
+ok 11 - the output of the example equals the text block of the document
+  ---
+  duration_ms: 286.605024
+  type: 'test'
+  ...
+# Subtest: the ts block of the document equals the example source
+ok 12 - the ts block of the document equals the example source
+  ---
+  duration_ms: 0.558133
+  type: 'test'
+  ...
+# Subtest: the document names every function id and the namespace
+ok 13 - the document names every function id and the namespace
+  ---
+  duration_ms: 1.453516
+  type: 'test'
+  ...
+# equal bits: 9407 lines, 0 differences
+# friction.tsv: 4472 lines, 0 differences
+# pressure.tsv: 129 lines, 0 differences
+# Subtest: every method has a custom function
+ok 14 - every method has a custom function
+  ---
+  duration_ms: 4.393983
+  type: 'test'
+  ...
+# Subtest: equal bits
+ok 15 - equal bits
+  ---
+  duration_ms: 345.417392
+  type: 'test'
+  ...
+# Subtest: routes: friction.tsv through route O
+ok 16 - routes: friction.tsv through route O
+  ---
+  duration_ms: 95.3479
+  type: 'test'
+  ...
+# Subtest: routes: pressure.tsv through route O
+ok 17 - routes: pressure.tsv through route O
+  ---
+  duration_ms: 3.946559
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5924.49652
+Excel step seconds: 6
+
+== Excel: add-in build into target/excel/dist
+Excel step seconds: 6
+
+== XLL: capi static library for x86_64-pc-windows-gnu
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+   Compiling ricemath-fluid-friction-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.13s
+XLL step seconds: 6
+
+== XLL: cross build with -Wall -Wextra -Werror

@@ -5,3 +5,4 @@
 - Next: run tools/gate.sh and confirm GATE GREEN.
 - 2026-12-09T05:34:44Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-f20ddacb518e4cd4afa3b6fa9c6d9d53.md, tools/check_npm_workflow.py, tools/gate.sh.
 - 2026-12-09T05:35:45Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-f20ddacb518e4cd4afa3b6fa9c6d9d53.md, tools/check_npm_workflow.py, tools/gate.sh.
+- 2026-12-09T05:36:46Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: .github/workflows/npm.yml, docs/worker-notes/demand-f20ddacb518e4cd4afa3b6fa9c6d9d53.md, tools/check_npm_workflow.py, tools/gate.sh.

@@ -1933,3 +1933,15 @@ test pressure_lanes_equal_scalar ... ok
 test edge_lanes ... ok
 test common::shared_replay_entry_points ... ok
 test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.90s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-friction/5602795139f2a9df/out/batch_kernels-5602795139f2a9df)
+
+running 5 tests
+test special_values ... ok
+test common::shared_replay_entry_points ... ok
+test batch_paths_have_identical_bits ... ok
+test odd_lane_counts ... ok

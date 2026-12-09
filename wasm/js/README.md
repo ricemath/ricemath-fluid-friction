@@ -27,7 +27,7 @@ try {
 `load(bytes)` still accepts module bytes or a compiled `WebAssembly.Module`. In a browser,
 `load()` fetches the .wasm file next to `fluid-friction.js`.
 
-The full API is in [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-friction-rust/blob/main/docs/wasm.md).
+The full API is in [docs/wasm.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/wasm.md).
 
 ## Licence
 

@@ -61,6 +61,10 @@ node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflow
 step "action pins: no missing pypa/gh-action-pypi-publish commit, every uses: pin is a 40-character sha (standard-library check, with self-test)"
 python3 -I tools/check_action_pins.py --self-test .github/workflows
 
+step "npm.yml: npm-v* tag, environment npm, dry run on manual runs, pins (standard-library check, with self-test)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
 python3 -I - <<'PYWHEELS'
 import re

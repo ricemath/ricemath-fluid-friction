@@ -1905,3 +1905,31 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 5 tests
 test special_values ... ok
 test common::shared_replay_entry_points ... ok
+test batch_paths_have_identical_bits ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+   Compiling libm v0.2.16
+    Checking ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.51s
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.92s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.79s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-friction/c74eef0f56d95803/out/batch-c74eef0f56d95803)
+
+running 8 tests
+test length_mismatch ... ok
+test kernel_name ... ok
+test pressure_lanes_equal_scalar ... ok
+test edge_lanes ... ok
+test common::shared_replay_entry_points ... ok
+test chunk_edges ... ok

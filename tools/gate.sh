@@ -55,7 +55,7 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
-step "workflow actions are pinned by full commit hash"
+step "workflow actions are pinned by full commit hash; no retired macOS runner (macos-13, macos-14)"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
 step "action pins: no missing pypa/gh-action-pypi-publish commit, every uses: pin is a 40-character sha (standard-library check, with self-test)"

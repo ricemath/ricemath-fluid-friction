@@ -32,6 +32,8 @@ export function checkWorkflowPins(dir) {
     const lines = readFileSync(join(dir, name), 'utf8').split(/\r?\n/);
     for (let index = 0; index < lines.length; index += 1) {
       const line = lines[index];
+      // Retired GitHub runners: a job on macos-13 never starts and one on macos-14 is refused.
+      if (/\bmacos-1[34]\b/.test(line)) errors.push(`${name}:${index + 1}: retired runner: ${line.trim()}`);
       if (!/^\s*-?\s*uses:/.test(line)) continue;
       if (!PINNED_USES.test(line)) errors.push(`${name}:${index + 1}: unpinned uses: ${line.trim()}`);
     }
@@ -380,4 +382,22 @@ test('local Rust toolchain matches the release CI pin', () => {
   const pinned = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
   assert.ok(pinned, 'release CI defines a pinned Rust toolchain');
   assert.match(local, new RegExp(`^channel = "${escapeRegExp(pinned[1])}"$`, 'm'));
+});
+// Given a workflow that names a retired macOS runner, when the workflow check runs,
+// then it fails on that line, and the current runner names pass.
+test('the workflow check rejects retired macOS runners and accepts current ones', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-runners-'));
+  try {
+    writeFileSync(join(dir, 'bad.yml'), '        os: macos-13\n');
+    writeFileSync(join(dir, 'bad2.yml'), '        os: macos-14\n');
+    const bad = checkWorkflowPins(dir);
+    assert.equal(bad.length, 2);
+    assert.match(bad[0], /retired runner: os: macos-13/);
+    rmSync(join(dir, 'bad.yml'));
+    rmSync(join(dir, 'bad2.yml'));
+    writeFileSync(join(dir, 'good.yml'), '        os: macos-15-intel\n        os: macos-15\n');
+    assert.deepEqual(checkWorkflowPins(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

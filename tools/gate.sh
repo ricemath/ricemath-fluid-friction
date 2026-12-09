@@ -55,7 +55,7 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
-step "workflow actions are pinned by full commit hash"
+step "workflow actions are pinned by full commit hash; no retired macOS runner (macos-13, macos-14)"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
 step "action pins: no missing pypa/gh-action-pypi-publish commit, every uses: pin is a 40-character sha (standard-library check, with self-test)"
@@ -512,6 +512,10 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: version equals the crate version"
+CRATE_VERSION=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv[1],"rb"))["package"]["version"])' Cargo.toml)
+PY_VERSION=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv[1],"rb"))["project"]["version"])' python/pyproject.toml)
+[ "$CRATE_VERSION" = "$PY_VERSION" ] || fail "python/pyproject.toml version $PY_VERSION differs from Cargo.toml version $CRATE_VERSION"
 step "Python: wheel build (maturin, pyo3 module), install and replay"
 # A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
 command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmathfluidfriction wheel"
@@ -520,7 +524,7 @@ python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("targ
 WHEELS=$(find target/wheels -name 'pyrmathfluidfriction-*.whl' | sort)
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathfluidfriction wheel, found: $WHEELS"
 case "$WHEELS" in
-  target/wheels/pyrmathfluidfriction-0.1.0-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathfluidfriction-$CRATE_VERSION-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $WHEELS" ;;
 esac
 python3 -I -m zipfile -l "$WHEELS" | grep -Eq 'pyrmathfluidfriction/_native_pyo3\.[^ ]*(so|pyd) ' || fail "wheel has no pyrmathfluidfriction/_native_pyo3 module"

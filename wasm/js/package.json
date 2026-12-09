@@ -1,11 +1,24 @@
 {
   "name": "@ricemath/fluid-friction",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-fluid-friction WebAssembly module: Darcy friction factor correlations.",
   "license": "MIT OR Apache-2.0",
+  "homepage": "https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-fluid-friction/issues"
+  },
+  "keywords": [
+    "friction-factor",
+    "colebrook",
+    "pipe-flow",
+    "fluid",
+    "no-std",
+    "webassembly",
+    "wasm"
+  ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-friction-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-friction.git",
     "directory": "wasm/js"
   },
   "type": "module",

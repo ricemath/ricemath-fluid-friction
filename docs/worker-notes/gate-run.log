@@ -2197,3 +2197,9 @@ All checks passed!
    Compiling libm v0.2.16
    Compiling heck v0.5.0
    Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-friction v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling ricemath-fluid-friction-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 31.67s
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-117727-f58ade7a16fc4aab9bbd8372a07ee4c4/demand-796b5b7643244e589f2e994e89af2ae5-20261208-231201/work/target/wheels/pyrmathfluidfriction-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl

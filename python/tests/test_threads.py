@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import starmap
 from time import monotonic
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 from test_package import require
 
 FUNCTION_COUNT = 76

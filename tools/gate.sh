@@ -58,6 +58,78 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "action pins: no missing pypa/gh-action-pypi-publish commit, every uses: pin is a 40-character sha (standard-library check, with self-test)"
+python3 -I tools/check_action_pins.py --self-test .github/workflows
+
+step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
+python3 -I - <<'PYWHEELS'
+import re
+import sys
+from pathlib import Path
+
+PIN = re.compile(r"\s*-?\s*uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40} # \S.*")
+
+
+def check(text):
+    head, _, body = text.partition("\njobs:\n")
+    parts = re.split(r"^  (\w[\w-]*):$", body, flags=re.M)
+    jobs = dict(zip(parts[1::2], parts[2::2]))
+    if "publish" not in jobs:
+        return ["no publish job"]
+    pub = jobs["publish"]
+    tags = re.findall(r"^    tags: \[(.*)\]$", head, re.M)
+    tag_list = [t.strip().strip("\"'") for t in tags[0].split(",")] if len(tags) == 1 else None
+    needs = re.search(r"^    needs: \[(.*)\]$", pub, re.M)
+    needed = [item.strip() for item in needs.group(1).split(",")] if needs else []
+    builds = [name for name in jobs if name != "publish"]
+    checks = {
+        "the only tag trigger must be py-v*": tag_list == ["py-v*"],
+        "workflow_dispatch trigger missing": bool(re.search(r"^  workflow_dispatch:", head, re.M)),
+        "id-token outside a job": "id-token" not in head,
+        "no build job": bool(builds),
+        "publish does not need the build jobs": bool(builds) and all(b in needed for b in builds),
+        "publish is not limited to refs/tags/py-v": "startsWith(github.ref, 'refs/tags/py-v')" in pub,
+        "publish does not run on ubuntu-24.04": "runs-on: ubuntu-24.04" in pub,
+        "publish environment is not pypi with the project url": "name: pypi" in pub
+        and "url: https://pypi.org/p/pyrmathfluidfriction" in pub,
+        "publish has no id-token: write": bool(re.search(r"^      id-token: write$", pub, re.M)),
+        "publish does not download the wheels-* artifacts into dist": all(
+            s in pub for s in ("pattern: wheels-*", "merge-multiple: true", "path: dist")
+        ),
+        "publish has no version check against the tag": "python/pyproject.toml" in pub
+        and "${GITHUB_REF_NAME#py-v}" in pub,
+        "publish has no file name check on dist": "pyrmathfluidfriction-*" in pub,
+        "publish does not use pypa/gh-action-pypi-publish with packages-dir: dist": "pypa/gh-action-pypi-publish" in pub
+        and "packages-dir: dist" in pub,
+    }
+    errors = [msg for msg, ok in checks.items() if not ok]
+    errors += [name + " has id-token" for name, job in jobs.items() if name != "publish" and "id-token" in job]
+    errors += ["unpinned: " + line.strip() for line in text.splitlines()
+               if re.match(r"\s*-?\s*uses:", line) and not PIN.fullmatch(line)]
+    return errors
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+errors = check(text)
+if errors:
+    sys.exit("gate: ERROR: wheels.yml: " + "; ".join(errors))
+mutants = {
+    "no publish job": text.replace("  publish:\n", "  notpublish:\n", 1),
+    "unpinned action": text.replace("@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3", "@v1.14.3", 1),
+    "v* tag trigger": text.replace('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]', 1),
+    "id-token in a build job": text.replace(
+        "    steps:\n      - uses: actions/checkout",
+        "    permissions:\n      id-token: write\n    steps:\n      - uses: actions/checkout",
+        1,
+    ),
+    "publish without needs": text.replace("    needs: [wheels]", "    needs: []", 1),
+}
+for name, mutant in mutants.items():
+    if mutant == text or not check(mutant):
+        sys.exit("gate: ERROR: wheels.yml self-test: the check did not catch: " + name)
+print("wheels.yml: publish job, trigger, pins and self-test OK")
+PYWHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -192,6 +264,10 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then "$TSC" -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -434,17 +510,17 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --exampl
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build (maturin, pyo3 module), install and replay"
 # A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
-command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmfluidfriction wheel"
+command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmathfluidfriction wheel"
 python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -j 2 -i python3 -o "$OLDPWD/target/wheels")
-WHEELS=$(find target/wheels -name 'pyrmfluidfriction-*.whl' | sort)
-[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmfluidfriction wheel, found: $WHEELS"
+WHEELS=$(find target/wheels -name 'pyrmathfluidfriction-*.whl' | sort)
+[ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathfluidfriction wheel, found: $WHEELS"
 case "$WHEELS" in
-  target/wheels/pyrmfluidfriction-0.1.0-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathfluidfriction-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $WHEELS" ;;
 esac
-python3 -I -m zipfile -l "$WHEELS" | grep -Eq 'pyrmfluidfriction/_native_pyo3\.[^ ]*(so|pyd) ' || fail "wheel has no pyrmfluidfriction/_native_pyo3 module"
-python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmfluidfriction/_native\.py ' || fail "wheel has no ctypes layer"
+python3 -I -m zipfile -l "$WHEELS" | grep -Eq 'pyrmathfluidfriction/_native_pyo3\.[^ ]*(so|pyd) ' || fail "wheel has no pyrmathfluidfriction/_native_pyo3 module"
+python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathfluidfriction/_native\.py ' || fail "wheel has no ctypes layer"
 python3 -m venv --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEELS"
 mkdir -p target/wheel-run
@@ -452,10 +528,10 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset RICEMATH_FLUID_FRICTION_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  INSTALLED=$("$VENV_PY" -I -c 'import pyrmfluidfriction as f; assert f._impl is f._native_pyo3, f._BACKEND; print(f._native_pyo3.__file__)')
+  INSTALLED=$("$VENV_PY" -I -c 'import pyrmathfluidfriction as f; assert f._impl is f._native_pyo3, f._BACKEND; print(f._native_pyo3.__file__)')
   case "$INSTALLED" in
     "$OLDPWD/target/wheel-venv/"*) ;;
-    *) fail "pyrmfluidfriction._native_pyo3 imported from $INSTALLED, not the wheel venv" ;;
+    *) fail "pyrmathfluidfriction._native_pyo3 imported from $INSTALLED, not the wheel venv" ;;
   esac
   # The replay runs through the pyo3 module: no C library is set, so the ctypes layer cannot load.
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \

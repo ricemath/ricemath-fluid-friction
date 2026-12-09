@@ -65,3 +65,19 @@ macro_rules! typed_dispatch {
 }
 typed_dispatch!(f64, friction_lanes_f64, darcy_weisbach_lanes_f64);
 typed_dispatch!(f32, friction_lanes_f32, darcy_weisbach_lanes_f32);
+
+#[cfg(all(test, feature = "std", target_arch = "x86_64"))]
+mod tests {
+    #[test]
+    fn kernel_label_follows_detection_and_override() {
+        // The documented rule of `batch_kernel`: AVX2 and FMA both detected, and no override.
+        let avx2 = std::is_x86_feature_detected!("avx2");
+        let fma = std::is_x86_feature_detected!("fma");
+        let scalar =
+            std::env::var("RICEMATH_FLUID_FRICTION_BATCH_KERNEL").as_deref() == Ok("scalar");
+        let vector = avx2 && fma && !scalar;
+        assert_eq!(super::vector_enabled(), vector);
+        let expected = if vector { "x86-64-v3 avx2" } else { "scalar" };
+        assert_eq!(super::kernel_name(), expected);
+    }
+}

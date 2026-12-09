@@ -9,7 +9,7 @@ import struct
 from pathlib import Path
 from typing import NamedTuple
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 import pytest
 
 RESULTS_VARIABLE = "RICEMATH_FLUID_FRICTION_RESULTS"

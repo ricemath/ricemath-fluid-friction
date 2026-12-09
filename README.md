@@ -158,7 +158,7 @@ The [measured benchmarks](docs/benchmarks.md) give the timings and how to run th
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmfluidfriction`, ctypes).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathfluidfriction`, ctypes).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 

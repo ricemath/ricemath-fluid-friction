@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Darcy friction factors from the compiled pyo3 module, or over the C library with ctypes.
 
-The wheel holds the pyo3 module `pyrmfluidfriction._native_pyo3`; this package imports it when
+The wheel holds the pyo3 module `pyrmathfluidfriction._native_pyo3`; this package imports it when
 it is present. Without it (a source checkout with a self-built C library), the ctypes layer
 supplies the same names, signatures, error classes and messages.
 """
@@ -15,7 +15,7 @@ from ._errors import NoValueError as NoValueError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
 
-# A pyo3 build of python/pyo3 alone holds only pyrmfluidfriction/_native_pyo3: search it too.
+# A pyo3 build of python/pyo3 alone holds only pyrmathfluidfriction/_native_pyo3: search it too.
 __path__ = extend_path(__path__, __name__)
 
 try:

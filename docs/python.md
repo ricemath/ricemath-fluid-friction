@@ -2,6 +2,43 @@
 
 > **Scope.** PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
 
+## Install
+
+Install the package from PyPI:
+
+```sh
+pip install pyrmathfluidfriction
+```
+
+The wheel needs Python 3.11 or newer. It has no runtime dependency.
+It contains the compiled pyo3 module `pyrmathfluidfriction._native_pyo3`.
+The wheel platforms are Linux x86_64, Linux aarch64, macOS x86_64, macOS arm64 and Windows AMD64.
+
+Then import the package:
+
+```python
+import pyrmathfluidfriction
+```
+
+The ctypes layer alone needs Python 3.10 or newer and a compatible shared C library.
+
+### Build from source
+
+You need Rust, Cargo and maturin 1.16 or newer, but older than 2.
+Run these commands from the repository root.
+
+Build the wheel:
+
+```sh
+(cd python && maturin build --locked --release -o ../wheelhouse)
+```
+
+Install the wheel:
+
+```sh
+pip install wheelhouse/*.whl
+```
+
 ## Status
 
 | Part | Work | Status |
@@ -11,32 +48,15 @@
 | 3 | Fixture replay with equal bits | done |
 | 4 | Threads, checked example and documentation | done |
 
-Neither package is published. The ctypes package requires Python 3.10 or newer
-and a compatible shared C library. The pyo3 package builds an abi3 wheel for
-Python 3.11 and newer; see [pyo3 package](#pyo3-package).
-
-The wheel `pyrmfluidfriction` is built with maturin from `python/pyproject.toml` and holds the compiled pyo3 module `pyrmfluidfriction._native_pyo3`; `import pyrmfluidfriction` uses that module when it is present. The functions, parameter names, error classes and error messages are the same as in the ctypes layer (the pyo3 module raises the classes of `pyrmfluidfriction._errors`). The ctypes layer remains in the package for a self-built C library: in a source checkout without the compiled module, the package loads the C library given by `RICEMATH_FLUID_FRICTION_LIB` or built in `target/release/`.
+The wheel `pyrmathfluidfriction` is built with maturin from `python/pyproject.toml` and holds the compiled pyo3 module `pyrmathfluidfriction._native_pyo3`; `import pyrmathfluidfriction` uses that module when it is present. The functions, parameter names, error classes and error messages are the same as in the ctypes layer (the pyo3 module raises the classes of `pyrmathfluidfriction._errors`). The ctypes layer remains in the package for a self-built C library: in a source checkout without the compiled module, the package loads the C library given by `RICEMATH_FLUID_FRICTION_LIB` or built in `target/release/`.
 
 ## Why ctypes
 
-The owner chose both this ctypes binding and a pyo3 package. The ctypes binding
+There is a ctypes binding and a pyo3 package. The ctypes binding
 is pure Python over the [C library](c-api.md), using only the Python standard
 library. Users need no compiler when a compatible shared library is supplied;
 building that library from source requires Rust and Cargo. Calculations run in
 the Rust core through the C boundary.
-
-## Install
-
-The package `pyrmfluidfriction` on PyPI is an abi3 wheel (Python 3.11 and newer)
-with the compiled pyo3 module `pyrmfluidfriction._native_pyo3` inside; it has no runtime dependency.
-
-```sh
-pip install pyrmfluidfriction
-```
-
-```python
-import pyrmfluidfriction
-```
 
 ## Setup
 
@@ -47,7 +67,7 @@ cargo build --release -p ricemath-fluid-friction-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-`PYTHONPATH=python` makes `pyrmfluidfriction` importable. The loader tries, in
+`PYTHONPATH=python` makes `pyrmathfluidfriction` importable. The loader tries, in
 order, `RICEMATH_FLUID_FRICTION_LIB`, the `_lib/` folder next to `_native.py`
 (installed wheel), and the repository's `target/release/` for the platform library:
 `libricemath_fluid_friction_capi.so` on Linux,
@@ -66,7 +86,7 @@ the Python import path. A missing or unloadable library raises
 ## API
 
 ```python
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 fd = friction.colebrook(1e5, 1e-4)
 fd32 = friction.colebrook_f32(1e5, 1e-4)
 ```
@@ -184,7 +204,7 @@ bound across the entire domain.
 ## pyo3 package
 
 The compiled binding lives in `python/pyo3/` and imports as
-`pyrmfluidfriction._native_pyo3`. It has its own `Cargo.lock` and is not in the
+`pyrmathfluidfriction._native_pyo3`. It has its own `Cargo.lock` and is not in the
 Cargo workspace. Build from the repository root with maturin and cached Rust
 dependencies:
 
@@ -199,7 +219,7 @@ wheel from the build output to import the module. It includes type stubs and
 Scalar functions use the same names, parameters and calculation exception
 classes as the ctypes package described above, including the `_f32` variants
 and the `Method` constants. Calculation exceptions are the classes of
-`pyrmfluidfriction._errors` and carry `status`, `code` and `input`. The compiled module loads directly from its
+`pyrmathfluidfriction._errors` and carry `status`, `code` and `input`. The compiled module loads directly from its
 wheel and does not use the ctypes library loader.
 
 `friction_factor_batch(re, ed, out_value, out_status)`,

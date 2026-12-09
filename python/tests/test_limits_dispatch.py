@@ -6,7 +6,7 @@ import inspect
 import re
 import struct
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 import pytest
 from test_package import ROOT, require
 

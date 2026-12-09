@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmfluidfriction as friction
+import pyrmathfluidfriction as friction
 from test_package import ROOT, require
 
 

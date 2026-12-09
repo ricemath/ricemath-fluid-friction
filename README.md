@@ -28,6 +28,14 @@ ricemath-fluid-friction = "0.1"
 
 For `no_std`, add `default-features = false` to the dependency entry.
 
+For JavaScript (Node 22 or later), install the npm package:
+
+```sh
+npm install @ricemath/fluid-friction
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates a Darcy factor and a pipe pressure drop with the default method.

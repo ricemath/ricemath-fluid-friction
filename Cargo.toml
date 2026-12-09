@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["friction-factor", "colebrook", "pipe-flow", "fluid", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-fluid-friction-rust"
+repository = "https://github.com/ricemath/ricemath-fluid-friction"
 # Files of the crates.io package. tools/gate.sh checks the list (extra paths: docs/RELEASE.md).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",

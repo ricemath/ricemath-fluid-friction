@@ -6,7 +6,7 @@
 // Optional: RICEMATH_FF_RESULTS=<fixture_results.tsv> skips the cargo run of the example.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -52,6 +52,48 @@ test("tarball holds the .wasm file and only the files list", () => {
   assert.deepEqual(files.filter((f) => !allowed.has(f)), [], "file outside the files list");
   assert.deepEqual([...listed].sort(), files.filter((f) => f !== "package.json"));
   console.log(`npm pack files: ${files.join(" ")}`);
+});
+
+// Metadata checks: the root Cargo.toml names the repository; package.json must agree with it.
+const cargoField = (key) => {
+  const text = readFileSync(join(root, "Cargo.toml"), "utf8");
+  const m = text.match(new RegExp(`^${key} = "([^"]*)"`, "m"));
+  assert.ok(m, `root Cargo.toml has no "${key}" field`);
+  return m[1];
+};
+
+test("package.json repository.url is the git+ form of the root Cargo.toml repository", () => {
+  const pj = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  const repo = cargoField("repository");
+  assert.equal(pj.repository?.url, `git+${repo}.git`, "field repository.url does not match Cargo.toml repository");
+  assert.equal(pj.repository?.directory, "wasm/js", "field repository.directory is not wasm/js");
+});
+
+test("package.json homepage and bugs.url start with the root Cargo.toml repository", () => {
+  const pj = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  const repo = cargoField("repository");
+  assert.ok(typeof pj.homepage === "string" && pj.homepage.startsWith(repo),
+    "field homepage does not start with the Cargo.toml repository");
+  assert.ok(typeof pj.bugs?.url === "string" && pj.bugs.url.startsWith(repo),
+    "field bugs.url does not start with the Cargo.toml repository");
+  assert.ok(Array.isArray(pj.keywords) && pj.keywords.length > 0, "field keywords is missing");
+});
+
+test("package.json version equals the root Cargo.toml version", () => {
+  const pj = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  assert.equal(pj.version, cargoField("version"), "field version does not equal Cargo.toml version");
+});
+
+test("no file of the packed tarball contains ricemath-fluid-friction-rust", () => {
+  const unpacked = join(work, "unpacked");
+  mkdirSync(unpacked);
+  run("tar", ["-xzf", join(work, packed.filename), "-C", unpacked], work);
+  const bad = [];
+  for (const f of packed.files) {
+    const text = readFileSync(join(unpacked, "package", f.path));
+    if (text.includes("ricemath-fluid-friction-rust")) bad.push(f.path);
+  }
+  assert.deepEqual(bad, [], "tarball file contains ricemath-fluid-friction-rust");
 });
 
 test("load() with no argument loads the packaged module", async () => {

@@ -5,6 +5,14 @@
 `wasm/` is a thin layer over `capi/` with no formula of its own.
 The module has no import and is not published.
 
+## Install from npm
+
+```sh
+npm install @ricemath/fluid-friction
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/fluid-friction
+
 ## Build
 
 From the repository root, install the target once as an owner step:

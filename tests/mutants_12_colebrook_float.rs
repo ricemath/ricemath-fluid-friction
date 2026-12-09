@@ -66,11 +66,9 @@ fn tiny_re_errors_keep_their_reason() {
 
 #[test]
 fn subnormal_re_near_the_limit() {
-    // `x s` underflows, so `d = -0` and `ln_1p(d) = -0`: the Newton branch must not use it.
-    for re in [5e-324_f64, 1e-320, 1e-315] {
-        for ed in [3.6999, 3.699_999_999] {
-            let real = colebrook(re, ed);
-            println!("{re:e} {ed} {real:?}");
-        }
-    }
+    // `x s` underflows, so `d = -0` and `ln_1p(d) = -0`: the Newton branch must not divide by
+    // `den = -0`; the general path then reports the error.
+    assert_eq!(colebrook(1e-315_f64, 3.699_999_999), Err(NO_SOLUTION));
+    assert_eq!(colebrook(5e-324_f64, 3.6999), Err(NOT_FINITE));
+    assert_eq!(colebrook(1e-315_f64, 3.6999), Err(NOT_FINITE));
 }

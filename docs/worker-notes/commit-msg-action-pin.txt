@@ -1,6 +1,0 @@
-FLUIDFRICTION-PYPI-PUBLISH-ACTION-REAL-PIN: pin pypa/gh-action-pypi-publish to a real commit
-
-Pin v1.14.3 at 7245906fb61fa33a13554f9d5fb856fe61758086 (the old pin does not exist).
-Add tools/check_action_pins.py with --self-test and call it from tools/gate.sh.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

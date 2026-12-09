@@ -31,33 +31,46 @@ PUSH_GATE = (
 def check_text(text: str, name: str = "<text>") -> list[str]:
     """Return 'name:line: message' errors for one workflow text."""
     lines = text.splitlines()
-    errors: list[str] = []
     tag_lines = [i for i, line in enumerate(lines) if TAG_LINE.match(line)]
-    if not tag_lines:
-        errors.append(f"{name}:1: tag pattern missing: the push trigger needs tags: npm-v*")
-    for i in tag_lines:
-        raw = TAG_LINE.match(lines[i]).group(1)
-        for pattern in QUOTED.findall(raw) or [raw.strip()]:
-            if pattern != "npm-v*":
-                errors.append(f"{name}:{i + 1}: tag pattern is {pattern!r}, the rule is npm-v*")
+    tags = [
+        (i, pattern)
+        for i in tag_lines
+        for pattern in QUOTED.findall(TAG_LINE.match(lines[i]).group(1)) or [""]
+    ]
+    errors = [] if tag_lines else [f"{name}:1: tag pattern missing: needs tags: npm-v*"]
+    errors += [
+        f"{name}:{i + 1}: tag pattern is {pattern!r}, the rule is npm-v*"
+        for i, pattern in tags
+        if pattern != "npm-v*"
+    ]
     if "package.json" not in text or "npm-v" not in text or "exit 1" not in text:
         errors.append(
             f"{name}:1: tag/version check is missing: the tag must be npm-v + the "
             "package.json version"
         )
-    for i, line in enumerate(lines):
-        match = USES.match(line)
-        if match and not FULL_SHA.fullmatch(match.group(1)):
-            errors.append(f"{name}:{i + 1}: action is not pinned by a 40-character commit sha")
-        if BARE_NPM_MAJOR.search(line):
-            errors.append(
-                f"{name}:{i + 1}: npm@11 installs a floating version; "
-                "pin an exact 11.x (11.5.1 or later)"
-            )
+    errors += [
+        f"{name}:{i + 1}: action is not pinned by a 40-character commit sha"
+        for i, line in enumerate(lines)
+        if (match := USES.match(line)) and not FULL_SHA.fullmatch(match.group(1))
+    ]
+    errors += [
+        f"{name}:{i + 1}: npm@11 installs a floating version; pin an exact 11.x (11.5.1 or later)"
+        for i, line in enumerate(lines)
+        if BARE_NPM_MAJOR.search(line)
+    ]
+    return errors + _publish_errors(lines, name)
+
+
+def _publish_errors(lines: list[str], name: str) -> list[str]:
+    """Return errors for each `npm publish` line without --dry-run, by job."""
     headers = [i for i, line in enumerate(lines) if JOB_HEADER.match(line)] + [len(lines)]
-    for i, line in enumerate(lines):
-        if "npm publish" not in line or "--dry-run" in line or line.lstrip().startswith("#"):
-            continue
+    publish = [
+        i
+        for i, line in enumerate(lines)
+        if "npm publish" in line and "--dry-run" not in line and not line.lstrip().startswith("#")
+    ]
+    errors: list[str] = []
+    for i in publish:
         start = max([0] + [h for h in headers[:-1] if h <= i])
         end = min(h for h in headers if h > start)
         job = "\n".join(lines[start:end])
@@ -161,22 +174,17 @@ def self_test() -> int:
     return 0
 
 
-def main(argv: list[str]) -> int:
-    """Check the workflow file named in argv, or run the self-test."""
-    if argv[1:2] == ["--self-test"]:
-        return self_test()
-    if len(argv) != 2:
-        print("usage: check_npm_workflow.py [--self-test] workflow-file", file=sys.stderr)
-        return 2
-    path = Path(argv[1])
-    errors = check_text(path.read_text(encoding="utf-8"), str(path))
-    for error in errors:
-        print(error, file=sys.stderr)
-    if errors:
-        return 1
-    print(f"npm workflow check: ok ({path})")
-    return 0
-
-
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    # Entry point: runs the self-test, or checks the workflow file named on the command line.
+    if sys.argv[1:2] == ["--self-test"]:
+        sys.exit(self_test())
+    if len(sys.argv) != 2:
+        print("usage: check_npm_workflow.py [--self-test] workflow-file", file=sys.stderr)
+        sys.exit(2)
+    _path = Path(sys.argv[1])
+    _errors = check_text(_path.read_text(encoding="utf-8"), str(_path))
+    for _error in _errors:
+        print(_error, file=sys.stderr)
+    if _errors:
+        sys.exit(1)
+    print(f"npm workflow check: ok ({_path})")

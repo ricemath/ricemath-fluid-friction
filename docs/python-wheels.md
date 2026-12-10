@@ -34,6 +34,8 @@ To use another platform, [build from source](python-install.md#build-from-source
 
 ## Checks before upload
 
+Each build job sets up Python 3.12 with actions/setup-python before it runs pip install.
+The macOS runners need this: their python3 refuses pip install.
 Each build job installs its wheel.
 Then it compares the results of the pyo3 module with the native Rust results for the test fixtures.
 

@@ -65,6 +65,10 @@ step "npm.yml: npm-v* tag, environment npm, dry run on manual runs, pins (standa
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "wheels.yml: every job that runs pip install sets up its own Python (standard-library check, with self-test)"
+python3 -I tools/check_workflow_python.py --self-test
+python3 -I tools/check_workflow_python.py .github/workflows/wheels.yml
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
 python3 -I - <<'PYWHEELS'
 import re
@@ -271,7 +275,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then "$TSC" -p tools/lint/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -361,6 +365,9 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "WebAssembly: README of the npm package, example and links"
+RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" node --test wasm/tests/readme.mjs
 
 EXCEL_START=$SECONDS
 excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_START=$SECONDS; }

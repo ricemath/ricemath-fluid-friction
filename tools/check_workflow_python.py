@@ -1,4 +1,4 @@
-"""Check that every workflow job which runs pip install sets up its own Python (standard library only, offline).
+"""Check that each workflow job running pip install sets up its own Python (stdlib only, offline).
 
 A job fails, with the file and line, when a run line runs pip install and no earlier step of
 the same job uses actions/setup-python. The macOS runners have no python3 that accepts pip install.
@@ -14,7 +14,7 @@ SETUP_PYTHON = re.compile(r"^\s*-?\s*uses:\s*actions/setup-python@")
 PIP_INSTALL = re.compile(r"\bpip3?\s+install\b|-m\s+pip\s+install\b")
 
 
-def check_text(text, name="<text>"):
+def check_text(text: str, name: str = "<text>") -> list[str]:
     """Return a list of 'name:line: message' errors for one workflow text."""
     errors = []
     in_jobs = False
@@ -33,7 +33,8 @@ def check_text(text, name="<text>"):
             has_setup = True
         elif PIP_INSTALL.search(line) and not has_setup:
             errors.append(
-                f"{name}:{number}: runs pip install with no actions/setup-python step before it in this job"
+                f"{name}:{number}: runs pip install with no actions/setup-python step "
+                "before it in this job"
             )
     return errors
 
@@ -55,7 +56,7 @@ OTHER_JOB = (
 )
 
 
-def self_test():
+def self_test() -> int:
     """Return the number of failed self-test cases (0 when all pass)."""
     failures = 0
     if len(check_text(BAD, "bad")) != 1:
@@ -70,7 +71,7 @@ def self_test():
     return failures
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the self-test if asked, then check the given workflow files or directories."""
     if argv and argv[0] == "--self-test":
         if self_test():

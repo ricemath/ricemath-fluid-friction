@@ -30,11 +30,18 @@ def check_text(text: str, name: str = "<text>") -> list[str]:
         if JOB.match(line):
             has_setup = False
             continue
+        if line.lstrip().startswith('#'):
+            continue
         if SETUP_PYTHON.match(line):
             has_setup = True
         elif PIP_INSTALL.search(line) and not has_setup:
             errors.append(f"{name}:{number}: runs pip install with no actions/setup-python step before it in this job")
     return errors
+
+
+def fail(message: str) -> None:
+    print(message, file=sys.stderr)
+    sys.exit(1)
 
 
 def self_test() -> None:
@@ -51,11 +58,11 @@ def self_test() -> None:
         "      - run: pip install y\n"
     )
     if len(check_text(bad, "bad")) != 1:
-        raise SystemExit("self-test: a job without setup-python must fail")
+        return fail("self-test: a job without setup-python must fail")
     if check_text(good, "good"):
-        raise SystemExit("self-test: a job with setup-python before pip install must pass")
+        return fail("self-test: a job with setup-python before pip install must pass")
     if len(check_text(late, "late")) != 1:
-        raise SystemExit("self-test: setup-python in another job must not count")
+        return fail("self-test: setup-python in another job must not count")
 
 
 def main(argv: list[str]) -> int:

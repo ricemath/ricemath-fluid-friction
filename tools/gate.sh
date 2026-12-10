@@ -65,6 +65,10 @@ step "npm.yml: npm-v* tag, environment npm, dry run on manual runs, pins (standa
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "wheels.yml: every job that runs pip install sets up its own Python (standard-library check, with self-test)"
+python3 -I tools/check_workflow_python.py --self-test
+python3 -I tools/check_workflow_python.py .github/workflows/wheels.yml
+
 step "wheels.yml: py-v* trigger, publish job with trusted publishing, pins (standard-library check, with self-test)"
 python3 -I - <<'PYWHEELS'
 import re

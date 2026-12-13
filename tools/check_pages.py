@@ -155,7 +155,7 @@ def self_test():
         ("missing section", {**base, "docs/pages/functions.md": fx.replace("### gamma", "### other")}, "no ### section for gamma"),
         ("missing function on page", {**base, "go/README.md": page(full.split("### Beta")[0])}, "no section for beta"),
         ("changed words", {**base, "go/README.md": page(full.replace("Tells B.", "Tells X."))}, "differ"),
-        ("missing footer", {**base, "go/README.md": page(full).replace(FOOTER, "")}, "footer"),
+        ("missing footer", {**base, "go/README.md": page(full).replace(FOOTER, MARK)}, "footer"),
         ("missing languages", {**base, "go/README.md": page(full).replace(LANGUAGES, "")}, "Languages"),
         ("missing release notes", {**base, "go/README.md": page(full).replace("## Release notes", "## Other")}, "Release notes"),
         ("banned text", {**base, "go/README.md": page(full + "See PLAN.md.\n")}, "banned text 'PLAN.md'"),

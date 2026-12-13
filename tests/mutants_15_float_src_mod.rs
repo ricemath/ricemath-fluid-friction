@@ -10,7 +10,7 @@ use ricemath_fluid_friction::colebrook::colebrook;
 fn colebrook_near_the_limit_solves_the_equation() {
     let mut checked = 0;
     for re in [0.1_f64, 1.0, 10.0, 1e3, 1e5] {
-        for ed in [3.3000001_f64, 3.4, 3.6, 3.69, 3.699, 3.6999] {
+        for ed in [3.300_000_1_f64, 3.4, 3.6, 3.69, 3.699, 3.6999] {
             let fd = colebrook(re, ed).unwrap();
             assert!(fd.is_finite() && fd > 0.0, "re {re} ed {ed}");
             let y = 1.0 / fd.sqrt();

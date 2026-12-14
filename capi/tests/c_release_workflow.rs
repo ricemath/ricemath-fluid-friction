@@ -11,8 +11,12 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn read(relative: &str) -> String {
-    std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(relative))
-        .expect("release contract file must exist")
+    std::fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join(relative),
+    )
+    .expect("release contract file must exist")
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -30,14 +34,23 @@ fn check_workflow(text: &str) -> Result<(), String> {
     if !build.starts_with("  build:\n") || build.contains("gh release") {
         return Err("release commands outside release job".into());
     }
-    let (release_config, release_steps) = release.split_once("    steps:\n").ok_or("missing steps")?;
-    let guards: Vec<_> = release_config.lines().filter(|line| line.trim_start().starts_with("if:")).collect();
+    let (release_config, release_steps) =
+        release.split_once("    steps:\n").ok_or("missing steps")?;
+    let guards: Vec<_> = release_config
+        .lines()
+        .filter(|line| line.trim_start().starts_with("if:"))
+        .collect();
     if guards != [GUARD] {
         return Err("release must require a tag push".into());
     }
-    for required in ["    needs: build", "    permissions:\n      contents: write"] {
+    for required in [
+        "    needs: build",
+        "    permissions:\n      contents: write",
+    ] {
         if !release_config.contains(required) {
-            return Err(format!("missing release dependency or permission: {required}"));
+            return Err(format!(
+                "missing release dependency or permission: {required}"
+            ));
         }
     }
     let mut actions = 0;
@@ -64,7 +77,9 @@ fn check_workflow(text: &str) -> Result<(), String> {
         "cargo build --offline --locked --release --target",
         "-p ricemath-fluid-friction-capi",
         "capi/include/ricemath_fluid_friction.h",
-        "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
         "libricemath_fluid_friction_capi.so",
         "libricemath_fluid_friction_capi.dylib",
         "libricemath_fluid_friction_capi.a",
@@ -78,10 +93,18 @@ fn check_workflow(text: &str) -> Result<(), String> {
         }
     }
     for required in [
-        "${GITHUB_REF_NAME#c-}", "${tag#v}", "capi/Cargo.toml", "Cargo.toml",
-        "sha256sum", "> SHA256SUMS.txt", "sha256sum -c SHA256SUMS.txt",
-        "gh release view", "gh release create", "gh release upload",
-        "--clobber", "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "${GITHUB_REF_NAME#c-}",
+        "${tag#v}",
+        "capi/Cargo.toml",
+        "Cargo.toml",
+        "sha256sum",
+        "> SHA256SUMS.txt",
+        "sha256sum -c SHA256SUMS.txt",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
         "merge-multiple: true",
     ] {
         if !release_steps.contains(required) {
@@ -94,7 +117,10 @@ fn check_workflow(text: &str) -> Result<(), String> {
 // Given the workflow, when checked offline, then all archive and release contracts hold.
 #[test]
 fn c_release_workflow_contract() {
-    assert_eq!(check_workflow(&read(".github/workflows/c-release.yml")), Ok(()));
+    assert_eq!(
+        check_workflow(&read(".github/workflows/c-release.yml")),
+        Ok(())
+    );
 }
 
 // Given an unsafe workflow edit, when checked, then the contract rejects it.
@@ -127,8 +153,13 @@ fn prebuilt_archive_documentation() {
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-fluid-friction/releases",
         "ricemath-fluid-friction-capi-<version>-<target>",
-        ".tar.gz", ".zip", "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+        ".tar.gz",
+        ".zip",
+        "sha256sum -c SHA256SUMS.txt",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(text.contains(required), "missing documentation: {required}");
     }
 }

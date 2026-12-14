@@ -31,7 +31,7 @@ ok( version::is_strict($Math::RiceMath::FluidFriction::VERSION), 'VERSION is str
 
 # Given no file at all, then the message names the variable, the file and the release page.
 {
-    local $ENV{RICEMATH_FLUID_FRICTION_LIB};
+    local $ENV{RICEMATH_FLUID_FRICTION_LIB} = undef;
     delete $ENV{RICEMATH_FLUID_FRICTION_LIB};
     local $ENV{LD_LIBRARY_PATH} = q{};
     my $path = eval { $FFI->can('library_path')->( os => 'MSWin32' ) };

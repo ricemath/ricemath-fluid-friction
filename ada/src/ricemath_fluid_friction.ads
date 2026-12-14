@@ -1,11 +1,11 @@
 --  Darcy friction factor correlations: Ada port of the Rust crate.
 --  An error is a value, not an exception.
 package Ricemath_Fluid_Friction
-  with SPARK_Mode => On, Pure
+  with SPARK_Mode => On
 is
    Version : constant String := "0.1.1";
 
-   --  The Rust constant is an f64; the generic child builds Real from it.
+   --  The Rust constant is an f64; the generic package builds Real from it.
    Laminar_Transition_Pipe : constant Long_Float := 2040.0;
 
    type Method is
@@ -33,5 +33,41 @@ is
 
    function Message (E : Batch_Error) return String;
    --  The Rust Display text: "length mismatch: expected N, found M".
+
+   package Errors
+     with SPARK_Mode => Off  --  Access to static texts is outside SPARK.
+   is
+      type Text is access constant String;
+
+      type Error_Kind is (Invalid_Input, No_Value);
+
+      --  The Rust Error enum as a value with a discriminant.
+      type Error (Kind : Error_Kind := Invalid_Input) is record
+         Reason : Text;
+         case Kind is
+            when Invalid_Input =>
+               Name : Text;
+            when No_Value =>
+               null;
+         end case;
+      end record;
+
+      function Message (E : Error) return String;
+      --  The Rust Display text: "invalid input <name>: <reason>" or
+      --  "no value: <reason>".
+   end Errors;
+
+   --  Public constants for one float type. Later rows add the functions.
+   generic
+      type Real is digits <>;
+   package Generic_Values
+     with SPARK_Mode => Off  --  Float arithmetic is not proved.
+   is
+      Laminar_Transition_Pipe : constant Real :=
+        Real (Ricemath_Fluid_Friction.Laminar_Transition_Pipe);
+   end Generic_Values;
+
+   package Float_Values is new Generic_Values (Float);
+   package Long_Float_Values is new Generic_Values (Long_Float);
 
 end Ricemath_Fluid_Friction;

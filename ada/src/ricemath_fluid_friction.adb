@@ -8,6 +8,20 @@ is
       return S (S'First + 1 .. S'Last);
    end Img;
 
+   package body Errors
+     with SPARK_Mode => Off  --  Same reason as the spec.
+   is
+      function Message (E : Error) return String is
+      begin
+         case E.Kind is
+            when Invalid_Input =>
+               return "invalid input " & E.Name.all & ": " & E.Reason.all;
+            when No_Value =>
+               return "no value: " & E.Reason.all;
+         end case;
+      end Message;
+   end Errors;
+
    function Message (E : Batch_Error) return String is
    begin
       return "length mismatch: expected " & Img (E.Expected)

@@ -108,58 +108,40 @@ Version v0.1.1.
 
 =head1 DESCRIPTION
 
-Calculate Darcy friction factors and pressure loss for single-phase flow in round pipes.
-This module calls the verified Rust core through the
-C<ricemath-fluid-friction-capi> C shared library with L<FFI::Platypus>.
-It includes laminar flow, Colebrook, Clamond, pipe limits and 28 explicit correlations.
-The binding adds no formulas. Loading the module needs no native library.
-The first calculation loads it. Each function returns one Perl number.
+Calculate Darcy friction factors and pressure loss for single-phase flow in round pipes. This module calls the verified Rust core through the
+C<ricemath-fluid-friction-capi> C shared library with L<FFI::Platypus>. It includes laminar flow, Colebrook, Clamond, pipe limits and 28 explicit correlations.
+The binding adds no formulas. Loading the module needs no native library. The first calculation loads it. Each function returns one Perl number.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer.
-Download the prebuilt C shared library for your platform from
-L<https://github.com/ricemath/ricemath-fluid-friction/releases>.
-Install it in a system library directory.
-Or set C<RICEMATH_FLUID_FRICTION_LIB> to its full path before the first call.
-Then install the Perl module:
+Use Perl 5.20 or newer and L<FFI::Platypus> 2.00 or newer. Download the prebuilt C shared library for your platform from
+L<https://github.com/ricemath/ricemath-fluid-friction/releases>. Install it in a system library directory. Or set C<RICEMATH_FLUID_FRICTION_LIB> to its full
+path before the first call. Then install the Perl module:
 
     cpanm Math::RiceMath::FluidFriction
 
-The CPAN install does not build or bundle the C library.
-Library names end in C<.so> on Linux, C<.dylib> on macOS or C<.dll> on Windows.
-The search checks the environment variable, optional C<Alien::RiceMath>,
-the distribution share directory, optional C<FFI::CheckLib>, system directories,
-and finally C<target/release/> in a checkout, in that order.
-See L<Math::RiceMath::FluidFriction::FFI> for the loader.
+The CPAN install does not build or bundle the C library. Library names end in C<.so> on Linux, C<.dylib> on macOS or C<.dll> on Windows. The search checks the
+environment variable, optional C<Alien::RiceMath>, the distribution share directory, optional C<FFI::CheckLib>, system directories, and finally
+C<target/release/> in a checkout, in that order. See L<Math::RiceMath::FluidFriction::FFI> for the loader.
 
 =head1 EXPORTS
 
-Nothing is exported by default. All public functions are in C<@EXPORT_OK>.
-Name the functions in the import list, or use the C<:all> tag:
+Nothing is exported by default. All public functions are in C<@EXPORT_OK>. Name the functions in the import list, or use the C<:all> tag:
 
     use Math::RiceMath::FluidFriction qw(colebrook haaland_f32);
     # Or: use Math::RiceMath::FluidFriction qw(:all);
 
 =head1 FUNCTIONS
 
-The call forms below also serve as examples after you import the named function.
-All functions return one positive finite Perl number, or throw an error.
-Friction factors have no unit. Pressure loss is in Pa.
-Names without a suffix use double precision. C<_f32> names use single precision.
-See L</NUMBER TYPES AND ACCURACY> for the number rules.
+The call forms below also serve as examples after you import the named function. All functions return one positive finite Perl number, or throw an error.
+Friction factors have no unit. Pressure loss is in Pa. Names without a suffix use double precision. C<_f32> names use single precision. See L</NUMBER TYPES AND
+ACCURACY> for the number rules.
 
-These input and error rules apply to every call below.
-C<re> is the Reynolds number: it must be finite and greater than zero.
-C<ed> is absolute roughness divided by diameter: it must be finite and nonnegative.
-Both have no unit. A formula's published range is not checked.
-An input outside these limits throws C<InvalidInput>.
-A formula with no positive finite result throws C<NoValue>.
-A missing native library throws C<LibraryNotFound>.
-A wrong argument count calls C<croak> with plain text.
-All native status errors use the classes in L</ERRORS>.
-Each single-precision variant has the same inputs, units and errors as its base name,
-after conversion to single precision.
+These input and error rules apply to every call below. C<re> is the Reynolds number: it must be finite and greater than zero. C<ed> is absolute roughness
+divided by diameter: it must be finite and nonnegative. Both have no unit. A formula's published range is not checked. An input outside these limits throws
+C<InvalidInput>. A formula with no positive finite result throws C<NoValue>. A missing native library throws C<LibraryNotFound>. A wrong argument count calls
+C<croak> with plain text. All native status errors use the classes in L</ERRORS>. Each single-precision variant has the same inputs, units and errors as its
+base name, after conversion to single precision.
 
 =head2 colebrook
 
@@ -451,7 +433,7 @@ C<friction_factor_with_f32> is the single-precision form of L</friction_factor_w
 
 =head2 darcy_weisbach
 
-C<darcy_weisbach> returns how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.. Example and call: C<my $result = darcy_weisbach(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<fd> (Darcy factor), C<l> (length, m), C<d> (diameter, m), and C<rho> (density, kg/m^3). C<v> (speed, m/s) must be finite and nonnegative. Zero speed gives C<NoValue>. The shared input and error rules above apply.
+C<darcy_weisbach> returns how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed. Example and call: C<my $result = darcy_weisbach(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<fd> (Darcy factor), C<l> (length, m), C<d> (diameter, m), and C<rho> (density, kg/m^3). C<v> (speed, m/s) must be finite and nonnegative. Zero speed gives C<NoValue>. The shared input and error rules above apply.
 
 =head2 darcy_weisbach_f32
 
@@ -459,7 +441,7 @@ C<darcy_weisbach_f32> is the single-precision form of L</darcy_weisbach>. Exampl
 
 =head2 one_phase_dp
 
-C<one_phase_dp> returns how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.. Example and call: C<my $result = one_phase_dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<m> (mass flow, kg/s), C<rho> (density, kg/m^3), C<mu> (dynamic viscosity, Pa s), C<d> (diameter, m), and C<l> (length, m). C<roughness> (absolute roughness, m) must be finite and nonnegative. Non-finite derived values give C<NoValue>. The shared input and error rules above apply.
+C<one_phase_dp> returns how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is. Example and call: C<my $result = one_phase_dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<m> (mass flow, kg/s), C<rho> (density, kg/m^3), C<mu> (dynamic viscosity, Pa s), C<d> (diameter, m), and C<l> (length, m). C<roughness> (absolute roughness, m) must be finite and nonnegative. Non-finite derived values give C<NoValue>. The shared input and error rules above apply.
 
 =head2 one_phase_dp_f32
 
@@ -467,81 +449,40 @@ C<one_phase_dp_f32> is the single-precision form of L</one_phase_dp>. Example an
 
 =head1 ERRORS
 
-Catch errors with C<eval>. Save C<$@> at once and test its class with C<< ->isa >>.
-All classes below inherit from L<Math::RiceMath::FluidFriction::Error>.
-The prefix is C<Math::RiceMath::FluidFriction::Error::>:
+Catch errors with C<eval>. Save C<$@> at once and test its class with C<< ->isa >>. All classes below inherit from L<Math::RiceMath::FluidFriction::Error>. The
+prefix is C<Math::RiceMath::FluidFriction::Error::>:
 
-=over 4
+C<InvalidInput>: An input is not finite or is outside its limits. Native kind 1. C<NoValue>: The formula gives no positive finite result. Native kind 2.
+C<NullPointer>: The native library received a null output pointer. Native kind 3. C<Panic>: The native library caught a panic at its boundary. Native kind 4.
+C<UnknownError>: The native library returned an unknown error. Native kind 5. C<UnknownMethod>: The method number is not known. Native kind 6.
+C<LibraryNotFound>: The selected file does not exist, or no library was found. It has a C<reason> and no native status.
 
-=item C<InvalidInput>
-
-An input is not finite or is outside its limits. Native kind 1.
-
-=item C<NoValue>
-
-The formula gives no positive finite result. Native kind 2.
-
-=item C<NullPointer>
-
-The native library received a null output pointer. Native kind 3.
-
-=item C<Panic>
-
-The native library caught a panic at its boundary. Native kind 4.
-
-=item C<UnknownError>
-
-The native library returned an unknown error. Native kind 5.
-
-=item C<UnknownMethod>
-
-The method number is not known. Native kind 6.
-
-=item C<LibraryNotFound>
-
-The selected file does not exist, or no library was found. It has a C<reason>.
-It has no native status.
-
-=back
-
-Accessors are C<status> (full native status), C<kind> (its low byte),
-C<kind_name> (such as C<invalid_input>), and C<position> (zero-based input index,
-or -1 when unknown). C<field> and C<reason> are undef for native calculation errors.
-Absent fields are undef. C<message> returns text; string conversion uses that text.
-The base class also provides C<new(%fields)> and C<throw(%fields)>.
-C<class_for($kind_name)> returns the matching subclass, or the base class.
-A wrong argument count throws plain C<croak> text instead of an error object.
+Accessors are C<status> (full native status), C<kind> (its low byte), C<kind_name> (such as C<invalid_input>), and C<position> (zero-based input index, or -1
+when unknown). C<field> and C<reason> are undef for native calculation errors. Absent fields are undef. C<message> returns text; string conversion uses that
+text. The base class also provides C<new(%fields)> and C<throw(%fields)>. C<class_for($kind_name)> returns the matching subclass, or the base class. A wrong
+argument count throws plain C<croak> text instead of an error object.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Inputs and results are Perl numbers. Unsuffixed functions use C<f64>.
-Use a Perl build with at least 64-bit floating point numbers to preserve every result bit.
-C<_f32> functions round inputs to C<f32>, calculate in C<f32>, and return a Perl number.
-The C<method> argument is an integer in both variants, passed as a signed 32-bit value.
-There is no separate exact-integer or decimal-string API.
-FFI converts arguments to the native number type; strings do not preserve decimal precision.
-Use numeric values within the documented domains.
+Inputs and results are Perl numbers. Unsuffixed functions use C<f64>. Use a Perl build with at least 64-bit floating point numbers to preserve every result bit.
+C<_f32> functions round inputs to C<f32>, calculate in C<f32>, and return a Perl number. The C<method> argument is an integer in both variants, passed as a
+signed 32-bit value. There is no separate exact-integer or decimal-string API. FFI converts arguments to the native number type; strings do not preserve decimal
+precision. Use numeric values within the documented domains.
 
-The Perl results have the same bits as the Rust results.
-The validation report compares 4,484 double-precision inputs and 4,482 single-precision
-inputs with 60-digit mpmath answers. The largest measured relative errors are
-13.56 machine epsilons for C<f64> Colebrook (about 3.0e-15) and 9.95 for C<f32> Clamond.
-Machine epsilon is about 2.2e-16 for C<f64> and 1.2e-7 for C<f32>.
-These are measurements for the test inputs, not bounds for all possible inputs.
-Correlations approximate Colebrook only within their own ranges.
-See L<https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/validation-report.json>.
+The Perl results have the same bits as the Rust results. The validation report compares 4,484 double-precision inputs and 4,482 single-precision inputs with
+60-digit mpmath answers. The largest measured relative errors are 13.56 machine epsilons for C<f64> Colebrook (about 3.0e-15) and 9.95 for C<f32> Clamond.
+Machine epsilon is about 2.2e-16 for C<f64> and 1.2e-7 for C<f32>. These are measurements for the test inputs, not bounds for all possible inputs. Correlations
+approximate Colebrook only within their own ranges. See L<https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/validation-report.json>.
 
 =head1 SEE ALSO
 
-L<Math::RiceMath::FluidFriction::Error>, L<Math::RiceMath::FluidFriction::FFI>,
-L<Math::RiceMath>, L<FFI::Platypus>,
-L<https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/perl.md>,
-L<https://ricemath.com/>.
+L<Math::RiceMath::FluidFriction::Error>, L<Math::RiceMath::FluidFriction::FFI>, L<Math::RiceMath>, L<FFI::Platypus>,
+L<https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/perl.md>, L<https://ricemath.com/>.
 
 =head1 SUPPORT
 
-Report faults at L<https://github.com/ricemath/ricemath-fluid-friction/issues>.
-Read the module page at L<https://metacpan.org/pod/Math::RiceMath::FluidFriction>.
+Report faults at L<https://github.com/ricemath/ricemath-fluid-friction/issues>. Read the module page at
+L<https://metacpan.org/pod/Math::RiceMath::FluidFriction>.
 
 =head1 AUTHOR
 
@@ -549,8 +490,6 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>.
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice.
-Licensed under MIT OR Apache-2.0, at your option.
-Author home page: L<https://justanyone.com>.
+Copyright (c) 2026 Kevin J. Rice. Licensed under MIT OR Apache-2.0, at your option. Author home page: L<https://justanyone.com>.
 
 =cut

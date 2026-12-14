@@ -40,3 +40,20 @@ test('missing AUnit skips only the AUnit build', () => {
   assert.match(result.stdout, /^SKIPPED: aunit$/m);
   assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
 });
+
+for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
+  test(`an installed ${tool} failure fails the gate`, () => {
+    const result = run({ gprbuild: 'exit 0', [tool]: 'exit 23' });
+    assert.equal(result.status, 23, result.stderr);
+    assert.doesNotMatch(result.stdout, new RegExp(`SKIPPED: ${tool}`));
+  });
+}
+
+test('AUnit compilation errors are not mistaken for missing AUnit', () => {
+  const result = run({
+    gprbuild: 'case "$*" in *tests.gpr*) exit 23;; *) exit 0;; esac',
+    gprls: 'exit 0',
+  });
+  assert.equal(result.status, 23, result.stderr);
+  assert.doesNotMatch(result.stdout, /SKIPPED: aunit/);
+});

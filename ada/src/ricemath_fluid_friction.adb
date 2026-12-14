@@ -3,7 +3,7 @@ package body Ricemath_Fluid_Friction
 is
 
    function Img (N : Natural) return String
-     with Post => Img'Result'Length <= Natural'Width;
+   with Post => Img'Result'Length <= Natural'Width;
 
    function Img (N : Natural) return String is
       S : constant String := Natural'Image (N);

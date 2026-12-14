@@ -1,3 +1,4 @@
+with Ada.Command_Line;
 with AUnit;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -8,6 +9,7 @@ with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
    use AUnit.Assertions;
+   use type AUnit.Status;
    package RFF renames Ricemath_Fluid_Friction;
    package Err renames Ricemath_Fluid_Friction.Errors;
 
@@ -63,8 +65,10 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Run (Reporter);
+   if Run (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Test_Runner;

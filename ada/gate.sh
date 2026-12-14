@@ -6,6 +6,10 @@ step() { printf '\n== %s\n' "$*"; }
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 
 ADA_BUILD="$PWD/target/ada"
+# Include the system project directory used by packaged AUnit installations.
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+fi
 ada_tool() {
   if command -v gprbuild >/dev/null 2>&1 && command -v "$1" >/dev/null 2>&1; then return 0; fi
   echo "SKIPPED: $1"

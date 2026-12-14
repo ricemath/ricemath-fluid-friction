@@ -2,6 +2,9 @@ package body Ricemath_Fluid_Friction
   with SPARK_Mode => On
 is
 
+   function Img (N : Natural) return String
+     with Post => Img'Result'Length <= Natural'Width;
+
    function Img (N : Natural) return String is
       S : constant String := Natural'Image (N);
    begin

@@ -1485,6 +1485,10 @@ Each formula was compared with a reference answer that was worked out with 60 di
 - **Stability:** v0 makes no stability promise.
 - **Changes:** [CHANGELOG.md](CHANGELOG.md) lists them.
 
+## Release notes
+
+Version 0.1.1 is the first Go release. Read [CHANGELOG.md](CHANGELOG.md) for the changes.
+
 ## Documentation
 
 - https://pkg.go.dev/ricemath.com/fluid-friction

@@ -1,6 +1,3 @@
-// Package fluidfriction is the Darcy friction factor of single-phase flow in a
-// round pipe. It ports the Rust crate of this repository and uses the Go
-// standard library only.
 package fluidfriction
 
 import "math"

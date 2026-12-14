@@ -42,9 +42,14 @@ The same library is also in other languages. The Languages line at the top links
 
 - Python: `pip install pyrmathfluidfriction` (PyPI, 0.1.1, released 2026-12-11).
 - JavaScript and TypeScript: `npm install @ricemath/fluid-friction` (npm, 0.1.1, released 2026-12-10). It needs Node 22 or later.
+<<<<<<< HEAD
 - Go: not released yet. `go get` does not work yet. Build it from a checkout of this repository, as [the Go page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/go.md) shows.
 - Perl: `cpanm Math::RiceMath::FluidFriction` (CPAN, see [the Perl page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md#install-from-cpan)). Or build it from a checkout.
 - C, MATLAB and Octave, Excel: in this repository, in no package registry. Build them from a checkout, as their pages show.
+=======
+- Go: install with `go get ricemath.com/fluid-friction@latest`. The package page is https://pkg.go.dev/ricemath.com/fluid-friction. See [the Go page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/go.md).
+- C, Perl, MATLAB and Octave, Excel: in this repository, in no package registry. Build them from a checkout, as their pages show.
+>>>>>>> 0b43eff927d758b72c3d244efa46dc653275af5d
 
 ## Quick start
 

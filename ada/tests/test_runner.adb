@@ -13,6 +13,7 @@ with Ricemath_Fluid_Friction;
 procedure Test_Runner is
    use AUnit.Assertions;
    use type AUnit.Status;
+   use type Fixture_Reader.Status_Kind;
    package RFF renames Ricemath_Fluid_Friction;
    package Err renames Ricemath_Fluid_Friction.Errors;
 

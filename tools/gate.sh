@@ -538,49 +538,9 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
-ADA_BUILD="$PWD/target/ada"
-ada_tool() {
-  if command -v "$1" >/dev/null 2>&1; then return 0; fi
-  echo "SKIPPED: $1"
-  return 1
-}
-step "Ada: version in alire.toml equals Cargo.toml"
-CARGO_VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
-grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
-grep -q "Version : constant String := \"$CARGO_VERSION\"" ada/src/ricemath_fluid_friction.ads || fail "Ada Version differs from Cargo.toml"
-
-step "Ada: build with warnings as errors (gprbuild)"
-if ada_tool gprbuild; then
-  (cd ada; gprbuild -p -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
-fi
-
-step "Ada: gnatformat --check"
-if ada_tool gnatformat; then
-  (cd ada; gnatformat --check -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
-fi
-
-step "Ada: gnatcheck"
-if ada_tool gnatcheck; then
-  (cd ada; gnatcheck -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=gnatcheck.rules)
-fi
-
-step "Ada: gnatprove level 2, silver, on the SPARK units"
-if ada_tool gnatprove; then
-  (cd ada; gnatprove -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" --level=2 --mode=silver --warnings=error)
-fi
-
-step "Ada: AUnit tests for Float and Long_Float"
-if ada_tool gprbuild; then
-  if [ -n "$(gprls -P ada/ricemath_fluid_friction_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" 2>&1 | grep -i 'aunit.*not found\|can.t find\|error' || true)" ]; then
-    echo "SKIPPED: aunit"
-  else
-    (cd ada; gprbuild -p -P ricemath_fluid_friction_tests.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
-    "$ADA_BUILD/bin/test_runner"
-  fi
-fi
-
-step "Ada: the build left no object file under ada/"
-test -z "$(find ada \( -name '*.o' -o -name '*.ali' -o -name '*.bexch' -o -name obj -o -name lib -o -name alire \) -print)" || fail "Ada build left files under ada/"
+step "Ada: optional tool regression tests"
+node --test ada/tests/gate.test.mjs
+bash ada/gate.sh
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python

@@ -16,7 +16,8 @@ is
          case E.Kind is
             when Invalid_Input =>
                return "invalid input " & E.Name.all & ": " & E.Reason.all;
-            when No_Value =>
+
+            when No_Value      =>
                return "no value: " & E.Reason.all;
          end case;
       end Message;
@@ -24,8 +25,11 @@ is
 
    function Message (E : Batch_Error) return String is
    begin
-      return "length mismatch: expected " & Img (E.Expected)
-        & ", found " & Img (E.Found);
+      return
+        "length mismatch: expected "
+        & Img (E.Expected)
+        & ", found "
+        & Img (E.Found);
    end Message;
 
 end Ricemath_Fluid_Friction;

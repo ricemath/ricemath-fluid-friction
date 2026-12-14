@@ -1,5 +1,6 @@
 --  Darcy friction factor correlations: Ada port of the Rust crate.
 --  An error is a value, not an exception.
+
 package Ricemath_Fluid_Friction
   with SPARK_Mode => On
 is
@@ -9,13 +10,39 @@ is
    Laminar_Transition_Pipe : constant Long_Float := 2040.0;
 
    type Method is
-     (Laminar, Colebrook, Clamond, Blasius, Prandtl_Von_Karman_Nikuradse,
-      Von_Karman, Moody, Alshul_1952, Wood_1966, Churchill_1973, Eck_1973,
-      Jain_1976, Swamee_Jain_1976, Churchill_1977, Chen_1979, Round_1980,
-      Shacham_1980, Barr_1981, Zigrang_Sylvester_1, Zigrang_Sylvester_2,
-      Haaland, Serghides_1, Serghides_2, Tsal_1989, Manadilli_1997,
-      Romeo_2002, Sonnad_Goudar_2006, Rao_Kumar_2007, Buzzelli_2008,
-      Avci_Karagoz_2009, Papaevangelo_2010, Brkic_2011_One, Brkic_2011_Two,
+     (Laminar,
+      Colebrook,
+      Clamond,
+      Blasius,
+      Prandtl_Von_Karman_Nikuradse,
+      Von_Karman,
+      Moody,
+      Alshul_1952,
+      Wood_1966,
+      Churchill_1973,
+      Eck_1973,
+      Jain_1976,
+      Swamee_Jain_1976,
+      Churchill_1977,
+      Chen_1979,
+      Round_1980,
+      Shacham_1980,
+      Barr_1981,
+      Zigrang_Sylvester_1,
+      Zigrang_Sylvester_2,
+      Haaland,
+      Serghides_1,
+      Serghides_2,
+      Tsal_1989,
+      Manadilli_1997,
+      Romeo_2002,
+      Sonnad_Goudar_2006,
+      Rao_Kumar_2007,
+      Buzzelli_2008,
+      Avci_Karagoz_2009,
+      Papaevangelo_2010,
+      Brkic_2011_One,
+      Brkic_2011_Two,
       Fang_2011);
 
    Method_Count : constant := 34;
@@ -47,6 +74,7 @@ is
          case Kind is
             when Invalid_Input =>
                Name : Text;
+
             when No_Value =>
                null;
          end case;
@@ -60,8 +88,8 @@ is
    --  Public constants for one float type. Later rows add the functions.
    generic
       type Real is digits <>;
-   package Generic_Values
-     with SPARK_Mode => Off  --  Float arithmetic is not proved.
+   package Generic_Values with
+       SPARK_Mode => Off  --  Float arithmetic is not proved.
    is
       Laminar_Transition_Pipe : constant Real :=
         Real (Ricemath_Fluid_Friction.Laminar_Transition_Pipe);

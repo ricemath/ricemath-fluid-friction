@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package frictioncgo
 
@@ -9,7 +9,7 @@ import (
 	"errors"
 	"strings"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+	ff "ricemath.com/fluid-friction"
 )
 
 func statusError(status C.int32_t, parameters string) error {

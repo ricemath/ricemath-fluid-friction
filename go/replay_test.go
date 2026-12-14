@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-friction-rust/go/internal/fixture"
+	"ricemath.com/fluid-friction/internal/fixture"
 )
 
 type frictionRow struct {
@@ -32,7 +32,7 @@ func fixtureFile[T Float](kind string) string {
 
 func readTable(t *testing.T, file, columns string) *fixture.Table {
 	t.Helper()
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

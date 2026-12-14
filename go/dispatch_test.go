@@ -3,7 +3,6 @@ package fluidfriction
 import (
 	"errors"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -142,10 +141,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"friction_factor": FrictionFactor[float64], "friction_factor_with": FrictionFactorWith[float64],
 		"darcy_weisbach": DarcyWeisbach[float64], "one_phase_dp": OnePhaseDp[float64],
 	}
-	source, err := os.ReadFile("../src/lib.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	source := repoFile(t, "src/lib.rs")
 	exports := regexp.MustCompile(`(?m)^pub use [^;]+;`).FindAllString(string(source), -1)
 	seen := make(map[string]bool)
 	for _, export := range exports {

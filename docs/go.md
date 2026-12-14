@@ -21,16 +21,16 @@ the one of the Rust crate.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-fluid-friction-rust/go` and the package name
+The module path is `ricemath.com/fluid-friction` and the package name
 is `fluidfriction`. It needs Go 1.24 or newer and uses the standard library only.
 
 The module is not published. Use it from a clone of this repository, with a `replace` line in
 your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-fluid-friction-rust/go v0.0.0
+require ricemath.com/fluid-friction v0.0.0
 
-replace github.com/ricemath/ricemath-fluid-friction-rust/go => ../ricemath-fluid-friction-rust/go
+replace ricemath.com/fluid-friction => ../ricemath-fluid-friction-rust/go
 ```
 
 Change the path after `=>` to the `go/` directory of your clone.
@@ -184,7 +184,7 @@ invalid input re: must be finite and greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-fluid-friction-rust/go/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.
+Import `ricemath.com/fluid-friction/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.
 
 cgo retains the Rust bits; pure Go agrees within fixture tolerances. `TestAgreement` covers four fixture files and logs counts per function and precision: 8,095/9,454 successful evaluations have equal bits (85.63%). Rows with oracle `-` give `ErrNoValue` in both packages and are excluded. One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`, on Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
 

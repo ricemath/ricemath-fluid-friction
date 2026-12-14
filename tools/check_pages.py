@@ -46,16 +46,16 @@ KEYS = ["r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"]
 
 def norm(name):
     name = name.replace("_", "").lower()
-    return name[3:] if name.startswith("new") else name
+    return name.removeprefix("new")
 
 
 def crate_functions(root):
     """The lower case names that the crate root exports (`pub use` lists and `pub fn`)."""
     text = (root / "src/lib.rs").read_text()
     names = set()
-    for m in re.finditer(r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));", text, re.M | re.S):
+    for m in re.finditer(r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));", text, re.MULTILINE | re.DOTALL):
         names.update(re.findall(r"\w+", m.group(1) or m.group(2)))
-    names.update(re.findall(r"^pub fn (\w+)", text, re.M))
+    names.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n) and n != "self")
 
 
@@ -80,56 +80,63 @@ def sections(text):
 
 def not_in_language(text):
     names = set()
-    for m in re.finditer(r"^Not in this language: (.+)$", text, re.M):
+    for m in re.finditer(r"^Not in this language: (.+)$", text, re.MULTILINE):
         names.update(norm(n) for n in re.findall(r"[A-Za-z0-9_]+", m.group(1)))
     return names
 
 
+def check_functions(root, funcs, ref):
+    fpath = root / "docs/pages/functions.md"
+    if not fpath.exists():
+        return ["docs/pages/functions.md: file is missing"]
+    errs = [f"docs/pages/functions.md: no ### section for {f}"
+            for f in funcs if norm(f) not in ref]
+    errs.extend(f"docs/pages/functions.md: no 'In plain words' paragraph for {f}"
+                for f in funcs if norm(f) in ref and not ref[norm(f)])
+    uc = root / "docs/pages/under-construction.md"
+    if uc.exists():
+        ut = uc.read_text()
+        errs.extend(f"docs/pages/under-construction.md: anchor {k} is missing"
+                    for k in KEYS if f'<a id="{k}"></a>' not in ut)
+    return errs
+
+
+def check_page(rel, text, funcs, ref):
+    errs = []
+    if LANGUAGES not in text:
+        errs.append(f"{rel}: the Languages line is missing or changed")
+    if FOOTER not in text:
+        errs.append(f"{rel}: the footer text is missing or changed")
+    if not rel.endswith(NO_NOTES) and not re.search(r"^## Release notes\s*$", text, re.MULTILINE):
+        errs.append(f"{rel}: '## Release notes' is missing")
+    body = text
+    m = re.search(r"^## Technical notes\s*$", text, re.MULTILINE)
+    if m and not re.search(r"^## ", text[m.end():], re.MULTILINE):
+        body = text[:m.start()]
+    errs.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in body)
+    mine = sections(text)
+    errs.extend(f"{rel}: the plain words of {n} differ from functions.md"
+                for n, para in mine.items()
+                if n in ref and para is not None and para != ref[n])
+    if not rel.endswith(NO_NOTES):
+        left = not_in_language(text)
+        errs.extend(f"{rel}: no section for {f} and no 'Not in this language' line"
+                    for f in funcs if norm(f) not in mine and norm(f) not in left)
+    return errs
+
+
 def check(root):
-    root, errs = Path(root), []
+    root = Path(root)
     funcs = crate_functions(root)
     fpath = root / "docs/pages/functions.md"
     ref = sections(fpath.read_text()) if fpath.exists() else {}
-    if not fpath.exists():
-        errs.append("docs/pages/functions.md: file is missing")
-    for f in funcs:
-        if fpath.exists() and norm(f) not in ref:
-            errs.append(f"docs/pages/functions.md: no ### section for {f}")
-        elif fpath.exists() and not ref[norm(f)]:
-            errs.append(f"docs/pages/functions.md: no 'In plain words' paragraph for {f}")
-    uc = root / "docs/pages/under-construction.md"
-    if uc.exists():
-        for k in KEYS:
-            if f'<a id="{k}"></a>' not in uc.read_text():
-                errs.append(f"docs/pages/under-construction.md: anchor {k} is missing")
+    errs = check_functions(root, funcs, ref)
     pages = PAGES + sorted(str(p.relative_to(root)) for p in
                            list((root / "docs").glob("*.md")) + list((root / "docs/pages").glob("*.md")))
     for rel in dict.fromkeys(pages):
         p = root / rel
-        if not p.exists() or MARK not in (text := p.read_text()):
-            continue
-        if LANGUAGES not in text:
-            errs.append(f"{rel}: the Languages line is missing or changed")
-        if FOOTER not in text:
-            errs.append(f"{rel}: the footer text is missing or changed")
-        if not rel.endswith(NO_NOTES) and not re.search(r"^## Release notes\s*$", text, re.M):
-            errs.append(f"{rel}: '## Release notes' is missing")
-        body = text
-        m = re.search(r"^## Technical notes\s*$", text, re.M)
-        if m and not re.search(r"^## ", text[m.end():], re.M):
-            body = text[:m.start()]
-        for word in BANNED:
-            if word in body:
-                errs.append(f"{rel}: banned text '{word}'")
-        mine = sections(text)
-        for name, para in mine.items():
-            if name in ref and para is not None and para != ref[name]:
-                errs.append(f"{rel}: the plain words of {name} differ from functions.md")
-        if not rel.endswith(NO_NOTES):
-            left = not_in_language(text)
-            for f in funcs:
-                if norm(f) not in mine and norm(f) not in left:
-                    errs.append(f"{rel}: no section for {f} and no 'Not in this language' line")
+        if p.exists() and MARK in (text := p.read_text()):
+            errs.extend(check_page(rel, text, funcs, ref))
     return errs
 
 
@@ -150,10 +157,10 @@ def self_test():
     full = "### AlphaOne\n\n**In plain words:** Tells A.\n\n### Beta\n\n**In plain words:** Tells B.\n\n### gamma\n\n**In plain words:** Tells G.\n"
     cases = [
         ("good", {**base, "go/README.md": page(full)}, None),
-        ("not-in-language", {**base, "go/README.md": page("Not in this language: gamma\n" + full.split("### gamma")[0])}, None),
+        ("not-in-language", {**base, "go/README.md": page("Not in this language: gamma\n" + full.split("### gamma", maxsplit=1)[0])}, None),
         ("no user-page line is skipped", {**base, "README.md": "# x\nfixture\n"}, None),
         ("missing section", {**base, "docs/pages/functions.md": fx.replace("### gamma", "### other")}, "no ### section for gamma"),
-        ("missing function on page", {**base, "go/README.md": page(full.split("### Beta")[0])}, "no section for beta"),
+        ("missing function on page", {**base, "go/README.md": page(full.split("### Beta", maxsplit=1)[0])}, "no section for beta"),
         ("changed words", {**base, "go/README.md": page(full.replace("Tells B.", "Tells X."))}, "differ"),
         ("missing footer", {**base, "go/README.md": page(full).replace(FOOTER, MARK)}, "footer"),
         ("missing languages", {**base, "go/README.md": page(full).replace(LANGUAGES, "")}, "Languages"),

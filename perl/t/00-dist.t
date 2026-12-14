@@ -46,7 +46,7 @@ for my $f ( sort keys %listed ) {
     ok( -f File::Spec->catfile( $root, $f ), "$f exists" );
 }
 
-ok( lives { require Math::RiceMath::FluidFriction; 1 }, 'module loads' );
+ok( lives { require Math::RiceMath::FluidFriction; 1 },          'module loads' );
 ok( version::is_strict($Math::RiceMath::FluidFriction::VERSION), 'VERSION is a strict version' );
 
 # The Cargo.toml file exists only in a repository checkout.

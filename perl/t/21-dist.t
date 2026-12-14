@@ -59,7 +59,10 @@ run_command( $^X,         'Makefile.PL' );
 run_command( $executable, 'distcheck' );
 run_command( $executable, 'dist' );
 my @archives = glob 'Math-RiceMath-FluidFriction-*.tar.gz';
-is( \@archives, ['Math-RiceMath-FluidFriction-v0.1.1.tar.gz'], 'make dist creates the v0.1.1 tarball' );
+is( \@archives,
+    ['Math-RiceMath-FluidFriction-v0.1.1.tar.gz'],
+    'make dist creates the v0.1.1 tarball'
+);
 if ( @archives == 1 ) {
     my $tar = Archive::Tar->new( $archives[0], 1 );
     ok( $tar, 'tarball can be read' );

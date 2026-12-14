@@ -86,10 +86,11 @@ sub library_path {
     my $found = _first_in( [ _alien_dirs() ], \@names );
     $found //= _first_in(
         [ map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-FluidFriction) ) } @INC ],
-        \@names );
+        \@names
+    );
     $found //= _checklib();
     $found //= _first_in( [ _search_dirs($os) ], \@names );
-    $found //= _first_in( [ _default_dir() ], \@names );
+    $found //= _first_in( [ _default_dir() ],    \@names );
     return $found if defined $found;
     return $class->throw( reason => 'library not found: set RICEMATH_FLUID_FRICTION_LIB to the path'
             . " of @names or download a prebuilt archive from $RELEASES" );

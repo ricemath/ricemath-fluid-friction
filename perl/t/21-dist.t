@@ -14,6 +14,9 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 
+if ( !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' ) ) {
+    plan( skip_all => 'repository checkout required' );
+}
 my $make = $Config{make} || 'make';
 my ($executable) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
@@ -56,7 +59,7 @@ run_command( $^X,         'Makefile.PL' );
 run_command( $executable, 'distcheck' );
 run_command( $executable, 'dist' );
 my @archives = glob 'Math-RiceMath-FluidFriction-*.tar.gz';
-is( scalar @archives, 1, 'make dist creates one tarball' );
+is( \@archives, ['Math-RiceMath-FluidFriction-v0.1.1.tar.gz'], 'make dist creates the v0.1.1 tarball' );
 if ( @archives == 1 ) {
     my $tar = Archive::Tar->new( $archives[0], 1 );
     ok( $tar, 'tarball can be read' );

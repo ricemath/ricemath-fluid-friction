@@ -17,6 +17,10 @@ find(
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $root );
             $rel =~ s{\\}{/}gxms;
+
+            # Files that make and the dist step generate are not part of the manifest.
+            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.].* | Makefile(?:[.]old)?
+                | pm_to_blib | blib/ .* | MANIFEST[.]bak | [^/]* [.]tar[.]gz ) \z}xms;
             $on_disk{$rel} = 1;
         },
     },
@@ -39,19 +43,25 @@ for my $f ( sort keys %listed ) {
     ok( -f File::Spec->catfile( $root, $f ), "$f exists" );
 }
 
-open my $cg, '<', File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' )
-    or croak "Cargo.toml: $!";
-my $cargo_version;
-while ( my $line = <$cg> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
-        $cargo_version = $1;
-        last;
-    }
-}
-close $cg or croak "Cargo.toml: $!";
-
 ok( lives { require Math::RiceMath::FluidFriction; 1 }, 'module loads' );
-is( $Math::RiceMath::FluidFriction::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
+ok( version::is_strict($Math::RiceMath::FluidFriction::VERSION), 'VERSION is a strict version' );
+
+# The Cargo.toml file exists only in a repository checkout.
+my $cargo = File::Spec->catfile( $root, File::Spec->updir, 'Cargo.toml' );
+if ( -f $cargo ) {
+    open my $cg, '<', $cargo or croak "Cargo.toml: $!";
+    my $cargo_version;
+    while ( my $line = <$cg> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
+            $cargo_version = $1;
+            last;
+        }
+    }
+    close $cg or croak "Cargo.toml: $!";
+    my $perl_version = $Math::RiceMath::FluidFriction::VERSION;
+    $perl_version =~ s/\A v//xms;
+    is( $perl_version, $cargo_version, 'VERSION equals Cargo.toml' );
+}
 
 done_testing;
 

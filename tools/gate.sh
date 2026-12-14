@@ -539,7 +539,7 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 )
 
 step "Ada: optional tool regression tests"
-node --test ada/tests/gate.test.mjs
+bash ada/gate.sh --self-test
 bash ada/gate.sh
 
 step "Python: ruff check and ruff format --check (python/)"

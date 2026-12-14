@@ -35,7 +35,7 @@ func TestVersion(t *testing.T) {
 
 func TestModuleFile(t *testing.T) {
 	text := readText(t, "go.mod")
-	const moduleLine = "module github.com/ricemath/ricemath-fluid-friction-rust/go"
+	const moduleLine = "module ricemath.com/fluid-friction"
 	if !strings.Contains(text, moduleLine) || !strings.Contains(text, "\ngo 1.24\n") {
 		t.Fatalf("go.mod %q", text)
 	}

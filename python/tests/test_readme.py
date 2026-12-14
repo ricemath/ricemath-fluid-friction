@@ -26,7 +26,7 @@ def test_examples_print_the_documented_output(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """Given each python block, when run, then it prints the text block after it."""
-    pattern = r"```python\n(.*?)```\n\n[^`\n][^\n]*\n\n```text\n(.*?)```"
+    pattern = r"```python\n((?:(?!```).)*)```\n\n[^`\n][^\n]*\n\n```text\n(.*?)```"
     blocks = list(re.finditer(pattern, README, re.DOTALL))
     require(len(blocks) >= MIN_EXAMPLES)
     for index, block in enumerate(blocks):

@@ -163,307 +163,307 @@ after conversion to single precision.
 
 =head2 colebrook
 
-Returns the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Example and call: C<my $result = colebrook(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<colebrook> returns the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Example and call: C<my $result = colebrook(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 colebrook_f32
 
-Single-precision L</colebrook>. Example and call: C<my $result = colebrook_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</colebrook>.
+C<colebrook_f32> is the single-precision form of L</colebrook>. Example and call: C<my $result = colebrook_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</colebrook>.
 
 =head2 moody
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). Example and call: C<my $result = moody(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<moody> returns the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). Example and call: C<my $result = moody(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 moody_f32
 
-Single-precision L</moody>. Example and call: C<my $result = moody_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</moody>.
+C<moody_f32> is the single-precision form of L</moody>. Example and call: C<my $result = moody_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</moody>.
 
 =head2 alshul_1952
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). Example and call: C<my $result = alshul_1952(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<alshul_1952> returns the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). Example and call: C<my $result = alshul_1952(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 alshul_1952_f32
 
-Single-precision L</alshul_1952>. Example and call: C<my $result = alshul_1952_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</alshul_1952>.
+C<alshul_1952_f32> is the single-precision form of L</alshul_1952>. Example and call: C<my $result = alshul_1952_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</alshul_1952>.
 
 =head2 wood_1966
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). Example and call: C<my $result = wood_1966(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<wood_1966> returns the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). Example and call: C<my $result = wood_1966(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 wood_1966_f32
 
-Single-precision L</wood_1966>. Example and call: C<my $result = wood_1966_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</wood_1966>.
+C<wood_1966_f32> is the single-precision form of L</wood_1966>. Example and call: C<my $result = wood_1966_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</wood_1966>.
 
 =head2 churchill_1973
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). Example and call: C<my $result = churchill_1973(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<churchill_1973> returns the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). Example and call: C<my $result = churchill_1973(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 churchill_1973_f32
 
-Single-precision L</churchill_1973>. Example and call: C<my $result = churchill_1973_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</churchill_1973>.
+C<churchill_1973_f32> is the single-precision form of L</churchill_1973>. Example and call: C<my $result = churchill_1973_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</churchill_1973>.
 
 =head2 eck_1973
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). Example and call: C<my $result = eck_1973(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<eck_1973> returns the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). Example and call: C<my $result = eck_1973(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 eck_1973_f32
 
-Single-precision L</eck_1973>. Example and call: C<my $result = eck_1973_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</eck_1973>.
+C<eck_1973_f32> is the single-precision form of L</eck_1973>. Example and call: C<my $result = eck_1973_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</eck_1973>.
 
 =head2 jain_1976
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). Example and call: C<my $result = jain_1976(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<jain_1976> returns the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). Example and call: C<my $result = jain_1976(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 jain_1976_f32
 
-Single-precision L</jain_1976>. Example and call: C<my $result = jain_1976_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</jain_1976>.
+C<jain_1976_f32> is the single-precision form of L</jain_1976>. Example and call: C<my $result = jain_1976_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</jain_1976>.
 
 =head2 swamee_jain_1976
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). Example and call: C<my $result = swamee_jain_1976(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<swamee_jain_1976> returns the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). Example and call: C<my $result = swamee_jain_1976(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 swamee_jain_1976_f32
 
-Single-precision L</swamee_jain_1976>. Example and call: C<my $result = swamee_jain_1976_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</swamee_jain_1976>.
+C<swamee_jain_1976_f32> is the single-precision form of L</swamee_jain_1976>. Example and call: C<my $result = swamee_jain_1976_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</swamee_jain_1976>.
 
 =head2 churchill_1977
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). Example and call: C<my $result = churchill_1977(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<churchill_1977> returns the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). Example and call: C<my $result = churchill_1977(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 churchill_1977_f32
 
-Single-precision L</churchill_1977>. Example and call: C<my $result = churchill_1977_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</churchill_1977>.
+C<churchill_1977_f32> is the single-precision form of L</churchill_1977>. Example and call: C<my $result = churchill_1977_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</churchill_1977>.
 
 =head2 chen_1979
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). Example and call: C<my $result = chen_1979(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<chen_1979> returns the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). Example and call: C<my $result = chen_1979(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 chen_1979_f32
 
-Single-precision L</chen_1979>. Example and call: C<my $result = chen_1979_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</chen_1979>.
+C<chen_1979_f32> is the single-precision form of L</chen_1979>. Example and call: C<my $result = chen_1979_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</chen_1979>.
 
 =head2 round_1980
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). Example and call: C<my $result = round_1980(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<round_1980> returns the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). Example and call: C<my $result = round_1980(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 round_1980_f32
 
-Single-precision L</round_1980>. Example and call: C<my $result = round_1980_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</round_1980>.
+C<round_1980_f32> is the single-precision form of L</round_1980>. Example and call: C<my $result = round_1980_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</round_1980>.
 
 =head2 shacham_1980
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). Example and call: C<my $result = shacham_1980(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<shacham_1980> returns the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). Example and call: C<my $result = shacham_1980(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 shacham_1980_f32
 
-Single-precision L</shacham_1980>. Example and call: C<my $result = shacham_1980_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</shacham_1980>.
+C<shacham_1980_f32> is the single-precision form of L</shacham_1980>. Example and call: C<my $result = shacham_1980_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</shacham_1980>.
 
 =head2 barr_1981
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). Example and call: C<my $result = barr_1981(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<barr_1981> returns the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). Example and call: C<my $result = barr_1981(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 barr_1981_f32
 
-Single-precision L</barr_1981>. Example and call: C<my $result = barr_1981_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</barr_1981>.
+C<barr_1981_f32> is the single-precision form of L</barr_1981>. Example and call: C<my $result = barr_1981_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</barr_1981>.
 
 =head2 zigrang_sylvester_1
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. Example and call: C<my $result = zigrang_sylvester_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<zigrang_sylvester_1> returns the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. Example and call: C<my $result = zigrang_sylvester_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 zigrang_sylvester_1_f32
 
-Single-precision L</zigrang_sylvester_1>. Example and call: C<my $result = zigrang_sylvester_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</zigrang_sylvester_1>.
+C<zigrang_sylvester_1_f32> is the single-precision form of L</zigrang_sylvester_1>. Example and call: C<my $result = zigrang_sylvester_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</zigrang_sylvester_1>.
 
 =head2 zigrang_sylvester_2
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. Example and call: C<my $result = zigrang_sylvester_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<zigrang_sylvester_2> returns the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. Example and call: C<my $result = zigrang_sylvester_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 zigrang_sylvester_2_f32
 
-Single-precision L</zigrang_sylvester_2>. Example and call: C<my $result = zigrang_sylvester_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</zigrang_sylvester_2>.
+C<zigrang_sylvester_2_f32> is the single-precision form of L</zigrang_sylvester_2>. Example and call: C<my $result = zigrang_sylvester_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</zigrang_sylvester_2>.
 
 =head2 haaland
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). Example and call: C<my $result = haaland(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<haaland> returns the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). Example and call: C<my $result = haaland(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 haaland_f32
 
-Single-precision L</haaland>. Example and call: C<my $result = haaland_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</haaland>.
+C<haaland_f32> is the single-precision form of L</haaland>. Example and call: C<my $result = haaland_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</haaland>.
 
 =head2 serghides_1
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. Example and call: C<my $result = serghides_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<serghides_1> returns the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. Example and call: C<my $result = serghides_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 serghides_1_f32
 
-Single-precision L</serghides_1>. Example and call: C<my $result = serghides_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</serghides_1>.
+C<serghides_1_f32> is the single-precision form of L</serghides_1>. Example and call: C<my $result = serghides_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</serghides_1>.
 
 =head2 serghides_2
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. Example and call: C<my $result = serghides_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<serghides_2> returns the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. Example and call: C<my $result = serghides_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 serghides_2_f32
 
-Single-precision L</serghides_2>. Example and call: C<my $result = serghides_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</serghides_2>.
+C<serghides_2_f32> is the single-precision form of L</serghides_2>. Example and call: C<my $result = serghides_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</serghides_2>.
 
 =head2 tsal_1989
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). Example and call: C<my $result = tsal_1989(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<tsal_1989> returns the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). Example and call: C<my $result = tsal_1989(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 tsal_1989_f32
 
-Single-precision L</tsal_1989>. Example and call: C<my $result = tsal_1989_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</tsal_1989>.
+C<tsal_1989_f32> is the single-precision form of L</tsal_1989>. Example and call: C<my $result = tsal_1989_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</tsal_1989>.
 
 =head2 manadilli_1997
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). Example and call: C<my $result = manadilli_1997(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<manadilli_1997> returns the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). Example and call: C<my $result = manadilli_1997(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 manadilli_1997_f32
 
-Single-precision L</manadilli_1997>. Example and call: C<my $result = manadilli_1997_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</manadilli_1997>.
+C<manadilli_1997_f32> is the single-precision form of L</manadilli_1997>. Example and call: C<my $result = manadilli_1997_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</manadilli_1997>.
 
 =head2 romeo_2002
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). Example and call: C<my $result = romeo_2002(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<romeo_2002> returns the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). Example and call: C<my $result = romeo_2002(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 romeo_2002_f32
 
-Single-precision L</romeo_2002>. Example and call: C<my $result = romeo_2002_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</romeo_2002>.
+C<romeo_2002_f32> is the single-precision form of L</romeo_2002>. Example and call: C<my $result = romeo_2002_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</romeo_2002>.
 
 =head2 sonnad_goudar_2006
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). Example and call: C<my $result = sonnad_goudar_2006(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<sonnad_goudar_2006> returns the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). Example and call: C<my $result = sonnad_goudar_2006(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 sonnad_goudar_2006_f32
 
-Single-precision L</sonnad_goudar_2006>. Example and call: C<my $result = sonnad_goudar_2006_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</sonnad_goudar_2006>.
+C<sonnad_goudar_2006_f32> is the single-precision form of L</sonnad_goudar_2006>. Example and call: C<my $result = sonnad_goudar_2006_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</sonnad_goudar_2006>.
 
 =head2 rao_kumar_2007
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). Example and call: C<my $result = rao_kumar_2007(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<rao_kumar_2007> returns the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). Example and call: C<my $result = rao_kumar_2007(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 rao_kumar_2007_f32
 
-Single-precision L</rao_kumar_2007>. Example and call: C<my $result = rao_kumar_2007_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</rao_kumar_2007>.
+C<rao_kumar_2007_f32> is the single-precision form of L</rao_kumar_2007>. Example and call: C<my $result = rao_kumar_2007_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</rao_kumar_2007>.
 
 =head2 buzzelli_2008
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). Example and call: C<my $result = buzzelli_2008(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<buzzelli_2008> returns the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). Example and call: C<my $result = buzzelli_2008(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 buzzelli_2008_f32
 
-Single-precision L</buzzelli_2008>. Example and call: C<my $result = buzzelli_2008_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</buzzelli_2008>.
+C<buzzelli_2008_f32> is the single-precision form of L</buzzelli_2008>. Example and call: C<my $result = buzzelli_2008_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</buzzelli_2008>.
 
 =head2 avci_karagoz_2009
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). Example and call: C<my $result = avci_karagoz_2009(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<avci_karagoz_2009> returns the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). Example and call: C<my $result = avci_karagoz_2009(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 avci_karagoz_2009_f32
 
-Single-precision L</avci_karagoz_2009>. Example and call: C<my $result = avci_karagoz_2009_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</avci_karagoz_2009>.
+C<avci_karagoz_2009_f32> is the single-precision form of L</avci_karagoz_2009>. Example and call: C<my $result = avci_karagoz_2009_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</avci_karagoz_2009>.
 
 =head2 papaevangelo_2010
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). Example and call: C<my $result = papaevangelo_2010(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<papaevangelo_2010> returns the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). Example and call: C<my $result = papaevangelo_2010(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 papaevangelo_2010_f32
 
-Single-precision L</papaevangelo_2010>. Example and call: C<my $result = papaevangelo_2010_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</papaevangelo_2010>.
+C<papaevangelo_2010_f32> is the single-precision form of L</papaevangelo_2010>. Example and call: C<my $result = papaevangelo_2010_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</papaevangelo_2010>.
 
 =head2 brkic_2011_1
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. Example and call: C<my $result = brkic_2011_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<brkic_2011_1> returns the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. Example and call: C<my $result = brkic_2011_1(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 brkic_2011_1_f32
 
-Single-precision L</brkic_2011_1>. Example and call: C<my $result = brkic_2011_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</brkic_2011_1>.
+C<brkic_2011_1_f32> is the single-precision form of L</brkic_2011_1>. Example and call: C<my $result = brkic_2011_1_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</brkic_2011_1>.
 
 =head2 brkic_2011_2
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. Example and call: C<my $result = brkic_2011_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<brkic_2011_2> returns the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. Example and call: C<my $result = brkic_2011_2(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 brkic_2011_2_f32
 
-Single-precision L</brkic_2011_2>. Example and call: C<my $result = brkic_2011_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</brkic_2011_2>.
+C<brkic_2011_2_f32> is the single-precision form of L</brkic_2011_2>. Example and call: C<my $result = brkic_2011_2_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</brkic_2011_2>.
 
 =head2 fang_2011
 
-Returns the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). Example and call: C<my $result = fang_2011(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<fang_2011> returns the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). Example and call: C<my $result = fang_2011(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 fang_2011_f32
 
-Single-precision L</fang_2011>. Example and call: C<my $result = fang_2011_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</fang_2011>.
+C<fang_2011_f32> is the single-precision form of L</fang_2011>. Example and call: C<my $result = fang_2011_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</fang_2011>.
 
 =head2 laminar
 
-Returns the friction factor for slow, smooth flow. Returns C<64 / re>. Example and call: C<my $result = laminar(1000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
+C<laminar> returns the friction factor for slow, smooth flow. Returns C<64 / re>. Example and call: C<my $result = laminar(1000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
 
 =head2 laminar_f32
 
-Single-precision L</laminar>. Example and call: C<my $result = laminar_f32(1000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</laminar>.
+C<laminar_f32> is the single-precision form of L</laminar>. Example and call: C<my $result = laminar_f32(1000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</laminar>.
 
 =head2 clamond
 
-Returns the friction factor for swirling flow. Example and call: C<my $result = clamond(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<clamond> returns the friction factor for swirling flow. Example and call: C<my $result = clamond(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 clamond_f32
 
-Single-precision L</clamond>. Example and call: C<my $result = clamond_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</clamond>.
+C<clamond_f32> is the single-precision form of L</clamond>. Example and call: C<my $result = clamond_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</clamond>.
 
 =head2 blasius
 
-Returns the friction factor for swirling flow in a smooth pipe, with a simple formula. Example and call: C<my $result = blasius(100000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
+C<blasius> returns the friction factor for swirling flow in a smooth pipe, with a simple formula. Example and call: C<my $result = blasius(100000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
 
 =head2 blasius_f32
 
-Single-precision L</blasius>. Example and call: C<my $result = blasius_f32(100000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</blasius>.
+C<blasius_f32> is the single-precision form of L</blasius>. Example and call: C<my $result = blasius_f32(100000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</blasius>.
 
 =head2 prandtl_von_karman_nikuradse
 
-Returns the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Example and call: C<my $result = prandtl_von_karman_nikuradse(100000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
+C<prandtl_von_karman_nikuradse> returns the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Example and call: C<my $result = prandtl_von_karman_nikuradse(100000.0);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0>. The shared input and error rules above apply.
 
 =head2 prandtl_von_karman_nikuradse_f32
 
-Single-precision L</prandtl_von_karman_nikuradse>. Example and call: C<my $result = prandtl_von_karman_nikuradse_f32(100000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</prandtl_von_karman_nikuradse>.
+C<prandtl_von_karman_nikuradse_f32> is the single-precision form of L</prandtl_von_karman_nikuradse>. Example and call: C<my $result = prandtl_von_karman_nikuradse_f32(100000.0);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</prandtl_von_karman_nikuradse>.
 
 =head2 von_karman
 
-Returns the friction factor for a very rough pipe when the flow is extremely fast. Example and call: C<my $result = von_karman(0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<ed E<gt>= 0>. C<ed = 0> gives C<NoValue>. The shared input and error rules above apply.
+C<von_karman> returns the friction factor for a very rough pipe when the flow is extremely fast. Example and call: C<my $result = von_karman(0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<ed E<gt>= 0>. C<ed = 0> gives C<NoValue>. The shared input and error rules above apply.
 
 =head2 von_karman_f32
 
-Single-precision L</von_karman>. Example and call: C<my $result = von_karman_f32(0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</von_karman>.
+C<von_karman_f32> is the single-precision form of L</von_karman>. Example and call: C<my $result = von_karman_f32(0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</von_karman>.
 
 =head2 friction_factor
 
-Returns the friction factor when you do not care which formula is used. Uses laminar below C<re = 2040>, else Clamond. Example and call: C<my $result = friction_factor(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
+C<friction_factor> returns the friction factor when you do not care which formula is used. Uses laminar below C<re = 2040>, else Clamond. Example and call: C<my $result = friction_factor(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. The shared input and error rules above apply.
 
 =head2 friction_factor_f32
 
-Single-precision L</friction_factor>. Example and call: C<my $result = friction_factor_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</friction_factor>.
+C<friction_factor_f32> is the single-precision form of L</friction_factor>. Example and call: C<my $result = friction_factor_f32(100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</friction_factor>.
 
 =head2 friction_factor_with
 
-Returns the friction factor with the method that you pick. Example and call: C<my $result = friction_factor_with(2, 100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. C<method> is an integer from 0 to 33; other IDs throw C<UnknownMethod>. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. Below C<re = 2040>, valid methods use laminar flow. IDs 0, 1, 2 and 33 select laminar, Colebrook, Clamond and Fang. The shared input and error rules above apply.
+C<friction_factor_with> returns the friction factor with the method that you pick. Example and call: C<my $result = friction_factor_with(2, 100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a double-precision Perl number. C<method> is an integer from 0 to 33; other IDs throw C<UnknownMethod>. Requires finite C<re E<gt> 0> and C<ed E<gt>= 0>. Below C<re = 2040>, valid methods use laminar flow. IDs 0, 1, 2 and 33 select laminar, Colebrook, Clamond and Fang. The shared input and error rules above apply.
 
 =head2 friction_factor_with_f32
 
-Single-precision L</friction_factor_with>. Example and call: C<my $result = friction_factor_with_f32(2, 100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</friction_factor_with>.
+C<friction_factor_with_f32> is the single-precision form of L</friction_factor_with>. Example and call: C<my $result = friction_factor_with_f32(2, 100000.0, 0.0001);>. Returns the dimensionless Darcy factor as a Perl number. Inputs, limits and errors are those of L</friction_factor_with>.
 
 =head2 darcy_weisbach
 
-Returns how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.. Example and call: C<my $result = darcy_weisbach(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<fd> (Darcy factor), C<l> (length, m), C<d> (diameter, m), and C<rho> (density, kg/m^3). C<v> (speed, m/s) must be finite and nonnegative. Zero speed gives C<NoValue>. The shared input and error rules above apply.
+C<darcy_weisbach> returns how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.. Example and call: C<my $result = darcy_weisbach(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<fd> (Darcy factor), C<l> (length, m), C<d> (diameter, m), and C<rho> (density, kg/m^3). C<v> (speed, m/s) must be finite and nonnegative. Zero speed gives C<NoValue>. The shared input and error rules above apply.
 
 =head2 darcy_weisbach_f32
 
-Single-precision L</darcy_weisbach>. Example and call: C<my $result = darcy_weisbach_f32(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a Perl number. Inputs, limits and errors are those of L</darcy_weisbach>.
+C<darcy_weisbach_f32> is the single-precision form of L</darcy_weisbach>. Example and call: C<my $result = darcy_weisbach_f32(0.02, 100.0, 0.1, 1000.0, 2.0);>. Returns pressure loss in Pa as a Perl number. Inputs, limits and errors are those of L</darcy_weisbach>.
 
 =head2 one_phase_dp
 
-Returns how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.. Example and call: C<my $result = one_phase_dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<m> (mass flow, kg/s), C<rho> (density, kg/m^3), C<mu> (dynamic viscosity, Pa s), C<d> (diameter, m), and C<l> (length, m). C<roughness> (absolute roughness, m) must be finite and nonnegative. Non-finite derived values give C<NoValue>. The shared input and error rules above apply.
+C<one_phase_dp> returns how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.. Example and call: C<my $result = one_phase_dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a double-precision Perl number. Requires finite positive C<m> (mass flow, kg/s), C<rho> (density, kg/m^3), C<mu> (dynamic viscosity, Pa s), C<d> (diameter, m), and C<l> (length, m). C<roughness> (absolute roughness, m) must be finite and nonnegative. Non-finite derived values give C<NoValue>. The shared input and error rules above apply.
 
 =head2 one_phase_dp_f32
 
-Single-precision L</one_phase_dp>. Example and call: C<my $result = one_phase_dp_f32(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a Perl number. Inputs, limits and errors are those of L</one_phase_dp>.
+C<one_phase_dp_f32> is the single-precision form of L</one_phase_dp>. Example and call: C<my $result = one_phase_dp_f32(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a Perl number. Inputs, limits and errors are those of L</one_phase_dp>.
 
 =head1 ERRORS
 

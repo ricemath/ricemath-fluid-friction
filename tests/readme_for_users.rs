@@ -21,23 +21,36 @@ fn description_comes_before_the_first_section() {
         .unwrap_or_default()
         .lines()
         .skip(1)
-        .find(|line| !line.trim().is_empty())
+        .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"))
         .unwrap_or_default();
-    assert!(intro.starts_with("This crate calculates"), "{intro}");
+    assert!(intro.starts_with("Water, oil and air"), "{intro}");
 }
 
-// Given the head, when README.md is read, then Install, Example and Citations come in this order.
+// Given the head, when README.md is read, then the sections come in the planned order.
 #[test]
 fn main_headings_are_in_order() {
-    let install = heading_position("## Install");
-    let example = heading_position("## Example");
-    let citations = heading_position("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    let other = heading_position("## Other languages");
-    if other.is_some() {
-        assert!(example < other && other < citations);
-    }
+    let names = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let places: Vec<_> = names.iter().map(|name| heading_position(name)).collect();
+    assert!(places.iter().all(Option::is_some), "{places:?}");
+    assert!(places.is_sorted(), "{places:?}");
+    assert_eq!(heading_position("## Other languages"), None);
+}
+
+// Given the head, when README.md is read, then the Languages line comes before Install.
+#[test]
+fn languages_line_comes_before_install() {
+    let languages = README.lines().position(|l| l.starts_with("**Languages:**"));
+    assert!(languages.is_some() && languages < heading_position("## Install"));
 }
 
 // Given the head, when the Install section is read, then it has the cargo add command.
@@ -70,36 +83,47 @@ fn no_factory_text() {
     }
 }
 
-// Given the head, when Other languages is read, then each language has a header, a status and a link.
+// Given the head, when README.md is read, then it ends with the footer and has dated release notes.
 #[test]
-fn each_language_has_header_status_and_link() {
-    let other = README
-        .split("\n## Other languages\n")
+fn footer_and_release_notes_are_present() {
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("MIT licence"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    let notes = README
+        .split("\n## Release notes\n")
         .nth(1)
         .and_then(|rest| rest.split("\n## ").next())
         .unwrap_or_default();
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let headers: Vec<_> = other.lines().filter(|l| l.starts_with("### ")).collect();
-    let expected: Vec<_> = languages.iter().map(|(header, _)| *header).collect();
-    assert_eq!(headers, expected);
-    for (section, (header, doc)) in other.split("\n### ").skip(1).zip(languages) {
-        let status = section
-            .lines()
-            .find_map(|line| line.strip_prefix("Status: "))
-            .unwrap_or_default();
-        assert!(
-            ["complete, not yet published.", "partial."].contains(&status),
-            "{header}: {status:?}"
-        );
-        assert!(section.contains(&format!("]({doc})")), "{header}");
+    let newest_first = ["### Unreleased", "### 0.1.1 - 2026-12-08", "### 0.1.0 - 2026-12-08"];
+    let places: Vec<_> = newest_first.iter().map(|h| notes.find(h)).collect();
+    assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{places:?}");
+}
+
+// Given the head, when README.md is read, then no progress table or banned text is left.
+#[test]
+fn no_progress_status_or_banned_text() {
+    for text in ["not yet published", "Status:", "## Other languages", "fixture", "route O", "PLAN.md"] {
+        assert!(!README.contains(text), "README contains {text:?}");
     }
+}
+
+// Given the head, when each function section is read, then it has the planned parts in order.
+#[test]
+fn each_function_section_has_every_part() {
+    let functions = README
+        .split("\n## Functions\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## ").next())
+        .unwrap_or_default();
+    let mut count = 0;
+    for section in functions.split("\n### `").skip(1) {
+        count += 1;
+        let parts = ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"];
+        let places: Vec<_> = parts.iter().map(|p| section.find(p)).collect();
+        let name = section.split('`').next().unwrap_or_default();
+        assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{name}: {places:?}");
+        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+    }
+    assert_eq!(count, 38);
 }

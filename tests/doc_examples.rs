@@ -248,9 +248,11 @@ fn readme_rust_blocks_match_executable_tests() {
     let mut programs = 0;
     for block in readme.split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default();
+        let indent = body.len() - body.trim_start().len();
+        let indent = &body[..indent];
         let body: Vec<_> = body
             .lines()
-            .map(|l| l.strip_prefix("  ").unwrap_or(l))
+            .map(|l| l.strip_prefix(indent).unwrap_or(l))
             .collect();
         let body = body.join("\n");
         if body.starts_with("pub fn ") {
@@ -274,6 +276,16 @@ fn readme_rust_blocks_match_executable_tests() {
         }
     }
     assert_eq!(programs, 2);
+}
+
+mod import_line {
+    use ricemath_fluid_friction::{friction_factor, one_phase_dp};
+
+    #[test]
+    fn imports() {
+        assert!(friction_factor(1e5_f64, 1e-4).is_ok());
+        assert!(one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0).is_ok());
+    }
 }
 
 mod quick_start_result {
@@ -519,6 +531,12 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
         let page = std::fs::read_to_string(&path)?;
         let parent = path.parent().ok_or("page has no parent")?;
         let is_readme = path.ends_with("README.md");
+        // The Languages line names pages of other rows; the page check tests its text.
+        let page = page
+            .lines()
+            .filter(|l| !l.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in page.split("](").skip(1) {
             let target = link.split(')').next().ok_or("unclosed link")?;
             if is_readme {

@@ -131,7 +131,9 @@ procedure Test_Runner is
          V (3) := Fixture_Reader.To_Real ("NaN", Seen (3));
          V (4) := Fixture_Reader.To_Real ("1.5e3", Seen (4));
          Assert (not Seen (1), "absent field");
-         Assert (Seen (2) and then V (2) < 0.0 and then V (2) * 0.5 = V (2), "-inf");
+         Assert
+           (Seen (2) and then V (2) < 0.0 and then V (2) * 0.5 = V (2),
+            "-inf");
          Assert (Seen (3) and then V (3) /= V (3), "nan");
          Assert (V (4) = 1500.0, "number");
       end;

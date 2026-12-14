@@ -211,9 +211,11 @@ func checkReadmeExample(doc, part string, want []string) error {
 func TestGoDocLinksAreRelativeOrHTTPS(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readText(t, name), -1) {
+		text := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readText(t, name), "")
+		text = regexp.MustCompile("`[^`\n]*`").ReplaceAllString(text, "")
+		for _, m := range link.FindAllStringSubmatch(text, -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {

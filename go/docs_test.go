@@ -249,7 +249,7 @@ func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 	bad := regexp.MustCompile(`(?m)^\s*replace\s+ricemath\.com/fluid-friction|github\.com/ricemath/ricemath-fluid-friction-rust/go`)
 	for _, e := range entries {
 		name := e.Name()
-		if e.IsDir() || !(strings.HasSuffix(name, ".md") || name == "doc.go") {
+		if e.IsDir() || (!strings.HasSuffix(name, ".md") && name != "doc.go") {
 			continue
 		}
 		if bad.MatchString(readText(t, name)) {

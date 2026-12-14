@@ -102,7 +102,7 @@ All functions return a Python `float`. `re` is the Reynolds number. `ed` is the 
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` is not a finite number or is 0 or less. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -141,7 +141,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -180,7 +180,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -218,7 +218,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` is not a finite number or is 0 or less. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -256,7 +256,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` is not a finite number or is 0 or less. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -294,7 +294,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `ed` is not a finite number or is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number, for example when `ed` is 0. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number, for example when `ed` is 0. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -333,7 +333,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -372,7 +372,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -411,7 +411,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -450,7 +450,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -489,7 +489,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -528,7 +528,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -567,7 +567,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -606,7 +606,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -645,7 +645,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -684,7 +684,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -723,7 +723,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -762,7 +762,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -801,7 +801,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -840,7 +840,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -879,7 +879,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -918,7 +918,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -957,7 +957,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -996,7 +996,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1035,7 +1035,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1074,7 +1074,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1113,7 +1113,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1152,7 +1152,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1191,7 +1191,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1230,7 +1230,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1269,7 +1269,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1308,7 +1308,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1347,7 +1347,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1386,7 +1386,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1425,7 +1425,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1465,7 +1465,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the formula gives no positive finite number. Fix: Change the inputs. The formula has no finite positive result for them.
 - `UnknownMethodError` (also a `ValueError`). Cause: `method` is an integer that is not a method number. Fix: use a member of `Method`, or a number from 0 to 33.
 
 **Example:**
@@ -1508,7 +1508,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: `fd`, `l`, `d` or `rho` is not finite or is 0 or less, or `v` is not finite or is less than 0. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: the result is not positive and finite, for example when `v` is 0. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: the result is not positive and finite, for example when `v` is 0. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 
@@ -1551,7 +1551,7 @@ The program prints this:
 **Errors:**
 
 - `InvalidInputError` (also a `ValueError`). Cause: An input is outside its range. Fix: Give each input inside the limits in the table above.
-- `NoValueError` (also a `ArithmeticError`). Cause: a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite. Fix: Change the inputs. The formula has no finite positive result for them.
+- `NoValueError` (also an `ArithmeticError`). Cause: a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite. Fix: Change the inputs. The formula has no finite positive result for them.
 
 **Example:**
 

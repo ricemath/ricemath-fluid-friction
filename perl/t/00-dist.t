@@ -73,8 +73,8 @@ if ( -f $workflow ) {
     like( $yml, qr{fastapi\.metacpan\.org/v1/release/}xms,        'cpan.yml checks MetaCPAN for duplicates' );
     like( $yml, qr{cpan-upload}xms,                               'cpan.yml uploads with cpan-upload' );
     like( $yml, qr{ricemath-fluid-friction-capi}xms,              'cpan.yml builds the C library' );
-    like( $yml, qr{refs/tags/v.*refs/tags/perl-v}xms,             'cpan.yml gates publish on tag pushes' );
-    like( $yml, qr{event_name\s*==\s*'push'}xms,                  'cpan.yml gates publish on push events' );
+    like( $yml, qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms, 'cpan.yml gates both tag prefixes' );
+    like( $yml, qr{event_name\s*==\s*'push'}xms, 'cpan.yml gates publish on push events' );
 }
 
 done_testing;

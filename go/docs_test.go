@@ -1,6 +1,7 @@
 package fluidfriction
 
 import (
+	"os"
 	"errors"
 	"fmt"
 	"regexp"

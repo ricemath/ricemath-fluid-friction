@@ -12,6 +12,9 @@ use FindBin qw($Bin);
 my $root = File::Spec->catdir( $Bin, File::Spec->updir );
 
 my %on_disk;
+my $metadata = qr{ (?: META[.](?:yml|json) | MYMETA[.].* ) }xms;
+my $build    = qr{ (?: Makefile(?:[.]old)? | pm_to_blib | blib/ .* ) }xms;
+my $archive  = qr{ (?: MANIFEST[.]bak | [^/]* [.]tar[.]gz ) }xms;
 find(
     {   no_chdir => 1,
         wanted   => sub {
@@ -20,8 +23,7 @@ find(
             $rel =~ s{\\}{/}gxms;
 
             # Files that make and the dist step generate are not part of the manifest.
-            return if $rel =~ m{\A (?: META[.](?:yml|json) | MYMETA[.].* | Makefile(?:[.]old)?
-                | pm_to_blib | blib/ .* | MANIFEST[.]bak | [^/]* [.]tar[.]gz ) \z}xms;
+            return if $rel =~ m{\A (?: $metadata | $build | $archive ) \z}xms;
             $on_disk{$rel} = 1;
         },
     },

@@ -14,3 +14,4 @@ Fixed OUTPUT parse (cut at closing fence) in python/tests/test_correlations.py; 
 - 2026-12-14T10:40:30Z launcher: no commit for 60 s; 784 s elapsed. Files changed so far: docs/worker-notes/demand-fe7ccefad1144c98a9f592f75da21cb2.md, python/tests/test_correlations.py, python/tests/test_pressure.py.
 - 2026-12-14T10:41:30Z launcher: no commit for 60 s; 845 s elapsed. Files changed so far: docs/worker-notes/demand-fe7ccefad1144c98a9f592f75da21cb2.md, python/tests/test_correlations.py, python/tests/test_pressure.py.
 - 2026-12-14T10:42:30Z launcher: no commit for 60 s; 905 s elapsed. Files changed so far: docs/worker-notes/demand-fe7ccefad1144c98a9f592f75da21cb2.md, python/tests/test_correlations.py, python/tests/test_pressure.py.
+Gate green after OUTPUT[-2] fix in test_pressure.py.

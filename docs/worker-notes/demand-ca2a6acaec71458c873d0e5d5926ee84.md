@@ -14,3 +14,4 @@ Excel checks passed. XLL cross-build passed and its lint checks are running; no 
 The gate stopped at Wine: its default runtime directory under /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/wine-runtime, without changing the gate script.
 The gate rerun is in progress with the writable Wine runtime directory. The README page check and standalone Go checks have already passed.
 The rerun has passed the repaired page check and default Rust tests again; continuing through cached build checks toward Wine and Go.
+The gate rerun continues through ARM emulation and binding checks. The only environment adjustment remains the writable Wine runtime directory.

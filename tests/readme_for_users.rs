@@ -109,12 +109,7 @@ fn footer_and_release_notes_are_present() {
 // Given the head, when README.md is read, then no progress table or banned text is left.
 #[test]
 fn no_progress_status_or_banned_text() {
-    for text in [
-        "Status:",
-        "fixture",
-        "route O",
-        "PLAN.md",
-    ] {
+    for text in ["Status:", "fixture", "route O", "PLAN.md"] {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }

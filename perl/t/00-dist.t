@@ -60,6 +60,36 @@ if ( -f $cargo ) {
     is( $perl_version, $cargo_version, 'VERSION equals Cargo.toml' );
 }
 
+# The CPAN publish workflow exists only in a repository checkout.
+my $workflow = File::Spec->catfile( $root, File::Spec->updir, '.github', 'workflows', 'cpan.yml' );
+if ( -f $workflow ) {
+    open my $wf, '<', $workflow or croak "cpan.yml: $!";
+    local $/ = undef;
+    my $yml = <$wf>;
+    close $wf or croak "cpan.yml: $!";
+    like(
+        $yml,
+        qr{^\s*tags:\s*\[\s*"v\*",\s*"perl-v\*"\s*\]}xms,
+        'cpan.yml triggers on v* and perl-v* tags'
+    );
+    like( $yml, qr{^\s*workflow_dispatch:}xms, 'cpan.yml has workflow_dispatch' );
+    like( $yml, qr{environment:\s*cpan}xms,    'cpan.yml publish uses environment cpan' );
+    like(
+        $yml,
+        qr{fastapi\.metacpan\.org/v1/release/}xms,
+        'cpan.yml checks MetaCPAN for duplicates'
+    );
+    like( $yml, qr{cpan-upload}xms,                  'cpan.yml uploads with cpan-upload' );
+    like( $yml, qr{ricemath-fluid-friction-capi}xms, 'cpan.yml builds the C library' );
+    like( $yml, qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms, 'cpan.yml gates v* tags' );
+    like(
+        $yml,
+        qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms,
+        'cpan.yml gates perl-v* tags'
+    );
+    like( $yml, qr{event_name\s*==\s*'push'}xms, 'cpan.yml gates publish on push events' );
+}
+
 done_testing;
 
 1;

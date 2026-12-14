@@ -10,7 +10,23 @@ The Perl module `Math::RiceMath::FluidFriction` calls the library through a shar
 
 - **Perl version:** Perl 5.20 or newer, and the module `FFI::Platypus` 2.00 or newer. This is the only module that you need beyond the standard Perl modules.
 - **Platforms:** Linux (the library file ends in `.so`) and macOS (`.dylib`).
-- **Registry:** the module is not on CPAN today. It is in the `perl/` folder of the repository. You build it from a checkout. The build needs Rust and Cargo.
+- **Registry:** the distribution is `Math::RiceMath::FluidFriction` on CPAN. Its MetaCPAN page is [https://metacpan.org/pod/Math::RiceMath::FluidFriction](https://metacpan.org/pod/Math::RiceMath::FluidFriction). The `cpanm` command below installs it after the first CPAN release.
+
+### Install from CPAN
+
+1. Download the prebuilt C library for your platform from the releases page: [https://github.com/ricemath/ricemath-fluid-friction/releases](https://github.com/ricemath/ricemath-fluid-friction/releases).
+2. Set `RICEMATH_FLUID_FRICTION_LIB` to the full path of the library file. Or install the library in a system folder.
+3. Install the module:
+
+```sh
+cpanm Math::RiceMath::FluidFriction
+```
+
+The install does not build the C library. Step 1 or step 2 must work before you make a call.
+
+### Build from a checkout
+
+The build needs Rust and Cargo. Use this when you want the source of the module or a local build of the C library.
 
 From the root of the checkout:
 

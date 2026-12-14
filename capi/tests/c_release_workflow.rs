@@ -10,13 +10,30 @@ const TARGETS: [&str; 5] = [
     "x86_64-pc-windows-msvc",
 ];
 
-fn read(relative: &str) -> String {
+fn read(relative: &str) -> std::io::Result<String> {
     std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join(relative),
     )
-    .expect("release contract file must exist")
+}
+
+fn check_pins(text: &str) -> Result<(), String> {
+    let mut actions = 0;
+    for line in text.lines() {
+        if let Some((_, action)) = line.split_once("uses:") {
+            actions += 1;
+            let reference = action.split_whitespace().next().ok_or("missing action")?;
+            let (_, pin) = reference.split_once('@').ok_or("missing action pin")?;
+            if pin.len() != 40 || !pin.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+                return Err("action must use a full SHA".into());
+            }
+        }
+    }
+    if actions < 3 {
+        return Err("missing artifact actions".into());
+    }
+    Ok(())
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -53,20 +70,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
             ));
         }
     }
-    let mut actions = 0;
-    for line in text.lines() {
-        if let Some((_, action)) = line.split_once("uses:") {
-            actions += 1;
-            let reference = action.split_whitespace().next().ok_or("missing action")?;
-            let (_, pin) = reference.split_once('@').ok_or("missing action pin")?;
-            if pin.len() != 40 || !pin.bytes().all(|byte| byte.is_ascii_hexdigit()) {
-                return Err("action must use a full SHA".into());
-            }
-        }
-    }
-    if actions < 3 {
-        return Err("missing artifact actions".into());
-    }
+    check_pins(text)?;
     for target in TARGETS {
         if !build.contains(&format!("target: {target}\n")) {
             return Err(format!("missing target: {target}"));
@@ -116,17 +120,18 @@ fn check_workflow(text: &str) -> Result<(), String> {
 
 // Given the workflow, when checked offline, then all archive and release contracts hold.
 #[test]
-fn c_release_workflow_contract() {
+fn c_release_workflow_contract() -> std::io::Result<()> {
     assert_eq!(
-        check_workflow(&read(".github/workflows/c-release.yml")),
+        check_workflow(&read(".github/workflows/c-release.yml")?),
         Ok(())
     );
+    Ok(())
 }
 
 // Given an unsafe workflow edit, when checked, then the contract rejects it.
 #[test]
-fn rejects_manual_release_and_unpinned_actions() {
-    let text = read(".github/workflows/c-release.yml");
+fn rejects_manual_release_and_unpinned_actions() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?;
     for replacement in [
         "    if: github.event_name == 'workflow_dispatch'",
         "    if: startsWith(github.ref, 'refs/tags/v')",
@@ -143,12 +148,13 @@ fn rejects_manual_release_and_unpinned_actions() {
     for target in TARGETS {
         assert!(check_workflow(&text.replace(target, "missing-target")).is_err());
     }
+    Ok(())
 }
 
 // Given the C page, when read, then archive names, targets and verification are documented.
 #[test]
-fn prebuilt_archive_documentation() {
-    let text = read("docs/c-api.md");
+fn prebuilt_archive_documentation() -> std::io::Result<()> {
+    let text = read("docs/c-api.md")?;
     for required in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-fluid-friction/releases",
@@ -162,4 +168,5 @@ fn prebuilt_archive_documentation() {
     {
         assert!(text.contains(required), "missing documentation: {required}");
     }
+    Ok(())
 }

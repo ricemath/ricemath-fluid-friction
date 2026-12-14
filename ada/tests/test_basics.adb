@@ -19,6 +19,9 @@ package body Test_Basics is
       return AUnit.Format ("version, error texts, constants");
    end Name;
 
+   pragma Warnings (Off, "condition is always True",
+                    Reason => "The tests compare constants on purpose.");
+
    overriding procedure Run_Test (T : in out Basics_Test) is
       pragma Unreferenced (T);
       Invalid : constant Err.Error :=

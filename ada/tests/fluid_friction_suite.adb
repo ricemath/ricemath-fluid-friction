@@ -6,7 +6,7 @@ package body Fluid_Friction_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (Basics);
+      AUnit.Test_Suites.Add_Test (Result, Basics'Access);
       return Result;
    end Suite;
 end Fluid_Friction_Suite;

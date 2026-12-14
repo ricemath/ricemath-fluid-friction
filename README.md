@@ -60,7 +60,7 @@ fn main() -> Result<(), Error> {
 ```
 
 ```text
-(result)
+0.018514
 ```
 
 This program shows an error. The Reynolds number is not positive, so the function gives `Error::InvalidInput`.
@@ -78,7 +78,7 @@ fn main() {
 ```
 
 ```text
-(result)
+invalid input re: must be finite and greater than 0
 ```
 
 ### Guides
@@ -162,7 +162,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.064000
   ```
 
 - **Method:** It divides 64 by the Reynolds number.
@@ -202,7 +202,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018514
   ```
 
 - **Method:** It solves the Colebrook equation with the Lambert W function.
@@ -234,7 +234,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018514
   ```
 
 - **Method:** It solves the Colebrook equation with a short, fast series of steps (the method of Clamond).
@@ -265,7 +265,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.017792
   ```
 
 - **Method:** It divides 0.3164 by the fourth root of the Reynolds number.
@@ -296,7 +296,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.017990
   ```
 
 - **Method:** It solves the Prandtl-von Karman-Nikuradse equation with the Lambert W function.
@@ -327,7 +327,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.011980
   ```
 
 - **Method:** It uses the von Karman equation, which depends only on the relative roughness.
@@ -359,7 +359,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018092
   ```
 
 - **Method:** It uses the formula of Moody (1947), written as one expression.
@@ -391,7 +391,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018383
   ```
 
 - **Method:** It uses the formula of Alshul (1952), written as one expression.
@@ -423,7 +423,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.021588
   ```
 
 - **Method:** It uses the formula of Wood (1966), written as one expression.
@@ -455,7 +455,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018467
   ```
 
 - **Method:** It uses the formula of Churchill (1973), written as one expression.
@@ -487,7 +487,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.017757
   ```
 
 - **Method:** It uses the formula of Eck (1973), written as one expression.
@@ -519,7 +519,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018437
   ```
 
 - **Method:** It uses the formula of Jain (1976), written as one expression.
@@ -551,7 +551,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018452
   ```
 
 - **Method:** It uses the formula of Swamee and Jain (1976), written as one expression.
@@ -583,7 +583,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018463
   ```
 
 - **Method:** It uses the formula of Churchill (1977), written as one expression.
@@ -615,7 +615,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018553
   ```
 
 - **Method:** It uses the formula of Chen (1979), written as one expression.
@@ -647,7 +647,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018315
   ```
 
 - **Method:** It uses the formula of Round (1980), written as one expression.
@@ -679,7 +679,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018606
   ```
 
 - **Method:** It uses the formula of Shacham (1980), written as one expression.
@@ -711,7 +711,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018498
   ```
 
 - **Method:** It uses the formula of Barr (1981), written as one expression.
@@ -743,7 +743,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018647
   ```
 
 - **Method:** It uses the formula of Zigrang and Sylvester (1982), first formula, written as one expression.
@@ -775,7 +775,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018500
   ```
 
 - **Method:** It uses the formula of Zigrang and Sylvester (1982), second formula, written as one expression.
@@ -807,7 +807,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018265
   ```
 
 - **Method:** It uses the formula of Haaland (1983), written as one expression.
@@ -839,7 +839,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018514
   ```
 
 - **Method:** It uses the formula of Serghides (1984), first formula, written as one expression.
@@ -871,7 +871,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018486
   ```
 
 - **Method:** It uses the formula of Serghides (1984), second formula, written as one expression.
@@ -903,7 +903,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018383
   ```
 
 - **Method:** It uses the formula of Tsal (1989), written as one expression.
@@ -935,7 +935,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018570
   ```
 
 - **Method:** It uses the formula of Manadilli (1997), written as one expression.
@@ -967,7 +967,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018530
   ```
 
 - **Method:** It uses the formula of Romeo (2002), written as one expression.
@@ -999,7 +999,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018597
   ```
 
 - **Method:** It uses the formula of Sonnad and Goudar (2006), written as one expression.
@@ -1031,7 +1031,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.011978
   ```
 
 - **Method:** It uses the formula of Rao and Kumar (2007), written as one expression.
@@ -1063,7 +1063,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018514
   ```
 
 - **Method:** It uses the formula of Buzzelli (2008), written as one expression.
@@ -1095,7 +1095,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018571
   ```
 
 - **Method:** It uses the formula of Avci and Karagoz (2009), written as one expression.
@@ -1127,7 +1127,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018525
   ```
 
 - **Method:** It uses the formula of Papaevangelo (2010), written as one expression.
@@ -1159,7 +1159,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018125
   ```
 
 - **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
@@ -1191,7 +1191,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018620
   ```
 
 - **Method:** It uses the formula of Brkic (2011), second formula, written as one expression.
@@ -1223,7 +1223,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018481
   ```
 
 - **Method:** It uses the formula of Fang (2011), written as one expression.
@@ -1255,7 +1255,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018514
   ```
 
 - **Method:** It calls `friction_factor_with` with the method `Clamond`.
@@ -1288,7 +1288,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  0.018265
   ```
 
 - **Method:** It checks the inputs, uses the laminar formula below 2040, and calls the chosen function above it.
@@ -1325,7 +1325,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  4000.000 Pa
   ```
 
 - **Method:** It multiplies the friction factor, the length divided by the diameter, and half of the density times the speed squared.
@@ -1361,7 +1361,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   ```
 
   ```text
-  (result)
+  63.434 Pa
   ```
 
 - **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.

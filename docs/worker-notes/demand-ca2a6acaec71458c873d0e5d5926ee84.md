@@ -16,3 +16,6 @@ The gate rerun is in progress with the writable Wine runtime directory. The READ
 The rerun has passed the repaired page check and default Rust tests again; continuing through cached build checks toward Wine and Go.
 The gate rerun continues through ARM emulation and binding checks. The only environment adjustment remains the writable Wine runtime directory.
 The rerun passed ARM, C and WebAssembly again and is progressing through Excel toward the Wine harness.
+Excel tests passed on the rerun. Waiting for the XLL harness with the writable runtime directory and the remaining language checks.
+The second full gate run also stopped at Wine: wineserver still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR. This environment prevents a full GATE GREEN result; no gate or XLL files were changed.
+Finished: added the required Release notes section while preserving the Go page. Page check, checkout Go tests, standalone module Go tests and go doc all passed. Full gate validation needs a writable Wine runtime environment.

@@ -85,8 +85,8 @@ func readmeCall(t *testing.T, code string) string {
 func TestReadmeFunctionExamples(t *testing.T) {
 	doc := readText(t, "README.md")
 	blocks := regexp.MustCompile("(?s)```go\n([^`]*)```\n\nPrinted:\n\n```text\n([^`]*)```").FindAllStringSubmatch(doc, -1)
-	if len(blocks) != 38 {
-		t.Fatalf("README.md has %d example blocks, want 38 (37 functions and Name)", len(blocks))
+	if len(blocks) != 39 {
+		t.Fatalf("README.md has %d example blocks, want 39 (38 functions and Name)", len(blocks))
 	}
 	for _, block := range blocks {
 		if got := readmeCall(t, block[1]); got != block[2] {
@@ -103,8 +103,8 @@ func TestReadmeHasOneSectionForEachFunction(t *testing.T) {
 		}
 	}
 	for _, field := range []string{"**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"} {
-		if n := strings.Count(doc, field); n != 38 {
-			t.Errorf("README.md has %d times %s, want 38", n, field)
+		if n := strings.Count(doc, field); n != 39 {
+			t.Errorf("README.md has %d times %s, want 39", n, field)
 		}
 	}
 }

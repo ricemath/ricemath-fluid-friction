@@ -522,7 +522,6 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   fi
 done
 
-
 step "Go: the module alone (a copy of go/ outside the repository)"
 (
   tmp=$(mktemp -d)

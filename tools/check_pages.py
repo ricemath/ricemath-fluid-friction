@@ -7,8 +7,6 @@ Languages line, the footer and `## Release notes`, no banned text outside a last
 Use `--self-test` to run the tests of this tool.
 """
 # ruff: noqa: E501
-from __future__ import annotations
-
 import re
 import sys
 import tempfile
@@ -52,7 +50,7 @@ def norm(name: str) -> str:
     return name.removeprefix("new")
 
 
-def crate_functions(root: Path) -> list[str]:
+def crate_functions(root: Path) -> list:
     """Return the lower case names that the crate root exports (`pub use` lists and `pub fn`)."""
     text = (root / "src/lib.rs").read_text()
     names = set()
@@ -131,7 +129,7 @@ def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
     return errs
 
 
-def check(root: Path | str) -> list:
+def check(root: Path) -> list:
     """Return the faults of all pages under root."""
     root = Path(root)
     funcs = crate_functions(root)

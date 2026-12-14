@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use File::Spec;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Carp qw(croak);
@@ -10,7 +11,11 @@ use Math::RiceMath::FluidFriction;
 use Replay qw(read_results call_row argument_names);
 
 # Given the variable is unset, then the test fails with a message that names it.
-my $path = $ENV{RICEMATH_FLUID_FRICTION_RESULTS};
+my $path     = $ENV{RICEMATH_FLUID_FRICTION_RESULTS};
+my $in_clone = -e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' );
+if ( !$in_clone && !defined $path ) {
+    plan( skip_all => 'RICEMATH_FLUID_FRICTION_RESULTS is unset outside a git clone' );
+}
 if ( !defined $path || !-f $path ) {
     croak 'RICEMATH_FLUID_FRICTION_RESULTS must name the fixture results file of the Rust core';
 }

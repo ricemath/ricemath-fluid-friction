@@ -53,7 +53,8 @@ def crate_functions(root: Path) -> list:
     """Return the lower case names that the crate root exports."""
     text = (root / "src/lib.rs").read_text()
     names = set()
-    for m in re.finditer(r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));", text, re.MULTILINE | re.DOTALL):
+    pat = r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));"
+    for m in re.finditer(pat, text, re.MULTILINE | re.DOTALL):
         names.update(re.findall(r"\w+", m.group(1) or m.group(2)))
     names.update(re.findall(r"^pub fn (\w+)", text, re.MULTILINE))
     return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n) and n != "self")
@@ -159,7 +160,8 @@ def self_test() -> int:
     def sec(name: str, words: str) -> str:
         return f"### {name}\n\n**In plain words:** Tells {words}.\n\n"
 
-    fx = f"# f\n\n{LANGUAGES}\n\n{sec('alpha_one', 'A')}{sec('beta', 'B')}{sec('gamma', 'G')}{FOOTER}\n"
+    secs = sec("alpha_one", "A") + sec("beta", "B") + sec("gamma", "G")
+    fx = f"# f\n\n{LANGUAGES}\n\n{secs}{FOOTER}\n"
 
     def page(body: str) -> str:
         return f"# r\n\n{LANGUAGES}\n\n{body}\n## Release notes\n\n{FOOTER}\n"
@@ -168,19 +170,21 @@ def self_test() -> int:
     full = sec("AlphaOne", "A") + sec("Beta", "B") + sec("gamma", "G")
     no_gamma = sec("AlphaOne", "A") + sec("Beta", "B")
     go = "go/README.md"
+    FN = "docs/pages/functions.md"
+    RN = "## Release notes"
     tech = "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md"
     cases = [
         ("good", base | {go: page(full)}, None),
         ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),
         ("no user-page line is skipped", base | {"README.md": "# x\nfixture\n"}, None),
-        ("missing section", base | {"docs/pages/functions.md": fx.replace("gamma", "other")}, "no ### section"),
+        ("missing section", base | {FN: fx.replace("gamma", "other")}, "no ### section"),
         ("missing function on page", base | {go: page(no_gamma)}, "no section for gamma"),
         ("changed words", base | {go: page(full.replace("Tells B.", "Tells X."))}, "differ"),
         ("missing footer", base | {go: page(full).replace(FOOTER, MARK)}, "footer"),
         ("missing languages", base | {go: page(full).replace(LANGUAGES, "")}, "Languages"),
-        ("missing release notes", base | {go: page(full).replace("## Release", "## Other")}, "Release notes"),
+        ("missing release notes", base | {go: page(full).replace("## Rel", "## X")}, "Release"),
         ("banned text", base | {go: page(full + "See PLAN.md.\n")}, "banned text 'PLAN.md'"),
-        ("banned in technical notes", base | {go: page(full).replace("## Release notes", tech)}, None),
+        ("banned in technical notes", base | {go: page(full).replace(RN, tech)}, None),
     ]
     bad = 0
     for name, files, want in cases:

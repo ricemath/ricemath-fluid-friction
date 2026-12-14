@@ -12,3 +12,4 @@ SIMD host tests and ARM cross-build checks passed. The gate is running the ARM t
 ARM emulation, C library tests and WebAssembly checks passed. The gate continues through Excel and the remaining bindings.
 Excel checks passed. XLL cross-build passed and its lint checks are running; no further edits are needed so far.
 The gate stopped at Wine: its default runtime directory under /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/wine-runtime, without changing the gate script.
+The gate rerun is in progress with the writable Wine runtime directory. The README page check and standalone Go checks have already passed.

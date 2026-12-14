@@ -26,6 +26,32 @@ cc -std=c99 -I capi/include prog.c target/release/libricemath_fluid_friction_cap
 
 To use the shared library, link with `-L target/release -lricemath_fluid_friction_capi -lm`. Set `LD_LIBRARY_PATH=target/release` when you run the program.
 
+## Prebuilt archives
+
+Download archives from the [GitHub Releases page](https://github.com/ricemath/ricemath-fluid-friction/releases).
+The workflow builds archives for these targets:
+
+| Target | System | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64, glibc | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Linux, Arm64, glibc | `.tar.gz` |
+| `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+
+The name is `ricemath-fluid-friction-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-fluid-friction-capi-<version>-<target>.zip`.
+Each archive has a folder with the same name, without the archive extension. It contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`. Windows includes the DLL and its import library.
+It also includes the static library if the build produces it.
+
+Download `SHA256SUMS.txt` and all five archives into one folder. Run this command in that folder before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each file must show `OK`. A tag push with `v<version>` or `c-v<version>` attaches the archives to a release. A manual workflow run builds workflow artifacts only.
+
 ## Quick start
 
 A program that gets a result:

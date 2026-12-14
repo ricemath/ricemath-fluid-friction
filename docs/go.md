@@ -24,16 +24,13 @@ the one of the Rust crate.
 The module path is `ricemath.com/fluid-friction` and the package name
 is `fluidfriction`. It needs Go 1.24 or newer and uses the standard library only.
 
-The module is not published. Use it from a clone of this repository, with a `replace` line in
-your `go.mod`:
+Install it from the module proxy:
 
 ```text
-require ricemath.com/fluid-friction v0.0.0
-
-replace ricemath.com/fluid-friction => ../ricemath-fluid-friction-rust/go
+go get ricemath.com/fluid-friction@latest
 ```
 
-Change the path after `=>` to the `go/` directory of your clone.
+More is in [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 
 ## API
 

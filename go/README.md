@@ -1,4 +1,6 @@
-# fluidfriction, for Go
+# fluidfriction
+
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-friction.svg)](https://pkg.go.dev/ricemath.com/fluid-friction)
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb)
 
@@ -8,27 +10,25 @@ The Go package `fluidfriction` is a pure Go port of every function. It has no cg
 
 ## Install
 
-- **Go version:** Go 1.24 or newer.
+```text
+go get ricemath.com/fluid-friction@latest
+```
+
+- **Go version:** Go 1.24 or newer. This is the `go` line of `go.mod`.
+- **No cgo:** the package needs no C compiler and no other module.
 - **Platforms:** any platform that Go supports. The package was cross built for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- **Registry:** the module is not on a package registry today, so `go get` does not work. Use it from a checkout of the repository.
 
-Get a checkout, then add two lines to the `go.mod` of your program. Change the path after `=>` to the `go/` folder of your checkout:
-
-```text
-require ricemath.com/fluid-friction v0.0.0
-
-replace ricemath.com/fluid-friction => ../ricemath-fluid-friction-rust/go
-```
-
-Import line (the `ff` name is a short name that this page uses):
+Import line:
 
 ```text
-import ff "ricemath.com/fluid-friction"
+import "ricemath.com/fluid-friction"
 ```
 
-## Quick start
+More steps are in [INSTALL.md](INSTALL.md).
 
-Program 1 gets two results: a friction factor and a pressure drop.
+## Example
+
+This program calls three methods with the same inputs.
 
 ```go
 package main
@@ -40,29 +40,24 @@ import (
 )
 
 func main() {
-	// Friction factor of water in a rough pipe, with the Colebrook equation.
-	fd, err := ff.Colebrook(1e5, 1e-4)
-	if err != nil {
-		fmt.Println(err)
-		return
+	re, ed := 1e5, 1e-4
+	for _, m := range []ff.Method{ff.MethodColebrook, ff.MethodClamond, ff.MethodHaaland} {
+		fd, err := ff.FrictionFactorWith(m, re, ed)
+		if err != nil {
+			fmt.Println(err)
+			return
+		}
+		fmt.Printf("%s %.10g\n", m.Name(), fd)
 	}
-	fmt.Printf("friction factor: %.10g\n", fd)
-
-	// Pressure lost by 10 kg/s of water in a smooth pipe, 0.1 m wide and 1 m long.
-	dp, err := ff.OnePhaseDp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0)
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Printf("pressure drop in Pa: %.8f\n", dp)
 }
 ```
 
 Output:
 
 ```text
-friction factor: 0.01851386608
-pressure drop in Pa: 63.43447321
+colebrook 0.01851386608
+clamond 0.01851386608
+haaland 0.01826505301
 ```
 
 Program 2 shows an error. A negative Reynolds number is not valid.
@@ -1483,17 +1478,27 @@ Each formula was compared with a reference answer that was worked out with 60 di
 - A correlation is a fitted formula. It is close to the Colebrook equation only inside its own range, and this library does not check that range. Read the formula page of the method before you rely on it.
 - Go uses its own maths functions (`math.Log`, `math.Pow` and others). Their last bits differ from the Rust library. The tests check that the Go results agree with the reference values inside the test tolerances, and not that every bit is equal.
 
+## Versions
+
+- **Tag form:** each release is the git tag `go/vX.Y.Z`, for example `go/v0.1.1`.
+- **Version number:** it is the version of the Rust crate. The constant `Version` holds it.
+- **Stability:** v0 makes no stability promise.
+- **Changes:** [CHANGELOG.md](CHANGELOG.md) lists them.
+
 ## Release notes
 
-- **Unreleased:** The Go package is in this repository. Build it from a checkout. It is in no package registry.
-- **0.1.1 (2026-12-08):** The Rust crate 0.1.1 is on crates.io. The Go package has the same functions and the same `Version` text, `0.1.1`. It was not released on its own.
-- **0.1.0 (2026-12-08):** First release of the Rust crate. It has all 38 functions that this page lists.
+Version 0.1.1 is the first Go release. Read [CHANGELOG.md](CHANGELOG.md) for the changes.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+## Documentation
 
-## Help
+- https://pkg.go.dev/ricemath.com/fluid-friction
+- https://github.com/ricemath/ricemath-fluid-friction/blob/HEAD/docs/go.md
 
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-friction/issues).
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-friction/issues). To work on the package, read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+MIT OR Apache-2.0. The licence texts are [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
 
 ## Technical notes
 

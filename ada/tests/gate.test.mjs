@@ -51,7 +51,7 @@ for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
 
 test('AUnit compilation errors are not mistaken for missing AUnit', () => {
   const result = run({
-    gprbuild: 'case "$*" in *tests.gpr*) exit 23;; *) exit 0;; esac',
+    gprbuild: 'case "$*" in *--implicit-with=aunit*RICEMATH_ADA_MODE=tests*) exit 23;; *) exit 0;; esac',
     gprls: 'exit 0',
   });
   assert.equal(result.status, 23, result.stderr);

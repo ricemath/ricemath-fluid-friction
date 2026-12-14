@@ -28,6 +28,7 @@ fi
 step "Ada: gnatformat --check"
 if ada_tool gnatformat; then
   (cd ada; gnatformat --check -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
+  gnatformat --check --no-project ada/tests/test_runner.adb
 fi
 
 step "Ada: gnatcheck"

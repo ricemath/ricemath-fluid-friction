@@ -3,6 +3,7 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use version 0.9913;
 use Math::RiceMath::FluidFriction;
 use Math::RiceMath::FluidFriction::FFI;
 

@@ -243,6 +243,10 @@ python3 -I tools/check_fixtures.py
 step "each public function has a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: plain words, footer and banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

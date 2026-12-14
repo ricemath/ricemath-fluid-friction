@@ -76,7 +76,7 @@ func readmeCall(t *testing.T, code string) string {
 		args = append(args, reflect.ValueOf(x))
 	}
 	out := reflect.ValueOf(fn).Call(args)
-	if err, _ := out[1].Interface().(error); err != nil {
+	if err := out[1].Interface(); err != nil {
 		t.Fatalf("%s gave %v", m[1], err)
 	}
 	return fmt.Sprintf("%.10g\n", out[0].Float())

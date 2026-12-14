@@ -7,3 +7,4 @@ The page check now passes. Go tests and the full offline gate are running; a sep
 Go tests pass both in the checkout and in the standalone module copy. go doc prints the doc.go package comment. The full gate has passed the repaired page check and is continuing through the language checks.
 The standalone module tests passed in 5.148 seconds. No code or test changes were needed; waiting for the required full gate result.
 The full gate passed the default Rust tests and validation report comparison. It is running the no_std host checks next; no failures so far.
+The gate passed no_std host tests, Rust documentation and the microcontroller build; SIMD checks are in progress without failures.

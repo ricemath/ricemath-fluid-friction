@@ -6,7 +6,6 @@ Languages line, the footer and `## Release notes`, no banned text outside a last
 `## Technical notes` section, and the exact plain words of each function that it documents.
 Use `--self-test` to run the tests of this tool.
 """
-# ruff: noqa: E501
 import re
 import sys
 import tempfile
@@ -28,7 +27,8 @@ _LANGS = [
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in _LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n"
     "\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
     f"[MIT licence]({BASE}LICENSE-MIT) or the "
@@ -46,12 +46,11 @@ KEYS = ["r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"]
 
 def norm(name: str) -> str:
     """Return a name without case, underscores and a New prefix."""
-    name = name.replace("_", "").lower()
-    return name.removeprefix("new")
+    return name.replace("_", "").lower().removeprefix("new")
 
 
 def crate_functions(root: Path) -> list:
-    """Return the lower case names that the crate root exports (`pub use` lists and `pub fn`)."""
+    """Return the lower case names that the crate root exports."""
     text = (root / "src/lib.rs").read_text()
     names = set()
     for m in re.finditer(r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));", text, re.MULTILINE | re.DOTALL):
@@ -136,8 +135,8 @@ def check(root: Path) -> list:
     fpath = root / "docs/pages/functions.md"
     ref = sections(fpath.read_text()) if fpath.exists() else {}
     errs = check_functions(root, funcs, ref)
-    pages = PAGES + sorted(str(p.relative_to(root)) for p in
-                           list((root / "docs").glob("*.md")) + list((root / "docs/pages").glob("*.md")))
+    found = [*(root / "docs").glob("*.md"), *(root / "docs/pages").glob("*.md")]
+    pages = PAGES + sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
         p = root / rel
         if p.exists() and MARK in (text := p.read_text()):
@@ -147,8 +146,8 @@ def check(root: Path) -> list:
 
 def self_test() -> int:
     """Run the tests of this tool."""
-    fn = ("### alpha_one\n\n**In plain words:** Tells A.\n\n### beta\n\n**In plain words:** Tells B.\n")
     lib = "pub use a::{alpha_one, Beta, beta};\npub use b::gamma;\n"
+
     def run(files: dict) -> list:
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
@@ -156,24 +155,32 @@ def self_test() -> int:
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(txt)
             return check(root)
-    fx = ("# f\n\n" + LANGUAGES + "\n\n" + fn + "### gamma\n\n**In plain words:** Tells G.\n\n" + FOOTER + "\n")
+
+    def sec(name: str, words: str) -> str:
+        return f"### {name}\n\n**In plain words:** Tells {words}.\n\n"
+
+    fx = f"# f\n\n{LANGUAGES}\n\n{sec('alpha_one', 'A')}{sec('beta', 'B')}{sec('gamma', 'G')}{FOOTER}\n"
+
     def page(body: str) -> str:
         return f"# r\n\n{LANGUAGES}\n\n{body}\n## Release notes\n\n{FOOTER}\n"
 
     base = {"src/lib.rs": lib, "docs/pages/functions.md": fx}
-    full = "### AlphaOne\n\n**In plain words:** Tells A.\n\n### Beta\n\n**In plain words:** Tells B.\n\n### gamma\n\n**In plain words:** Tells G.\n"
+    full = sec("AlphaOne", "A") + sec("Beta", "B") + sec("gamma", "G")
+    no_gamma = sec("AlphaOne", "A") + sec("Beta", "B")
+    go = "go/README.md"
+    tech = "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md"
     cases = [
-        ("good", {**base, "go/README.md": page(full)}, None),
-        ("not-in-language", {**base, "go/README.md": page("Not in this language: gamma\n" + full.split("### gamma", maxsplit=1)[0])}, None),
-        ("no user-page line is skipped", {**base, "README.md": "# x\nfixture\n"}, None),
-        ("missing section", {**base, "docs/pages/functions.md": fx.replace("### gamma", "### other")}, "no ### section for gamma"),
-        ("missing function on page", {**base, "go/README.md": page(full.split("### Beta", maxsplit=1)[0])}, "no section for beta"),
-        ("changed words", {**base, "go/README.md": page(full.replace("Tells B.", "Tells X."))}, "differ"),
-        ("missing footer", {**base, "go/README.md": page(full).replace(FOOTER, MARK)}, "footer"),
-        ("missing languages", {**base, "go/README.md": page(full).replace(LANGUAGES, "")}, "Languages"),
-        ("missing release notes", {**base, "go/README.md": page(full).replace("## Release notes", "## Other")}, "Release notes"),
-        ("banned text", {**base, "go/README.md": page(full + "See PLAN.md.\n")}, "banned text 'PLAN.md'"),
-        ("banned in technical notes", {**base, "go/README.md": page(full).replace("## Release notes", "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md")}, None),
+        ("good", base | {go: page(full)}, None),
+        ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),
+        ("no user-page line is skipped", base | {"README.md": "# x\nfixture\n"}, None),
+        ("missing section", base | {"docs/pages/functions.md": fx.replace("gamma", "other")}, "no ### section"),
+        ("missing function on page", base | {go: page(no_gamma)}, "no section for gamma"),
+        ("changed words", base | {go: page(full.replace("Tells B.", "Tells X."))}, "differ"),
+        ("missing footer", base | {go: page(full).replace(FOOTER, MARK)}, "footer"),
+        ("missing languages", base | {go: page(full).replace(LANGUAGES, "")}, "Languages"),
+        ("missing release notes", base | {go: page(full).replace("## Release", "## Other")}, "Release notes"),
+        ("banned text", base | {go: page(full + "See PLAN.md.\n")}, "banned text 'PLAN.md'"),
+        ("banned in technical notes", base | {go: page(full).replace("## Release notes", tech)}, None),
     ]
     bad = 0
     for name, files, want in cases:

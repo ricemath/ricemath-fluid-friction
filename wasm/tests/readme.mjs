@@ -44,7 +44,7 @@ test("every link is absolute https or a # link, and no line names the old reposi
   assert.deepEqual(bad, []);
 });
 
-const examples = [...lines.join("\n").matchAll(/```js\n([\s\S]*?)\n```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)]
+const examples = [...lines.join("\n").matchAll(/```js\n((?:(?!```)[\s\S])*?)\n```\n\nPrints:\n\n```text\n([\s\S]*?)\n```/g)]
   .map((m) => ({ code: m[1], expected: m[2] }));
 const whole = examples.filter((e) => e.code.includes("import "));
 const snippets = examples.filter((e) => !e.code.includes("import "));

@@ -2,7 +2,8 @@ package main;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp               qw(croak);
+use ExtUtils::Manifest qw(maniread);
 use Test2::V0;
 use File::Find;
 use version 0.9913;
@@ -30,17 +31,10 @@ find(
     $root,
 );
 
-open my $fh, '<', File::Spec->catfile( $root, 'MANIFEST' ) or croak "MANIFEST: $!";
-my %listed;
-while ( my $line = <$fh> ) {
-    $line =~ s/\s+\z//xms;
-    next if $line eq q{};
-    $listed{$line} = 1;
-}
-close $fh or croak "MANIFEST: $!";
+my %listed = %{ maniread( File::Spec->catfile( $root, 'MANIFEST' ) ) };
 
 for my $f ( sort keys %on_disk ) {
-    ok( $listed{$f}, "$f is in MANIFEST" );
+    ok( exists $listed{$f}, "$f is in MANIFEST" );
 }
 for my $f ( sort keys %listed ) {
     ok( -f File::Spec->catfile( $root, $f ), "$f exists" );

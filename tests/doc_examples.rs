@@ -25,7 +25,10 @@ fn readme_indexes_every_root_function() {
         );
         for name in items.split(',').map(str::trim).filter(|s| !s.is_empty()) {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "{name}"
+                );
                 assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
             }
         }
@@ -415,8 +418,7 @@ fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn cor
 }
 
 #[test]
-fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), Error>
-{
+fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), Error> {
     use ricemath_fluid_friction::friction_factor;
     let re = 1e5_f64; // Reynolds number, dimensionless
     let ed = 1e-4; // absolute roughness / diameter, dimensionless

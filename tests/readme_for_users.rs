@@ -95,15 +95,29 @@ fn footer_and_release_notes_are_present() {
         .nth(1)
         .and_then(|rest| rest.split("\n## ").next())
         .unwrap_or_default();
-    let newest_first = ["### Unreleased", "### 0.1.1 - 2026-12-08", "### 0.1.0 - 2026-12-08"];
+    let newest_first = [
+        "### Unreleased",
+        "### 0.1.1 - 2026-12-08",
+        "### 0.1.0 - 2026-12-08",
+    ];
     let places: Vec<_> = newest_first.iter().map(|h| notes.find(h)).collect();
-    assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{places:?}");
+    assert!(
+        places.iter().all(Option::is_some) && places.is_sorted(),
+        "{places:?}"
+    );
 }
 
 // Given the head, when README.md is read, then no progress table or banned text is left.
 #[test]
 fn no_progress_status_or_banned_text() {
-    for text in ["not yet published", "Status:", "## Other languages", "fixture", "route O", "PLAN.md"] {
+    for text in [
+        "not yet published",
+        "Status:",
+        "## Other languages",
+        "fixture",
+        "route O",
+        "PLAN.md",
+    ] {
         assert!(!README.contains(text), "README contains {text:?}");
     }
 }
@@ -119,11 +133,25 @@ fn each_function_section_has_every_part() {
     let mut count = 0;
     for section in functions.split("\n### `").skip(1) {
         count += 1;
-        let parts = ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"];
+        let parts = [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ];
         let places: Vec<_> = parts.iter().map(|p| section.find(p)).collect();
         let name = section.split('`').next().unwrap_or_default();
-        assert!(places.iter().all(Option::is_some) && places.is_sorted(), "{name}: {places:?}");
-        assert!(section.contains("| Name | Type | Unit | Meaning | Limits |"), "{name}");
+        assert!(
+            places.iter().all(Option::is_some) && places.is_sorted(),
+            "{name}: {places:?}"
+        );
+        assert!(
+            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            "{name}"
+        );
     }
     assert_eq!(count, 38);
 }

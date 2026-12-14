@@ -10,7 +10,7 @@ from test_package import ROOT, require
 
 NAMES = tuple(m.name.lower() for m in friction.Method if m.value >= friction.Method.MOODY)
 OUTPUT = (ROOT / "docs/c-api.md").read_text().split("<!-- expected output")[1]
-OUTPUT = OUTPUT.split("```text\n")[1].splitlines()
+OUTPUT = OUTPUT.split("```text\n")[1].split("```")[0].splitlines()
 
 
 @pytest.mark.parametrize("name", NAMES)

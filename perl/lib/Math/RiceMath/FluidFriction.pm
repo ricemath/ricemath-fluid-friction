@@ -110,7 +110,7 @@ Version v0.1.1.
 
 Calculate Darcy friction factors and pressure loss for single-phase flow in round pipes. This module calls the verified Rust core through the
 C<ricemath-fluid-friction-capi> C shared library with L<FFI::Platypus>. It includes laminar flow, Colebrook, Clamond, pipe limits and 28 explicit correlations.
-The binding adds no formulas. Loading the module needs no native library. The first calculation loads it. Each function returns one Perl number.
+The first calculation loads the native library.
 
 =head1 INSTALLATION
 
@@ -126,16 +126,15 @@ C<target/release/> in a checkout, in that order. See L<Math::RiceMath::FluidFric
 
 =head1 EXPORTS
 
-Nothing is exported by default. All public functions are in C<@EXPORT_OK>. Name the functions in the import list, or use the C<:all> tag:
+Nothing is exported by default. Functions in C<@EXPORT_OK> are optional exports. Name the functions in the import list, or use the C<:all> tag:
 
     use Math::RiceMath::FluidFriction qw(colebrook haaland_f32);
     # Or: use Math::RiceMath::FluidFriction qw(:all);
 
 =head1 FUNCTIONS
 
-The call forms below also serve as examples after you import the named function. All functions return one positive finite Perl number, or throw an error.
-Friction factors have no unit. Pressure loss is in Pa. Names without a suffix use double precision. C<_f32> names use single precision. See L</NUMBER TYPES AND
-ACCURACY> for the number rules.
+Import each function before you use its example below. Calls return one positive finite Perl number, or throw an error. Friction factors have no unit.
+Pressure loss is in Pa. Unsuffixed names use double precision. C<_f32> names use single precision. See L</NUMBER TYPES AND ACCURACY>.
 
 These input and error rules apply to every call below. C<re> is the Reynolds number: it must be finite and greater than zero. C<ed> is absolute roughness
 divided by diameter: it must be finite and nonnegative. Both have no unit. A formula's published range is not checked. An input outside these limits throws

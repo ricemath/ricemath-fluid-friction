@@ -10,7 +10,6 @@ use FindBin    qw($Bin);
 use Pod::Checker;
 use Test2::V0;
 use Math::RiceMath::FluidFriction;
-
 my $root = File::Spec->catdir( $Bin,  File::Spec->updir );
 my $lib  = File::Spec->catdir( $root, 'lib' );
 
@@ -22,7 +21,6 @@ sub read_text {
     close $fh or croak "$path: $!";
     return $text;
 }
-
 # Given all modules, when POD is checked, then no error or warning is allowed.
 my @modules;
 find( { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms } }, $lib );
@@ -33,11 +31,9 @@ for my $path ( sort @modules ) {
     is( $checker->num_errors,   0, "$path: no POD errors" );
     is( $checker->num_warnings, 0, "$path: no POD warnings" );
 }
-
 my $text = read_text( File::Spec->catfile( $lib, qw(Math RiceMath FluidFriction.pm) ) );
 my ($pod) = $text =~ m{^__END__\s*\n(.*)}xms;
 $pod //= q{};
-
 # Given the public POD, when headings are read, then CPAN sections are in order.
 my @required = (
     'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
@@ -55,7 +51,6 @@ for my $name (@Math::RiceMath::FluidFriction::EXPORT_OK) {
         "$name has a heading and non-empty documentation"
     );
 }
-
 # Given SYNOPSIS, when run by Perl, then it prints calculation results.
 my ($synopsis) = $pod =~ m{^=head1\s+SYNOPSIS\s*\n(.*?)^=head1}xms;
 my @code       = ( $synopsis // q{} ) =~ m{^[ \t]+([^\n]*)}gxms;
@@ -81,7 +76,6 @@ SKIP: {
     ok( close($child), 'SYNOPSIS exits successfully' );
     like( $output // q{}, qr{\d}xms, 'SYNOPSIS prints numeric output' );
 }
-
 # Given Changes, when read, then it records the current module version.
 my $version = $Math::RiceMath::FluidFriction::VERSION;
 $version =~ s/\Av//xms;
@@ -89,5 +83,4 @@ like( read_text( File::Spec->catfile( $root, 'Changes' ) ),
     qr{\bv?\Q$version\E\b}xms, 'Changes names the current version' );
 
 done_testing;
-
 1;

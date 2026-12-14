@@ -81,7 +81,8 @@ sub library_path {
     if ( defined $env && $env ne q{} ) {
         return $env if -f $env;
         return $class->throw(
-            reason => "library not found: RICEMATH_FLUID_FRICTION_LIB=$env does not exist" );
+            reason => "library not found: RICEMATH_FLUID_FRICTION_LIB=$env does not exist;"
+                . " expected @names; download a prebuilt archive from $RELEASES" );
     }
     my $found = _first_in( [ _alien_dirs() ], \@names );
     $found //= _first_in(

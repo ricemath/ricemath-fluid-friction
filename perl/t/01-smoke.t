@@ -31,6 +31,7 @@ ok( version::is_strict($Math::RiceMath::FluidFriction::VERSION), 'VERSION is str
     my $error = dies { $FFI->can('library_path')->() };
     isa_ok( $error, ['Math::RiceMath::FluidFriction::Error::LibraryNotFound'], 'error class' );
     like( "$error", qr{RICEMATH_FLUID_FRICTION_LIB}xms, 'message names the variable' );
+    like( "$error", qr{\Q$RELEASE\E}xms,                'missing override names the releases' );
 }
 
 # Given no file at all, then the message names the variable, the file and the release page.

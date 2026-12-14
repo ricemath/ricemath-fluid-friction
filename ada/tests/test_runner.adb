@@ -5,6 +5,9 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with Ada.Directories;
+with Ada.Text_IO;
+with Fixture_Reader;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -67,13 +70,81 @@ procedure Test_Runner is
          "constant Long_Float");
    end Run_Test;
 
-   Basics : aliased Basics_Test;
+   type Fixture_Test is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Fixture_Test) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Fixture_Test);
+
+   overriding
+   function Name (T : Fixture_Test) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("fixture reader");
+   end Name;
+
+   --  The row counts are those of the Go reader on the same files.
+   procedure Check_Rows (File : String; Expected : Natural) is
+      R : constant Fixture_Reader.Result :=
+        Fixture_Reader.Read_Count ("tests/fixtures/" & File);
+   begin
+      Assert
+        (R.Status = Fixture_Reader.Ok,
+         File & ": " & Fixture_Reader.Message (R));
+      Assert (R.Rows = Expected, File & ": row count");
+   end Check_Rows;
+
+   overriding
+   procedure Run_Test (T : in out Fixture_Test) is
+      pragma Unreferenced (T);
+      Bad  : constant String := "target/ada/bad_fixture.tsv";
+      File : Ada.Text_IO.File_Type;
+   begin
+      Check_Rows ("friction.tsv", 4472);
+      Check_Rows ("friction_f32.tsv", 4470);
+      Check_Rows ("pressure.tsv", 129);
+      Check_Rows ("pressure_f32.tsv", 129);
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Bad);
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "1" & ASCII.HT & "2");
+      Ada.Text_IO.Put_Line (File, "3");
+      Ada.Text_IO.Close (File);
+      declare
+         R : constant Fixture_Reader.Result := Fixture_Reader.Read_Count (Bad);
+      begin
+         Ada.Directories.Delete_File (Bad);
+         Assert (R.Status = Fixture_Reader.Bad_Row, "bad row status");
+         Assert (R.Line = 4, "bad row line");
+         Assert
+           (Fixture_Reader.Message (R)
+            = "line 4: row has a wrong number of fields, want 2",
+            "bad row text");
+      end;
+      declare
+         Seen : array (1 .. 4) of Boolean;
+         V    : array (1 .. 4) of Long_Float;
+      begin
+         V (1) := Fixture_Reader.To_Real ("-", Seen (1));
+         V (2) := Fixture_Reader.To_Real ("-inf", Seen (2));
+         V (3) := Fixture_Reader.To_Real ("NaN", Seen (3));
+         V (4) := Fixture_Reader.To_Real ("1.5e3", Seen (4));
+         Assert (not Seen (1), "absent field");
+         Assert (Seen (2) and then V (2) < 0.0 and then V (2) * 0.5 = V (2), "-inf");
+         Assert (Seen (3) and then V (3) /= V (3), "nan");
+         Assert (V (4) = 1500.0, "number");
+      end;
+   end Run_Test;
+
+   Basics  : aliased Basics_Test;
+   Fixture : aliased Fixture_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       AUnit.Test_Suites.Add_Test (Result, Basics'Access);
+      AUnit.Test_Suites.Add_Test (Result, Fixture'Access);
       return Result;
    end Suite;
 

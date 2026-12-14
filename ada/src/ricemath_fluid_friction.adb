@@ -1,5 +1,5 @@
 package body Ricemath_Fluid_Friction
-  with SPARK_Mode => Off  --  Image attributes of integers are not proved.
+  with SPARK_Mode => On
 is
 
    function Img (N : Natural) return String is

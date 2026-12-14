@@ -8,3 +8,4 @@ Fix ruff baseline lint findings in tools/check_pages.py (FURB167,FURB188,PERF401
 - 2026-12-14T09:04:00Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-6a10acd6f3284021baa5874d4cde7d6e.md, tools/check_pages.py.
 - 2026-12-14T09:05:00Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-6a10acd6f3284021baa5874d4cde7d6e.md, tools/check_pages.py.
 - 2026-12-14T09:06:01Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: docs/worker-notes/demand-6a10acd6f3284021baa5874d4cde7d6e.md, tools/check_pages.py.
+gate green; committing

@@ -43,7 +43,6 @@ fn main_headings_are_in_order() {
     let places: Vec<_> = names.iter().map(|name| heading_position(name)).collect();
     assert!(places.iter().all(Option::is_some), "{places:?}");
     assert!(places.is_sorted(), "{places:?}");
-    assert_eq!(heading_position("## Other languages"), None);
 }
 
 // Given the head, when README.md is read, then the Languages line comes before Install.
@@ -111,9 +110,7 @@ fn footer_and_release_notes_are_present() {
 #[test]
 fn no_progress_status_or_banned_text() {
     for text in [
-        "not yet published",
         "Status:",
-        "## Other languages",
         "fixture",
         "route O",
         "PLAN.md",

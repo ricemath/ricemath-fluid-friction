@@ -9,3 +9,4 @@ The standalone module tests passed in 5.148 seconds. No code or test changes wer
 The full gate passed the default Rust tests and validation report comparison. It is running the no_std host checks next; no failures so far.
 The gate passed no_std host tests, Rust documentation and the microcontroller build; SIMD checks are in progress without failures.
 SIMD host tests and ARM cross-build checks passed. The gate is running the ARM tests under emulation, with no failures reported.
+ARM emulation, C library tests and WebAssembly checks passed. The gate continues through Excel and the remaining bindings.

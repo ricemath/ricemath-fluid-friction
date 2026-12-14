@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Checks the user pages of the repository (standard library only).
 
 docs/pages/functions.md must have a `###` section with an "In plain words" paragraph for each
@@ -7,6 +6,9 @@ Languages line, the footer and `## Release notes`, no banned text outside a last
 `## Technical notes` section, and the exact plain words of each function that it documents.
 Use `--self-test` to run the tests of this tool.
 """
+# ruff: noqa: E501
+from __future__ import annotations
+
 import re
 import sys
 import tempfile
@@ -44,13 +46,14 @@ NO_NOTES = ("functions.md", "under-construction.md")
 KEYS = ["r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"]
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return a name without case, underscores and a New prefix."""
     name = name.replace("_", "").lower()
     return name.removeprefix("new")
 
 
-def crate_functions(root):
-    """The lower case names that the crate root exports (`pub use` lists and `pub fn`)."""
+def crate_functions(root: Path) -> list[str]:
+    """Return the lower case names that the crate root exports (`pub use` lists and `pub fn`)."""
     text = (root / "src/lib.rs").read_text()
     names = set()
     for m in re.finditer(r"^pub use [^;]*?(?:\{([^}]*)\}|::(\w+));", text, re.MULTILINE | re.DOTALL):
@@ -59,7 +62,7 @@ def crate_functions(root):
     return sorted(n for n in names if re.fullmatch(r"[a-z][a-z0-9_]*", n) and n != "self")
 
 
-def sections(text):
+def sections(text: str) -> dict:
     """Map the normalised header name to its "In plain words" paragraph (or None)."""
     found, lines = {}, text.split("\n")
     for i, line in enumerate(lines):
@@ -78,14 +81,16 @@ def sections(text):
     return found
 
 
-def not_in_language(text):
+def not_in_language(text: str) -> set:
+    """Return the names that a page says are not in its language."""
     names = set()
     for m in re.finditer(r"^Not in this language: (.+)$", text, re.MULTILINE):
         names.update(norm(n) for n in re.findall(r"[A-Za-z0-9_]+", m.group(1)))
     return names
 
 
-def check_functions(root, funcs, ref):
+def check_functions(root: Path, funcs: list, ref: dict) -> list:
+    """Check functions.md and under-construction.md."""
     fpath = root / "docs/pages/functions.md"
     if not fpath.exists():
         return ["docs/pages/functions.md: file is missing"]
@@ -101,7 +106,8 @@ def check_functions(root, funcs, ref):
     return errs
 
 
-def check_page(rel, text, funcs, ref):
+def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
+    """Check one user page."""
     errs = []
     if LANGUAGES not in text:
         errs.append(f"{rel}: the Languages line is missing or changed")
@@ -125,7 +131,8 @@ def check_page(rel, text, funcs, ref):
     return errs
 
 
-def check(root):
+def check(root: Path | str) -> list:
+    """Return the faults of all pages under root."""
     root = Path(root)
     funcs = crate_functions(root)
     fpath = root / "docs/pages/functions.md"
@@ -140,11 +147,11 @@ def check(root):
     return errs
 
 
-def self_test():
+def self_test() -> int:
+    """Run the tests of this tool."""
     fn = ("### alpha_one\n\n**In plain words:** Tells A.\n\n### beta\n\n**In plain words:** Tells B.\n")
     lib = "pub use a::{alpha_one, Beta, beta};\npub use b::gamma;\n"
-    good = f"# t\n\n{LANGUAGES}\n\n{fn}\n## Release notes\n\nNone.\n\n{FOOTER}\n"
-    def run(files):
+    def run(files: dict) -> list:
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             for rel, txt in files.items():
@@ -152,7 +159,9 @@ def self_test():
                 (root / rel).write_text(txt)
             return check(root)
     fx = ("# f\n\n" + LANGUAGES + "\n\n" + fn + "### gamma\n\n**In plain words:** Tells G.\n\n" + FOOTER + "\n")
-    page = lambda body: f"# r\n\n{LANGUAGES}\n\n{body}\n## Release notes\n\n{FOOTER}\n"
+    def page(body: str) -> str:
+        return f"# r\n\n{LANGUAGES}\n\n{body}\n## Release notes\n\n{FOOTER}\n"
+
     base = {"src/lib.rs": lib, "docs/pages/functions.md": fx}
     full = "### AlphaOne\n\n**In plain words:** Tells A.\n\n### Beta\n\n**In plain words:** Tells B.\n\n### gamma\n\n**In plain words:** Tells G.\n"
     cases = [
@@ -179,7 +188,8 @@ def self_test():
     return 1 if bad else 0
 
 
-def main():
+def main() -> int:
+    """Run the check."""
     if "--self-test" in sys.argv:
         return self_test()
     errs = check(Path(__file__).resolve().parent.parent)

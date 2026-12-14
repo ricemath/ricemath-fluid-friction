@@ -39,24 +39,18 @@ The workflow builds archives for these targets:
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
 
-The name is `ricemath-fluid-friction-capi-<version>-<target>.tar.gz`.
-Windows uses `ricemath-fluid-friction-capi-<version>-<target>.zip`.
-Each archive has a folder with the same name, without the archive extension.
-It contains the C99 header in `include/` and the libraries in `lib/`.
-It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
-Windows includes the DLL and its import library.
+The name is `ricemath-fluid-friction-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-fluid-friction-capi-<version>-<target>.zip`.
+Each archive has a folder with the same name, without the archive extension. It contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`. Windows includes the DLL and its import library.
 It also includes the static library if the build produces it.
 
-Download `SHA256SUMS.txt` and all five archives into one folder.
-Run this command in that folder before you extract an archive:
+Download `SHA256SUMS.txt` and all five archives into one folder. Run this command in that folder before you extract an archive:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
 ```
 
-Each file must show `OK`.
-A tag push with `v<version>` or `c-v<version>` attaches the archives to a release.
-A manual workflow run builds workflow artifacts only.
+Each file must show `OK`. A tag push with `v<version>` or `c-v<version>` attaches the archives to a release. A manual workflow run builds workflow artifacts only.
 
 ## Quick start
 

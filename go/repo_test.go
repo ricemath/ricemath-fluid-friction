@@ -95,7 +95,7 @@ func TestRepoMissing(t *testing.T) {
 			t.Run(helper+"/required="+required, func(t *testing.T) {
 				t.Setenv("RICEMATH_REPO_HELPER", helper)
 				t.Setenv("RICEMATH_REPO_TESTS", required)
-				cmd := exec.Command(executable, "-test.run=^TestRepoMissing$", "-test.v") //nolint:gosec // Runs this test binary to observe Fatal and Skip.
+				cmd := exec.Command(executable, "-test.run=^TestRepoMissing$", "-test.v")
 				out, err := cmd.CombinedOutput()
 				if required == "1" {
 					if err == nil || !strings.Contains(string(out), missing) || !strings.Contains(string(out), "FAIL") {

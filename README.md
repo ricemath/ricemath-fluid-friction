@@ -152,7 +152,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `re` | `T` | none | The Reynolds number. | Must be a finite number greater than 0. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -160,6 +160,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = laminar(1000.0_f64)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -191,7 +192,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -199,6 +200,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = colebrook(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -222,7 +224,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -230,6 +232,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = clamond(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -249,10 +252,10 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The formula was made for 3000 to 200000. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The formula was made for 3000 to 200000. | Must be a finite number greater than 0. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0. It ignores the roughness.
-- **Errors:** `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -260,6 +263,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = blasius(1e5_f64)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -282,7 +286,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `re` | `T` | none | The Reynolds number. | Must be a finite number greater than 0. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0. It ignores the roughness.
-- **Errors:** `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -290,6 +294,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = prandtl_von_karman_nikuradse(1e5_f64)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -309,10 +314,10 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `ed` | `T` | none | The relative roughness (roughness divided by diameter).   The value 0 gives no result. | Must be a finite number of 0 or more. |
+  | `ed` | `T` | none | The relative roughness (roughness divided by diameter). The value 0 gives no result. | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `ed` is not a finite number or is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number, for example when `ed` is 0 (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `ed` is not a finite number or is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number, for example when `ed` is 0 (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -320,6 +325,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = von_karman(1e-4_f64)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -339,11 +345,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0 to below 0.01. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0 to below 0.01. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -351,6 +357,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = moody(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -370,11 +377,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -382,6 +389,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = alshul_1952(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -401,11 +409,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 50 million; roughness 0.00001 to 0.04. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 50 million; roughness 0.00001 to 0.04. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -413,6 +421,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = wood_1966(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -432,11 +441,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -444,6 +453,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = churchill_1973(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -463,11 +473,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -475,6 +485,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = eck_1973(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -494,11 +505,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 5000 to 10 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 5000 to 10 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -506,6 +517,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = jain_1976(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -525,11 +537,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 5000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 5000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -537,6 +549,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = swamee_jain_1976(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -556,11 +569,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -568,6 +581,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = churchill_1977(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -587,11 +601,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 400 million; roughness 0.0000001 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 400 million; roughness 0.0000001 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -599,6 +613,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = chen_1979(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -618,11 +633,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 400 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 400 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -630,6 +645,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = round_1980(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -649,11 +665,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 400 million. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 400 million. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -661,6 +677,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = shacham_1980(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -680,11 +697,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -692,6 +709,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = barr_1981(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -711,11 +729,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -723,6 +741,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = zigrang_sylvester_1(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -742,11 +761,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -754,6 +773,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = zigrang_sylvester_2(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -773,11 +793,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -785,6 +805,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = haaland(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -804,11 +825,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -816,6 +837,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = serghides_1(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -835,11 +857,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -847,6 +869,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = serghides_2(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -866,11 +889,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -878,6 +901,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = tsal_1989(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -897,11 +921,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 5245 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 5245 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -909,6 +933,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = manadilli_1997(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -928,11 +953,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 3000 to 150 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 3000 to 150 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -940,6 +965,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = romeo_2002(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -959,11 +985,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 4000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -971,6 +997,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = sonnad_goudar_2006(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -990,11 +1017,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1002,6 +1029,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = rao_kumar_2007(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1021,11 +1049,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1033,6 +1061,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = buzzelli_2008(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1052,11 +1081,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1064,6 +1093,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = avci_karagoz_2009(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1083,11 +1113,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 10000 to 10 million; roughness 0.00001 to 0.001. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 10000 to 10 million; roughness 0.00001 to 0.001. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1095,6 +1125,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = papaevangelo_2010(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1114,11 +1145,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1126,6 +1157,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = brkic_2011_1(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1145,11 +1177,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   The author gave no range. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. The author gave no range. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1157,6 +1189,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = brkic_2011_2(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1176,11 +1209,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `re` | `T` | none | The Reynolds number.   Best range: 3000 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
+  | `re` | `T` | none | The Reynolds number. Best range: 3000 to 100 million; roughness 0 to 0.05. | Must be a finite number greater than 0. |
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1188,6 +1221,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = fang_2011(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1211,7 +1245,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `ed` | `T` | none | The relative roughness (roughness divided by diameter). | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1219,6 +1253,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = friction_factor(1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1240,10 +1275,10 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   |---|---|---|---|---|
   | `method` | `Method` | none | One value of `Method`, for example `Method::Moody`. | Any value of `Method`. |
   | `re` | `T` | none | The Reynolds number. | Must be a finite number greater than 0. |
-  | `ed` | `T` | none | The relative roughness (roughness divided by diameter).   The function checks both inputs, even when the method does not use `ed`. | Must be a finite number of 0 or more. |
+  | `ed` | `T` | none | The relative roughness (roughness divided by diameter). The function checks both inputs, even when the method does not use `ed`. | Must be a finite number of 0 or more. |
 
 - **Result:** Type `T` (`f32` or `f64`). The Darcy friction factor, a number with no unit, greater than 0. Below the Reynolds number 2040 every method gives the laminar value.
-- **Errors:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1251,6 +1286,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let fd = friction_factor_with(Method::Haaland, 1e5_f64, 1e-4)?;
   println!("{fd:.6}");
   ```
+
   ```text
   (result)
   ```
@@ -1279,7 +1315,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `v` | `T` | m/s | The mean speed in m/s. | Must be finite and 0 or more. |
 
 - **Result:** Type `T`. The pressure drop in Pa, greater than 0.
-- **Errors:** `fd`, `l`, `d` or `rho` is not finite or is 0 or less, or `v` is not finite or is less than 0 (error `InvalidInput`). It also fails when the result is not positive and finite, for example when `v` is 0 (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when `fd`, `l`, `d` or `rho` is not finite or is 0 or less, or `v` is not finite or is less than 0 (error `InvalidInput`). It also fails when the result is not positive and finite, for example when `v` is 0 (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1287,6 +1323,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let dp = darcy_weisbach(0.02_f64, 10.0, 0.1, 1000.0, 2.0)?;
   println!("{dp:.3} Pa");
   ```
+
   ```text
   (result)
   ```
@@ -1310,11 +1347,11 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   | `rho` | `T` | kg/m³ | The fluid density in kg/m3. | Must be finite and greater than 0. |
   | `mu` | `T` | Pa·s | The dynamic viscosity in Pa s. | Must be finite and greater than 0. |
   | `d` | `T` | m | The inside diameter in m. | Must be finite and greater than 0. |
-  | `roughness` | `T` | m | The wall roughness in m (not divided by the diameter).  Use 0 for a smooth pipe. | Must be finite and 0 or more. |
+  | `roughness` | `T` | m | The wall roughness in m (not divided by the diameter). Use 0 for a smooth pipe. | Must be finite and 0 or more. |
   | `l` | `T` | m | The pipe length in m. | Must be finite and greater than 0. |
 
 - **Result:** Type `T`. The pressure drop in Pa, greater than 0.
-- **Errors:** An input is outside its range (error `InvalidInput`). It also fails when a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
+- **Errors:** It fails when an input is outside its range (error `InvalidInput`). It also fails when a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite (error `NoValue`). To fix `InvalidInput`, give a finite input inside the limits. `NoValue` means that the formula has no value there.
 - **Example:**
 
   ```rust
@@ -1322,6 +1359,7 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
   let dp = one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0)?;
   println!("{dp:.3} Pa");
   ```
+
   ```text
   (result)
   ```

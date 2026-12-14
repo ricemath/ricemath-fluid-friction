@@ -3,7 +3,9 @@ package fluidfriction
 import (
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -57,4 +59,52 @@ func repoDir(t *testing.T, rel string) fs.FS {
 		t.Fatalf("%s: not a directory", rel)
 	}
 	return os.DirFS(path)
+}
+
+// TestRepoHelpers exercises the same paths from the module root and a subfolder.
+func TestRepoHelpers(t *testing.T) {
+	root := string(repoFile(t, "go/go.mod"))
+	dir := repoDir(t, "go")
+	data, err := fs.ReadFile(dir, "go.mod")
+	if err != nil || string(data) != root {
+		t.Fatalf("repository directory: %q, %v", data, err)
+	}
+	t.Chdir("cgo")
+	if got := string(repoFile(t, "go/go.mod")); got != root {
+		t.Fatalf("subfolder read: %q, want %q", got, root)
+	}
+}
+
+// TestRepoMissing checks skip and failure behavior without changing repository files.
+func TestRepoMissing(t *testing.T) {
+	const missing = "go/testdata/absent-repository-input"
+	if helper := os.Getenv("RICEMATH_REPO_HELPER"); helper != "" {
+		if helper == "file" {
+			repoFile(t, missing)
+		} else {
+			repoDir(t, missing)
+		}
+		t.Fatal("missing repository input was accepted")
+	}
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, helper := range []string{"file", "dir"} {
+		for _, required := range []string{"", "1"} {
+			t.Run(helper+"/required="+required, func(t *testing.T) {
+				t.Setenv("RICEMATH_REPO_HELPER", helper)
+				t.Setenv("RICEMATH_REPO_TESTS", required)
+				cmd := exec.Command(executable, "-test.run=^TestRepoMissing$", "-test.v") //nolint:gosec // Runs this test binary to observe Fatal and Skip.
+				out, err := cmd.CombinedOutput()
+				if required == "1" {
+					if err == nil || !strings.Contains(string(out), missing) || !strings.Contains(string(out), "FAIL") {
+						t.Fatalf("required input: %v\n%s", err, out)
+					}
+				} else if err != nil || !strings.Contains(string(out), missing+": not in a clone of the repository") || !strings.Contains(string(out), "SKIP") {
+					t.Fatalf("optional input: %v\n%s", err, out)
+				}
+			})
+		}
+	}
 }

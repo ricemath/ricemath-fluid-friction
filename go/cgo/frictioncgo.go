@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 //nolint:revive // These thin wrappers share the documented fluidfriction API; repeated export comments would obscure the C mapping.
 package frictioncgo
@@ -20,7 +20,7 @@ import "C"
 import (
 	"reflect"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+	ff "ricemath.com/fluid-friction"
 )
 
 // width returns the byte size of the float type of x: 4 for float32, 8 for float64.

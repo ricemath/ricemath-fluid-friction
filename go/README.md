@@ -15,15 +15,15 @@ The Go package `fluidfriction` is a pure Go port of every function. It has no cg
 Get a checkout, then add two lines to the `go.mod` of your program. Change the path after `=>` to the `go/` folder of your checkout:
 
 ```text
-require github.com/ricemath/ricemath-fluid-friction-rust/go v0.0.0
+require ricemath.com/fluid-friction v0.0.0
 
-replace github.com/ricemath/ricemath-fluid-friction-rust/go => ../ricemath-fluid-friction-rust/go
+replace ricemath.com/fluid-friction => ../ricemath-fluid-friction-rust/go
 ```
 
 Import line (the `ff` name is a short name that this page uses):
 
 ```text
-import ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+import ff "ricemath.com/fluid-friction"
 ```
 
 ## Quick start
@@ -36,7 +36,7 @@ package main
 import (
 	"fmt"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+	ff "ricemath.com/fluid-friction"
 )
 
 func main() {
@@ -74,7 +74,7 @@ import (
 	"errors"
 	"fmt"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+	ff "ricemath.com/fluid-friction"
 )
 
 func main() {
@@ -1530,7 +1530,7 @@ The README examples are tested by `go/docs_readme_test.go`: it runs each example
 
 ### cgo package
 
-Import `github.com/ricemath/ricemath-fluid-friction-rust/go/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.
+Import `ricemath.com/fluid-friction/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.
 
 cgo retains the Rust bits; pure Go agrees within fixture tolerances. `TestAgreement` covers four fixture files and logs counts per function and precision: 8,095/9,454 successful evaluations have equal bits (85.63%). Rows with oracle `-` give `ErrNoValue` in both packages and are excluded. One run of `go test -run '^$' -bench . -benchtime 1s ./cgo/` from `go/`, on Intel(R) Xeon(R) CPU @ 2.80GHz, at `re = 1e5`, `ed = 1e-4`:
 

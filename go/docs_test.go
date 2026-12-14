@@ -103,7 +103,7 @@ func checkExample(doc, source string) error {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc, source := readText(t, "../docs/go.md"), readText(t, "example_test.go")
+	doc, source := string(repoFile(t, "docs/go.md")), readText(t, "example_test.go")
 	if err := checkExample(doc, source); err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	// The values of the map of TestEveryRustFunctionHasAGoFunction.
 	ports := regexp.MustCompile(`": (\w+)\[float64\]`).FindAllStringSubmatch(readText(t, "dispatch_test.go"), -1)
 	if len(ports) != 38 {

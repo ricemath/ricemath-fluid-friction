@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-friction-rust/go/internal/fixture"
+	"ricemath.com/fluid-friction/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
-	text := readText(t, "../Cargo.toml")
+	text := string(repoFile(t, "Cargo.toml"))
 	var cargo string
 	for _, line := range strings.Split(text, "\n") {
 		const prefix = "version = \""
@@ -50,7 +50,7 @@ func TestModuleFile(t *testing.T) {
 }
 
 func TestMethods(t *testing.T) {
-	src := readText(t, "../src/dispatch.rs")
+	src := string(repoFile(t, "src/dispatch.rs"))
 	rust := rustMethodNames(t, src)
 	got := Methods()
 	idents := []Method{
@@ -172,10 +172,10 @@ func TestFixtureRows(t *testing.T) {
 		path string
 		rows int
 	}{
-		{"../tests/fixtures/friction.tsv", 4472},
-		{"../tests/fixtures/friction_f32.tsv", 4470},
-		{"../tests/fixtures/pressure.tsv", 129},
-		{"../tests/fixtures/pressure_f32.tsv", 129},
+		{"testdata/fixtures/friction.tsv", 4472},
+		{"testdata/fixtures/friction_f32.tsv", 4470},
+		{"testdata/fixtures/pressure.tsv", 129},
+		{"testdata/fixtures/pressure_f32.tsv", 129},
 	}
 	for _, c := range checks {
 		table, err := fixture.Read(c.path)
@@ -186,7 +186,7 @@ func TestFixtureRows(t *testing.T) {
 			t.Fatalf("%s: %d rows", c.path, len(table.Rows))
 		}
 	}
-	friction, err := fixture.Read("../tests/fixtures/friction.tsv")
+	friction, err := fixture.Read("testdata/fixtures/friction.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

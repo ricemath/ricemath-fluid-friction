@@ -130,7 +130,7 @@ func TestReadmePrograms(t *testing.T) {
 		dir := t.TempDir()
 		files := map[string]string{
 			"main.go": program[1],
-			"go.mod":  "module m\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-fluid-friction-rust/go v0.0.0\n\nreplace github.com/ricemath/ricemath-fluid-friction-rust/go => " + root + "\n",
+			"go.mod":  "module m\n\ngo 1.24\n\nrequire ricemath.com/fluid-friction v0.0.0\n\nreplace ricemath.com/fluid-friction => " + root + "\n",
 		}
 		for name, text := range files {
 			if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {

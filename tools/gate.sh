@@ -481,9 +481,7 @@ xll_time
 step "XLL: UDF harness under wine"
 # LoadLibraryW needs a Windows path; Wine maps the Unix root to drive Z:.
 XLL_DLL="Z:${PWD//\//\\}\\target\\xll\\ricemath_fluid_friction.xll"
-mkdir -p "$PWD/target/xll/runtime"
-chmod 700 "$PWD/target/xll/runtime"
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/wasm/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe "$XLL_DLL" target/wasm/fixture_results.tsv tests/fixtures
 xll_time
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath

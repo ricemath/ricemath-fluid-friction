@@ -83,9 +83,11 @@ Math::RiceMath::FluidFriction::FFI - internal loader of the C library
 =head1 DESCRIPTION
 
 Internal. Finds the C library, makes the L<FFI::Platypus> object and binds
-the functions. The path is C<RICEMATH_FLUID_FRICTION_LIB>, else
-C<target/release/libricemath_fluid_friction_capi.so> (C<.dylib> on macOS)
-under the repository root. When neither exists, it throws
+the functions. The path is C<RICEMATH_FLUID_FRICTION_LIB>, else an installed
+C<Alien::RiceMath>, else the share directory, else C<FFI::CheckLib> and the
+system library directories, else C<target/release/> under the repository
+root. The file is a C<.so>, C<.dylib> or C<.dll> file, by platform. When
+none exists, it throws
 C<Math::RiceMath::FluidFriction::Error::LibraryNotFound>. The C library has
 no record types: a value function returns a status and writes one number.
 The subs are C<library_path>, C<platypus>, C<value_function> and C<throw_status>.

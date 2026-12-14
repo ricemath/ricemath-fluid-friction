@@ -1,1 +1,0 @@
-- trimmed perl/LICENSE Apache full text to a pointer to cut bloat

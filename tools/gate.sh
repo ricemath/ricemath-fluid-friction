@@ -347,6 +347,7 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+sh capi/tests/page_examples.sh target/release/libricemath_fluid_friction_capi.a target/capi
 
 step "WebAssembly: module builds; wrapper smoke test and types check under Node"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm

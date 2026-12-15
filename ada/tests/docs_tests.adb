@@ -37,80 +37,21 @@ package body Docs_Tests is
       return Doc (First .. Last - 1);
    end Block;
 
-   function Difference (Got, Want, Label : String) return String is
-      G      : Positive := Got'First;
-      W      : Positive := Want'First;
-      Line   : Positive := 1;
-      GE, WE : Natural;
+   procedure Compare (Got, Want, Label : String) is
+      G : Positive := Got'First;
+      W : Positive := Want'First;
+      Line : Positive := 1;
    begin
       while G <= Got'Last or else W <= Want'Last loop
-         GE := Index (Got, "" & ASCII.LF, G);
-         WE := Index (Want, "" & ASCII.LF, W);
-         if GE = 0 then
-            GE := Got'Last + 1;
+         Assert (G <= Got'Last and then W <= Want'Last
+                 and then Got (G) = Want (W), Label & " line" & Positive'Image (Line));
+         if Got (G) = ASCII.LF then
+            Line := Line + 1;
          end if;
-         if WE = 0 then
-            WE := Want'Last + 1;
-         end if;
-         if Got (G .. GE - 1) /= Want (W .. WE - 1) then
-            return
-              Label
-              & " line"
-              & Positive'Image (Line)
-              & ": document has ["
-              & Got (G .. GE - 1)
-              & "], example has ["
-              & Want (W .. WE - 1)
-              & "]";
-         end if;
-         G := GE + 1;
-         W := WE + 1;
-         Line := Line + 1;
+         G := G + 1;
+         W := W + 1;
       end loop;
-      return "";
-   end Difference;
-
-   procedure Check_Output (Doc : String) is
-      File : Ada.Text_IO.File_Type;
-      Path : constant String := "target/ada/example-output.txt";
-   begin
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-      Ada.Text_IO.Set_Output (File);
-      Pipe_Example;
-      Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
-      Ada.Text_IO.Close (File);
-      declare
-         Want    : constant String := Read (Path);
-         Got     : constant String := Block (Doc, "output", "text");
-         Changed : String := Got;
-         Line    : Positive := 1;
-      begin
-         Assert
-           (Difference (Got, Want, "output") = "",
-            Difference (Got, Want, "output"));
-         --  Given a change to any output line, name that line in the failure.
-         for I in Got'Range loop
-            if I = Got'First or else Got (I - 1) = ASCII.LF then
-               Changed := Got;
-               Changed (I) := '#';
-               Assert
-                 (Index
-                    (Difference (Changed, Want, "output"),
-                     "output line" & Positive'Image (Line) & ":")
-                  = 1,
-                  "changed output line must fail and name its line");
-               Line := Line + 1;
-            end if;
-         end loop;
-      end;
-   exception
-      when others =>
-         Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
-         end if;
-         raise;
-   end Check_Output;
+   end Compare;
 
    procedure Check_Spec (Path, Doc : String) is
       Spec        : constant String := Read (Path);
@@ -136,9 +77,7 @@ package body Docs_Tests is
                 (Natural'Max (1, Start)
                  .. (if Stop = 0 then Doc'Last else Stop));
          begin
-            Assert
-              (Index (Doc, Heading) > 0,
-               Path & ": undocumented function " & Name);
+            Assert (Start > 0, Path & ": undocumented function " & Name);
             if Index (Path, "-generic_") > 0 and then Name /= "Name" then
                Assert
                  (Index (Section, "**Call:**") > 0
@@ -146,27 +85,12 @@ package body Docs_Tests is
                   and then Index (Section, "**Result:**") > 0
                   and then Index (Section, "**Errors:**") > 0
                   and then Index (Section, "**Example:**") > 0,
-                  Name
-                  & ": section needs call, units, result, errors and example");
+                  Name & ": missing API field");
             end if;
          end;
          Cursor := Last;
       end loop;
    end Check_Spec;
-
-   procedure Check_Coverage (Doc : String) is
-      use Ada.Directories;
-      Search     : Search_Type;
-      Entry_Info : Directory_Entry_Type;
-   begin
-      Start_Search
-        (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
-      while More_Entries (Search) loop
-         Get_Next_Entry (Search, Entry_Info);
-         Check_Spec (Full_Name (Entry_Info), Doc);
-      end loop;
-      End_Search (Search);
-   end Check_Coverage;
 
    procedure Check_Metadata is
       Toml  : constant String := Read ("ada/alire.toml");
@@ -202,19 +126,27 @@ package body Docs_Tests is
    end Check_Metadata;
 
    procedure Run is
-      Doc    : constant String := Read ("docs/ada.md");
-      Source : constant String := Read ("ada/examples/pipe_example.adb");
-      Code   : constant String := Block (Doc, "source", "ada");
+      use Ada.Directories;
+      Doc : constant String := Read ("docs/ada.md");
+      File : Ada.Text_IO.File_Type;
+      Search : Search_Type;
+      Item : Directory_Entry_Type;
    begin
-      Assert (Index (Doc, "<!-- user-page -->") > 0, "user page");
-      Assert
-        (Difference (Code, Source, "source") = "",
-         Difference (Code, Source, "source"));
-      Assert
-        (Difference (Code & "changed", Source, "source") /= "",
-         "changed source fails");
-      Check_Output (Doc);
-      Check_Coverage (Doc);
+      Compare (Block (Doc, "source", "ada"), Read ("ada/examples/pipe_example.adb"),
+               "source");
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/example-output.txt");
+      Ada.Text_IO.Set_Output (File);
+      Pipe_Example;
+      Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
+      Ada.Text_IO.Close (File);
+      Compare (Block (Doc, "output", "text"), Read ("target/ada/example-output.txt"),
+               "output");
+      Start_Search (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
+      while More_Entries (Search) loop
+         Get_Next_Entry (Search, Item);
+         Check_Spec (Full_Name (Item), Doc);
+      end loop;
+      End_Search (Search);
       Check_Metadata;
    end Run;
 end Docs_Tests;

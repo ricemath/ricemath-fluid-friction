@@ -268,7 +268,9 @@ The [batch functions](#batch-functions-and-simd) are in the module `ricemath_flu
 - **Call:**
 
   ```rust
-  pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error>
+  pub fn prandtl_von_karman_nikuradse<T: Float>(
+      re: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**

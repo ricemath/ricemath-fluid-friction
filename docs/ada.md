@@ -15,7 +15,6 @@ Instantiate `Generic_Values` with `type Real is digits <>`, or use `Float_Values
 `Lam`, `C` and `Lim` instantiate `Generic_Laminar`, `Generic_Colebrook` and `Generic_Limits` with `V`. `E1` to `E6` instantiate the six `Generic_Explicit_*` packages in date order. `Dispatch` instantiates `Generic_Dispatch (V, Evaluate)`. `Pressure` instantiates `Generic_Pressure (V, Dispatch.Friction_Factor)`. All packages are children of `Ricemath_Fluid_Friction`.
 `Evaluate (Choice : RFF.Method; Re, Ed : V.Number) return V.Result` is your callback. Map each supported `Method` to its formula. For example, map `RFF.Laminar` to `Lam.Laminar (Re)` and `RFF.Clamond` to `Lim.Clamond (Re, Ed)`. Add cases for each method you use with `Friction_Factor_With`. Each direct formula is independent. `Method` has 34 values, from `Laminar` to `Fang_2011`. `Method_Count` is 34. `Laminar_Transition_Pipe` is 2040. `Version` gives the library version.
 ## Checked example
-The complete source is `ada/examples/pipe_example.adb`.
 <!-- ada-example-source -->
 ```ada
 with Ada.Text_IO;

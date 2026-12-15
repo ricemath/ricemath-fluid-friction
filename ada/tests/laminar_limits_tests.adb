@@ -43,20 +43,15 @@ package body Laminar_Limits_Tests is
    begin
       Assert (not R.Success, "expected error");
       Assert
-        (R.Error.Kind
-         = (if Name = "" then Err.No_Value else Err.Invalid_Input),
-         "error discriminant");
-      if Name /= "" then
-         Assert (R.Error.Name.all = Name, "error input name");
-      end if;
-      Assert
-        (R.Error.Reason.all
-         = (if Name = ""
-            then Err.No_Factor
-            elsif Name = "re"
-            then Err.Positive
-            else Err.Non_Negative),
-         "error reason");
+        (R.Error.Kind = (if Name = "" then Err.No_Value else Err.Invalid_Input)
+         and then (Name = "" or else R.Error.Name.all = Name)
+         and then R.Error.Reason.all
+                  = (if Name = ""
+                     then Err.No_Factor
+                     elsif Name = "re"
+                     then Err.Positive
+                     else Err.Non_Negative),
+         "error kind, input name and reason");
    end Check_Error;
    type Previous_Row is record
       Re, Ed, Y : Long_Float := 0.0;

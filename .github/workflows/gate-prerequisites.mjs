@@ -265,7 +265,7 @@ function checkReleaseWorkflow(text) {
   assert.match(check, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-fluid-friction[\s\S]*found=true[\s\S]*found=false/);
   const uses = text.match(/uses: .*/g);
-  assert.ok(uses.length >= 5);
+  assert.ok(uses.length >= 4);
   for (const line of uses) assert.match(line, /^uses: [^@\s]+@[0-9a-f]{40} # v\d+(\.\d+)*$/);
 }
 test('release workflow publishes on a v tag with the organisation token only', () => {

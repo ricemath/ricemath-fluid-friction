@@ -24,7 +24,9 @@ package body Fixture_Reader is
       return N;
    end Count_Fields;
 
-   function Field (Line : String; Index : Positive) return Unbounded_String is
+   function Field
+     (Line : String; Index : Positive) return Unbounded_String
+   is
       Start : Positive := Line'First;
       N     : Positive := 1;
    begin
@@ -121,11 +123,8 @@ package body Fixture_Reader is
 
          when Bad_Row        =>
             return
-              "line "
-              & Img (R.Line)
-              & ": row has a wrong number of fields,"
-              & " want "
-              & Img (R.Fields);
+              "line " & Img (R.Line) & ": row has a wrong number of fields,"
+              & " want " & Img (R.Fields);
       end case;
    end Message;
 

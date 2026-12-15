@@ -29,8 +29,7 @@ package Fixture_Reader is
    --  Accepts nan, inf, -inf and +inf in any case.
 
    function Field
-     (Line : String; Index : Positive)
-      return Ada.Strings.Unbounded.Unbounded_String;
+     (Line : String; Index : Positive) return Ada.Strings.Unbounded.Unbounded_String;
    --  The Index-th tab-separated field of Line (empty when absent).
 
 end Fixture_Reader;

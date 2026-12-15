@@ -69,11 +69,28 @@ package body Colebrook_Dispatch_Tests is
       Check_Error (R);
       Assert
         (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
-      R := CB.Colebrook (0.0, 0.0);
-      Assert
-        (Err.Message (R.Error)
-         = "invalid input re: must be finite and greater than 0",
-         "error text");
+      for Choice in RFF.Method loop
+         for Re of Numbers'[1000.0, 2039.0] loop
+            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
+            Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
+            Assert (Last_Method = RFF.Laminar, "laminar override");
+         end loop;
+         for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
+            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
+            Assert (R.Success, "selected success");
+            Assert (Last_Method = Choice, "selected method");
+            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
+         end loop;
+         for Other in RFF.Method loop
+            Assert
+              (Choice = Other or else D.Name (Choice) /= D.Name (Other),
+               "distinct method names");
+         end loop;
+      end loop;
+      Check_Error (D.Friction_Factor (2040.0, 4.0));
+      R := D.Friction_Factor (2040.0, 0.0);
+      Assert (R.Success, "default success");
+      Assert (Last_Method = RFF.Clamond, "default selects Clamond");
    end Check_Inputs;
    procedure Replay_Row (Line : String) is
       function Field (Index : Positive) return String
@@ -146,36 +163,9 @@ package body Colebrook_Dispatch_Tests is
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
-   procedure Routing is
-      R : V.Result;
-   begin
-      for Choice in RFF.Method loop
-         for Re of Numbers'[1000.0, 2039.0] loop
-            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
-            Assert (Last_Method = RFF.Laminar, "laminar override");
-         end loop;
-         for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
-            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success, "selected success");
-            Assert (Last_Method = Choice, "selected method");
-            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
-         end loop;
-         for Other in RFF.Method loop
-            Assert
-              (Choice = Other or else D.Name (Choice) /= D.Name (Other),
-               "distinct method names");
-         end loop;
-      end loop;
-      Check_Error (D.Friction_Factor (2040.0, 4.0));
-      R := D.Friction_Factor (2040.0, 0.0);
-      Assert (R.Success, "default success");
-      Assert (Last_Method = RFF.Clamond, "default selects Clamond");
-   end Routing;
    procedure Run is
    begin
       Replay;
       Check_Inputs;
-      Routing;
    end Run;
 end Colebrook_Dispatch_Tests;

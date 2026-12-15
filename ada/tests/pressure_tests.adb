@@ -32,9 +32,9 @@ package body Pressure_Tests is
    function N (Line : String; I : Positive) return Long_Float
    is (Number (F (Line, I)));
    procedure Check_Value (R : V.Result; Line : String) is
-      O   : constant Long_Float := N (Line, 10);
-      K   : constant Long_Float := N (Line, 13);
-      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      O    : constant Long_Float := N (Line, 10);
+      K    : constant Long_Float := N (Line, 13);
+      Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Y, X : Long_Float;
    begin
       Assert (R.Success, "pressure fixture result " & Line);
@@ -52,24 +52,35 @@ package body Pressure_Tests is
       Rows : Natural := 0;
    begin
       Open
-        (File, In_File, "tests/fixtures/"
+        (File,
+         In_File,
+         "tests/fixtures/"
          & (if Real'Size = 32 then "pressure_f32.tsv" else "pressure.tsv"));
       while not End_Of_File (File) loop
          declare
             Line : constant String := Get_Line (File);
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#'
+            if Line'Length > 0
+              and then Line (Line'First) /= '#'
               and then F (Line, 1) /= "m"
             then
                Check_Value
                  (Pressure.One_Phase_Dp
-                    (Real (N (Line, 1)), Real (N (Line, 2)), Real (N (Line, 3)),
-                     Real (N (Line, 4)), Real (N (Line, 5)), Real (N (Line, 6))),
+                    (Real (N (Line, 1)),
+                     Real (N (Line, 2)),
+                     Real (N (Line, 3)),
+                     Real (N (Line, 4)),
+                     Real (N (Line, 5)),
+                     Real (N (Line, 6))),
                   Line);
                Check_Value
                  (Pressure.Darcy_Weisbach
-                    (Real (N (Line, 9)), Real (N (Line, 6)), Real (N (Line, 4)),
-                     Real (N (Line, 2)), Real (N (Line, 7))), Line);
+                    (Real (N (Line, 9)),
+                     Real (N (Line, 6)),
+                     Real (N (Line, 4)),
+                     Real (N (Line, 2)),
+                     Real (N (Line, 7))),
+                  Line);
                Rows := Rows + 1;
             end if;
          end;
@@ -78,32 +89,48 @@ package body Pressure_Tests is
       Assert (Rows = 129, "pressure fixture count");
    end Replay;
    procedure Check_Error
-     (R : V.Result; Name : String := ""; Nonnegative : Boolean := False)
-   is
+     (R : V.Result; Name : String := ""; Nonnegative : Boolean := False) is
    begin
       Assert (not R.Success, "expected pressure error");
       Assert
         (R.Error.Kind = (if Name = "" then Err.No_Value else Err.Invalid_Input)
          and then (Name = "" or else R.Error.Name.all = Name)
          and then R.Error.Reason.all
-           = (if Name = "" then Err.No_Factor
-              elsif Nonnegative then Err.Non_Negative else Err.Positive),
+                  = (if Name = ""
+                     then Err.No_Factor
+                     elsif Nonnegative
+                     then Err.Non_Negative
+                     else Err.Positive),
          "pressure error kind, input name and reason: " & Name);
    end Check_Error;
    function Call (A : Numbers; Darcy : Boolean) return V.Result
-   is (if Darcy then Pressure.Darcy_Weisbach (A (1), A (2), A (3), A (4), A (5))
+   is (if Darcy
+       then Pressure.Darcy_Weisbach (A (1), A (2), A (3), A (4), A (5))
        else Pressure.One_Phase_Dp (A (1), A (2), A (3), A (4), A (5), A (6)));
    function Input_Name (I : Positive; Darcy : Boolean) return String
-   is (if Darcy then
-         (case I is when 1 => "fd", when 2 => "l", when 3 => "d",
-          when 4 => "rho", when others => "v")
+   is (if Darcy
+       then
+         (case I is
+            when 1      => "fd",
+            when 2      => "l",
+            when 3      => "d",
+            when 4      => "rho",
+            when others => "v")
        else
-         (case I is when 1 => "m", when 2 => "rho", when 3 => "mu",
-          when 4 => "d", when 5 => "roughness", when others => "l"));
+         (case I is
+            when 1      => "m",
+            when 2      => "rho",
+            when 3      => "mu",
+            when 4      => "d",
+            when 5      => "roughness",
+            when others => "l"));
    procedure Bad_Inputs (Darcy : Boolean) is
       A   : Numbers (1 .. (if Darcy then 5 else 6));
       Bad : constant Numbers :=
-        [0.0, -1.0, Real (Number ("nan")), Real (Number ("inf")),
+        [0.0,
+         -1.0,
+         Real (Number ("nan")),
+         Real (Number ("inf")),
          Real (Number ("-inf"))];
    begin
       for I in A'Range loop
@@ -131,8 +158,13 @@ package body Pressure_Tests is
       Bad_Inputs (False);
       Check_Error (Pressure.Darcy_Weisbach (1.0, 1.0, 1.0, 1.0, 0.0));
       Check_Error (Pressure.Darcy_Weisbach (Real'Last, 2.0, 1.0, 1.0, 1.0));
-      Check_Error (Pressure.Darcy_Weisbach (Real'Succ (0.0), 0.5, 1.0, 1.0, 1.0));
-      Check_Error (Pressure.One_Phase_Dp (Real'Last, 1.0, 1.0, 0.5, 0.0, 1.0), "re");
-      Check_Error (Pressure.One_Phase_Dp (1.0, 1.0, 1.0, 0.5, Real'Last, 1.0), "ed", True);
+      Check_Error
+        (Pressure.Darcy_Weisbach (Real'Succ (0.0), 0.5, 1.0, 1.0, 1.0));
+      Check_Error
+        (Pressure.One_Phase_Dp (Real'Last, 1.0, 1.0, 0.5, 0.0, 1.0), "re");
+      Check_Error
+        (Pressure.One_Phase_Dp (1.0, 1.0, 1.0, 0.5, Real'Last, 1.0),
+         "ed",
+         True);
    end Run;
 end Pressure_Tests;

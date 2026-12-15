@@ -41,9 +41,7 @@ package body Colebrook_Dispatch_Tests is
         (if Name = "" then Err.No_Value else Err.Invalid_Input);
    begin
       Assert (not R.Success and then R.Error.Kind = Kind, "error kind");
-      if Kind = Err.Invalid_Input then
-         Assert (R.Error.Name.all = Name, "error input name");
-      end if;
+      Assert (Name = "" or else R.Error.Name.all = Name, "error input name");
    end Check_Error;
 
    function Special (Text : String) return Real is
@@ -52,8 +50,8 @@ package body Colebrook_Dispatch_Tests is
       return Real (Fixtures.To_Real (Text, Present));
    end Special;
 
+   type Numbers is array (Positive range <>) of Real;
    procedure Errors is
-      type Numbers is array (Positive range <>) of Real;
       Bad_Re : constant Numbers :=
         [0.0, -1.0, Special ("nan"), Special ("inf")];
       Bad_Ed : constant Numbers := [-1.0, Special ("nan"), Special ("inf")];
@@ -165,20 +163,25 @@ package body Colebrook_Dispatch_Tests is
    end Replay;
 
    procedure Routing is
-      type Numbers is array (Positive range <>) of Real;
       R : Values.Result;
    begin
       for Choice in RFF.Method loop
          for Re of Numbers'[1000.0, 2039.0] loop
             R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
-            Assert (Last_Method = RFF.Laminar, "laminar override");
+            Assert
+              (R.Success
+               and then R.Value = 64.0 / Re
+               and then Last_Method = RFF.Laminar,
+               "laminar override");
          end loop;
          for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
             R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success, "selected success");
-            Assert (Last_Method = Choice, "transition selects exact method");
-            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
+            Assert
+              (R.Success
+               and then Last_Method = Choice
+               and then Last_Re = Re
+               and then Last_Ed = 1.0E-4,
+               "selected method and callback inputs");
          end loop;
          for Other in RFF.Method loop
             Assert

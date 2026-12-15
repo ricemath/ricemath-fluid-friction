@@ -14,6 +14,7 @@ package body Colebrook_Dispatch_Tests is
    use Fixture_Reader;
    use Ada.Strings.Unbounded;
    use type Err.Error_Kind;
+   use type Err.Text;
    package V is new RFF.Generic_Values (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
@@ -101,6 +102,10 @@ package body Colebrook_Dispatch_Tests is
       Check_Error (R);
       Assert
         (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
+   end Check_Inputs;
+   procedure Check_Transition is
+      R : V.Result;
+   begin
       for Choice in RFF.Method loop
          for Re of Numbers'[1000.0, 2039.0] loop
             R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
@@ -123,7 +128,7 @@ package body Colebrook_Dispatch_Tests is
       R := D.Friction_Factor (2040.0, 0.0);
       Assert (R.Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default selects Clamond");
-   end Check_Inputs;
+   end Check_Transition;
    procedure Replay_Row (Line : String) is
       function Field (Index : Positive) return String
       is (To_String (Fixture_Reader.Field (Line, Index)));
@@ -196,12 +201,42 @@ package body Colebrook_Dispatch_Tests is
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
+   procedure Check_Routing (Line : String; Choice : RFF.Method) is
+      function F (I : Positive) return String is
+        (To_String (Fixture_Reader.Field (Line, I)));
+      Present : Boolean;
+      Re : Real := Real (To_Real (F (2), Present));
+      Ed : Real;
+      R : V.Result;
+   begin
+      if not Present then
+         Re := 1.0E5;
+      end if;
+      Ed := Real (To_Real (F (3), Present));
+      if not Present then
+         Ed := 0.0;
+      end if;
+      --  A sentinel checks forwarding, independently of formula arithmetic.
+      Sentinel := (Success => True,
+                   Value => Real (RFF.Method'Pos (Choice) + 1) / 64.0);
+      Routing_Only := True;
+      R := D.Friction_Factor_With (Choice, Re, Ed);
+      Assert (R.Success and then R.Value = Sentinel.Value, "forward value");
+      Assert (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice),
+              "fixture method routing " & Line);
+      Assert (Last_Re = Re and then Last_Ed = Ed, "fixture arguments");
+      Sentinel := V.Checked_Value (-1.0);
+      R := D.Friction_Factor_With (Choice, Re, Ed);
+      Check_Error (R);
+      Assert (R.Error.Reason = Sentinel.Error.Reason, "forward error reason");
+      Routing_Only := False;
+   end Check_Routing;
    procedure Replay_Dispatch is
       use Ada.Text_IO;
       File : File_Type;
       File_Name : constant String :=
         (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv");
-      Count : Natural := 0;
+      Count, Routed : Natural := 0;
       Present : Boolean;
    begin
       Open (File, In_File, "tests/fixtures/" & File_Name);
@@ -215,6 +250,12 @@ package body Colebrook_Dispatch_Tests is
             R : V.Result;
             O, K, Y : Long_Float;
          begin
+            for Choice in RFF.Method loop
+               if Label = D.Name (Choice) then
+                  Check_Routing (Line, Choice);
+                  Routed := Routed + 1;
+               end if;
+            end loop;
             if Label = "friction_factor" then
                Re := Real (To_Real (F (2), Present));
                Ed := Real (To_Real (F (3), Present));
@@ -231,11 +272,14 @@ package body Colebrook_Dispatch_Tests is
       end loop;
       Close (File);
       Assert (Count = 27, "default dispatcher row count");
+      Assert (Routed = (if Real'Size = 32 then 4443 else 4445),
+              "method fixture routing count");
    end Replay_Dispatch;
    procedure Run is
    begin
       Replay;
       Check_Inputs;
+      Check_Transition;
       Replay_Dispatch;
    end Run;
 end Colebrook_Dispatch_Tests;

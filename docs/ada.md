@@ -8,7 +8,6 @@ alr with ricemath_fluid_friction
 ```
 Add `with "ricemath_fluid_friction";` to your GPR project. For a local clone, use `alr with ricemath_fluid_friction --use=/path/to/clone/ada`. You can also build the library and its example directly from the clone root:
 ```sh
-gprbuild -p -j2 -P ada/ricemath_fluid_friction.gpr
 gprbuild -p -j2 -P ada/ricemath_fluid_friction.gpr -XRICEMATH_ADA_MODE=example
 target/ada/bin/pipe_example
 ```
@@ -16,19 +15,18 @@ All build files go into `target/ada`. The library has no runtime package depende
 ## Types, units and errors
 Instantiate `Generic_Values` with `type Real is digits <>`, or use `Float_Values` or `Long_Float_Values`. All formula inputs use its `Number` subtype of `Real`. Each formula returns `V.Result`. Check `R.Success` before reading `R.Value`. If it is false, read `R.Error`. An error is a value; it is not an exception. `Invalid_Input` names the first invalid input. `No_Value` explains why there is no positive finite answer. Read `Errors.Message (R.Error)` for the text.
 `Re` is the Reynolds number. `Ed` is wall roughness divided by pipe diameter. They have no units. Unless stated otherwise, `Re` must be finite and positive, and `Ed` must be finite and at least zero. These are input checks, not claims that a correlation is accurate for every such flow. Best ranges are not checked. Use the limits in each section. Math uses Ada elementary functions. Last bits can differ from the Rust library.
-Use these package instances with the same `V` throughout:
 `Lam`, `C` and `Lim` instantiate `Generic_Laminar`, `Generic_Colebrook` and `Generic_Limits` with `V`. `E1` to `E6` instantiate the six `Generic_Explicit_*` packages in date order. `Dispatch` instantiates `Generic_Dispatch (V, Evaluate)`. `Pressure` instantiates `Generic_Pressure (V, Dispatch.Friction_Factor)`. All packages are children of `Ricemath_Fluid_Friction`.
-`Evaluate (Choice : RFF.Method; Re, Ed : V.Number) return V.Result` is your callback. Map each supported `Method` to its formula. The example supports `Laminar` and `Clamond`; it returns `No_Value` for other choices. Add cases for other methods before using them with `Friction_Factor_With`. Each direct formula is independent. `Method` has 34 values, from `Laminar` to `Fang_2011`. `Method_Count` is 34. `Laminar_Transition_Pipe` is 2040. `Version` gives the library version.
+`Evaluate (Choice : RFF.Method; Re, Ed : V.Number) return V.Result` is your callback. Map each supported `Method` to its formula. For example, map `RFF.Laminar` to `Lam.Laminar (Re)` and `RFF.Clamond` to `Lim.Clamond (Re, Ed)`. Add cases for each method you use with `Friction_Factor_With`. Each direct formula is independent. `Method` has 34 values, from `Laminar` to `Fang_2011`. `Method_Count` is 34. `Laminar_Transition_Pipe` is 2040. `Version` gives the library version.
 ## Checked example
 The complete source is `ada/examples/pipe_example.adb`.
 <!-- ada-example-source -->
 ```ada
 with Ada.Text_IO;
 with Ricemath_Fluid_Friction.Generic_Colebrook;
-with Ricemath_Fluid_Friction.Generic_Dispatch;
 with Ricemath_Fluid_Friction.Generic_Laminar;
 with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Generic_Pressure;
+
 procedure Pipe_Example
 with SPARK_Mode => Off  --  The example formats float results as text.
 is
@@ -37,35 +35,31 @@ is
    package Lam is new RFF.Generic_Laminar (V);
    package C is new RFF.Generic_Colebrook (V);
    package Lim is new RFF.Generic_Limits (V);
-   function Evaluate (Choice : RFF.Method; Re, Ed : Long_Float) return V.Result
-   is (case Choice is
-         when RFF.Laminar => Lam.Laminar (Re),
-         when RFF.Clamond => Lim.Clamond (Re, Ed),
-         when others      => V.No_Value (RFF.Errors.No_Factor'Access));
-   package Dispatch is new RFF.Generic_Dispatch (V, Evaluate);
-   package Pressure is new RFF.Generic_Pressure (V, Dispatch.Friction_Factor);
+   package Pressure is new RFF.Generic_Pressure (V, Lim.Clamond);
    procedure Show (Label : String; R : V.Result) is
    begin
       Ada.Text_IO.Put_Line
-        (Label & (if R.Success then Long_Float'Image (R.Value)
-                  else RFF.Errors.Message (R.Error)));
+        (Label
+         & (if R.Success
+            then Long_Float'Image (R.Value)
+            else RFF.Errors.Message (R.Error)));
    end Show;
 begin
    Show ("Laminar: ", Lam.Laminar (1000.0));
    Show ("Colebrook: ", C.Colebrook (1.0E5, 1.0E-4));
-   Show ("Darcy factor: ", Dispatch.Friction_Factor (1.0E5, 1.0E-4));
+   Show ("Darcy factor: ", Lim.Clamond (1.0E5, 1.0E-4));
    Show
      ("Pressure drop (Pa): ",
-      Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0));
+      Pressure.Darcy_Weisbach (0.02, 10.0, 0.05, 1000.0, 1.0));
    Show ("", C.Colebrook (-1.0, 1.0E-4));
 end Pipe_Example;
 ```
 <!-- ada-example-output -->
 ```text
-Laminar: 0.064000
-Colebrook: 0.018514
-Darcy factor: 0.018514
-Pressure drop (Pa): 262.0
+Laminar:  6.40000000000000E-02
+Colebrook:  1.85138660774716E-02
+Darcy factor:  1.85138660774717E-02
+Pressure drop (Pa):  2.00000000000000E+03
 invalid input re: must be finite and greater than 0
 ```
 ## Functions
@@ -185,7 +179,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 **Call:** `Pressure.One_Phase_Dp (M, Rho, Mu, D, Roughness, L : V.Number) return V.Result`. **Inputs and units:** All numeric inputs are `V.Number`. `m`: the mass flow in kg/s. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `mu`: the dynamic viscosity in Pa s. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `roughness`: the wall roughness in m (not divided by the diameter). It must be finite and 0 or more. Use 0 for a smooth pipe. `l`: the pipe length in m. It must be finite and greater than 0. **Result:** `V.Result`. Positive pressure drop in Pa. **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. Derived-input errors can also propagate. **Example:** `R := Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0);`
 ## Support functions
-These functions also form part of the public Ada API. Text has no units.
+Text functions have no units.
 ### Name
 **Call:** `Dispatch.Name (Choice : RFF.Method) return String`. **Result:** The lower-case formula name, such as `brkic_2011_1`. No errors. **Example:** `Dispatch.Name (RFF.Clamond)` gives `"clamond"`.
 ### Message
@@ -202,8 +196,6 @@ These functions also form part of the public Ada API. Text has no units.
 **Call:** `V.Checked_Value (X : V.Number) return V.Result`. It checks a factor with no unit. A finite positive value succeeds; otherwise `No_Value`. **Example:** `V.Checked_Value (0.02)` succeeds.
 ## Release notes
 Version 0.1.1 provides the native Ada 2022 port, all 34 friction methods, method selection and both pressure functions. It includes this checked example.
-## Licence
-Choose MIT or Apache-2.0. Copyright (c) 2026 Kevin J. Rice.
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

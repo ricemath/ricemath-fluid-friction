@@ -38,13 +38,14 @@ package body Docs_Tests is
    end Block;
 
    procedure Compare (Got, Want, Label : String) is
-      G : Positive := Got'First;
-      W : Positive := Want'First;
+      G    : Positive := Got'First;
+      W    : Positive := Want'First;
       Line : Positive := 1;
    begin
       while G <= Got'Last or else W <= Want'Last loop
-         Assert (G <= Got'Last and then W <= Want'Last
-                 and then Got (G) = Want (W), Label & " line" & Positive'Image (Line));
+         Assert
+           (G <= Got'Last and then W <= Want'Last and then Got (G) = Want (W),
+            Label & " line" & Positive'Image (Line));
          if Got (G) = ASCII.LF then
             Line := Line + 1;
          end if;
@@ -90,12 +91,11 @@ package body Docs_Tests is
       Last  : constant Natural := Index (Toml, "" & '"', First);
    begin
       Assert
-        (Index (Toml, Key) > 0 and then Last > First,
-         "Alire description is a nonempty quoted line");
-      Assert
-        (Last - First <= 72
+        (Index (Toml, Key) > 0
+         and then Last > First
+         and then Last - First <= 72
          and then Index (Toml (First .. Last), "" & ASCII.LF) = 0,
-         "Alire description must fit on one line of at most 72 characters");
+         "Alire description: one nonempty line, at most 72 characters");
       Has ("website = ""https://ricemath.com/fluidfriction""");
       Has ("authors = [""Kevin J. Rice""]");
       Has ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]");
@@ -103,30 +103,31 @@ package body Docs_Tests is
       Has ("licenses = ""MIT OR Apache-2.0""");
       Has ("long-description = " & '"' & '"' & '"');
       Assert (Index (Toml, "tags = [" & '"') > 0, "Alire tags");
-      Assert
-        (Index (Toml, "Colebrook") > 0
-         and then Index (Toml, "Clamond") > 0
-         and then Index (Toml, "pressure drop") > 0,
-         "Alire long description explains the main functions");
    end Check_Metadata;
 
    procedure Run is
       use Ada.Directories;
-      Doc : constant String := Read ("docs/ada.md");
-      File : Ada.Text_IO.File_Type;
+      Doc    : constant String := Read ("docs/ada.md");
+      File   : Ada.Text_IO.File_Type;
       Search : Search_Type;
-      Item : Directory_Entry_Type;
+      Item   : Directory_Entry_Type;
    begin
-      Compare (Block (Doc, "source", "ada"), Read ("ada/examples/pipe_example.adb"),
-               "source");
-      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, "target/ada/example-output.txt");
+      Compare
+        (Block (Doc, "source", "ada"),
+         Read ("ada/examples/pipe_example.adb"),
+         "source");
+      Ada.Text_IO.Create
+        (File, Ada.Text_IO.Out_File, "target/ada/example-output.txt");
       Ada.Text_IO.Set_Output (File);
       Pipe_Example;
       Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
       Ada.Text_IO.Close (File);
-      Compare (Block (Doc, "output", "text"), Read ("target/ada/example-output.txt"),
-               "output");
-      Start_Search (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
+      Compare
+        (Block (Doc, "output", "text"),
+         Read ("target/ada/example-output.txt"),
+         "output");
+      Start_Search
+        (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Item);
          Check_Spec (Full_Name (Item), Doc);

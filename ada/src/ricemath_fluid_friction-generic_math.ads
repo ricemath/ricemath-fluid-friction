@@ -1,4 +1,5 @@
 --  Ada elementary functions for dimensionless Colebrook arguments.
+
 generic
    type Real is digits <>;
 package Ricemath_Fluid_Friction.Generic_Math with

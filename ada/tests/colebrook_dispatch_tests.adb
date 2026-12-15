@@ -18,24 +18,27 @@ package body Colebrook_Dispatch_Tests is
    package V is new RFF.Generic_Values (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
-   Sentinel : V.Result := (Success => True, Value => 1.0);
-   Routing_Only : Boolean := False;
+   Sentinel         : V.Result := (Success => True, Value => 1.0);
+   Routing_Only     : Boolean := False;
    function Clamond (Re, Ed : Real) return V.Result is
-      K1 : constant Long_Float := 0.123_968_186_335_417_55;
-      K2 : constant Long_Float := 0.779_397_488_455_681_9;
-      K3 : constant Long_Float := 1.325_474_527_619_599_6;
-      Fifth : constant Long_Float := 0.2;
-      X1 : constant Real := Ed * Re * Real (K1);
-      X2 : constant Real := Ln (Re) - Real (K2);
-      Third : constant Real := 1.0 / 3.0;
-      F : Real := X2 - Real (Fifth);
+      K1                          : constant Long_Float :=
+        0.123_968_186_335_417_55;
+      K2                          : constant Long_Float :=
+        0.779_397_488_455_681_9;
+      K3                          : constant Long_Float :=
+        1.325_474_527_619_599_6;
+      Fifth                       : constant Long_Float := 0.2;
+      X1                          : constant Real := Ed * Re * Real (K1);
+      X2                          : constant Real := Ln (Re) - Real (K2);
+      Third                       : constant Real := 1.0 / 3.0;
+      F                           : Real := X2 - Real (Fifth);
       Sum, Shifted, E, B, Inverse : Real;
    begin
       Sum := X1 + F;
       Shifted := 1.0 + Sum;
       E := (Ln (Sum) - Real (Fifth)) / Shifted;
-      F := F - (Shifted + 0.5 * E) * E * Sum
-        / (Shifted + E * (1.0 + Third * E));
+      F :=
+        F - (Shifted + 0.5 * E) * E * Sum / (Shifted + E * (1.0 + Third * E));
       Sum := X1 + F;
       Shifted := 1.0 + Sum;
       E := (Ln (Sum) + F - X2) / Shifted;
@@ -163,7 +166,8 @@ package body Colebrook_Dispatch_Tests is
          Residual :=
            Root
            + 2.0
-             * Math.Log (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re), 10.0);
+             * Math.Log
+                 (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re), 10.0);
          Assert
            (abs Residual <= 2.0 * K * Eps * Root, "route P residual " & Line);
       end if;
@@ -202,12 +206,12 @@ package body Colebrook_Dispatch_Tests is
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
    procedure Check_Routing (Line : String; Choice : RFF.Method) is
-      function F (I : Positive) return String is
-        (To_String (Fixture_Reader.Field (Line, I)));
+      function F (I : Positive) return String
+      is (To_String (Fixture_Reader.Field (Line, I)));
       Present : Boolean;
-      Re : Real := Real (To_Real (F (2), Present));
-      Ed : Real;
-      R : V.Result;
+      Re      : Real := Real (To_Real (F (2), Present));
+      Ed      : Real;
+      R       : V.Result;
    begin
       if not Present then
          Re := 1.0E5;
@@ -217,13 +221,14 @@ package body Colebrook_Dispatch_Tests is
          Ed := 0.0;
       end if;
       --  A sentinel checks forwarding, independently of formula arithmetic.
-      Sentinel := (Success => True,
-                   Value => Real (RFF.Method'Pos (Choice) + 1) / 64.0);
+      Sentinel :=
+        (Success => True, Value => Real (RFF.Method'Pos (Choice) + 1) / 64.0);
       Routing_Only := True;
       R := D.Friction_Factor_With (Choice, Re, Ed);
       Assert (R.Success and then R.Value = Sentinel.Value, "forward value");
-      Assert (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice),
-              "fixture method routing " & Line);
+      Assert
+        (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice),
+         "fixture method routing " & Line);
       Assert (Last_Re = Re and then Last_Ed = Ed, "fixture arguments");
       Sentinel := V.Checked_Value (-1.0);
       R := D.Friction_Factor_With (Choice, Re, Ed);
@@ -233,22 +238,22 @@ package body Colebrook_Dispatch_Tests is
    end Check_Routing;
    procedure Replay_Dispatch is
       use Ada.Text_IO;
-      File : File_Type;
-      File_Name : constant String :=
+      File          : File_Type;
+      File_Name     : constant String :=
         (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv");
       Count, Routed : Natural := 0;
-      Present : Boolean;
+      Present       : Boolean;
    begin
       Open (File, In_File, "tests/fixtures/" & File_Name);
       while not End_Of_File (File) loop
          declare
-            Line : constant String := Get_Line (File);
-            function F (I : Positive) return String is
-              (To_String (Fixture_Reader.Field (Line, I)));
-            Label : constant String := F (1);
-            Re, Ed : Real;
-            R : V.Result;
-            O, K, Y : Long_Float;
+            Line       : constant String := Get_Line (File);
+            function F (I : Positive) return String
+            is (To_String (Fixture_Reader.Field (Line, I)));
+            Label      : constant String := F (1);
+            Re, Ed     : Real;
+            R          : V.Result;
+            O, K, Y, X : Long_Float;
          begin
             for Choice in RFF.Method loop
                if Label = D.Name (Choice) then
@@ -264,16 +269,28 @@ package body Colebrook_Dispatch_Tests is
                Assert (Present and then R.Success, "default fixture " & Line);
                K := To_Real (F (8), Present);
                Y := Long_Float (R.Value);
-               Assert (abs (Y - O) <= K * Long_Float (Real'Model_Epsilon)
-                 * abs O, "default route O " & Line);
+               Assert
+                 (abs (Y - O) <= K * Long_Float (Real'Model_Epsilon) * abs O,
+                  "default route O " & Line);
+               X := To_Real (F (7), Present);
+               if Present then
+                  Assert
+                    (abs (Y - X)
+                     <= K
+                        * Long_Float (Real'Model_Epsilon)
+                        * abs X
+                        + abs (X - O),
+                     "default route X " & Line);
+               end if;
                Count := Count + 1;
             end if;
          end;
       end loop;
       Close (File);
       Assert (Count = 27, "default dispatcher row count");
-      Assert (Routed = (if Real'Size = 32 then 4443 else 4445),
-              "method fixture routing count");
+      Assert
+        (Routed = (if Real'Size = 32 then 4443 else 4445),
+         "method fixture routing count");
    end Replay_Dispatch;
    procedure Run is
    begin

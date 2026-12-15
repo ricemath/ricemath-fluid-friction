@@ -11,31 +11,32 @@ package body Colebrook_Dispatch_Tests is
    use type RFF.Method;
    use AUnit.Assertions;
    package Err renames RFF.Errors;
-   package Fixtures renames Fixture_Reader;
+   use Fixture_Reader;
+   use Ada.Strings.Unbounded;
    use type Err.Error_Kind;
-   package Values is new RFF.Generic_Values (Real);
+   package V is new RFF.Generic_Values (Real);
    --  These system math calls test the algorithm only. They do not establish
    --  parity with the pending Ada ports of the Rust libm functions.
    function Sqrt_64 (X : Long_Float) return Long_Float
    with Import, Convention => C, External_Name => "sqrt";
-   function Log_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "log";
-   package CB is new RFF.Generic_Colebrook (Values, Ln, Exp, Ln_1p);
+   function Log10 (X : Long_Float) return Long_Float
+   with Import, Convention => C, External_Name => "log10";
+   package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
-   function Evaluate (Choice : RFF.Method; Re, Ed : Real) return Values.Result
+   function Evaluate (Choice : RFF.Method; Re, Ed : Real) return V.Result
    is
    begin
       Last_Method := Choice;
       Last_Re := Re;
       Last_Ed := Ed;
       if Ed = 4.0 then
-         return Values.Checked_Value (-1.0);
+         return V.Checked_Value (-1.0);
       end if;
       return (Success => True, Value => 64.0 / Re);
    end Evaluate;
-   package D is new RFF.Generic_Dispatch (Values, Evaluate);
-   procedure Check_Error (R : Values.Result; Name : String := "") is
+   package D is new RFF.Generic_Dispatch (V, Evaluate);
+   procedure Check_Error (R : V.Result; Name : String := "") is
       Kind : constant Err.Error_Kind :=
         (if Name = "" then Err.No_Value else Err.Invalid_Input);
    begin
@@ -45,11 +46,11 @@ package body Colebrook_Dispatch_Tests is
    function Special (Text : String) return Real is
       Present : Boolean;
    begin
-      return Real (Fixtures.To_Real (Text, Present));
+      return Real (To_Real (Text, Present));
    end Special;
    type Numbers is array (Positive range <>) of Real;
    procedure Check_Inputs is
-      R : Values.Result;
+      R : V.Result;
    begin
       for Choice in RFF.Method loop
          for Bad of Numbers'[0.0, -1.0, Special ("nan"), Special ("inf")] loop
@@ -76,17 +77,16 @@ package body Colebrook_Dispatch_Tests is
          "error text");
    end Check_Inputs;
    procedure Replay_Row (Line : String) is
-      use Ada.Strings.Unbounded;
       function Field (Index : Positive) return String
-      is (To_String (Fixtures.Field (Line, Index)));
+      is (To_String (Field (Line, Index)));
       function Number (Index : Positive) return Long_Float is
          Present : Boolean;
       begin
-         return Fixtures.To_Real (Field (Index), Present);
+         return To_Real (Field (Index), Present);
       end Number;
       Re                      : constant Real := Real (Number (2));
       Ed                      : constant Real := Real (Number (3));
-      R                       : constant Values.Result :=
+      R                       : constant V.Result :=
         CB.Colebrook (Re, Ed);
       O, X, Y, Root, Residual : Long_Float;
       K                       : constant Long_Float := Number (8);
@@ -108,18 +108,14 @@ package body Colebrook_Dispatch_Tests is
       end if;
       if Real'Size = 64 then
          Root := 1.0 / Sqrt_64 (Y);
-         Residual :=
-           Root
-           + 2.0
-             * Log_64 (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re))
-             / Log_64 (10.0);
+         Residual := Root + 2.0 * Log10
+           (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re));
          Assert
            (abs Residual <= 2.0 * K * Eps * Root, "route P residual " & Line);
       end if;
    end Replay_Row;
    procedure Replay is
       use Ada.Text_IO;
-      use Ada.Strings.Unbounded;
       File      : File_Type;
       Count     : Natural := 0;
       File_Name : constant String :=
@@ -130,7 +126,7 @@ package body Colebrook_Dispatch_Tests is
       while not End_Of_File (File) loop
          declare
             Line  : constant String := Get_Line (File);
-            Label : constant String := To_String (Fixtures.Field (Line, 1));
+            Label : constant String := To_String (Field (Line, 1));
          begin
             for Choice in RFF.Method loop
                if Label = D.Name (Choice) then
@@ -151,25 +147,19 @@ package body Colebrook_Dispatch_Tests is
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
    procedure Routing is
-      R : Values.Result;
+      R : V.Result;
    begin
       for Choice in RFF.Method loop
          for Re of Numbers'[1000.0, 2039.0] loop
             R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert
-              (R.Success
-               and then R.Value = 64.0 / Re
-               and then Last_Method = RFF.Laminar,
-               "laminar override");
+            Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
+            Assert (Last_Method = RFF.Laminar, "laminar override");
          end loop;
          for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
             R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert
-              (R.Success
-               and then Last_Method = Choice
-               and then Last_Re = Re
-               and then Last_Ed = 1.0E-4,
-               "selected method and callback inputs");
+            Assert (R.Success, "selected success");
+            Assert (Last_Method = Choice, "selected method");
+            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
          end loop;
          for Other in RFF.Method loop
             Assert

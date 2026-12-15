@@ -11,3 +11,4 @@ Confirmed every method name exists in both fixture files. Final focused AUnit ru
 Full gate passed host and aarch64 Rust checks, C checks, and WebAssembly fixture replay; subsequent language-binding checks continue. No additional code changes are needed for the generic boundary.
 The full gate stopped at the unchanged XLL Wine harness: /run/user/1000/wine is read-only. Retry with XDG_RUNTIME_DIR under target/ so Wine can create its test runtime files.
 The gate retry is running with its Wine runtime under target/. The implementation remains a tested generic boundary; full dispatch numerical integration awaits the missing prerequisite and correlation ports.
+Gate retry continues through cross-platform checks. The only retry adjustment is XDG_RUNTIME_DIR for Wine; no source or project configuration was changed for the environment failure.

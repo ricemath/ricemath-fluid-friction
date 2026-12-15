@@ -41,12 +41,17 @@ package body Colebrook_Dispatch_Tests is
        then Real (Log1p_32 (Float (X)))
        else Real (Log1p_64 (Long_Float (X))));
    package Solver is new RFF.Generic_Colebrook (Values, Ln, Exp, Ln_1p);
-   Last_Method : RFF.Method := RFF.Laminar;
+   Last_Method      : RFF.Method := RFF.Laminar;
+   Last_Re, Last_Ed : Real := 0.0;
    function Evaluate (Choice : RFF.Method; Re, Ed : Real) return Values.Result
    is
-      pragma Unreferenced (Ed);
    begin
       Last_Method := Choice;
+      Last_Re := Re;
+      Last_Ed := Ed;
+      if Ed = 4.0 then
+         return Values.Checked_Value (-1.0);
+      end if;
       return (Success => True, Value => 64.0 / Re);
    end Evaluate;
    package Dispatch is new RFF.Generic_Dispatch (Values, Evaluate);
@@ -193,6 +198,7 @@ package body Colebrook_Dispatch_Tests is
             R := Dispatch.Friction_Factor_With (Choice, Re, 1.0E-4);
             Assert (R.Success, "selected success");
             Assert (Last_Method = Choice, "transition selects exact method");
+            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
          end loop;
          for Other in RFF.Method loop
             Assert
@@ -201,6 +207,8 @@ package body Colebrook_Dispatch_Tests is
                "distinct method names");
          end loop;
       end loop;
+      Check_Error
+        (Dispatch.Friction_Factor (2040.0, 4.0), RFF.Errors.No_Value);
       R := Dispatch.Friction_Factor (2040.0, 0.0);
       Assert (R.Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default selects Clamond");

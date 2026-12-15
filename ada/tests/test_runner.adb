@@ -143,8 +143,32 @@ procedure Test_Runner is
    package Tests_32 is new Colebrook_Dispatch_Tests (Float);
    package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
 
-   Basics  : aliased Basics_Test;
-   Fixture : aliased Fixture_Test;
+   type Algorithms_Test is new AUnit.Simple_Test_Cases.Test_Case
+   with null record;
+   overriding
+   function Name (T : Algorithms_Test) return AUnit.Message_String;
+   overriding
+   procedure Run_Test (T : in out Algorithms_Test);
+
+   overriding
+   function Name (T : Algorithms_Test) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return
+        AUnit.Format ("Colebrook replay and dispatch routing for both types");
+   end Name;
+
+   overriding
+   procedure Run_Test (T : in out Algorithms_Test) is
+      pragma Unreferenced (T);
+   begin
+      Tests_32.Run;
+      Tests_64.Run;
+   end Run_Test;
+
+   Algorithms : aliased Algorithms_Test;
+   Basics     : aliased Basics_Test;
+   Fixture    : aliased Fixture_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -152,14 +176,13 @@ procedure Test_Runner is
    begin
       AUnit.Test_Suites.Add_Test (Result, Basics'Access);
       AUnit.Test_Suites.Add_Test (Result, Fixture'Access);
+      AUnit.Test_Suites.Add_Test (Result, Algorithms'Access);
       return Result;
    end Suite;
 
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Tests_32.Run;
-   Tests_64.Run;
    if Run (Reporter) /= AUnit.Success then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

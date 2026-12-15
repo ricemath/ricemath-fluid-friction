@@ -6,6 +6,8 @@ with Fixture_Reader;
 with Ricemath_Fluid_Friction.Generic_Colebrook;
 with Ricemath_Fluid_Friction.Generic_Explicit_1947_1973;
 with Ricemath_Fluid_Friction.Generic_Explicit_1976_1980;
+with Ricemath_Fluid_Friction.Generic_Explicit_1980_1983;
+with Ricemath_Fluid_Friction.Generic_Explicit_1984_2002;
 
 package body Explicit_Tests is
    package RFF renames Ricemath_Fluid_Friction;
@@ -13,10 +15,12 @@ package body Explicit_Tests is
    package V is new RFF.Generic_Values (Real);
    package Early is new RFF.Generic_Explicit_1947_1973 (V);
    package Later is new RFF.Generic_Explicit_1976_1980 (V);
+   package Eighties is new RFF.Generic_Explicit_1980_1983 (V);
+   package Recent is new RFF.Generic_Explicit_1984_2002 (V);
    package CB is new RFF.Generic_Colebrook (V);
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
-   subtype Choice is RFF.Method range RFF.Moody .. RFF.Round_1980;
+   subtype Choice is RFF.Method range RFF.Moody .. RFF.Romeo_2002;
    use type RFF.Method;
    type Numbers is array (Positive range <>) of Real;
    type Correlation is access function (Re, Ed : Real) return V.Result;
@@ -24,7 +28,11 @@ package body Explicit_Tests is
      [Early.Moody'Access, Early.Alshul_1952'Access, Early.Wood_1966'Access,
       Early.Churchill_1973'Access, Early.Eck_1973'Access,
       Later.Jain_1976'Access, Later.Swamee_Jain_1976'Access,
-      Later.Churchill_1977'Access, Later.Chen_1979'Access, Later.Round_1980'Access];
+      Later.Churchill_1977'Access, Later.Chen_1979'Access, Later.Round_1980'Access,
+      Eighties.Shacham_1980'Access, Eighties.Barr_1981'Access,
+      Eighties.Zigrang_Sylvester_1'Access, Eighties.Zigrang_Sylvester_2'Access,
+      Eighties.Haaland'Access, Recent.Serghides_1'Access, Recent.Serghides_2'Access,
+      Recent.Tsal_1989'Access, Recent.Manadilli_1997'Access, Recent.Romeo_2002'Access];
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function Number (Text : String) return Long_Float is

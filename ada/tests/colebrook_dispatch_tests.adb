@@ -133,98 +133,101 @@ package body Colebrook_Dispatch_Tests is
       Assert (R.Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default selects Clamond");
    end Check_Transition;
-   procedure Check_Routing (Line : String; Choice : RFF.Method) is
-      function F (I : Positive) return String
-      is (To_String (Fixture_Reader.Field (Line, I)));
+   function F (Line : String; I : Positive) return String
+   is (To_String (Fixture_Reader.Field (Line, I)));
+   function N (Line : String; I : Positive) return Long_Float is
       Present : Boolean;
-      Re      : Real := Real (To_Real (F (2), Present));
-      Ed      : Real;
-      R       : V.Result;
    begin
-      if not Present then
-         Re := 1.0E5;
-      end if;
-      Ed := Real (To_Real (F (3), Present));
-      if not Present then
-         Ed := 0.0;
-      end if;
-      --  A sentinel checks forwarding, independently of formula arithmetic.
-      Sentinel :=
-        (Success => True, Value => Real (RFF.Method'Pos (Choice) + 1) / 64.0);
+      return To_Real (F (Line, I), Present);
+   end N;
+   procedure Check_Routing (Choice : RFF.Method; Re, Ed : Real) is
+      R : V.Result;
+   begin
       Routing_Only := True;
+      Sentinel := (Success => True, Value => Real (RFF.Method'Pos (Choice) + 1));
       R := D.Friction_Factor_With (Choice, Re, Ed);
       Assert (R.Success and then R.Value = Sentinel.Value, "forward value");
       Assert
-        (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice),
-         "fixture method routing " & Line);
-      Assert (Last_Re = Re and then Last_Ed = Ed, "fixture arguments");
+        (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice), "routing");
+      Assert (Last_Re = Re and then Last_Ed = Ed, "forward inputs");
       Sentinel := V.Checked_Value (-1.0);
       R := D.Friction_Factor_With (Choice, Re, Ed);
       Check_Error (R);
-      Assert (R.Error.Reason = Sentinel.Error.Reason, "forward error reason");
+      Assert (R.Error.Reason = Sentinel.Error.Reason, "forward error");
       Routing_Only := False;
    end Check_Routing;
-   procedure Replay_Dispatch is
-      use Ada.Text_IO;
-      File          : File_Type;
-      File_Name     : constant String :=
-        (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv");
-      Count, Routed : Natural := 0;
-      Present       : Boolean;
+   procedure Check_Value (Line : String; Re, Ed : Real; R : V.Result) is
+      O : constant Long_Float := N (Line, 5);
+      K : constant Long_Float := N (Line, 8);
+      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Y, X, Root, Residual : Long_Float;
    begin
-      Open (File, In_File, "tests/fixtures/" & File_Name);
+      if F (Line, 5) = "-" then
+         Check_Error (R);
+         return;
+      end if;
+      Assert (R.Success, "fixture result " & Line);
+      Y := Long_Float (R.Value);
+      Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
+      if F (Line, 7) /= "-" then
+         X := N (Line, 7);
+         Assert (abs (Y - X) <= K * Eps * abs X + abs (X - O), "route X " & Line);
+      end if;
+      if Real'Size = 64 and then F (Line, 1) = "colebrook" then
+         Root := 1.0 / Math.Sqrt (Y);
+         Residual := Root + 2.0 * Math.Log
+           (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re), 10.0);
+         Assert (abs Residual <= 2.0 * K * Eps * Root, "route P " & Line);
+      end if;
+   end Check_Value;
+   procedure Replay is
+      use Ada.Text_IO;
+      File : File_Type;
+      Count, Defaults, Routed : Natural := 0;
+      Seen : array (RFF.Method) of Boolean := [others => False];
+   begin
+      Open (File, In_File, "tests/fixtures/" &
+        (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv"));
       while not End_Of_File (File) loop
          declare
-            Line       : constant String := Get_Line (File);
-            function F (I : Positive) return String
-            is (To_String (Fixture_Reader.Field (Line, I)));
-            Label      : constant String := F (1);
-            Re, Ed     : Real;
-            R          : V.Result;
-            O, K, Y, X : Long_Float;
+            Line : constant String := Get_Line (File);
+            Label : constant String := F (Line, 1);
+            Re, Ed : Real;
          begin
-            for Choice in RFF.Method loop
-               if Label = D.Name (Choice) then
-                  Check_Routing (Line, Choice);
-                  Routed := Routed + 1;
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Label /= "function"
+            then
+               Re := (if F (Line, 2) = "-" then 1.0E5 else Real (N (Line, 2)));
+               Ed := Real (N (Line, 3));
+               for Choice in RFF.Method loop
+                  if Label = D.Name (Choice) then
+                     Seen (Choice) := True;
+                     Check_Routing (Choice, Re, Ed);
+                     Routed := Routed + 1;
+                  end if;
+               end loop;
+               if Label = "colebrook" then
+                  Check_Value (Line, Re, Ed, CB.Colebrook (Re, Ed));
+                  Count := Count + 1;
+               elsif Label = "friction_factor" then
+                  Check_Value (Line, Re, Ed, D.Friction_Factor (Re, Ed));
+                  Defaults := Defaults + 1;
                end if;
-            end loop;
-            if Label = "friction_factor" then
-               Re := Real (To_Real (F (2), Present));
-               Ed := Real (To_Real (F (3), Present));
-               R := D.Friction_Factor (Re, Ed);
-               O := To_Real (F (5), Present);
-               Assert (Present and then R.Success, "default fixture " & Line);
-               K := To_Real (F (8), Present);
-               Y := Long_Float (R.Value);
-               Assert
-                 (abs (Y - O) <= K * Long_Float (Real'Model_Epsilon) * abs O,
-                  "default route O " & Line);
-               X := To_Real (F (7), Present);
-               if Present then
-                  Assert
-                    (abs (Y - X)
-                     <= K
-                        * Long_Float (Real'Model_Epsilon)
-                        * abs X
-                        + abs (X - O),
-                     "default route X " & Line);
-               end if;
-               Count := Count + 1;
             end if;
          end;
       end loop;
       Close (File);
-      Assert (Count = 27, "default dispatcher row count");
-      Assert
-        (Routed = (if Real'Size = 32 then 4443 else 4445),
-         "method fixture routing count");
-   end Replay_Dispatch;
+      for Choice in RFF.Method loop
+         Assert (Seen (Choice), "fixture label " & D.Name (Choice));
+      end loop;
+      Assert (Count = (if Real'Size = 32 then 276 else 278), "Colebrook rows");
+      Assert (Defaults = 27, "default rows");
+      Assert (Routed = (if Real'Size = 32 then 4443 else 4445), "routing rows");
+   end Replay;
    procedure Run is
    begin
       Replay;
       Check_Inputs;
       Check_Transition;
-      Replay_Dispatch;
    end Run;
 end Colebrook_Dispatch_Tests;

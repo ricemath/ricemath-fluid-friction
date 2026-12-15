@@ -101,6 +101,7 @@ package body Colebrook_Dispatch_Tests is
          R := CB.Colebrook (1.0E5, Ed);
          Assert (R.Success, "near-limit solution");
       end loop;
+      Check_Error (CB.Colebrook (Real'Last, 1.0));
       R := CB.Colebrook (Real'Last, 30.0);
       Check_Error (R);
       Assert

@@ -128,10 +128,27 @@ package body Docs_Tests is
          declare
             Name    : constant String := Spec (First .. Last - 1);
             Heading : constant String := "### " & Name & ASCII.LF;
+            Start   : constant Natural := Index (Doc, Heading);
+            Stop    : constant Natural :=
+              Index (Doc, ASCII.LF & "### ", Start + 1);
+            Section : constant String :=
+              Doc
+                (Natural'Max (1, Start)
+                 .. (if Stop = 0 then Doc'Last else Stop));
          begin
             Assert
               (Index (Doc, Heading) > 0,
                Path & ": undocumented function " & Name);
+            if Index (Path, "-generic_") > 0 and then Name /= "Name" then
+               Assert
+                 (Index (Section, "**Call:**") > 0
+                  and then Index (Section, "**Inputs and units:**") > 0
+                  and then Index (Section, "**Result:**") > 0
+                  and then Index (Section, "**Errors:**") > 0
+                  and then Index (Section, "**Example:**") > 0,
+                  Name
+                  & ": section needs call, units, result, errors and example");
+            end if;
          end;
          Cursor := Last;
       end loop;

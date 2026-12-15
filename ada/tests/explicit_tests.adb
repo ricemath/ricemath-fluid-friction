@@ -160,8 +160,25 @@ package body Explicit_Tests is
         (Missing = (if M = RFF.Wood_1966 then 14 else 0),
          Label & " No_Value count");
    end Replay;
+   procedure Check_Extremes is
+      R : V.Result;
+   begin
+      --  Given overflow in A3, the negative power still permits laminar flow.
+      R := Later.Churchill_1977 (1.0, 0.0);
+      Assert (R.Success, "Churchill laminar with large A3");
+      Assert
+        (abs (R.Value - 64.0) <= 128.0 * Real'Model_Epsilon * 64.0,
+         "Churchill laminar limit");
+      --  Given a negative log, the even A2 power must remain valid.
+      Assert (Later.Churchill_1977 (1.0E5, 0.0).Success, "negative log power");
+      --  Given finite inputs that overflow the formula, return an error value.
+      Check_Error (Early.Moody (1.0, Real'Last));
+      Check_Error (Early.Wood_1966 (1.0, Real'Last));
+      Check_Error (Later.Churchill_1977 (Real'Succ (0.0), 0.0));
+   end Check_Extremes;
    procedure Run is
    begin
+      Check_Extremes;
       --  Given each module's fixtures, replay both precisions with routes O, X and P.
       for M in Choice loop
          Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));

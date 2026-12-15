@@ -16,9 +16,7 @@ Under construction. Java users get a package that wraps the functions of this li
 
 <a id="ada"></a>
 
-## Ada
-
-Under construction. Ada users get a package that wraps the functions of this library. It does not exist yet. For now, use the C page.
+Ada users: see [the Ada page](../ada.md).
 
 <a id="kotlin"></a>
 

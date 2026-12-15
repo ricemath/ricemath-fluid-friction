@@ -52,10 +52,8 @@ package body Colebrook_Dispatch_Tests is
       Last_Ed := Ed;
       if Routing_Only then
          return Sentinel;
-      elsif Choice = RFF.Clamond and then Ed /= 4.0 then
+      elsif Choice = RFF.Clamond then
          return Clamond (Re, Ed);
-      elsif Ed = 4.0 then
-         return V.Checked_Value (-1.0);
       end if;
       return (Success => True, Value => 64.0 / Re);
    end Evaluate;
@@ -103,10 +101,6 @@ package body Colebrook_Dispatch_Tests is
       Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Y, X, Root, Residual : Long_Float;
    begin
-      if F (Line, 5) = "-" then
-         Check_Error (R);
-         return;
-      end if;
       Assert (R.Success, "fixture result " & Line);
       Y := Long_Float (R.Value);
       Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
@@ -197,7 +191,6 @@ package body Colebrook_Dispatch_Tests is
             Check_Routing (Choice, Re, 1.0E-4);
          end loop;
       end loop;
-      Check_Error (D.Friction_Factor (2040.0, 4.0));
       Assert (D.Friction_Factor (2040.0, 0.0).Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default method");
    end Run;

@@ -12,3 +12,4 @@ Full gate passed host and aarch64 Rust checks, C checks, and WebAssembly fixture
 The full gate stopped at the unchanged XLL Wine harness: /run/user/1000/wine is read-only. Retry with XDG_RUNTIME_DIR under target/ so Wine can create its test runtime files.
 The gate retry is running with its Wine runtime under target/. The implementation remains a tested generic boundary; full dispatch numerical integration awaits the missing prerequisite and correlation ports.
 Gate retry continues through cross-platform checks. The only retry adjustment is XDG_RUNTIME_DIR for Wine; no source or project configuration was changed for the environment failure.
+Gate retry passed aarch64, C, WebAssembly, and Excel checks and is approaching the Wine test. Ada-focused compilation, formatting, proof, and fixture tests remain green.

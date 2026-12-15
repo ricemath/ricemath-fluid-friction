@@ -1,16 +1,11 @@
+with Ricemath_Fluid_Friction.Pressure_Inputs;
+
 package body Ricemath_Fluid_Friction.Generic_Pressure is
    subtype Real is Values.Number;
    use type Real;
    type Numbers is array (Positive range <>) of Real;
    type Names is array (Positive range <>) of Errors.Text;
-   Fd_Name        : aliased constant String := "fd";
-   L_Name         : aliased constant String := "l";
-   D_Name         : aliased constant String := "d";
-   Rho_Name       : aliased constant String := "rho";
-   V_Name         : aliased constant String := "v";
-   M_Name         : aliased constant String := "m";
-   Mu_Name        : aliased constant String := "mu";
-   Roughness_Name : aliased constant String := "roughness";
+   use Pressure_Inputs;
    Darcy_Names    : constant Names :=
      [Fd_Name'Access,
       L_Name'Access,

@@ -86,7 +86,7 @@ procedure Test_Runner is
    function Name (T : Fixture_Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("fixture reader");
+      return AUnit.Format ("fixture reader and checked Ada user page");
    end Name;
 
    --  The row counts are those of the Go reader on the same files.

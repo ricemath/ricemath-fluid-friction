@@ -136,6 +136,33 @@ package body Docs_Tests is
       End_Search (Search);
    end Check_Coverage;
 
+   procedure Check_Metadata is
+      Toml : constant String := Read ("ada/alire.toml");
+      procedure Has (Line : String) is
+      begin
+         Assert (Index (ASCII.LF & Toml, ASCII.LF & Line & ASCII.LF) > 0,
+                 "Alire metadata: " & Line);
+      end Has;
+      Key : constant String := "description = " & '"';
+      First : constant Natural := Index (Toml, Key) + Key'Length;
+      Last : constant Natural := Index (Toml, "" & '"', First);
+   begin
+      Assert (Index (Toml, Key) > 0 and then Last > First,
+              "Alire description is a nonempty quoted line");
+      Assert (Last - First <= 72 and then Index (Toml (First .. Last), "" & ASCII.LF) = 0,
+              "Alire description must fit on one line of at most 72 characters");
+      Has ("website = ""https://ricemath.com/fluidfriction""");
+      Has ("authors = [""Kevin J. Rice""]");
+      Has ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]");
+      Has ("maintainers-logins = [""justanyone""]");
+      Has ("licenses = ""MIT OR Apache-2.0""");
+      Has ("long-description = " & '"' & '"' & '"');
+      Assert (Index (Toml, "tags = [" & '"') > 0, "Alire tags");
+      Assert (Index (Toml, "Colebrook") > 0 and then Index (Toml, "Clamond") > 0
+              and then Index (Toml, "pressure drop") > 0,
+              "Alire long description explains the main functions");
+   end Check_Metadata;
+
    procedure Run is
       Doc : constant String := Read ("docs/ada.md");
       Source : constant String := Read ("ada/examples/pipe_example.adb");
@@ -146,5 +173,6 @@ package body Docs_Tests is
       Assert (Difference (Code & "changed", Source, "source") /= "", "changed source fails");
       Check_Output (Doc);
       Check_Coverage (Doc);
+      Check_Metadata;
    end Run;
 end Docs_Tests;

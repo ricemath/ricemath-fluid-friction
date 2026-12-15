@@ -9,6 +9,8 @@ with Ricemath_Fluid_Friction.Generic_Explicit_1947_1973;
 with Ricemath_Fluid_Friction.Generic_Explicit_1976_1980;
 with Ricemath_Fluid_Friction.Generic_Explicit_1980_1983;
 with Ricemath_Fluid_Friction.Generic_Explicit_1984_2002;
+with Ricemath_Fluid_Friction.Generic_Explicit_2006_2009;
+with Ricemath_Fluid_Friction.Generic_Explicit_2010_2011;
 
 package body Explicit_Tests is
    package RFF renames Ricemath_Fluid_Friction;
@@ -18,10 +20,12 @@ package body Explicit_Tests is
    package Later is new RFF.Generic_Explicit_1976_1980 (V);
    package Eighties is new RFF.Generic_Explicit_1980_1983 (V);
    package Recent is new RFF.Generic_Explicit_1984_2002 (V);
+   package Modern is new RFF.Generic_Explicit_2006_2009 (V);
+   package Latest is new RFF.Generic_Explicit_2010_2011 (V);
    package CB is new RFF.Generic_Colebrook (V);
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
-   subtype Choice is RFF.Method range RFF.Moody .. RFF.Romeo_2002;
+   subtype Choice is RFF.Method range RFF.Moody .. RFF.Fang_2011;
    use type RFF.Method;
    use type Err.Error_Kind;
    type Numbers is array (Positive range <>) of Real;
@@ -46,7 +50,15 @@ package body Explicit_Tests is
       Recent.Serghides_2'Access,
       Recent.Tsal_1989'Access,
       Recent.Manadilli_1997'Access,
-      Recent.Romeo_2002'Access];
+      Recent.Romeo_2002'Access,
+      Modern.Sonnad_Goudar_2006'Access,
+      Modern.Rao_Kumar_2007'Access,
+      Modern.Buzzelli_2008'Access,
+      Modern.Avci_Karagoz_2009'Access,
+      Latest.Papaevangelo_2010'Access,
+      Latest.Brkic_2011_1'Access,
+      Latest.Brkic_2011_2'Access,
+      Latest.Fang_2011'Access];
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function Number (Text : String) return Long_Float is
@@ -156,7 +168,7 @@ package body Explicit_Tests is
       Close (File);
       Assert (Rows = 140, Label & " fixture count");
       Assert
-        (Missing = (if M = RFF.Wood_1966 then 14 else 0),
+        (Missing = (if M in RFF.Wood_1966 | RFF.Rao_Kumar_2007 then 14 else 0),
          Label & " No_Value count");
    end Replay;
    procedure Check_Limits is
@@ -181,7 +193,13 @@ package body Explicit_Tests is
       --  Given each module's fixtures, when replayed in both precisions,
       --  then all rows pass routes O, X and P.
       for M in Choice loop
-         Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));
+         Replay
+           (M,
+            (case M is
+               when RFF.Brkic_2011_One => "brkic_2011_1",
+               when RFF.Brkic_2011_Two => "brkic_2011_2",
+               when others             =>
+                 Ada.Characters.Handling.To_Lower (RFF.Method'Image (M))));
          --  Given invalid inputs, when evaluated, then Re fails first
          --  and the result preserves the Rust error kind, name and text.
          for Bad of
@@ -253,8 +271,27 @@ package body Explicit_Tests is
       end loop;
    end Check_Tsal_Branches;
 
+   procedure Check_Modern_Domains is
+   begin
+      --  Given smooth pipe or invalid formula domains, when evaluated,
+      --  then valid inputs with no positive finite factor give No_Value.
+      Check_Error (Modern.Rao_Kumar_2007 (1.0E5, 0.0));
+      Check_Error (Modern.Sonnad_Goudar_2006 (1.0, 0.0));
+      Check_Error (Modern.Buzzelli_2008 (1.0, 0.0));
+      Check_Error (Modern.Avci_Karagoz_2009 (0.5, 0.0));
+      Check_Error (Modern.Avci_Karagoz_2009 (1.0, 0.0));
+      Check_Error (Latest.Papaevangelo_2010 (0.5, 1.0E-4));
+      Check_Error (Latest.Fang_2011 (1.0, 0.0));
+      --  Given the smallest positive Re, when evaluated, then arithmetic
+      --  domain failures return errors without exposing Ada exceptions.
+      for M in RFF.Sonnad_Goudar_2006 .. RFF.Fang_2011 loop
+         Check_Error (Functions (M) (Real'Succ (0.0), 0.0));
+      end loop;
+   end Check_Modern_Domains;
+
    procedure Run is
    begin
+      Check_Modern_Domains;
       Check_Tsal_Branches;
       Check_Limits;
       Replay_All;

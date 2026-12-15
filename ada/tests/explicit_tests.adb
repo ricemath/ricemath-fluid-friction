@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Ada.Characters.Handling;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
@@ -22,6 +23,7 @@ package body Explicit_Tests is
    use Ada.Strings.Unbounded;
    subtype Choice is RFF.Method range RFF.Moody .. RFF.Romeo_2002;
    use type RFF.Method;
+   use type Err.Error_Kind;
    type Numbers is array (Positive range <>) of Real;
    type Correlation is access function (Re, Ed : Real) return V.Result;
    Functions : constant array (Choice) of Correlation :=
@@ -57,6 +59,13 @@ package body Explicit_Tests is
    procedure Check_Error (R : V.Result; Name : String := "") is
    begin
       Assert (not R.Success, "expected error");
+      Assert
+        (R.Error.Kind
+         = (if Name = "" then Err.No_Value else Err.Invalid_Input),
+         "error discriminant");
+      if Name /= "" then
+         Assert (R.Error.Name.all = Name, "error input name");
+      end if;
       Assert
         (Err.Message (R.Error)
          = (if Name = ""
@@ -150,7 +159,7 @@ package body Explicit_Tests is
         (Missing = (if M = RFF.Wood_1966 then 14 else 0),
          Label & " No_Value count");
    end Replay;
-   procedure Run is
+   procedure Check_Limits is
       R : V.Result;
    begin
       --  Given overflow in A3, the negative power still permits laminar flow.
@@ -165,6 +174,10 @@ package body Explicit_Tests is
       Check_Error (Early.Moody (1.0, Real'Last));
       Check_Error (Early.Wood_1966 (0.5, Real'Last));
       Check_Error (Later.Churchill_1977 (Real'Succ (0.0), 0.0));
+   end Check_Limits;
+
+   procedure Replay_All is
+   begin
       --  Given each module's fixtures, when replayed in both precisions,
       --  then all rows pass routes O, X and P.
       for M in Choice loop
@@ -191,6 +204,10 @@ package body Explicit_Tests is
             Check_Error (Functions (M) (1.0E5, Bad), "ed");
          end loop;
       end loop;
+   end Replay_All;
+
+   procedure Check_Domains is
+   begin
       --  Given tiny positive Re, overflow must be returned as No_Value.
       for M in RFF.Shacham_1980 .. RFF.Romeo_2002 loop
          Check_Error (Functions (M) (Real'Succ (0.0), 0.0));
@@ -208,5 +225,34 @@ package body Explicit_Tests is
       Check_Error (Early.Eck_1973 (15.0, 0.0));
       Check_Error (Later.Round_1980 (6.5, 0.0));
       Check_Error (Later.Chen_1979 (1.0, 0.0));
+   end Check_Domains;
+
+   procedure Check_Tsal_Branches is
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function C (C64 : Long_Float) return Real
+      is (Real (C64));
+      A, Expected : Real;
+      R           : V.Result;
+   begin
+      --  Given smooth flow on either side of the Tsal threshold, when
+      --  evaluated, then the selected branch gives the expected factor.
+      for Re of Numbers'[4.0E3, 1.0E8] loop
+         A := C (0.11) * Math."**" (C (68.0) / Re, C (0.25));
+         Assert ((A >= C (0.018)) = (Re = 4.0E3), "Tsal branch setup");
+         Expected := (if Re = 4.0E3 then A else C (0.0028) + C (0.85) * A);
+         R := Recent.Tsal_1989 (Re, 0.0);
+         Assert (R.Success, "Tsal branch result");
+         Assert
+           (abs (R.Value - Expected) <= 4.0 * Real'Model_Epsilon * Expected,
+            "Tsal branch value");
+      end loop;
+   end Check_Tsal_Branches;
+
+   procedure Run is
+   begin
+      Check_Limits;
+      Replay_All;
+      Check_Domains;
+      Check_Tsal_Branches;
    end Run;
 end Explicit_Tests;

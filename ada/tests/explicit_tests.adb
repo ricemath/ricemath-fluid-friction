@@ -20,40 +20,14 @@ package body Explicit_Tests is
    subtype Choice is RFF.Method range RFF.Moody .. RFF.Round_1980;
    use type RFF.Method;
    type Numbers is array (Positive range <>) of Real;
-   function Evaluate (M : Choice; Re, Ed : Real) return V.Result is
-   begin
-      case M is
-         when RFF.Moody            =>
-            return Early.Moody (Re, Ed);
-
-         when RFF.Alshul_1952      =>
-            return Early.Alshul_1952 (Re, Ed);
-
-         when RFF.Wood_1966        =>
-            return Early.Wood_1966 (Re, Ed);
-
-         when RFF.Churchill_1973   =>
-            return Early.Churchill_1973 (Re, Ed);
-
-         when RFF.Eck_1973         =>
-            return Early.Eck_1973 (Re, Ed);
-
-         when RFF.Jain_1976        =>
-            return Later.Jain_1976 (Re, Ed);
-
-         when RFF.Swamee_Jain_1976 =>
-            return Later.Swamee_Jain_1976 (Re, Ed);
-
-         when RFF.Churchill_1977   =>
-            return Later.Churchill_1977 (Re, Ed);
-
-         when RFF.Chen_1979        =>
-            return Later.Chen_1979 (Re, Ed);
-
-         when RFF.Round_1980       =>
-            return Later.Round_1980 (Re, Ed);
-      end case;
-   end Evaluate;
+   type Correlation is access function (Re, Ed : Real) return V.Result;
+   Functions : constant array (Choice) of Correlation :=
+     [Early.Moody'Access, Early.Alshul_1952'Access, Early.Wood_1966'Access,
+      Early.Churchill_1973'Access, Early.Eck_1973'Access,
+      Later.Jain_1976'Access, Later.Swamee_Jain_1976'Access,
+      Later.Churchill_1977'Access, Later.Chen_1979'Access, Later.Round_1980'Access];
+   function Evaluate (M : Choice; Re, Ed : Real) return V.Result
+   is (Functions (M) (Re, Ed));
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function Number (Text : String) return Long_Float is
@@ -183,22 +157,14 @@ package body Explicit_Tests is
       for M in Choice loop
          Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));
          --  Given invalid inputs, return Re first and preserve the Rust error text.
-         for Bad of
-           Numbers'
-             [0.0,
-              -1.0,
-              Real (Number ("nan")),
-              Real (Number ("inf")),
-              Real (Number ("-inf"))]
+         for Bad of Numbers'
+           [0.0, -1.0, Real (Number ("nan")), Real (Number ("inf")),
+            Real (Number ("-inf"))]
          loop
             Check_Error (Evaluate (M, Bad, -1.0), "re");
          end loop;
-         for Bad of
-           Numbers'
-             [-1.0,
-              Real (Number ("nan")),
-              Real (Number ("inf")),
-              Real (Number ("-inf"))]
+         for Bad of Numbers'
+           [-1.0, Real (Number ("nan")), Real (Number ("inf")), Real (Number ("-inf"))]
          loop
             Check_Error (Evaluate (M, 1.0E5, Bad), "ed");
          end loop;

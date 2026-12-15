@@ -2,3 +2,4 @@ Implement the Ada Colebrook and dispatch packages from the repository definition
 Read the plan, provenance, existing Ada support, Rust tests, and Go ports.
 Write failing Ada tests first, then implement within the assigned Ada scope.
 Replay f64 and f32 fixtures, run focused checks, and finish with the project gate.
+The prerequisite commit contains no float helpers, libm ports, or replay helper; correlation packages are absent too. Implement generic algorithm and routing seams, test them independently, and report the remaining integration honestly.

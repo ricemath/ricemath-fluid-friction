@@ -9,6 +9,7 @@ with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
 with Colebrook_Dispatch_Tests;
+with Explicit_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -98,6 +99,8 @@ procedure Test_Runner is
 
    package Tests_32 is new Colebrook_Dispatch_Tests (Float);
    package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
+   package Explicit_32 is new Explicit_Tests (Float);
+   package Explicit_64 is new Explicit_Tests (Long_Float);
 
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
@@ -107,6 +110,8 @@ procedure Test_Runner is
    begin
       Tests_32.Run;
       Tests_64.Run;
+      Explicit_32.Run;
+      Explicit_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);

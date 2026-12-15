@@ -167,12 +167,20 @@ package body Colebrook_Dispatch_Tests is
       Count     : Natural := 0;
       File_Name : constant String :=
         (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv");
+      Seen      : array (RFF.Method) of Boolean := [others => False];
    begin
       Open (File, In_File, "tests/fixtures/" & File_Name);
       while not End_Of_File (File) loop
          declare
-            Line : constant String := Get_Line (File);
+            Line  : constant String := Get_Line (File);
+            Label : constant String :=
+              To_String (Fixture_Reader.Field (Line, 1));
          begin
+            for Choice in RFF.Method loop
+               if Label = Dispatch.Name (Choice) then
+                  Seen (Choice) := True;
+               end if;
+            end loop;
             if To_String (Fixture_Reader.Field (Line, 1)) = "colebrook" then
                Replay_Row (Line);
                Count := Count + 1;
@@ -180,6 +188,9 @@ package body Colebrook_Dispatch_Tests is
          end;
       end loop;
       Close (File);
+      for Choice in RFF.Method loop
+         Assert (Seen (Choice), "fixture label " & Dispatch.Name (Choice));
+      end loop;
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;

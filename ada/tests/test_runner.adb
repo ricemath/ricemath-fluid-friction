@@ -96,12 +96,25 @@ procedure Test_Runner is
       Assert (R.Rows = Expected, File & ": row count");
    end Check_Rows;
 
+   package Math_32 is new RFF.Generic_Math (Float);
+   package Math_64 is new RFF.Generic_Math (Long_Float);
+   package Tests_32 is new
+     Colebrook_Dispatch_Tests (Float, Math_32.Ln, Math_32.Exp, Math_32.Ln_1p);
+   package Tests_64 is new
+     Colebrook_Dispatch_Tests
+       (Long_Float,
+        Math_64.Ln,
+        Math_64.Exp,
+        Math_64.Ln_1p);
+
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
       pragma Unreferenced (T);
       Bad  : constant String := "target/ada/bad_fixture.tsv";
       File : Ada.Text_IO.File_Type;
    begin
+      Tests_32.Run;
+      Tests_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);
@@ -140,37 +153,6 @@ procedure Test_Runner is
       end;
    end Run_Test;
 
-   package Math_32 is new RFF.Generic_Math (Float);
-   package Math_64 is new RFF.Generic_Math (Long_Float);
-   package Tests_32 is new
-     Colebrook_Dispatch_Tests (Float, Math_32.Ln, Math_32.Exp, Math_32.Ln_1p);
-   package Tests_64 is new
-     Colebrook_Dispatch_Tests
-       (Long_Float,
-        Math_64.Ln,
-        Math_64.Exp,
-        Math_64.Ln_1p);
-
-   type Port_Test is new AUnit.Simple_Test_Cases.Test_Case with null record;
-   overriding
-   function Name (T : Port_Test) return AUnit.Message_String;
-   overriding
-   procedure Run_Test (T : in out Port_Test);
-   overriding
-   function Name (T : Port_Test) return AUnit.Message_String is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Colebrook and dispatch, Float and Long_Float");
-   end Name;
-   overriding
-   procedure Run_Test (T : in out Port_Test) is
-      pragma Unreferenced (T);
-   begin
-      Tests_32.Run;
-      Tests_64.Run;
-   end Run_Test;
-   Port : aliased Port_Test;
-
    Basics  : aliased Basics_Test;
    Fixture : aliased Fixture_Test;
 
@@ -180,7 +162,6 @@ procedure Test_Runner is
    begin
       AUnit.Test_Suites.Add_Test (Result, Basics'Access);
       AUnit.Test_Suites.Add_Test (Result, Fixture'Access);
-      AUnit.Test_Suites.Add_Test (Result, Port'Access);
       return Result;
    end Suite;
 

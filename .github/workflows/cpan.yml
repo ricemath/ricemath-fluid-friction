@@ -1,0 +1,93 @@
+# CPAN distribution of Math::RiceMath::FluidFriction (the Perl module in perl/).
+# The test job builds the C library, makes the tarball, unpacks it outside the repository and
+# tests it. The publish job runs only on a pushed `v*` or `perl-v*` tag, in the `cpan` environment.
+# A manual run (workflow_dispatch) tests only. It never uploads.
+name: cpan
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fluid-friction-capi
+      - name: Install Perl build modules
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_FLUID_FRICTION_LIB: ${{ github.workspace }}/target/release/libricemath_fluid_friction_capi.so
+        run: |
+          set -euo pipefail
+          out_dir="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-FluidFriction-*.tar.gz -C "$out_dir"
+          cd "$out_dir"/Math-RiceMath-FluidFriction-*
+          perl Makefile.PL && make test
+      - name: Keep the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # pinned commit
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-FluidFriction-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # pinned commit
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Verify the tag matches the tarball version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag_ver="${REF_NAME#perl-}"
+          tag_ver="${tag_ver#v}"
+          tarball="$(ls dist/Math-RiceMath-FluidFriction-*.tar.gz)"
+          file_ver="$(basename "$tarball" .tar.gz)"
+          file_ver="${file_ver#Math-RiceMath-FluidFriction-}"
+          if [ "$tag_ver" != "$file_ver" ]; then
+            echo "tag version $tag_ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$file_ver" >> "$GITHUB_ENV"
+      - name: Skip when this version is already on MetaCPAN
+        run: |
+          set -euo pipefail
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidFriction-${VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)"
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-FluidFriction-${VERSION} is already on MetaCPAN. Nothing to upload."
+            echo "SKIP_UPLOAD=true" >> "$GITHUB_ENV"
+          else
+            echo "SKIP_UPLOAD=false" >> "$GITHUB_ENV"
+          fi
+      - name: Install CPAN::Uploader
+        if: env.SKIP_UPLOAD == 'false'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: env.SKIP_UPLOAD == 'false'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-FluidFriction-*.tar.gz

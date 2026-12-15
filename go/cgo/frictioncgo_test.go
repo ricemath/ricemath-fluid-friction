@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package frictioncgo
 
@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
-	"github.com/ricemath/ricemath-fluid-friction-rust/go/internal/fixture"
+	ff "ricemath.com/fluid-friction"
+	"ricemath.com/fluid-friction/internal/fixture"
 )
 
 func number(t *testing.T, s string) float64 {
@@ -101,7 +101,7 @@ var agreementCases = []struct {
 func TestAgreement(t *testing.T) {
 	total, equal := 0, 0
 	for _, file := range []string{"friction.tsv", "friction_f32.tsv", "pressure.tsv", "pressure_f32.tsv"} {
-		table, err := fixture.Read("../../tests/fixtures/" + file)
+		table, err := fixture.Read("../testdata/fixtures/" + file)
 		if err != nil {
 			t.Fatal(err)
 		}

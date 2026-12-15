@@ -76,6 +76,8 @@
 
 11. The MATLAB/Octave functions (`ricemath.fluidfriction`) call the C library through one MEX gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/` (never edit it by hand; a row that changes the C header reruns it); MATLAB rows edit only `matlab/` and that generator (the document row also `docs/matlab.md` and `README.md`), add at most 6 new files, keep the MATLAB steps of `tools/gate.sh` green, and write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 
+12. The Ada crate `ada/` (`ricemath_fluid_friction`, Ada 2022, generic over `Real is digits <>`) ports the public API; errors are values, not exceptions. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`; only the crate row edits `tools/gate.sh`), keep the Ada steps of `tools/gate.sh` green, build in `target/ada` (never leave a file under `ada/`), and write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` or `pragma Warnings (Off, "<text>", Reason => "<reason>");`, each with a reason. Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
+
 ## 6. Where things are
 
 | Path | Content |

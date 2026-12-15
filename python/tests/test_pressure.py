@@ -36,7 +36,7 @@ def test_pressure(
     if suffix:
         require(result == struct.unpack("f", struct.pack("f", result))[0])
     elif name == "one_phase_dp":
-        require(f"{result:.12g} Pa" == OUTPUT[-3])
+        require(f"{result:.12g} Pa" == OUTPUT[-2])
     else:
         fd, length, diameter, density, velocity = values
         require(result == fd * length / diameter * (0.5 * density * velocity * velocity))

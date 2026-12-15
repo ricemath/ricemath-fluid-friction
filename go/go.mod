@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-friction-rust/go
+module ricemath.com/fluid-friction
 
 go 1.24

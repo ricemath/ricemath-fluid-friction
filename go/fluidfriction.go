@@ -1,12 +1,9 @@
-// Package fluidfriction is the Darcy friction factor of single-phase flow in a
-// round pipe. It ports the Rust crate of this repository and uses the Go
-// standard library only.
 package fluidfriction
 
 import "math"
 
 // Version is the module version, the same as the Rust crate.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // LaminarTransitionPipe is the Reynolds number below which flow is laminar.
 const LaminarTransitionPipe = 2040.0

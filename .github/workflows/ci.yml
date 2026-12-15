@@ -20,4 +20,5 @@ jobs:
           cache: false
       - run: bash .github/workflows/gate-setup.sh
       - run: node --test .github/workflows/gate-prerequisites.mjs
+      - run: node --test .github/workflows/gate-setup-covers-gate.mjs
       - run: nice -n 10 tools/gate.sh

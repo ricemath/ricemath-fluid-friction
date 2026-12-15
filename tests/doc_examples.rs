@@ -1,5 +1,15 @@
 //! Executable README and guide examples, with checks for the documented root API.
 
+use ricemath_fluid_friction::{
+    Error, Method, alshul_1952, avci_karagoz_2009, barr_1981, blasius, brkic_2011_1, brkic_2011_2,
+    buzzelli_2008, chen_1979, churchill_1973, churchill_1977, clamond, colebrook, darcy_weisbach,
+    eck_1973, fang_2011, friction_factor, friction_factor_with, haaland, jain_1976, laminar,
+    manadilli_1997, moody, one_phase_dp, papaevangelo_2010, prandtl_von_karman_nikuradse,
+    rao_kumar_2007, romeo_2002, round_1980, serghides_1, serghides_2, shacham_1980,
+    sonnad_goudar_2006, swamee_jain_1976, tsal_1989, von_karman, wood_1966, zigrang_sylvester_1,
+    zigrang_sylvester_2,
+};
+
 // Given the root re-exports, when reading the README index, then every function has a row.
 #[test]
 fn readme_indexes_every_root_function() {
@@ -15,7 +25,11 @@ fn readme_indexes_every_root_function() {
         );
         for name in items.split(',').map(str::trim).filter(|s| !s.is_empty()) {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "{name}"
+                );
+                assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
             }
         }
     }
@@ -28,50 +42,285 @@ fn readme_indexes_every_root_function() {
         headings,
         [
             "## Install",
-            "## Example",
-            "## What you can calculate",
-            "## Functions and units",
+            "## Quick start",
+            "## Functions",
             "## Errors",
-            "## Number types and no_std",
-            "## Accuracy and validation",
-            "## Batch API and SIMD",
-            "## Other languages",
-            "## Citations and licence",
+            "## Number types",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
         ]
     );
 }
 
-// Given a README Rust block, when compiled here, then the copied example stays identical.
+type One = fn(f64) -> Result<f64, Error>;
+type Two = fn(f64, f64) -> Result<f64, Error>;
+type Five = fn(f64, f64, f64, f64, f64) -> Result<f64, Error>;
+type Six = fn(f64, f64, f64, f64, f64, f64) -> Result<f64, Error>;
+
+const ONE: [(&str, One); 4] = [
+    ("laminar", laminar),
+    ("blasius", blasius),
+    ("prandtl_von_karman_nikuradse", prandtl_von_karman_nikuradse),
+    ("von_karman", von_karman),
+];
+
+const TWO: [(&str, Two); 31] = [
+    ("colebrook", colebrook),
+    ("clamond", clamond),
+    ("friction_factor", friction_factor),
+    ("moody", moody),
+    ("alshul_1952", alshul_1952),
+    ("wood_1966", wood_1966),
+    ("churchill_1973", churchill_1973),
+    ("eck_1973", eck_1973),
+    ("jain_1976", jain_1976),
+    ("swamee_jain_1976", swamee_jain_1976),
+    ("churchill_1977", churchill_1977),
+    ("chen_1979", chen_1979),
+    ("round_1980", round_1980),
+    ("shacham_1980", shacham_1980),
+    ("barr_1981", barr_1981),
+    ("zigrang_sylvester_1", zigrang_sylvester_1),
+    ("zigrang_sylvester_2", zigrang_sylvester_2),
+    ("haaland", haaland),
+    ("serghides_1", serghides_1),
+    ("serghides_2", serghides_2),
+    ("tsal_1989", tsal_1989),
+    ("manadilli_1997", manadilli_1997),
+    ("romeo_2002", romeo_2002),
+    ("sonnad_goudar_2006", sonnad_goudar_2006),
+    ("rao_kumar_2007", rao_kumar_2007),
+    ("buzzelli_2008", buzzelli_2008),
+    ("avci_karagoz_2009", avci_karagoz_2009),
+    ("papaevangelo_2010", papaevangelo_2010),
+    ("brkic_2011_1", brkic_2011_1),
+    ("brkic_2011_2", brkic_2011_2),
+    ("fang_2011", fang_2011),
+];
+
+const FIVE: (&str, Five) = ("darcy_weisbach", darcy_weisbach);
+const SIX: (&str, Six) = ("one_phase_dp", one_phase_dp);
+
+/// Calls the function that a README example names, with the numbers that the example gives.
+fn call_example(name: &str, args: &[&str]) -> Result<f64, Error> {
+    let number = |text: &str| {
+        text.trim()
+            .trim_end_matches("_f64")
+            .parse::<f64>()
+            .unwrap_or(f64::NAN)
+    };
+    let n: Vec<f64> = args.iter().map(|a| number(a)).collect();
+    let at = |i: usize| n.get(i).copied().unwrap_or(f64::NAN);
+    if name == "friction_factor_with" {
+        let wanted = args
+            .first()
+            .and_then(|a| a.trim().strip_prefix("Method::"))
+            .unwrap_or("");
+        let method = Method::ALL
+            .iter()
+            .copied()
+            .find(|m| format!("{m:?}") == wanted);
+        let method = method.unwrap_or_else(|| panic!("unknown method {wanted:?}"));
+        return friction_factor_with(method, at(1), at(2));
+    }
+    if let Some((_, f)) = ONE.iter().find(|(x, _)| *x == name) {
+        return f(at(0));
+    }
+    if let Some((_, f)) = TWO.iter().find(|(x, _)| *x == name) {
+        return f(at(0), at(1));
+    }
+    if name == FIVE.0 {
+        return (FIVE.1)(at(0), at(1), at(2), at(3), at(4));
+    }
+    assert_eq!(name, SIX.0, "unknown function {name}");
+    (SIX.1)(at(0), at(1), at(2), at(3), at(4), at(5))
+}
+
+/// Runs one README example block and returns what its `println!` prints.
+fn run_example(code: &str) -> String {
+    let call = code
+        .lines()
+        .map(str::trim)
+        .find(|l| l.starts_with("let ") && l.ends_with(';'))
+        .unwrap_or_else(|| panic!("no call in {code}"));
+    let (_, call) = call.rsplit_once(" = ").unwrap_or_default();
+    let call = call.trim_end_matches(';').trim_end_matches('?');
+    let (name, rest) = call.split_once('(').unwrap_or_default();
+    let args: Vec<&str> = rest.trim_end_matches(')').split(',').collect();
+    match call_example(name, &args) {
+        Err(error) => error.to_string(),
+        Ok(value) => {
+            let line = code
+                .lines()
+                .map(str::trim)
+                .find(|l| l.starts_with("println!(\"") && l.contains(":."))
+                .unwrap_or_else(|| panic!("no println in {code}"));
+            let template = line
+                .trim_start_matches("println!(\"")
+                .split('"')
+                .next()
+                .unwrap_or_default();
+            let (head, tail) = template.split_once('{').unwrap_or_default();
+            let (spec, tail) = tail.split_once('}').unwrap_or_default();
+            let digits: usize = spec
+                .rsplit_once(":.")
+                .map_or(0, |(_, d)| d.parse().unwrap_or(0));
+            format!("{head}{value:.digits$}{tail}")
+        }
+    }
+}
+
+/// Returns each README example as (section, code, printed text): a Rust block with a call, then its text block.
+fn readme_examples(readme: &str) -> Vec<(String, String, String)> {
+    let mut found = Vec::new();
+    let mut section = String::new();
+    let mut open: Option<(String, String)> = None;
+    let mut last_code: Option<(String, String)> = None;
+    for line in readme.lines() {
+        let text = line.trim_start();
+        if let Some((kind, body)) = open.as_mut() {
+            if text == "```" {
+                let (kind, body) = (kind.clone(), body.clone());
+                open = None;
+                if kind == "rust" && body.lines().any(|l| l.trim().starts_with("let ")) {
+                    last_code = Some((section.clone(), body));
+                } else if kind == "text" {
+                    if let Some((sec, code)) = last_code.take() {
+                        found.push((sec, code, body.trim_end().to_string()));
+                    }
+                }
+            } else {
+                body.push_str(text);
+                body.push('\n');
+            }
+        } else if let Some(kind) = text.strip_prefix("```") {
+            open = Some((kind.to_string(), String::new()));
+        } else if line.starts_with('#') {
+            section = line
+                .trim_start_matches('#')
+                .trim()
+                .trim_matches('`')
+                .to_string();
+        }
+    }
+    found
+}
+
+// Given the README examples, when each example block runs, then it prints the block after it.
+#[test]
+fn readme_examples_print_the_shown_result() {
+    let examples = readme_examples(include_str!("../README.md"));
+    // Two quick start programs and one example for each of the 38 functions.
+    assert_eq!(examples.len(), 2 + 38, "{}", examples.len());
+    for (section, code, shown) in &examples {
+        assert_eq!(&run_example(code), shown, "{section}");
+    }
+    for statement in include_str!("../src/lib.rs").split(';') {
+        let Some((_, export)) = statement.split_once("pub use ") else {
+            continue;
+        };
+        for name in export.rsplit('{').next().unwrap_or_default().split(',') {
+            let name = name.trim().trim_end_matches('}');
+            let name = name.rsplit("::").next().unwrap_or_default();
+            if name.starts_with(char::is_lowercase) {
+                assert!(
+                    examples.iter().any(|(sec, _, _)| sec == name),
+                    "no example for {name}"
+                );
+            }
+        }
+    }
+}
+
+// Prints the README results for the page writer. Run it with --ignored --nocapture.
+#[test]
+#[ignore = "prints the README results for the page writer"]
+fn print_readme_example_results() {
+    for (section, code, _) in readme_examples(include_str!("../README.md")) {
+        println!("RESULT\t{section}\t{}", run_example(&code));
+    }
+}
+
+// Given the README, when its Rust blocks are read, then programs match tested copies.
 #[test]
 fn readme_rust_blocks_match_executable_tests() {
     let readme = include_str!("../README.md");
     let tests = include_str!("doc_examples.rs");
-    let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
-    assert_eq!(blocks.len(), 1);
-    for block in blocks {
-        let body = block.split("```").next().unwrap_or_default().trim_end();
-        let mut copied = String::new();
-        for line in body.lines() {
-            copied.push_str("    ");
-            copied.push_str(line);
-            copied.push('\n');
+    let mut programs = 0;
+    for block in readme.split("```rust\n").skip(1) {
+        let body = block.split("```").next().unwrap_or_default();
+        let indent = body.len() - body.trim_start().len();
+        let indent = &body[..indent];
+        let body: Vec<_> = body
+            .lines()
+            .map(|l| l.strip_prefix(indent).unwrap_or(l))
+            .collect();
+        let body = body.join("\n");
+        if body.starts_with("pub fn ") {
+            continue;
         }
-        assert!(tests.contains(&copied));
+        if body.contains("fn main") {
+            programs += 1;
+            let copied: String = body
+                .lines()
+                .map(|l| {
+                    if l.is_empty() {
+                        "\n".to_string()
+                    } else {
+                        format!("    {l}\n")
+                    }
+                })
+                .collect();
+            assert!(tests.contains(&copied), "{body}");
+        } else if !body.contains("let ") {
+            assert!(tests.contains(&body), "{body}");
+        }
+    }
+    assert_eq!(programs, 2);
+}
+
+mod import_line {
+    use ricemath_fluid_friction::{friction_factor, one_phase_dp};
+
+    #[test]
+    fn imports() {
+        assert!(friction_factor(1e5_f64, 1e-4).is_ok());
+        assert!(one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0).is_ok());
     }
 }
 
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_friction::Error> {
-    use ricemath_fluid_friction::{friction_factor, one_phase_dp};
-    let re = 1e5_f64; // Reynolds number (dimensionless)
-    let ed = 1e-4; // absolute roughness / diameter (dimensionless)
-    let fd = friction_factor(re, ed)?; // Darcy friction factor
-    assert!(fd.is_finite() && fd > 0.0);
-    // Mass flow kg/s, density kg/m³, viscosity Pa·s, diameter m,
-    // absolute roughness m, length m; pressure drop is in Pa.
-    let dp = one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0)?;
-    assert!(dp.is_finite() && dp > 0.0);
-    Ok(())
+mod quick_start_result {
+    use ricemath_fluid_friction::{Error, friction_factor};
+
+    fn main() -> Result<(), Error> {
+        let fd = friction_factor(1e5_f64, 1e-4)?;
+        println!("{fd:.6}");
+        Ok(())
+    }
+
+    #[test]
+    fn runs() {
+        assert!(main().is_ok());
+    }
+}
+
+mod quick_start_error {
+    use ricemath_fluid_friction::{Error, friction_factor};
+
+    fn main() {
+        let result: Result<f64, Error> = friction_factor(-1.0, 1e-4);
+        match result {
+            Ok(fd) => println!("{fd:.6}"),
+            Err(error) => println!("{error}"),
+        }
+    }
+
+    #[test]
+    fn runs() {
+        main();
+    }
 }
 
 fn value<'a>(text: &'a str, key: &str) -> &'a str {
@@ -169,8 +418,7 @@ fn guide_pages_have_sections_and_matching_rust_tests() -> Result<(), Box<dyn cor
 }
 
 #[test]
-fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), ricemath_fluid_friction::Error>
-{
+fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), Error> {
     use ricemath_fluid_friction::friction_factor;
     let re = 1e5_f64; // Reynolds number, dimensionless
     let ed = 1e-4; // absolute roughness / diameter, dimensionless
@@ -181,7 +429,7 @@ fn pipe_friction_factor_from_reynolds_number_block_1() -> Result<(), ricemath_fl
 }
 
 #[test]
-fn choose_pipe_friction_correlation_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+fn choose_pipe_friction_correlation_block_1() -> Result<(), Error> {
     use ricemath_fluid_friction::{Method, friction_factor_with};
     let re = 1e5_f64; // Reynolds number, dimensionless
     let ed = 1e-4; // absolute roughness / diameter, dimensionless
@@ -194,7 +442,7 @@ fn choose_pipe_friction_correlation_block_1() -> Result<(), ricemath_fluid_frict
 }
 
 #[test]
-fn darcy_weisbach_pipe_pressure_drop_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+fn darcy_weisbach_pipe_pressure_drop_block_1() -> Result<(), Error> {
     use ricemath_fluid_friction::{darcy_weisbach, friction_factor, one_phase_dp};
     let m = 10.0_f64; // mass flow, kg/s
     let rho = 1000.0; // density, kg/m³
@@ -214,7 +462,7 @@ fn darcy_weisbach_pipe_pressure_drop_block_1() -> Result<(), ricemath_fluid_fric
 }
 
 #[test]
-fn colebrook_pipe_friction_factor_block_1() -> Result<(), ricemath_fluid_friction::Error> {
+fn colebrook_pipe_friction_factor_block_1() -> Result<(), Error> {
     use ricemath_fluid_friction::colebrook;
     let re = 1e5_f64; // Reynolds number, dimensionless
     let ed = 1e-4; // absolute roughness / diameter, dimensionless
@@ -243,13 +491,13 @@ fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::e
         }
     }
     let tasks = readme
-        .split("## What you can calculate\n")
+        .split("### Guides\n")
         .nth(1)
         .ok_or("missing README task groups")?
         .split("\n## ")
         .next()
         .ok_or("missing README tasks")?;
-    for link in tasks.split("](docs/guide/").skip(1) {
+    for link in tasks.split("blob/main/docs/guide/").skip(1) {
         let target = link.split(')').next().ok_or("missing link target")?;
         if target != "index.md" {
             assert!(index.contains(&format!("]({target})")), "{target}");
@@ -265,7 +513,7 @@ fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::e
     ] {
         assert!(index.contains(term), "missing question or synonym: {term}");
     }
-    assert!(readme.contains("](docs/guide/index.md)"));
+    assert!(readme.contains("/blob/main/docs/guide/index.md)"));
     Ok(())
 }
 
@@ -284,13 +532,37 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
     for path in paths {
         let page = std::fs::read_to_string(&path)?;
         let parent = path.parent().ok_or("page has no parent")?;
+        let is_readme = path.ends_with("README.md");
+        // The Languages line names pages of other rows; the page check tests its text.
+        let page = page
+            .lines()
+            .filter(|l| !l.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in page.split("](").skip(1) {
             let target = link.split(')').next().ok_or("unclosed link")?;
+            if is_readme {
+                // README links are absolute or inside the page; an absolute link names a file here.
+                let base = "https://github.com/ricemath/ricemath-fluid-friction/blob/main/";
+                if let Some(file) = target.strip_prefix(base) {
+                    let file = file.split('#').next().unwrap_or_default();
+                    assert!(root.join(file).is_file(), "README: {target}");
+                } else {
+                    assert!(
+                        target.starts_with('#') || target.starts_with("https://"),
+                        "README: {target}"
+                    );
+                }
+                continue;
+            }
             assert!(
                 parent.join(target).is_file(),
                 "{}: {target}",
                 path.display()
             );
+        }
+        if is_readme {
+            continue;
         }
         for block in page.split("```rust\n").skip(1) {
             let (body, _) = block.split_once("```").ok_or("unclosed Rust block")?;

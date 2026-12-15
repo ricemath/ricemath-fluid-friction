@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	ff "github.com/ricemath/ricemath-fluid-friction-rust/go"
+	ff "ricemath.com/fluid-friction"
 )
 
 func ExampleColebrook() {

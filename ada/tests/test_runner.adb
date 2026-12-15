@@ -11,6 +11,7 @@ with Fixture_Reader;
 with Colebrook_Dispatch_Tests;
 with Explicit_Tests;
 with Laminar_Limits_Tests;
+with Pressure_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -106,6 +107,9 @@ procedure Test_Runner is
    package Limits_32 is new Laminar_Limits_Tests (Float);
    package Limits_64 is new Laminar_Limits_Tests (Long_Float);
 
+   package Pressure_32 is new Pressure_Tests (Float);
+   package Pressure_64 is new Pressure_Tests (Long_Float);
+
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
       pragma Unreferenced (T);
@@ -118,6 +122,8 @@ procedure Test_Runner is
       Explicit_64.Run;
       Limits_32.Run;
       Limits_64.Run;
+      Pressure_32.Run;
+      Pressure_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);

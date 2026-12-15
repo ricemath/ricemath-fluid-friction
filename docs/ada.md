@@ -133,7 +133,6 @@ invalid input re: must be finite and greater than 0
 In the examples below, `R` is a `V.Result`. Read it as shown above.
 
 ### Laminar
-
 **In plain words:** Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
 **Call:** `Lam.Laminar (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0.
@@ -142,7 +141,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Lam.Laminar (1000.0);`
 
 ### Colebrook
-
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
 **Call:** `C.Colebrook (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -151,7 +149,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := C.Colebrook (1.0E5, 1.0E-4);`
 
 ### Clamond
-
 **In plain words:** Tells you the friction factor for swirling flow. It is almost as exact as `colebrook` and it is faster. It is the best choice for most work.
 **Call:** `Lim.Clamond (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -160,7 +157,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Lim.Clamond (1.0E5, 1.0E-4);`
 
 ### Blasius
-
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
 **Call:** `Lim.Blasius (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The formula was made for 3000 to 200000.
@@ -169,7 +165,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Lim.Blasius (1.0E5);`
 
 ### Prandtl_Von_Karman_Nikuradse
-
 **In plain words:** Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than `blasius`.
 **Call:** `Lim.Prandtl_Von_Karman_Nikuradse (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0.
@@ -178,7 +173,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Lim.Prandtl_Von_Karman_Nikuradse (1.0E5);`
 
 ### Von_Karman
-
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
 **Call:** `Lim.Von_Karman (Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more. The value 0 gives no result.
@@ -187,7 +181,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Lim.Von_Karman (1.0E-4);`
 
 ### Moody
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Moody (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to below 0.01. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -196,7 +189,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E1.Moody (1.0E5, 1.0E-4);`
 
 ### Alshul_1952
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Alshul_1952 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -205,7 +197,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E1.Alshul_1952 (1.0E5, 1.0E-4);`
 
 ### Wood_1966
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Wood_1966 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 50 million; roughness 0.00001 to 0.04. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -214,7 +205,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E1.Wood_1966 (1.0E5, 1.0E-4);`
 
 ### Churchill_1973
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Churchill_1973 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -223,7 +213,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E1.Churchill_1973 (1.0E5, 1.0E-4);`
 
 ### Eck_1973
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Eck_1973 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -232,7 +221,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E1.Eck_1973 (1.0E5, 1.0E-4);`
 
 ### Jain_1976
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E2.Jain_1976 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5000 to 10 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -241,7 +229,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E2.Jain_1976 (1.0E5, 1.0E-4);`
 
 ### Swamee_Jain_1976
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E2.Swamee_Jain_1976 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -250,7 +237,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E2.Swamee_Jain_1976 (1.0E5, 1.0E-4);`
 
 ### Churchill_1977
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E2.Churchill_1977 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -259,7 +245,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E2.Churchill_1977 (1.0E5, 1.0E-4);`
 
 ### Chen_1979
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E2.Chen_1979 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million; roughness 0.0000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -268,7 +253,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E2.Chen_1979 (1.0E5, 1.0E-4);`
 
 ### Round_1980
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E2.Round_1980 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -277,7 +261,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E2.Round_1980 (1.0E5, 1.0E-4);`
 
 ### Shacham_1980
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E3.Shacham_1980 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -286,7 +269,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E3.Shacham_1980 (1.0E5, 1.0E-4);`
 
 ### Barr_1981
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E3.Barr_1981 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -295,7 +277,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E3.Barr_1981 (1.0E5, 1.0E-4);`
 
 ### Zigrang_Sylvester_1
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E3.Zigrang_Sylvester_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -304,7 +285,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E3.Zigrang_Sylvester_1 (1.0E5, 1.0E-4);`
 
 ### Zigrang_Sylvester_2
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E3.Zigrang_Sylvester_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -313,7 +293,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E3.Zigrang_Sylvester_2 (1.0E5, 1.0E-4);`
 
 ### Haaland
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E3.Haaland (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -322,7 +301,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E3.Haaland (1.0E5, 1.0E-4);`
 
 ### Serghides_1
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E4.Serghides_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -331,7 +309,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E4.Serghides_1 (1.0E5, 1.0E-4);`
 
 ### Serghides_2
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E4.Serghides_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -340,7 +317,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E4.Serghides_2 (1.0E5, 1.0E-4);`
 
 ### Tsal_1989
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E4.Tsal_1989 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -349,7 +325,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E4.Tsal_1989 (1.0E5, 1.0E-4);`
 
 ### Manadilli_1997
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E4.Manadilli_1997 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5245 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -358,7 +333,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E4.Manadilli_1997 (1.0E5, 1.0E-4);`
 
 ### Romeo_2002
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E4.Romeo_2002 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 3000 to 150 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -367,7 +341,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E4.Romeo_2002 (1.0E5, 1.0E-4);`
 
 ### Sonnad_Goudar_2006
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E5.Sonnad_Goudar_2006 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -376,7 +349,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E5.Sonnad_Goudar_2006 (1.0E5, 1.0E-4);`
 
 ### Rao_Kumar_2007
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E5.Rao_Kumar_2007 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -385,7 +357,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E5.Rao_Kumar_2007 (1.0E5, 1.0E-4);`
 
 ### Buzzelli_2008
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E5.Buzzelli_2008 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -394,7 +365,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E5.Buzzelli_2008 (1.0E5, 1.0E-4);`
 
 ### Avci_Karagoz_2009
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E5.Avci_Karagoz_2009 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -403,7 +373,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E5.Avci_Karagoz_2009 (1.0E5, 1.0E-4);`
 
 ### Papaevangelo_2010
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E6.Papaevangelo_2010 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 10000 to 10 million; roughness 0.00001 to 0.001. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -412,7 +381,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E6.Papaevangelo_2010 (1.0E5, 1.0E-4);`
 
 ### Brkic_2011_1
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E6.Brkic_2011_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -421,7 +389,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E6.Brkic_2011_1 (1.0E5, 1.0E-4);`
 
 ### Brkic_2011_2
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E6.Brkic_2011_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -430,7 +397,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E6.Brkic_2011_2 (1.0E5, 1.0E-4);`
 
 ### Fang_2011
-
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E6.Fang_2011 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 3000 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -439,7 +405,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := E6.Fang_2011 (1.0E5, 1.0E-4);`
 
 ### Friction_Factor_With
-
 **In plain words:** Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
 **Call:** `Dispatch.Friction_Factor_With (Choice : Method; Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Choice : Method` selects the callback case. `method`: one value of `Method`, for example `Method::Moody`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more. The function checks both inputs, even when the method does not use `Ed`.
@@ -448,7 +413,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Dispatch.Friction_Factor_With (RFF.Clamond, 1.0E5, 1.0E-4);`
 
 ### Friction_Factor
-
 **In plain words:** Tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
 **Call:** `Dispatch.Friction_Factor (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
@@ -457,7 +421,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Dispatch.Friction_Factor (1.0E5, 1.0E-4);`
 
 ### Darcy_Weisbach
-
 **In plain words:** Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
 **Call:** `Pressure.Darcy_Weisbach (Fd, L, D, Rho, V : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `fd`: the Darcy friction factor. No unit. It must be finite and greater than 0. `l`: the pipe length in m. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `v`: the mean speed in m/s. It must be finite and 0 or more.
@@ -466,7 +429,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Example:** `R := Pressure.Darcy_Weisbach (0.02, 10.0, 0.05, 1000.0, 1.0);`
 
 ### One_Phase_Dp
-
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 **Call:** `Pressure.One_Phase_Dp (M, Rho, Mu, D, Roughness, L : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `m`: the mass flow in kg/s. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `mu`: the dynamic viscosity in Pa s. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `roughness`: the wall roughness in m (not divided by the diameter). It must be finite and 0 or more. Use 0 for a smooth pipe. `l`: the pipe length in m. It must be finite and greater than 0.
@@ -479,13 +441,11 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 These functions also form part of the public Ada API. Text has no units.
 
 ### Name
-
 **Call:** `Dispatch.Name (Choice : RFF.Method) return String`.
 **Result:** The lower-case formula name, such as `brkic_2011_1`. No errors.
 **Example:** `Dispatch.Name (RFF.Clamond)` gives `"clamond"`.
 
 ### Message
-
 **Call:** `RFF.Errors.Message (E : RFF.Errors.Error) return String`.
 It formats a well-formed error value. No error result. Example: the checked program above.
 `RFF.Message (E : RFF.Batch_Error) return String` formats a length mismatch.
@@ -493,31 +453,26 @@ Example: `RFF.Message ((RFF.Length_Mismatch, 3, 5))` gives
 `"length mismatch: expected 3, found 5"`. Neither call changes the error.
 
 ### Is_Finite
-
 **Call:** `V.Is_Finite (X : V.Number) return Boolean`. No units or errors.
 **Example:** `V.Is_Finite (1.0)` gives `True`.
 
 ### No_Value
-
 **Call:** `V.No_Value (Reason : RFF.Errors.Text) return V.Result`.
 It builds a failed result from a reference to static text. No units or input checks.
 **Example:** `V.No_Value (RFF.Errors.No_Factor'Access)`.
 
 ### Invalid
-
 **Call:** `V.Invalid (Name, Reason : RFF.Errors.Text) return V.Result`.
 It builds an `Invalid_Input` result from references to static text. No units or input checks.
 **Example:** `V.Invalid (RFF.Errors.Re_Name'Access, RFF.Errors.Positive'Access)`.
 
 ### Check_Inputs
-
 **Call:** `V.Check_Inputs (Re, Ed : V.Number) return V.Result`.
 Both inputs have no units. It checks finite `Re > 0` first, then finite `Ed >= 0`.
 It returns `Invalid_Input` on failure. Success has `Value = 0.0`, not a friction factor.
 **Example:** `V.Check_Inputs (1000.0, 0.0)` succeeds.
 
 ### Checked_Value
-
 **Call:** `V.Checked_Value (X : V.Number) return V.Result`.
 It checks a factor with no unit. A finite positive value succeeds; otherwise `No_Value`.
 **Example:** `V.Checked_Value (0.02)` succeeds.

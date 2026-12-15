@@ -5,3 +5,4 @@ I will keep the changes within Ada plus this required progress note and run the 
 Tests now replay both pressure functions and exercise all invalid input positions; running them before the implementation to confirm failure.
 The first test build failed because Generic_Pressure was absent. Added the generic pressure package with ordered checks and Rust arithmetic order; next checking formatting and AUnit.
 AUnit compilation exposed access-lifetime checks for names in local generic instances; moved only those static names to a library-level child package so returned errors remain valid.
+Ada AUnit passed for Float and Long_Float: all 129 rows through each pressure function, invalid inputs, error order, zero velocity, overflow and underflow. The full project gate is running.

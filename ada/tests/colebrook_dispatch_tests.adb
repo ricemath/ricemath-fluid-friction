@@ -17,6 +17,31 @@ package body Colebrook_Dispatch_Tests is
    package V is new RFF.Generic_Values (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
+   Sentinel : V.Result := (Success => True, Value => 1.0);
+   Routing_Only : Boolean := False;
+   function Clamond (Re, Ed : Real) return V.Result is
+      K1 : constant Long_Float := 0.123_968_186_335_417_55;
+      K2 : constant Long_Float := 0.779_397_488_455_681_9;
+      K3 : constant Long_Float := 1.325_474_527_619_599_6;
+      Fifth : constant Long_Float := 0.2;
+      X1 : constant Real := Ed * Re * Real (K1);
+      X2 : constant Real := Ln (Re) - Real (K2);
+      Third : constant Real := 1.0 / 3.0;
+      F : Real := X2 - Real (Fifth);
+      Sum, Shifted, E, B, Inverse : Real;
+   begin
+      Sum := X1 + F;
+      Shifted := 1.0 + Sum;
+      E := (Ln (Sum) - Real (Fifth)) / Shifted;
+      F := F - (Shifted + 0.5 * E) * E * Sum
+        / (Shifted + E * (1.0 + Third * E));
+      Sum := X1 + F;
+      Shifted := 1.0 + Sum;
+      E := (Ln (Sum) + F - X2) / Shifted;
+      B := Shifted + E * (1.0 + Third * E);
+      Inverse := B / (B * F - (Shifted + 0.5 * E) * E * Sum);
+      return V.Checked_Value (Real (K3) * (Inverse * Inverse));
+   end Clamond;
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
    function Evaluate (Choice : RFF.Method; Re, Ed : Real) return V.Result is
@@ -24,7 +49,13 @@ package body Colebrook_Dispatch_Tests is
       Last_Method := Choice;
       Last_Re := Re;
       Last_Ed := Ed;
-      if Ed = 4.0 then
+      if Routing_Only then
+         return Sentinel;
+      elsif Choice = RFF.Colebrook then
+         return CB.Colebrook (Re, Ed);
+      elsif Choice = RFF.Clamond and then Ed /= 4.0 then
+         return Clamond (Re, Ed);
+      elsif Ed = 4.0 then
          return V.Checked_Value (-1.0);
       end if;
       return (Success => True, Value => 64.0 / Re);
@@ -60,6 +91,12 @@ package body Colebrook_Dispatch_Tests is
          end loop;
       end loop;
       Check_Error (CB.Colebrook (1.0E5, 4.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 0.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 3.6));
+      for Ed of Numbers'[3.3, 3.6, Real'Pred (Real (Long_Float'(3.7)))] loop
+         R := CB.Colebrook (1.0E5, Ed);
+         Assert (R.Success, "near-limit solution");
+      end loop;
       R := CB.Colebrook (Real'Last, 30.0);
       Check_Error (R);
       Assert
@@ -159,9 +196,46 @@ package body Colebrook_Dispatch_Tests is
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
+   procedure Replay_Dispatch is
+      use Ada.Text_IO;
+      File : File_Type;
+      File_Name : constant String :=
+        (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv");
+      Count : Natural := 0;
+      Present : Boolean;
+   begin
+      Open (File, In_File, "tests/fixtures/" & File_Name);
+      while not End_Of_File (File) loop
+         declare
+            Line : constant String := Get_Line (File);
+            function F (I : Positive) return String is
+              (To_String (Fixture_Reader.Field (Line, I)));
+            Label : constant String := F (1);
+            Re, Ed : Real;
+            R : V.Result;
+            O, K, Y : Long_Float;
+         begin
+            if Label = "friction_factor" then
+               Re := Real (To_Real (F (2), Present));
+               Ed := Real (To_Real (F (3), Present));
+               R := D.Friction_Factor (Re, Ed);
+               O := To_Real (F (5), Present);
+               Assert (Present and then R.Success, "default fixture " & Line);
+               K := To_Real (F (8), Present);
+               Y := Long_Float (R.Value);
+               Assert (abs (Y - O) <= K * Long_Float (Real'Model_Epsilon)
+                 * abs O, "default route O " & Line);
+               Count := Count + 1;
+            end if;
+         end;
+      end loop;
+      Close (File);
+      Assert (Count = 27, "default dispatcher row count");
+   end Replay_Dispatch;
    procedure Run is
    begin
       Replay;
       Check_Inputs;
+      Replay_Dispatch;
    end Run;
 end Colebrook_Dispatch_Tests;

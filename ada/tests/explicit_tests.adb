@@ -1,4 +1,5 @@
 with AUnit.Assertions;
+with Ada.Characters.Handling;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
@@ -17,21 +18,40 @@ package body Explicit_Tests is
    use Ada.Strings.Unbounded;
    use type Err.Error_Kind;
    subtype Choice is RFF.Method range RFF.Moody .. RFF.Round_1980;
-   type Counts is array (Choice) of Natural;
+   use type RFF.Method;
    type Numbers is array (Positive range <>) of Real;
    function Evaluate (M : Choice; Re, Ed : Real) return V.Result is
    begin
       case M is
-         when RFF.Moody => return Early.Moody (Re, Ed);
-         when RFF.Alshul_1952 => return Early.Alshul_1952 (Re, Ed);
-         when RFF.Wood_1966 => return Early.Wood_1966 (Re, Ed);
-         when RFF.Churchill_1973 => return Early.Churchill_1973 (Re, Ed);
-         when RFF.Eck_1973 => return Early.Eck_1973 (Re, Ed);
-         when RFF.Jain_1976 => return Later.Jain_1976 (Re, Ed);
-         when RFF.Swamee_Jain_1976 => return Later.Swamee_Jain_1976 (Re, Ed);
-         when RFF.Churchill_1977 => return Later.Churchill_1977 (Re, Ed);
-         when RFF.Chen_1979 => return Later.Chen_1979 (Re, Ed);
-         when RFF.Round_1980 => return Later.Round_1980 (Re, Ed);
+         when RFF.Moody            =>
+            return Early.Moody (Re, Ed);
+
+         when RFF.Alshul_1952      =>
+            return Early.Alshul_1952 (Re, Ed);
+
+         when RFF.Wood_1966        =>
+            return Early.Wood_1966 (Re, Ed);
+
+         when RFF.Churchill_1973   =>
+            return Early.Churchill_1973 (Re, Ed);
+
+         when RFF.Eck_1973         =>
+            return Early.Eck_1973 (Re, Ed);
+
+         when RFF.Jain_1976        =>
+            return Later.Jain_1976 (Re, Ed);
+
+         when RFF.Swamee_Jain_1976 =>
+            return Later.Swamee_Jain_1976 (Re, Ed);
+
+         when RFF.Churchill_1977   =>
+            return Later.Churchill_1977 (Re, Ed);
+
+         when RFF.Chen_1979        =>
+            return Later.Chen_1979 (Re, Ed);
+
+         when RFF.Round_1980       =>
+            return Later.Round_1980 (Re, Ed);
       end case;
    end Evaluate;
    function F (Line : String; I : Positive) return String
@@ -52,30 +72,36 @@ package body Explicit_Tests is
       else
          Assert (R.Error.Kind = Err.Invalid_Input, "Invalid_Input kind");
          Assert (R.Error.Name.all = Name, "first invalid input");
-         Assert (R.Error.Reason.all =
-           (if Name = "re" then Err.Positive else Err.Non_Negative), "reason");
+         Assert
+           (R.Error.Reason.all
+            = (if Name = "re" then Err.Positive else Err.Non_Negative),
+            "reason");
       end if;
    end Check_Error;
    procedure Replay (M : Choice; Label : String) is
       use Ada.Text_IO;
-      File : File_Type;
-      Rows, Missing : Natural := 0;
+      File                                 : File_Type;
+      Rows, Missing                        : Natural := 0;
       Previous_Re, Previous_Ed, Previous_Y : Long_Float := 0.0;
-      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Eps                                  : constant Long_Float :=
+        Long_Float (Real'Model_Epsilon);
    begin
-      Open (File, In_File, "tests/fixtures/" &
-        (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv"));
+      Open
+        (File,
+         In_File,
+         "tests/fixtures/"
+         & (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv"));
       while not End_Of_File (File) loop
          declare
             Line : constant String := Get_Line (File);
          begin
             if F (Line, 1) = Label then
                declare
-                  Re : constant Real := Real (N (Line, 2));
-                  Ed : constant Real := Real (N (Line, 3));
-                  R : constant V.Result := Evaluate (M, Re, Ed);
-                  O : constant Long_Float := N (Line, 5);
-                  K : constant Long_Float := N (Line, 8);
+                  Re   : constant Real := Real (N (Line, 2));
+                  Ed   : constant Real := Real (N (Line, 3));
+                  R    : constant V.Result := Evaluate (M, Re, Ed);
+                  O    : constant Long_Float := N (Line, 5);
+                  K    : constant Long_Float := N (Line, 8);
                   Y, X : Long_Float;
                begin
                   Rows := Rows + 1;
@@ -85,11 +111,13 @@ package body Explicit_Tests is
                   else
                      Assert (R.Success, "fixture result " & Line);
                      Y := Long_Float (R.Value);
-                     Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
+                     Assert
+                       (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
                      if F (Line, 7) /= "-" then
                         X := N (Line, 7);
-                        Assert (abs (Y - X) <= K * Eps * abs X + abs (X - O),
-                          "route X " & Line);
+                        Assert
+                          (abs (Y - X) <= K * Eps * abs X + abs (X - O),
+                           "route X " & Line);
                      end if;
                      if F (Line, 4) = "1" and then F (Line, 9) /= "-" then
                         declare
@@ -97,15 +125,20 @@ package body Explicit_Tests is
                         begin
                            Assert (C.Success, "Colebrook reference");
                            X := Long_Float (C.Value);
-                           Assert (abs (Y - X) <= N (Line, 9) * X + 2.0 * K * Eps * X,
-                             "route P band " & Line);
+                           Assert
+                             (abs (Y - X)
+                              <= N (Line, 9) * X + 2.0 * K * Eps * X,
+                              "route P band " & Line);
                         end;
                      end if;
-                     if F (Line, 10) = "yes" and then Long_Float (Ed) = Previous_Ed
-                       and then Long_Float (Re) > Previous_Re and then Previous_Y > 0.0
+                     if F (Line, 10) = "yes"
+                       and then Long_Float (Ed) = Previous_Ed
+                       and then Long_Float (Re) > Previous_Re
+                       and then Previous_Y > 0.0
                      then
-                        Assert (Y - Previous_Y <= 2.0 * K * Eps * Y,
-                          "route P monotonicity " & Line);
+                        Assert
+                          (Y - Previous_Y <= 2.0 * K * Eps * Y,
+                           "route P monotonicity " & Line);
                      end if;
                      Previous_Re := Long_Float (Re);
                      Previous_Ed := Long_Float (Ed);
@@ -117,27 +150,32 @@ package body Explicit_Tests is
       end loop;
       Close (File);
       Assert (Rows = 140, Label & " fixture count");
-      Assert (Missing = (if M = RFF.Wood_1966 then 14 else 0), Label & " No_Value count");
+      Assert
+        (Missing = (if M = RFF.Wood_1966 then 14 else 0),
+         Label & " No_Value count");
    end Replay;
    procedure Run is
-      use type RFF.Method;
-      Labels : constant array (Choice) of access constant String :=
-        [new String'("moody"), new String'("alshul_1952"), new String'("wood_1966"),
-         new String'("churchill_1973"), new String'("eck_1973"), new String'("jain_1976"),
-         new String'("swamee_jain_1976"), new String'("churchill_1977"),
-         new String'("chen_1979"), new String'("round_1980")];
    begin
       --  Given each module's fixtures, replay both precisions with routes O, X and P.
       for M in Choice loop
-         Replay (M, Labels (M).all);
+         Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));
          --  Given invalid inputs, return Re first and preserve the Rust error text.
-         for Bad of Numbers'[0.0, -1.0, Real (Number ("nan")), Real (Number ("inf")),
-           Real (Number ("-inf"))]
+         for Bad of
+           Numbers'
+             [0.0,
+              -1.0,
+              Real (Number ("nan")),
+              Real (Number ("inf")),
+              Real (Number ("-inf"))]
          loop
             Check_Error (Evaluate (M, Bad, -1.0), "re");
          end loop;
-         for Bad of Numbers'[-1.0, Real (Number ("nan")), Real (Number ("inf")),
-           Real (Number ("-inf"))]
+         for Bad of
+           Numbers'
+             [-1.0,
+              Real (Number ("nan")),
+              Real (Number ("inf")),
+              Real (Number ("-inf"))]
          loop
             Check_Error (Evaluate (M, 1.0E5, Bad), "ed");
          end loop;

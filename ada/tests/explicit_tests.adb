@@ -78,13 +78,55 @@ package body Explicit_Tests is
             "reason");
       end if;
    end Check_Error;
+   type Previous_Row is record
+      Re, Ed, Y : Long_Float := 0.0;
+   end record;
+   procedure Check_Value
+     (Line     : String;
+      Re, Ed   : Real;
+      R        : V.Result;
+      Previous : in out Previous_Row)
+   is
+      O    : constant Long_Float := N (Line, 5);
+      K    : constant Long_Float := N (Line, 8);
+      Eps  : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Y, X : Long_Float;
+   begin
+      Assert (R.Success, "fixture result " & Line);
+      Y := Long_Float (R.Value);
+      Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
+      if F (Line, 7) /= "-" then
+         X := N (Line, 7);
+         Assert
+           (abs (Y - X) <= K * Eps * abs X + abs (X - O), "route X " & Line);
+      end if;
+      if F (Line, 4) = "1" and then F (Line, 9) /= "-" then
+         declare
+            C : constant V.Result := CB.Colebrook (Re, Ed);
+         begin
+            Assert (C.Success, "Colebrook reference");
+            X := Long_Float (C.Value);
+            Assert
+              (abs (Y - X) <= N (Line, 9) * X + 2.0 * K * Eps * X,
+               "route P band " & Line);
+         end;
+      end if;
+      if F (Line, 10) = "yes"
+        and then Long_Float (Ed) = Previous.Ed
+        and then Long_Float (Re) > Previous.Re
+        and then Previous.Y > 0.0
+      then
+         Assert
+           (Y - Previous.Y <= 2.0 * K * Eps * Y,
+            "route P monotonicity " & Line);
+      end if;
+      Previous := (Long_Float (Re), Long_Float (Ed), Y);
+   end Check_Value;
    procedure Replay (M : Choice; Label : String) is
       use Ada.Text_IO;
-      File                                 : File_Type;
-      Rows, Missing                        : Natural := 0;
-      Previous_Re, Previous_Ed, Previous_Y : Long_Float := 0.0;
-      Eps                                  : constant Long_Float :=
-        Long_Float (Real'Model_Epsilon);
+      File          : File_Type;
+      Rows, Missing : Natural := 0;
+      Previous      : Previous_Row;
    begin
       Open
         (File,
@@ -97,52 +139,16 @@ package body Explicit_Tests is
          begin
             if F (Line, 1) = Label then
                declare
-                  Re   : constant Real := Real (N (Line, 2));
-                  Ed   : constant Real := Real (N (Line, 3));
-                  R    : constant V.Result := Evaluate (M, Re, Ed);
-                  O    : constant Long_Float := N (Line, 5);
-                  K    : constant Long_Float := N (Line, 8);
-                  Y, X : Long_Float;
+                  Re : constant Real := Real (N (Line, 2));
+                  Ed : constant Real := Real (N (Line, 3));
+                  R  : constant V.Result := Evaluate (M, Re, Ed);
                begin
                   Rows := Rows + 1;
                   if F (Line, 5) = "-" then
                      Check_Error (R);
                      Missing := Missing + 1;
                   else
-                     Assert (R.Success, "fixture result " & Line);
-                     Y := Long_Float (R.Value);
-                     Assert
-                       (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
-                     if F (Line, 7) /= "-" then
-                        X := N (Line, 7);
-                        Assert
-                          (abs (Y - X) <= K * Eps * abs X + abs (X - O),
-                           "route X " & Line);
-                     end if;
-                     if F (Line, 4) = "1" and then F (Line, 9) /= "-" then
-                        declare
-                           C : constant V.Result := CB.Colebrook (Re, Ed);
-                        begin
-                           Assert (C.Success, "Colebrook reference");
-                           X := Long_Float (C.Value);
-                           Assert
-                             (abs (Y - X)
-                              <= N (Line, 9) * X + 2.0 * K * Eps * X,
-                              "route P band " & Line);
-                        end;
-                     end if;
-                     if F (Line, 10) = "yes"
-                       and then Long_Float (Ed) = Previous_Ed
-                       and then Long_Float (Re) > Previous_Re
-                       and then Previous_Y > 0.0
-                     then
-                        Assert
-                          (Y - Previous_Y <= 2.0 * K * Eps * Y,
-                           "route P monotonicity " & Line);
-                     end if;
-                     Previous_Re := Long_Float (Re);
-                     Previous_Ed := Long_Float (Ed);
-                     Previous_Y := Y;
+                     Check_Value (Line, Re, Ed, R, Previous);
                   end if;
                end;
             end if;

@@ -20,3 +20,4 @@ The full gate rerun passed the cached Rust and host SIMD stages; it now uses the
 The rerun again passed ARM, C, and WebAssembly checks and reached Office.js tests. No source or test changes were needed for the environment retry.
 The environment retry reached the same Wine failure: Wine still selected /run/user/1000 despite XDG_RUNTIME_DIR. Checking the gate invocation to identify a supported local runtime override.
 Final Ada gate passed formatting, warning-free compilation, SPARK proof, and AUnit replay/error tests; gnatcheck is unavailable. Running the original gate stages after Wine separately, with an explicit partial-validation completion label.
+The remaining-stage run stopped at staticcheck's read-only user cache. Retrying those stages with XDG_CACHE_HOME under target/cache; the Ada implementation and focused checks are complete.

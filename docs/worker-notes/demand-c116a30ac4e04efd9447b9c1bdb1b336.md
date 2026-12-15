@@ -13,3 +13,4 @@ The gate passed Rust standard and no_std tests, documentation, and the microcont
 - 2026-12-15T08:44:31Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: ada/src/ricemath_fluid_friction-generic_pressure.adb, ada/src/ricemath_fluid_friction-generic_pressure.ads, ada/src/ricemath_fluid_friction-pressure_inputs.ads, ada/tests/pressure_tests.adb, ada/tests/pressure_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c116a30ac4e04efd9447b9c1bdb1b336.md.
 SIMD tests on x86 and ARM, C API checks, and WebAssembly fixture replay passed. Full gate is checking the remaining bindings.
 The full gate stopped at Wine: /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/wine-runtime; no gate or source changes needed.
+The gate rerun uses a writable Wine runtime directory. The Ada implementation and its tests remain unchanged after passing the focused checks.

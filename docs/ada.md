@@ -1,43 +1,26 @@
 # Ada library
-
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb)
-
 Find the Darcy friction factor for flow in a round pipe. Use it to calculate the pressure loss of a single liquid or gas. This native Ada 2022 library has 34 friction methods and two pressure functions.
-
 ## Install
-
 Use an Ada 2022 compiler with Alire. To add the library to your Alire project:
-
 ```sh
 alr with ricemath_fluid_friction
 ```
-
 Add `with "ricemath_fluid_friction";` to your GPR project. For a local clone, use `alr with ricemath_fluid_friction --use=/path/to/clone/ada`. You can also build the library and its example directly from the clone root:
-
 ```sh
 gprbuild -p -j2 -P ada/ricemath_fluid_friction.gpr
 gprbuild -p -j2 -P ada/ricemath_fluid_friction.gpr -XRICEMATH_ADA_MODE=example
 target/ada/bin/pipe_example
 ```
-
 All build files go into `target/ada`. The library has no runtime package dependency. The owner controls the Alire release. Use the clone if the index has no release.
-
 ## Types, units and errors
-
 Instantiate `Generic_Values` with `type Real is digits <>`, or use `Float_Values` or `Long_Float_Values`. All formula inputs use its `Number` subtype of `Real`. Each formula returns `V.Result`. Check `R.Success` before reading `R.Value`. If it is false, read `R.Error`. An error is a value; it is not an exception. `Invalid_Input` names the first invalid input. `No_Value` explains why there is no positive finite answer. Read `Errors.Message (R.Error)` for the text.
-
 `Re` is the Reynolds number. `Ed` is wall roughness divided by pipe diameter. They have no units. Unless stated otherwise, `Re` must be finite and positive, and `Ed` must be finite and at least zero. These are input checks, not claims that a correlation is accurate for every such flow. Best ranges are not checked. Use the limits in each section. Math uses Ada elementary functions. Last bits can differ from the Rust library.
-
 Use these package instances with the same `V` throughout:
-
 `Lam`, `C` and `Lim` instantiate `Generic_Laminar`, `Generic_Colebrook` and `Generic_Limits` with `V`. `E1` to `E6` instantiate the six `Generic_Explicit_*` packages in date order. `Dispatch` instantiates `Generic_Dispatch (V, Evaluate)`. `Pressure` instantiates `Generic_Pressure (V, Dispatch.Friction_Factor)`. All packages are children of `Ricemath_Fluid_Friction`.
-
 `Evaluate (Choice : RFF.Method; Re, Ed : V.Number) return V.Result` is your callback. Map each supported `Method` to its formula. The example supports `Laminar` and `Clamond`; it returns `No_Value` for other choices. Add cases for other methods before using them with `Friction_Factor_With`. Each direct formula is independent. `Method` has 34 values, from `Laminar` to `Fang_2011`. `Method_Count` is 34. `Laminar_Transition_Pipe` is 2040. `Version` gives the library version.
-
 ## Checked example
-
 The complete source is `ada/examples/pipe_example.adb`.
-
 <!-- ada-example-source -->
 ```ada
 with Ada.Text_IO;
@@ -46,7 +29,6 @@ with Ricemath_Fluid_Friction.Generic_Dispatch;
 with Ricemath_Fluid_Friction.Generic_Laminar;
 with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Generic_Pressure;
-
 procedure Pipe_Example
 with SPARK_Mode => Off  --  The example formats float results as text.
 is
@@ -62,30 +44,22 @@ is
          when others      => V.No_Value (RFF.Errors.No_Factor'Access));
    package Dispatch is new RFF.Generic_Dispatch (V, Evaluate);
    package Pressure is new RFF.Generic_Pressure (V, Dispatch.Friction_Factor);
-   package IO is new Ada.Text_IO.Float_IO (Long_Float);
-
-   procedure Show (Label : String; R : V.Result; Aft : Natural) is
+   procedure Show (Label : String; R : V.Result) is
    begin
-      if R.Success then
-         Ada.Text_IO.Put (Label);
-         IO.Put (R.Value, Fore => 1, Aft => Aft, Exp => 0);
-         Ada.Text_IO.New_Line;
-      else
-         Ada.Text_IO.Put_Line (RFF.Errors.Message (R.Error));
-      end if;
+      Ada.Text_IO.Put_Line
+        (Label & (if R.Success then Long_Float'Image (R.Value)
+                  else RFF.Errors.Message (R.Error)));
    end Show;
 begin
-   Show ("Laminar: ", Lam.Laminar (1000.0), 6);
-   Show ("Colebrook: ", C.Colebrook (1.0E5, 1.0E-4), 6);
-   Show ("Darcy factor: ", Dispatch.Friction_Factor (1.0E5, 1.0E-4), 6);
+   Show ("Laminar: ", Lam.Laminar (1000.0));
+   Show ("Colebrook: ", C.Colebrook (1.0E5, 1.0E-4));
+   Show ("Darcy factor: ", Dispatch.Friction_Factor (1.0E5, 1.0E-4));
    Show
      ("Pressure drop (Pa): ",
-      Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0),
-      1);
-   Show ("", C.Colebrook (-1.0, 1.0E-4), 6);
+      Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0));
+   Show ("", C.Colebrook (-1.0, 1.0E-4));
 end Pipe_Example;
 ```
-
 <!-- ada-example-output -->
 ```text
 Laminar: 0.064000
@@ -94,7 +68,6 @@ Darcy factor: 0.018514
 Pressure drop (Pa): 262.0
 invalid input re: must be finite and greater than 0
 ```
-
 ## Functions
 In the examples below, `R` is a `V.Result`. Read it as shown above.
 ### Laminar
@@ -228,13 +201,9 @@ These functions also form part of the public Ada API. Text has no units.
 ### Checked_Value
 **Call:** `V.Checked_Value (X : V.Number) return V.Result`. It checks a factor with no unit. A finite positive value succeeds; otherwise `No_Value`. **Example:** `V.Checked_Value (0.02)` succeeds.
 ## Release notes
-
 Version 0.1.1 provides the native Ada 2022 port, all 34 friction methods, method selection and both pressure functions. It includes this checked example.
-
 ## Licence
-
 Choose MIT or Apache-2.0. Copyright (c) 2026 Kevin J. Rice.
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

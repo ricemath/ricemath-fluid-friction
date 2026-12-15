@@ -1,4 +1,5 @@
 with AUnit.Assertions;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Fixture_Reader;
@@ -6,7 +7,6 @@ with Ricemath_Fluid_Friction.Generic_Colebrook;
 with Ricemath_Fluid_Friction.Generic_Dispatch;
 
 package body Colebrook_Dispatch_Tests is
-   pragma Linker_Options ("-lm");
    package RFF renames Ricemath_Fluid_Friction;
    use type RFF.Method;
    use AUnit.Assertions;
@@ -15,11 +15,7 @@ package body Colebrook_Dispatch_Tests is
    use Ada.Strings.Unbounded;
    use type Err.Error_Kind;
    package V is new RFF.Generic_Values (Real);
-   --  Test-only system math; Rust libm parity needs the pending Ada math port.
-   function Sqrt_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "sqrt";
-   function Log10 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "log10";
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
    package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
@@ -121,11 +117,11 @@ package body Colebrook_Dispatch_Tests is
            (abs (Y - X) <= K * Eps * abs X + abs (X - O), "route X " & Line);
       end if;
       if Real'Size = 64 then
-         Root := 1.0 / Sqrt_64 (Y);
+         Root := 1.0 / Math.Sqrt (Y);
          Residual :=
            Root
            + 2.0
-             * Log10 (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re));
+             * Math.Log (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re), 10.0);
          Assert
            (abs Residual <= 2.0 * K * Eps * Root, "route P residual " & Line);
       end if;

@@ -10,7 +10,6 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Colebrook_Dispatch_Tests;
 with Ricemath_Fluid_Friction;
-with Ricemath_Fluid_Friction.Generic_Math;
 
 procedure Test_Runner is
    use AUnit.Assertions;

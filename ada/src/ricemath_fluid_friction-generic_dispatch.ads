@@ -2,8 +2,9 @@
 
 generic
    with package Values is new Generic_Values (<>);
-   with function Evaluate
-     (Choice : Method; Re, Ed : Values.Number) return Values.Result;
+   with
+     function Evaluate
+       (Choice : Method; Re, Ed : Values.Number) return Values.Result;
 package Ricemath_Fluid_Friction.Generic_Dispatch with
     SPARK_Mode => Off  --  Float arithmetic is not proved.
 is

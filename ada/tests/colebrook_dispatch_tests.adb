@@ -24,8 +24,7 @@ package body Colebrook_Dispatch_Tests is
    package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
-   function Evaluate (Choice : RFF.Method; Re, Ed : Real) return V.Result
-   is
+   function Evaluate (Choice : RFF.Method; Re, Ed : Real) return V.Result is
    begin
       Last_Method := Choice;
       Last_Re := Re;
@@ -86,8 +85,7 @@ package body Colebrook_Dispatch_Tests is
       end Number;
       Re                      : constant Real := Real (Number (2));
       Ed                      : constant Real := Real (Number (3));
-      R                       : constant V.Result :=
-        CB.Colebrook (Re, Ed);
+      R                       : constant V.Result := CB.Colebrook (Re, Ed);
       O, X, Y, Root, Residual : Long_Float;
       K                       : constant Long_Float := Number (8);
       Eps                     : constant Long_Float :=
@@ -108,8 +106,10 @@ package body Colebrook_Dispatch_Tests is
       end if;
       if Real'Size = 64 then
          Root := 1.0 / Sqrt_64 (Y);
-         Residual := Root + 2.0 * Log10
-           (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re));
+         Residual :=
+           Root
+           + 2.0
+             * Log10 (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re));
          Assert
            (abs Residual <= 2.0 * K * Eps * Root, "route P residual " & Line);
       end if;

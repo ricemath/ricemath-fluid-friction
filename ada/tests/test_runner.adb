@@ -140,8 +140,22 @@ procedure Test_Runner is
       end;
    end Run_Test;
 
-   package Tests_32 is new Colebrook_Dispatch_Tests (Float);
-   package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
+   function Ln_32 (X : Float) return Float
+   with Import, Convention => C, External_Name => "logf";
+   function Exp_32 (X : Float) return Float
+   with Import, Convention => C, External_Name => "expf";
+   function Ln1p_32 (X : Float) return Float
+   with Import, Convention => C, External_Name => "log1pf";
+   function Ln_64 (X : Long_Float) return Long_Float
+   with Import, Convention => C, External_Name => "log";
+   function Exp_64 (X : Long_Float) return Long_Float
+   with Import, Convention => C, External_Name => "exp";
+   function Ln1p_64 (X : Long_Float) return Long_Float
+   with Import, Convention => C, External_Name => "log1p";
+   package Tests_32 is new
+     Colebrook_Dispatch_Tests (Float, Ln_32, Exp_32, Ln1p_32);
+   package Tests_64 is new
+     Colebrook_Dispatch_Tests (Long_Float, Ln_64, Exp_64, Ln1p_64);
 
    Basics  : aliased Basics_Test;
    Fixture : aliased Fixture_Test;

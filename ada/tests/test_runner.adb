@@ -10,6 +10,7 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Colebrook_Dispatch_Tests;
 with Ricemath_Fluid_Friction;
+with Ricemath_Fluid_Friction.Generic_Math;
 
 procedure Test_Runner is
    use AUnit.Assertions;
@@ -140,22 +141,14 @@ procedure Test_Runner is
       end;
    end Run_Test;
 
-   function Ln_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "logf";
-   function Exp_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "expf";
-   function Ln1p_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "log1pf";
-   function Ln_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "log";
-   function Exp_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "exp";
-   function Ln1p_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "log1p";
+   package Math_32 is new RFF.Generic_Math (Float);
+   package Math_64 is new RFF.Generic_Math (Long_Float);
    package Tests_32 is new
-     Colebrook_Dispatch_Tests (Float, Ln_32, Exp_32, Ln1p_32);
+     Colebrook_Dispatch_Tests
+       (Float, Math_32.Ln, Math_32.Exp, Math_32.Ln_1p);
    package Tests_64 is new
-     Colebrook_Dispatch_Tests (Long_Float, Ln_64, Exp_64, Ln1p_64);
+     Colebrook_Dispatch_Tests
+       (Long_Float, Math_64.Ln, Math_64.Exp, Math_64.Ln_1p);
 
    Basics  : aliased Basics_Test;
    Fixture : aliased Fixture_Test;

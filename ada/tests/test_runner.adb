@@ -10,6 +10,7 @@ with Ada.Text_IO;
 with Fixture_Reader;
 with Colebrook_Dispatch_Tests;
 with Explicit_Tests;
+with Docs_Tests;
 with Laminar_Limits_Tests;
 with Pressure_Tests;
 with Ricemath_Fluid_Friction;
@@ -85,7 +86,7 @@ procedure Test_Runner is
    function Name (T : Fixture_Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("fixture reader");
+      return AUnit.Format ("fixture reader and checked Ada user page");
    end Name;
 
    --  The row counts are those of the Go reader on the same files.
@@ -116,6 +117,7 @@ procedure Test_Runner is
       Bad  : constant String := "target/ada/bad_fixture.tsv";
       File : Ada.Text_IO.File_Type;
    begin
+      Docs_Tests.Run;
       Tests_32.Run;
       Tests_64.Run;
       Explicit_32.Run;

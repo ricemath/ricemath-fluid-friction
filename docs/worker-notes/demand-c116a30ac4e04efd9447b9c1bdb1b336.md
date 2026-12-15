@@ -7,3 +7,4 @@ The first test build failed because Generic_Pressure was absent. Added the gener
 AUnit compilation exposed access-lifetime checks for names in local generic instances; moved only those static names to a library-level child package so returned errors remain valid.
 Ada AUnit passed for Float and Long_Float: all 129 rows through each pressure function, invalid inputs, error order, zero velocity, overflow and underflow. The full project gate is running.
 Timed the full Ada AUnit runner at 0.27 s. Full gate has passed fixtures, specs, formatting and Rust clippy; remaining gate checks are running.
+The full gate passed the C, JavaScript, Python and shell lint stages and is running Rust tests. No pressure test failures remain.

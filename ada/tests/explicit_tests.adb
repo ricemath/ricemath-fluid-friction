@@ -198,7 +198,7 @@ package body Explicit_Tests is
             (case M is
                when RFF.Brkic_2011_One => "brkic_2011_1",
                when RFF.Brkic_2011_Two => "brkic_2011_2",
-               when others =>
+               when others             =>
                  Ada.Characters.Handling.To_Lower (RFF.Method'Image (M))));
          --  Given invalid inputs, when evaluated, then Re fails first
          --  and the result preserves the Rust error kind, name and text.

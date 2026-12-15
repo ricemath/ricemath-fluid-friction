@@ -85,12 +85,32 @@ is
       --  "no value: <reason>".
    end Errors;
 
-   --  Public constants for one float type. Later rows add the functions.
+   --  Shared values and error results for one float type.
    generic
       type Real is digits <>;
    package Generic_Values with
        SPARK_Mode => Off  --  Float arithmetic is not proved.
    is
+      subtype Number is Real;
+      type Result (Success : Boolean := True) is record
+         case Success is
+            when True =>
+               Value : Real;
+            when False =>
+               Error : Errors.Error;
+         end case;
+      end record;
+
+      function Check_Inputs (Re, Ed : Real) return Result;
+      --  Dimensionless inputs: finite Re > 0, then finite Ed >= 0.
+      --  Returns Invalid_Input with the first bad input name, or success.
+      function Checked_Value (V : Real) return Result;
+      --  A dimensionless factor must be positive and finite, else No_Value.
+      function No_Value (Reason : Errors.Text) return Result;
+      --  Builds a No_Value error. No arithmetic, units, or input errors.
+      function Is_Finite (V : Real) return Boolean;
+      --  True for finite dimensionless V. No errors.
+
       Laminar_Transition_Pipe : constant Real :=
         Real (Ricemath_Fluid_Friction.Laminar_Transition_Pipe);
    end Generic_Values;

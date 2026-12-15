@@ -22,18 +22,14 @@ package body Laminar_Limits_Tests is
    subtype Tested_Choice is Choice
    with Static_Predicate => Tested_Choice /= RFF.Colebrook;
    type Numbers is array (Positive range <>) of Real;
-   function Evaluate (M : Choice; Re, Ed : Real) return V.Result is
-   begin
-      return
-        (case M is
-           when RFF.Laminar                      => Lam.Laminar (Re),
-           when RFF.Clamond                      => Lim.Clamond (Re, Ed),
-           when RFF.Blasius                      => Lim.Blasius (Re),
-           when RFF.Prandtl_Von_Karman_Nikuradse =>
-             Lim.Prandtl_Von_Karman_Nikuradse (Re),
-           when RFF.Von_Karman                   => Lim.Von_Karman (Ed),
-           when RFF.Colebrook                    => CB.Colebrook (Re, Ed));
-   end Evaluate;
+   function Evaluate (M : Tested_Choice; Re, Ed : Real) return V.Result
+   is (case M is
+         when RFF.Laminar                      => Lam.Laminar (Re),
+         when RFF.Clamond                      => Lim.Clamond (Re, Ed),
+         when RFF.Blasius                      => Lim.Blasius (Re),
+         when RFF.Prandtl_Von_Karman_Nikuradse =>
+           Lim.Prandtl_Von_Karman_Nikuradse (Re),
+         when RFF.Von_Karman                   => Lim.Von_Karman (Ed));
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function Number (Text : String) return Long_Float is

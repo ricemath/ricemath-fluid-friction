@@ -2,3 +2,4 @@ I will port the pressure module to Ada after reading the repository rules and ex
 I will write tests first, replay the fixtures for both real types, and preserve validation order.
 I will keep the changes within Ada plus this required progress note and run the declared gate.
 - 2026-12-15T08:38:26Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c116a30ac4e04efd9447b9c1bdb1b336.md.
+Tests now replay both pressure functions and exercise all invalid input positions; running them before the implementation to confirm failure.

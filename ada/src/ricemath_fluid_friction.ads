@@ -117,16 +117,19 @@ is
       is ((Success => False,
            Error   => (Kind => Errors.No_Value, Reason => Reason)));
       --  Builds a No_Value error. No arithmetic, units, or input errors.
-      function Invalid (Name, Reason : Errors.Text) return Result
-      is ((Success => False,
-           Error   =>
-             (Kind => Errors.Invalid_Input, Name => Name, Reason => Reason)));
-      --  Builds an Invalid_Input error. No arithmetic or units.
       function Check_Inputs (Re, Ed : Real) return Result
       is (if not Is_Finite (Re) or else Re <= 0.0
-          then Invalid (Errors.Re_Name'Access, Errors.Positive'Access)
+          then
+            (False,
+             (Errors.Invalid_Input,
+              Errors.Positive'Access,
+              Errors.Re_Name'Access))
           elsif not Is_Finite (Ed) or else Ed < 0.0
-          then Invalid (Errors.Ed_Name'Access, Errors.Non_Negative'Access)
+          then
+            (False,
+             (Errors.Invalid_Input,
+              Errors.Non_Negative'Access,
+              Errors.Ed_Name'Access))
           else (Success => True, Value => 0.0));
       --  Dimensionless inputs: finite Re > 0, then finite Ed >= 0.
       --  Returns Invalid_Input with the first bad input name, or success.

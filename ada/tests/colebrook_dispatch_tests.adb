@@ -73,30 +73,6 @@ package body Colebrook_Dispatch_Tests is
       return To_Real (Text, Present);
    end Number;
    type Numbers is array (Positive range <>) of Real;
-   procedure Check_Inputs is
-      R : V.Result;
-   begin
-      for Choice in RFF.Method loop
-         for Bad of Numbers'[0.0, -1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
-            Check_Error (CB.Colebrook (Bad, -1.0), "re");
-            Check_Error (D.Friction_Factor_With (Choice, Bad, -1.0), "re");
-         end loop;
-         for Bad of Numbers'[-1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
-            Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
-            for Re of Numbers'[1000.0, 2040.0] loop
-               Check_Error (D.Friction_Factor_With (Choice, Re, Bad), "ed");
-               Check_Error (D.Friction_Factor (Re, Bad), "ed");
-            end loop;
-         end loop;
-      end loop;
-      Check_Error (CB.Colebrook (1.0E5, 4.0));
-      Check_Error (CB.Colebrook (Real'Succ (0.0), 0.0));
-      Check_Error (CB.Colebrook (Real'Succ (0.0), 3.6));
-      R := CB.Colebrook (Real'Last, 30.0);
-      Check_Error (R);
-      Assert
-        (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
-   end Check_Inputs;
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function N (Line : String; I : Positive) return Long_Float
@@ -193,9 +169,29 @@ package body Colebrook_Dispatch_Tests is
       Assert (Routed = (if Real'Size = 32 then 4443 else 4445), "routing rows");
    end Replay;
    procedure Run is
+      R : V.Result;
    begin
       Replay;
-      Check_Inputs;
+      for Choice in RFF.Method loop
+         for Bad of Numbers'[0.0, -1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
+            Check_Error (CB.Colebrook (Bad, -1.0), "re");
+            Check_Error (D.Friction_Factor_With (Choice, Bad, -1.0), "re");
+         end loop;
+         for Bad of Numbers'[-1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
+            Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
+            for Re of Numbers'[1000.0, 2040.0] loop
+               Check_Error (D.Friction_Factor_With (Choice, Re, Bad), "ed");
+               Check_Error (D.Friction_Factor (Re, Bad), "ed");
+            end loop;
+         end loop;
+      end loop;
+      Check_Error (CB.Colebrook (1.0E5, 4.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 0.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 3.6));
+      R := CB.Colebrook (Real'Last, 30.0);
+      Check_Error (R);
+      Assert
+        (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
       for Choice in RFF.Method loop
          for Re of Numbers'[1000.0, 2039.0, 2040.0, 2041.0, 1.0E5] loop
             Check_Routing (Choice, Re, 1.0E-4);

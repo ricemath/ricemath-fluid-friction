@@ -21,7 +21,7 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
    --  Internal Lambert helper from src/lambert.rs: W + ln(W) = L.
    function W0_Exp (L : Real) return Real is
       W, Ly, Ll, Z, Q, Next : Real;
-      Done : Boolean;
+      Done                  : Boolean;
    begin
       if L <= C (1.0) then
          Ly := Ln_1p (Math.Exp (L));
@@ -34,7 +34,8 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
          exit when W <= C (0.0) or else not Values.Is_Finite (W);
          Z := L - W - Math.Log (W);
          Q := C (2.0) * (C (1.0) + W) * (C (1.0) + W + C (2.0 / 3.0) * Z);
-         Next := W * (C (1.0) + Z / (C (1.0) + W) * (Q - Z) / (Q - C (2.0) * Z));
+         Next :=
+           W * (C (1.0) + Z / (C (1.0) + W) * (Q - Z) / (Q - C (2.0) * Z));
          Done := abs (Next - W) <= Real'Model_Epsilon * abs Next;
          W := Next;
          exit when Done;
@@ -43,8 +44,10 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
    end W0_Exp;
 
    function Clamond (Re, Ed : Real) return Values.Result is
-      Check : constant Values.Result := Values.Check_Inputs (Re, Ed);
-      Third : constant Real := C (1.0) / C (3.0);
+      Check                                  : constant Values.Result :=
+        Values.Check_Inputs (Re, Ed);
+      Third                                  : constant Real :=
+        C (1.0) / C (3.0);
       X1, X2, F, Sum, Shifted, E, B, Inverse : Real;
    begin
       if not Check.Success then
@@ -56,14 +59,20 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
       Sum := X1 + F;
       Shifted := C (1.0) + Sum;
       E := (Math.Log (Sum) - C (0.2)) / Shifted;
-      F := F - (Shifted + C (0.5) * E) * E * Sum /
-        (Shifted + E * (C (1.0) + Third * E));
+      F :=
+        F
+        - (Shifted + C (0.5) * E)
+          * E
+          * Sum
+          / (Shifted + E * (C (1.0) + Third * E));
       Sum := X1 + F;
       Shifted := C (1.0) + Sum;
       E := (Math.Log (Sum) + F - X2) / Shifted;
       B := Shifted + E * (C (1.0) + Third * E);
       Inverse := B / (B * F - (Shifted + C (0.5) * E) * E * Sum);
-      return Values.Checked_Value (C (1.325_474_527_619_599_6) * (Inverse * Inverse));
+      return
+        Values.Checked_Value
+          (C (1.325_474_527_619_599_6) * (Inverse * Inverse));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Values.No_Value (Errors.No_Factor'Access);
@@ -82,10 +91,10 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
    end Blasius;
 
    function Prandtl_Von_Karman_Nikuradse (Re : Real) return Values.Result is
-      Check : constant Values.Result := Values.Check_Inputs (Re, C (0.0));
-      Ln_10 : constant Long_Float := 2.302_585_092_994_046;
+      Check      : constant Values.Result := Values.Check_Inputs (Re, C (0.0));
+      Ln_10      : constant Long_Float := 2.302_585_092_994_046;
       Half_Ln_10 : constant Real := C (Ln_10 / 2.0);
-      W : Real;
+      W          : Real;
    begin
       if not Check.Success then
          return Check;
@@ -99,7 +108,7 @@ package body Ricemath_Fluid_Friction.Generic_Limits is
 
    function Von_Karman (Ed : Real) return Values.Result is
       Check : constant Values.Result := Values.Check_Inputs (C (1.0), Ed);
-      Den : Real;
+      Den   : Real;
    begin
       if not Check.Success then
          return Check;

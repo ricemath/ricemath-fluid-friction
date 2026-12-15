@@ -19,19 +19,20 @@ package body Laminar_Limits_Tests is
    use type RFF.Method;
    use type Err.Error_Kind;
    subtype Choice is RFF.Method range RFF.Laminar .. RFF.Von_Karman;
-   subtype Tested_Choice is Choice with Static_Predicate =>
-     Tested_Choice /= RFF.Colebrook;
+   subtype Tested_Choice is Choice
+   with Static_Predicate => Tested_Choice /= RFF.Colebrook;
    type Numbers is array (Positive range <>) of Real;
    function Evaluate (M : Choice; Re, Ed : Real) return V.Result is
    begin
-      return (case M is
-         when RFF.Laminar => Lam.Laminar (Re),
-         when RFF.Clamond => Lim.Clamond (Re, Ed),
-         when RFF.Blasius => Lim.Blasius (Re),
-         when RFF.Prandtl_Von_Karman_Nikuradse =>
-           Lim.Prandtl_Von_Karman_Nikuradse (Re),
-         when RFF.Von_Karman => Lim.Von_Karman (Ed),
-         when RFF.Colebrook => CB.Colebrook (Re, Ed));
+      return
+        (case M is
+           when RFF.Laminar                      => Lam.Laminar (Re),
+           when RFF.Clamond                      => Lim.Clamond (Re, Ed),
+           when RFF.Blasius                      => Lim.Blasius (Re),
+           when RFF.Prandtl_Von_Karman_Nikuradse =>
+             Lim.Prandtl_Von_Karman_Nikuradse (Re),
+           when RFF.Von_Karman                   => Lim.Von_Karman (Ed),
+           when RFF.Colebrook                    => CB.Colebrook (Re, Ed));
    end Evaluate;
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
@@ -124,8 +125,10 @@ package body Laminar_Limits_Tests is
          begin
             if F (Line, 1) = Label then
                declare
-                  Re : constant Real := (if F (Line, 2) = "-" then 1.0 else Real (N (Line, 2)));
-                  Ed : constant Real := (if F (Line, 3) = "-" then 0.0 else Real (N (Line, 3)));
+                  Re : constant Real :=
+                    (if F (Line, 2) = "-" then 1.0 else Real (N (Line, 2)));
+                  Ed : constant Real :=
+                    (if F (Line, 3) = "-" then 0.0 else Real (N (Line, 3)));
                   R  : constant V.Result := Evaluate (M, Re, Ed);
                begin
                   Rows := Rows + 1;
@@ -141,21 +144,26 @@ package body Laminar_Limits_Tests is
       end loop;
       Close (File);
       Assert
-        (Rows = (case M is
-           when RFF.Laminar => 12,
-           when RFF.Clamond => 190,
-           when RFF.Blasius => 9,
-           when RFF.Prandtl_Von_Karman_Nikuradse => 25,
-           when RFF.Von_Karman => 11), Label & " fixture count");
+        (Rows
+         = (case M is
+              when RFF.Laminar                      => 12,
+              when RFF.Clamond                      => 190,
+              when RFF.Blasius                      => 9,
+              when RFF.Prandtl_Von_Karman_Nikuradse => 25,
+              when RFF.Von_Karman                   => 11),
+         Label & " fixture count");
       Assert
         (Missing = (if M = RFF.Von_Karman then 1 else 0),
          Label & " No_Value count");
    end Replay;
    procedure Edge_Cases is
-      Re : Real := 1.0E-3;
-      R : V.Result;
-      Bad : constant Numbers :=
-        [0.0, -1.0, Real (Number ("nan")), Real (Number ("inf")),
+      Re       : Real := 1.0E-3;
+      R        : V.Result;
+      Bad      : constant Numbers :=
+        [0.0,
+         -1.0,
+         Real (Number ("nan")),
+         Real (Number ("inf")),
          Real (Number ("-inf"))];
       Smallest : constant Real := Real'Succ (0.0);
       Limit_64 : constant Long_Float := 3.7;
@@ -163,8 +171,11 @@ package body Laminar_Limits_Tests is
       --  Given valid laminar inputs, the product with Re stays 64.
       while Re < 1.0E8 loop
          R := Lam.Laminar (Re);
-         Assert (R.Success and then abs (R.Value * Re - 64.0) <=
-           2.0 * Real'Model_Epsilon * 64.0, "laminar product identity");
+         Assert
+           (R.Success
+            and then abs (R.Value * Re - 64.0)
+                     <= 2.0 * Real'Model_Epsilon * 64.0,
+            "laminar product identity");
          Re := Re * 1.37;
       end loop;
       Assert (Lam.Laminar (64.0).Value = 1.0, "laminar exact value");

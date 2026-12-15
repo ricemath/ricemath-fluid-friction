@@ -40,7 +40,13 @@ fn readme_indexes_every_root_function() {
             }
         }
     }
-    assert!(readme.contains("| Function | Returns | Main inputs | Note |"));
+    // A table row with three or fewer columns has at most four unescaped pipes.
+    for line in readme.lines().filter(|l| l.trim_start().starts_with('|')) {
+        assert!(
+            line.matches('|').count() - line.matches("\\|").count() <= 4,
+            "{line}"
+        );
+    }
     let headings: Vec<_> = readme
         .lines()
         .filter(|line| line.starts_with("## "))

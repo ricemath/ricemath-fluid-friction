@@ -16,3 +16,4 @@ The full gate stopped at Wine: /run/user/1000 is read-only. Rerunning with XDG_R
 The gate rerun uses a writable Wine runtime directory. The Ada implementation and its tests remain unchanged after passing the focused checks.
 The gate rerun passed its cached Rust checks and is repeating cross-platform and binding checks with the Wine runtime override.
 The rerun reached XLL after passing ARM SIMD, C, WebAssembly and Excel checks; waiting for the Wine harness and remaining gate steps.
+- 2026-12-15T08:50:04Z launcher: no commit for 60 s; 788 s elapsed. Files changed so far: ada/src/ricemath_fluid_friction-generic_pressure.adb, ada/src/ricemath_fluid_friction-generic_pressure.ads, ada/src/ricemath_fluid_friction-pressure_inputs.ads, ada/tests/pressure_tests.adb, ada/tests/pressure_tests.ads, ada/tests/test_runner.adb, docs/worker-notes/demand-c116a30ac4e04efd9447b9c1bdb1b336.md.

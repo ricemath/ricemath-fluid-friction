@@ -1,8 +1,22 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 package body Ricemath_Fluid_Friction.Generic_Colebrook
   with SPARK_Mode => Off  --  Float arithmetic is not proved.
 is
    subtype Real is Values.Number;
    use type Real;
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   function Ln (X : Real) return Real
+   is (Math.Log (X));
+   function Exp (X : Real) return Real
+   is (Math.Exp (X));
+   function Ln_1p (X : Real) return Real is
+      U : constant Real := 1.0 + X;
+   begin
+      if U = 1.0 then
+         return X;
+      end if;
+      return Math.Log (U) * (X / (U - 1.0));
+   end Ln_1p;
    Ln_C_Over_251   : constant Long_Float := -0.779_397_488_455_682;
    Ln10_Over_18574 : constant Long_Float := 0.123_968_186_335_417_56;
    C_Squared       : constant Long_Float := 1.325_474_527_619_599_6;

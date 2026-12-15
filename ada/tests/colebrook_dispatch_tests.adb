@@ -17,7 +17,8 @@ package body Colebrook_Dispatch_Tests is
    use type Err.Text;
    package V is new RFF.Generic_Values (Real);
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
-   package CB is new RFF.Generic_Colebrook (V, Ln, Exp, Ln_1p);
+   package Native is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package CB is new RFF.Generic_Colebrook (V);
    Sentinel         : V.Result := (Success => True, Value => 1.0);
    Routing_Only     : Boolean := False;
    function Clamond (Re, Ed : Real) return V.Result is
@@ -29,19 +30,19 @@ package body Colebrook_Dispatch_Tests is
         1.325_474_527_619_599_6;
       Fifth                       : constant Long_Float := 0.2;
       X1                          : constant Real := Ed * Re * Real (K1);
-      X2                          : constant Real := Ln (Re) - Real (K2);
+      X2                          : constant Real := Native.Log (Re) - Real (K2);
       Third                       : constant Real := 1.0 / 3.0;
       F                           : Real := X2 - Real (Fifth);
       Sum, Shifted, E, B, Inverse : Real;
    begin
       Sum := X1 + F;
       Shifted := 1.0 + Sum;
-      E := (Ln (Sum) - Real (Fifth)) / Shifted;
+      E := (Native.Log (Sum) - Real (Fifth)) / Shifted;
       F :=
         F - (Shifted + 0.5 * E) * E * Sum / (Shifted + E * (1.0 + Third * E));
       Sum := X1 + F;
       Shifted := 1.0 + Sum;
-      E := (Ln (Sum) + F - X2) / Shifted;
+      E := (Native.Log (Sum) + F - X2) / Shifted;
       B := Shifted + E * (1.0 + Third * E);
       Inverse := B / (B * F - (Shifted + 0.5 * E) * E * Sum);
       return V.Checked_Value (Real (K3) * (Inverse * Inverse));

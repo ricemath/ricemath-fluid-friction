@@ -96,16 +96,8 @@ procedure Test_Runner is
       Assert (R.Rows = Expected, File & ": row count");
    end Check_Rows;
 
-   package Math_32 is new RFF.Generic_Math (Float);
-   package Math_64 is new RFF.Generic_Math (Long_Float);
-   package Tests_32 is new
-     Colebrook_Dispatch_Tests (Float, Math_32.Ln, Math_32.Exp, Math_32.Ln_1p);
-   package Tests_64 is new
-     Colebrook_Dispatch_Tests
-       (Long_Float,
-        Math_64.Ln,
-        Math_64.Exp,
-        Math_64.Ln_1p);
+   package Tests_32 is new Colebrook_Dispatch_Tests (Float);
+   package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
 
    overriding
    procedure Run_Test (T : in out Fixture_Test) is

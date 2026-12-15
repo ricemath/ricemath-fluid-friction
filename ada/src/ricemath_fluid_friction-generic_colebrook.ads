@@ -2,9 +2,6 @@
 
 generic
    with package Values is new Generic_Values (<>);
-   with function Ln (X : Values.Number) return Values.Number;
-   with function Exp (X : Values.Number) return Values.Number;
-   with function Ln_1p (X : Values.Number) return Values.Number;
 package Ricemath_Fluid_Friction.Generic_Colebrook with
     SPARK_Mode => Off  --  Float arithmetic is not proved.
 is

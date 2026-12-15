@@ -538,6 +538,10 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+step "Ada: optional tool regression tests"
+bash ada/gate.sh --self-test
+bash ada/gate.sh
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python

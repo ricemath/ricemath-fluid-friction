@@ -6,13 +6,13 @@ package body Ricemath_Fluid_Friction.Generic_Pressure is
    type Numbers is array (Positive range <>) of Real;
    type Names is array (Positive range <>) of Errors.Text;
    use Pressure_Inputs;
-   Darcy_Names    : constant Names :=
+   Darcy_Names : constant Names :=
      [Fd_Name'Access,
       L_Name'Access,
       D_Name'Access,
       Rho_Name'Access,
       V_Name'Access];
-   Phase_Names    : constant Names :=
+   Phase_Names : constant Names :=
      [M_Name'Access,
       Rho_Name'Access,
       Mu_Name'Access,

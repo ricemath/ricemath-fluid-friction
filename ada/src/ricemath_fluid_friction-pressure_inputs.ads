@@ -1,4 +1,5 @@
 --  Static pressure input names keep error values valid after a call.
+
 package Ricemath_Fluid_Friction.Pressure_Inputs
   with SPARK_Mode => On
 is

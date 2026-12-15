@@ -4,3 +4,4 @@ I will keep the changes within Ada plus this required progress note and run the 
 - 2026-12-15T08:38:26Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-c116a30ac4e04efd9447b9c1bdb1b336.md.
 Tests now replay both pressure functions and exercise all invalid input positions; running them before the implementation to confirm failure.
 The first test build failed because Generic_Pressure was absent. Added the generic pressure package with ordered checks and Rust arithmetic order; next checking formatting and AUnit.
+AUnit compilation exposed access-lifetime checks for names in local generic instances; moved only those static names to a library-level child package so returned errors remain valid.

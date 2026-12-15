@@ -10,7 +10,8 @@ use ricemath_fluid_friction::{
     zigrang_sylvester_2,
 };
 
-// Given the root re-exports, when reading the README index, then every function has a row.
+// Given the root re-exports, when reading the README index, then every function has a list item.
+// Given README.md, when its tables are read, then none has four or more columns.
 #[test]
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
@@ -25,9 +26,15 @@ fn readme_indexes_every_root_function() {
         );
         for name in items.split(',').map(str::trim).filter(|s| !s.is_empty()) {
             if name.starts_with(char::is_lowercase) {
+                let start = format!("\n- [`{name}`](#{name}): returns ");
+                let item = readme
+                    .split_once(&start)
+                    .and_then(|(_, rest)| rest.lines().next())
+                    .unwrap_or_default();
+                let note = format!("/spec/{name}.yaml)");
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
-                    "{name}"
+                    item.contains("; inputs ") && item.ends_with(&note) && !item.contains(".."),
+                    "{name}: {item}"
                 );
                 assert!(readme.contains(&format!("\n### `{name}`\n")), "{name}");
             }

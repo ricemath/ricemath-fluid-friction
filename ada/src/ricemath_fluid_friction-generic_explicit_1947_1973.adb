@@ -15,6 +15,7 @@ package body Ricemath_Fluid_Friction.Generic_Explicit_1947_1973 is
       if not Check.Success then
          return Check;
       end if;
+      --  The cube-root argument is positive; use the native real power.
       Fd :=
         C (0.0055)
         * (1.0 + Math."**" (C (20000.0) * Ed + C (1.0E6) / Re, C (1.0 / 3.0)));

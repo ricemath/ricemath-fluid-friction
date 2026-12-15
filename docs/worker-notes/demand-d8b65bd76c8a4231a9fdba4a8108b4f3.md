@@ -16,3 +16,4 @@ Host SIMD tests passed, including forced scalar replay. ARM lint/build passed an
 ARM QEMU, C, WebAssembly replay, and Office.js checks passed. Full gate reached the XLL cross build without failures.
 The full gate stopped at Wine: /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/xll/runtime, without changing project code or gate configuration.
 - 2026-12-15T04:33:33Z launcher: no commit for 60 s; 701 s elapsed. Files changed so far: ada/src/ricemath_fluid_friction-generic_explicit_1980_1983.adb, ada/src/ricemath_fluid_friction-generic_explicit_1980_1983.ads, ada/src/ricemath_fluid_friction-generic_explicit_1984_2002.adb, ada/src/ricemath_fluid_friction-generic_explicit_1984_2002.ads, ada/tests/explicit_tests.adb, docs/worker-notes/demand-d8b65bd76c8a4231a9fdba4a8108b4f3.md.
+The full gate rerun passed the cached Rust and host SIMD stages; it now uses the writable Wine runtime directory for the XLL harness.

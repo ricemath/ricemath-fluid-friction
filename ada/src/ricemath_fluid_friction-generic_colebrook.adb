@@ -1,14 +1,11 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Fluid_Friction.Generic_Colebrook
   with SPARK_Mode => Off  --  Float arithmetic is not proved.
 is
    subtype Real is Values.Number;
    use type Real;
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   function Ln (X : Real) return Real
-   is (Math.Log (X));
-   function Exp (X : Real) return Real
-   is (Math.Exp (X));
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
@@ -29,15 +26,15 @@ is
       Done               : Boolean;
    begin
       if L <= 1.0 then
-         Ly := Ln_1p (Exp (L));
+         Ly := Ln_1p (Math.Exp (L));
          W := Ly * (1.0 - Ln_1p (Ly) / (2.0 + Ly));
       else
-         Ll := Ln (L);
+         Ll := Math.Log (L);
          W := L - Ll + Ll / L;
       end if;
       for I in 1 .. 8 loop
          exit when W <= 0.0 or else not Values.Is_Finite (W);
-         Z := L - W - Ln (W);
+         Z := L - W - Math.Log (W);
          Q := 2.0 * (1.0 + W) * (1.0 + W + Real (Two_Thirds) * Z);
          Next := W * (1.0 + Z / (1.0 + W) * (Q - Z) / (Q - 2.0 * Z));
          Done := abs (Next - W) <= Real'Model_Epsilon * abs Next;
@@ -49,7 +46,7 @@ is
    function Near_Limit (Ln_X, Ed : Real) return Real is
       Limit         : constant Real := Real (Limit_64);
       S             : constant Real := (Ed - Limit) / Limit;
-      X             : constant Real := Exp (Ln_X);
+      X             : constant Real := Math.Exp (Ln_X);
       D             : Real := X * S / (X + 1.0);
       G, Step, Next : Real;
    begin
@@ -70,7 +67,7 @@ is
       if not Check.Success then
          return Check;
       end if;
-      Ln_X := Ln (Re) + Real (Ln_C_Over_251);
+      Ln_X := Math.Log (Re) + Real (Ln_C_Over_251);
       A := Real (Ln10_Over_18574) * Ed * Re;
       if not Values.Is_Finite (A) then
          return Values.No_Value (Colebrook_Overflow'Access);
@@ -89,7 +86,7 @@ is
       if W <= 0.0 then
          return Values.No_Value (Errors.No_Factor'Access);
       end if;
-      Den := (if A < 0.5 * W then A - W else Ln (W) - Ln_X);
+      Den := (if A < 0.5 * W then A - W else Math.Log (W) - Ln_X);
       if Den >= 0.0 or else Den /= Den then
          return Values.No_Value (Colebrook_No_Solution'Access);
       end if;

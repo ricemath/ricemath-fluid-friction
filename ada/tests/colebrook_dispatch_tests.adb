@@ -22,30 +22,26 @@ package body Colebrook_Dispatch_Tests is
    Sentinel         : V.Result := (Success => True, Value => 1.0);
    Routing_Only     : Boolean := False;
    function Clamond (Re, Ed : Real) return V.Result is
-      K1                          : constant Long_Float :=
-        0.123_968_186_335_417_55;
-      K2                          : constant Long_Float :=
-        0.779_397_488_455_681_9;
-      K3                          : constant Long_Float :=
-        1.325_474_527_619_599_6;
+      K1 : constant Long_Float := 0.123_968_186_335_417_55;
+      K2 : constant Long_Float := 0.779_397_488_455_681_9;
+      K3 : constant Long_Float := 1.325_474_527_619_599_6;
       Fifth                       : constant Long_Float := 0.2;
       X1                          : constant Real := Ed * Re * Real (K1);
       X2                          : constant Real := Native.Log (Re) - Real (K2);
       Third                       : constant Real := 1.0 / 3.0;
       F                           : Real := X2 - Real (Fifth);
-      Sum, Shifted, E, B, Inverse : Real;
+      Sum, S, E, B, I : Real;
    begin
       Sum := X1 + F;
-      Shifted := 1.0 + Sum;
-      E := (Native.Log (Sum) - Real (Fifth)) / Shifted;
-      F :=
-        F - (Shifted + 0.5 * E) * E * Sum / (Shifted + E * (1.0 + Third * E));
+      S := 1.0 + Sum;
+      E := (Native.Log (Sum) - Real (Fifth)) / S;
+      F := F - (S + 0.5 * E) * E * Sum / (S + E * (1.0 + Third * E));
       Sum := X1 + F;
-      Shifted := 1.0 + Sum;
-      E := (Native.Log (Sum) + F - X2) / Shifted;
-      B := Shifted + E * (1.0 + Third * E);
-      Inverse := B / (B * F - (Shifted + 0.5 * E) * E * Sum);
-      return V.Checked_Value (Real (K3) * (Inverse * Inverse));
+      S := 1.0 + Sum;
+      E := (Native.Log (Sum) + F - X2) / S;
+      B := S + E * (1.0 + Third * E);
+      I := B / (B * F - (S + 0.5 * E) * E * Sum);
+      return V.Checked_Value (Real (K3) * (I * I));
    end Clamond;
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
@@ -56,8 +52,6 @@ package body Colebrook_Dispatch_Tests is
       Last_Ed := Ed;
       if Routing_Only then
          return Sentinel;
-      elsif Choice = RFF.Colebrook then
-         return CB.Colebrook (Re, Ed);
       elsif Choice = RFF.Clamond and then Ed /= 4.0 then
          return Clamond (Re, Ed);
       elsif Ed = 4.0 then
@@ -108,32 +102,6 @@ package body Colebrook_Dispatch_Tests is
       Assert
         (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
    end Check_Inputs;
-   procedure Check_Transition is
-      R : V.Result;
-   begin
-      for Choice in RFF.Method loop
-         for Re of Numbers'[1000.0, 2039.0] loop
-            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
-            Assert (Last_Method = RFF.Laminar, "laminar override");
-         end loop;
-         for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
-            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
-            Assert (R.Success, "selected success");
-            Assert (Last_Method = Choice, "selected method");
-            Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
-         end loop;
-         for Other in RFF.Method loop
-            Assert
-              (Choice = Other or else D.Name (Choice) /= D.Name (Other),
-               "distinct method names");
-         end loop;
-      end loop;
-      Check_Error (D.Friction_Factor (2040.0, 4.0));
-      R := D.Friction_Factor (2040.0, 0.0);
-      Assert (R.Success, "default success");
-      Assert (Last_Method = RFF.Clamond, "default selects Clamond");
-   end Check_Transition;
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function N (Line : String; I : Positive) return Long_Float is
@@ -156,6 +124,10 @@ package body Colebrook_Dispatch_Tests is
       Check_Error (R);
       Assert (R.Error.Reason = Sentinel.Error.Reason, "forward error");
       Routing_Only := False;
+      if Re < 2040.0 then
+         R := D.Friction_Factor_With (Choice, Re, Ed);
+         Assert (R.Success and then R.Value = 64.0 / Re, "laminar value");
+      end if;
    end Check_Routing;
    procedure Check_Value (Line : String; Re, Ed : Real; R : V.Result) is
       O : constant Long_Float := N (Line, 5);
@@ -220,6 +192,9 @@ package body Colebrook_Dispatch_Tests is
       Close (File);
       for Choice in RFF.Method loop
          Assert (Seen (Choice), "fixture label " & D.Name (Choice));
+         for Other in RFF.Method loop
+            Assert (Choice = Other or else D.Name (Choice) /= D.Name (Other), "unique name");
+         end loop;
       end loop;
       Assert (Count = (if Real'Size = 32 then 276 else 278), "Colebrook rows");
       Assert (Defaults = 27, "default rows");
@@ -229,6 +204,13 @@ package body Colebrook_Dispatch_Tests is
    begin
       Replay;
       Check_Inputs;
-      Check_Transition;
+      for Choice in RFF.Method loop
+         for Re of Numbers'[1000.0, 2039.0, 2040.0, 2041.0, 1.0E5] loop
+            Check_Routing (Choice, Re, 1.0E-4);
+         end loop;
+      end loop;
+      Check_Error (D.Friction_Factor (2040.0, 4.0));
+      Assert (D.Friction_Factor (2040.0, 0.0).Success, "default success");
+      Assert (Last_Method = RFF.Clamond, "default method");
    end Run;
 end Colebrook_Dispatch_Tests;

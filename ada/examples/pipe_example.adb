@@ -1,5 +1,3 @@
-with Ada.Strings;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Fluid_Friction.Generic_Colebrook;
 with Ricemath_Fluid_Friction.Generic_Dispatch;
@@ -25,12 +23,11 @@ is
    package IO is new Ada.Text_IO.Float_IO (Long_Float);
 
    procedure Show (Label : String; R : V.Result; Aft : Natural) is
-      Text : String (1 .. 32);
    begin
       if R.Success then
-         IO.Put (Text, R.Value, Aft => Aft, Exp => 0);
-         Ada.Text_IO.Put_Line
-           (Label & Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both));
+         Ada.Text_IO.Put (Label);
+         IO.Put (R.Value, Fore => 1, Aft => Aft, Exp => 0);
+         Ada.Text_IO.New_Line;
       else
          Ada.Text_IO.Put_Line (RFF.Errors.Message (R.Error));
       end if;

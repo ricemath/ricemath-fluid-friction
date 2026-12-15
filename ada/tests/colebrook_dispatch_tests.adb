@@ -18,28 +18,15 @@ package body Colebrook_Dispatch_Tests is
    with Import, Convention => C, External_Name => "sqrt";
    function Log_64 (X : Long_Float) return Long_Float
    with Import, Convention => C, External_Name => "log";
-   function Exp_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "exp";
-   function Log1p_64 (X : Long_Float) return Long_Float
-   with Import, Convention => C, External_Name => "log1p";
-   function Log_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "logf";
-   function Exp_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "expf";
-   function Log1p_32 (X : Float) return Float
-   with Import, Convention => C, External_Name => "log1pf";
    function Ln (X : Real) return Real
-   is (if Real'Size = 32
-       then Real (Log_32 (Float (X)))
-       else Real (Log_64 (Long_Float (X))));
+   with Import, Convention => C,
+     External_Name => (if Real'Size = 32 then "logf" else "log");
    function Exp (X : Real) return Real
-   is (if Real'Size = 32
-       then Real (Exp_32 (Float (X)))
-       else Real (Exp_64 (Long_Float (X))));
+   with Import, Convention => C,
+     External_Name => (if Real'Size = 32 then "expf" else "exp");
    function Ln_1p (X : Real) return Real
-   is (if Real'Size = 32
-       then Real (Log1p_32 (Float (X)))
-       else Real (Log1p_64 (Long_Float (X))));
+   with Import, Convention => C,
+     External_Name => (if Real'Size = 32 then "log1pf" else "log1p");
    package Solver is new RFF.Generic_Colebrook (Values, Ln, Exp, Ln_1p);
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;

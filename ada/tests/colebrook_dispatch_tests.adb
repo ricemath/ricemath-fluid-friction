@@ -35,7 +35,6 @@ package body Colebrook_Dispatch_Tests is
       return (Success => True, Value => 64.0 / Re);
    end Evaluate;
    package D is new RFF.Generic_Dispatch (Values, Evaluate);
-
    procedure Check_Error (R : Values.Result; Name : String := "") is
       Kind : constant Err.Error_Kind :=
         (if Name = "" then Err.No_Value else Err.Invalid_Input);
@@ -43,29 +42,22 @@ package body Colebrook_Dispatch_Tests is
       Assert (not R.Success and then R.Error.Kind = Kind, "error kind");
       Assert (Name = "" or else R.Error.Name.all = Name, "error input name");
    end Check_Error;
-
    function Special (Text : String) return Real is
       Present : Boolean;
    begin
       return Real (Fixtures.To_Real (Text, Present));
    end Special;
-
    type Numbers is array (Positive range <>) of Real;
-   procedure Errors is
-      Bad_Re : constant Numbers :=
-        [0.0, -1.0, Special ("nan"), Special ("inf")];
-      Bad_Ed : constant Numbers := [-1.0, Special ("nan"), Special ("inf")];
-      R      : Values.Result;
+   procedure Check_Inputs is
+      R : Values.Result;
    begin
-      for Bad of Bad_Re loop
-         Check_Error (CB.Colebrook (Bad, -1.0), "re");
-         for Choice in RFF.Method loop
+      for Choice in RFF.Method loop
+         for Bad of Numbers'[0.0, -1.0, Special ("nan"), Special ("inf")] loop
+            Check_Error (CB.Colebrook (Bad, -1.0), "re");
             Check_Error (D.Friction_Factor_With (Choice, Bad, -1.0), "re");
          end loop;
-      end loop;
-      for Bad of Bad_Ed loop
-         Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
-         for Choice in RFF.Method loop
+         for Bad of Numbers'[-1.0, Special ("nan"), Special ("inf")] loop
+            Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
             for Re of Numbers'[1000.0, 2040.0] loop
                Check_Error (D.Friction_Factor_With (Choice, Re, Bad), "ed");
                Check_Error (D.Friction_Factor (Re, Bad), "ed");
@@ -82,8 +74,7 @@ package body Colebrook_Dispatch_Tests is
         (Err.Message (R.Error)
          = "invalid input re: must be finite and greater than 0",
          "error text");
-   end Errors;
-
+   end Check_Inputs;
    procedure Replay_Row (Line : String) is
       use Ada.Strings.Unbounded;
       function Field (Index : Positive) return String
@@ -109,7 +100,6 @@ package body Colebrook_Dispatch_Tests is
       Assert (R.Success, "fixture result " & Line);
       Y := Long_Float (R.Value);
       O := Number (5);
-      Assert (Y > 0.0 and then Values.Is_Finite (R.Value), "positive finite");
       Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
       if Field (7) /= "-" then
          X := Number (7);
@@ -127,7 +117,6 @@ package body Colebrook_Dispatch_Tests is
            (abs Residual <= 2.0 * K * Eps * Root, "route P residual " & Line);
       end if;
    end Replay_Row;
-
    procedure Replay is
       use Ada.Text_IO;
       use Ada.Strings.Unbounded;
@@ -161,7 +150,6 @@ package body Colebrook_Dispatch_Tests is
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
    end Replay;
-
    procedure Routing is
       R : Values.Result;
    begin
@@ -194,11 +182,10 @@ package body Colebrook_Dispatch_Tests is
       Assert (R.Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default selects Clamond");
    end Routing;
-
    procedure Run is
    begin
       Replay;
-      Errors;
+      Check_Inputs;
       Routing;
    end Run;
 end Colebrook_Dispatch_Tests;

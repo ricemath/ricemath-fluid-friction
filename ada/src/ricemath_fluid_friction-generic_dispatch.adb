@@ -10,10 +10,8 @@ is
        elsif Choice = Brkic_2011_Two
        then "brkic_2011_2"
        else Ada.Characters.Handling.To_Lower (Method'Image (Choice)));
-
    function Friction_Factor (Re, Ed : Values.Number) return Values.Result
    is (Friction_Factor_With (Clamond, Re, Ed));
-
    function Friction_Factor_With
      (Choice : Method; Re, Ed : Values.Number) return Values.Result
    is

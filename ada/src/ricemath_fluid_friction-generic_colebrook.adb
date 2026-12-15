@@ -32,7 +32,6 @@ is
       end loop;
       return W;
    end W0_Exp;
-
    function Near_Limit (Ln_X, Ed : Real) return Real is
       Limit         : constant Real := Real (Limit_64);
       S             : constant Real := (Ed - Limit) / Limit;
@@ -50,7 +49,6 @@ is
       end loop;
       return Ln_1p (D);
    end Near_Limit;
-
    function Colebrook (Re, Ed : Real) return Values.Result is
       Check           : constant Values.Result := Values.Check_Inputs (Re, Ed);
       Ln_X, A, W, Den : Real;

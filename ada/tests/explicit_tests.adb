@@ -173,7 +173,7 @@ package body Explicit_Tests is
       Assert (Later.Churchill_1977 (1.0E5, 0.0).Success, "negative log power");
       --  Given finite inputs that overflow the formula, return an error value.
       Check_Error (Early.Moody (1.0, Real'Last));
-      Check_Error (Early.Wood_1966 (1.0, Real'Last));
+      Check_Error (Early.Wood_1966 (0.5, Real'Last));
       Check_Error (Later.Churchill_1977 (Real'Succ (0.0), 0.0));
    end Check_Extremes;
    procedure Run is

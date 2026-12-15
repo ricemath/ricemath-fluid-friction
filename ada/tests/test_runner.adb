@@ -8,6 +8,7 @@ with AUnit.Test_Suites;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
+with Colebrook_Dispatch_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -139,6 +140,9 @@ procedure Test_Runner is
       end;
    end Run_Test;
 
+   package Tests_32 is new Colebrook_Dispatch_Tests (Float);
+   package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
+
    Basics  : aliased Basics_Test;
    Fixture : aliased Fixture_Test;
 
@@ -154,6 +158,8 @@ procedure Test_Runner is
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
+   Tests_32.Run;
+   Tests_64.Run;
    if Run (Reporter) /= AUnit.Success then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

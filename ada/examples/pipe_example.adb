@@ -7,8 +7,8 @@ with Ricemath_Fluid_Friction.Generic_Laminar;
 with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Generic_Pressure;
 
-procedure Pipe_Example with
-  SPARK_Mode => Off  --  The example formats float results as text.
+procedure Pipe_Example
+with SPARK_Mode => Off  --  The example formats float results as text.
 is
    package RFF renames Ricemath_Fluid_Friction;
    package V renames RFF.Long_Float_Values;
@@ -19,7 +19,7 @@ is
    is (case Choice is
          when RFF.Laminar => Lam.Laminar (Re),
          when RFF.Clamond => Lim.Clamond (Re, Ed),
-         when others => V.No_Value (RFF.Errors.No_Factor'Access));
+         when others      => V.No_Value (RFF.Errors.No_Factor'Access));
    package Dispatch is new RFF.Generic_Dispatch (V, Evaluate);
    package Pressure is new RFF.Generic_Pressure (V, Dispatch.Friction_Factor);
    package IO is new Ada.Text_IO.Float_IO (Long_Float);
@@ -41,6 +41,7 @@ begin
    Show ("Darcy factor: ", Dispatch.Friction_Factor (1.0E5, 1.0E-4), 6);
    Show
      ("Pressure drop (Pa): ",
-      Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0), 1);
+      Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0),
+      1);
    Show ("", C.Colebrook (-1.0, 1.0E-4), 6);
 end Pipe_Example;

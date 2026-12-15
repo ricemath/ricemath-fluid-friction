@@ -23,8 +23,9 @@ package body Docs_Tests is
    end Read;
 
    function Block (Doc, Marker, Language : String) return String is
-      Start : constant Natural := Index (Doc, "<!-- ada-example-" & Marker & " -->");
-      Fence : constant String := "```" & Language & ASCII.LF;
+      Start       : constant Natural :=
+        Index (Doc, "<!-- ada-example-" & Marker & " -->");
+      Fence       : constant String := "```" & Language & ASCII.LF;
       First, Last : Natural;
    begin
       Assert (Start > 0, "missing example " & Marker);
@@ -37,9 +38,9 @@ package body Docs_Tests is
    end Block;
 
    function Difference (Got, Want, Label : String) return String is
-      G : Positive := Got'First;
-      W : Positive := Want'First;
-      Line : Positive := 1;
+      G      : Positive := Got'First;
+      W      : Positive := Want'First;
+      Line   : Positive := 1;
       GE, WE : Natural;
    begin
       while G <= Got'Last or else W <= Want'Last loop
@@ -52,8 +53,15 @@ package body Docs_Tests is
             WE := Want'Last + 1;
          end if;
          if Got (G .. GE - 1) /= Want (W .. WE - 1) then
-            return Label & " line" & Positive'Image (Line) & ": document has ["
-              & Got (G .. GE - 1) & "], example has [" & Want (W .. WE - 1) & "]";
+            return
+              Label
+              & " line"
+              & Positive'Image (Line)
+              & ": document has ["
+              & Got (G .. GE - 1)
+              & "], example has ["
+              & Want (W .. WE - 1)
+              & "]";
          end if;
          G := GE + 1;
          W := WE + 1;
@@ -72,20 +80,24 @@ package body Docs_Tests is
       Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
       Ada.Text_IO.Close (File);
       declare
-         Want : constant String := Read (Path);
-         Got : constant String := Block (Doc, "output", "text");
+         Want    : constant String := Read (Path);
+         Got     : constant String := Block (Doc, "output", "text");
          Changed : String := Got;
-         Line : Positive := 1;
+         Line    : Positive := 1;
       begin
-         Assert (Difference (Got, Want, "output") = "", Difference (Got, Want, "output"));
+         Assert
+           (Difference (Got, Want, "output") = "",
+            Difference (Got, Want, "output"));
          --  Given a change to any output line, name that line in the failure.
          for I in Got'Range loop
             if I = Got'First or else Got (I - 1) = ASCII.LF then
                Changed := Got;
                Changed (I) := '#';
                Assert
-                 (Index (Difference (Changed, Want, "output"),
-                         "output line" & Positive'Image (Line) & ":") = 1,
+                 (Index
+                    (Difference (Changed, Want, "output"),
+                     "output line" & Positive'Image (Line) & ":")
+                  = 1,
                   "changed output line must fail and name its line");
                Line := Line + 1;
             end if;
@@ -101,8 +113,8 @@ package body Docs_Tests is
    end Check_Output;
 
    procedure Check_Spec (Path, Doc : String) is
-      Spec : constant String := Read (Path);
-      Cursor : Natural := Index (Spec, "package Ricemath_Fluid_Friction");
+      Spec        : constant String := Read (Path);
+      Cursor      : Natural := Index (Spec, "package Ricemath_Fluid_Friction");
       First, Last : Natural;
    begin
       loop
@@ -114,10 +126,12 @@ package body Docs_Tests is
             Last := Last + 1;
          end loop;
          declare
-            Name : constant String := Spec (First .. Last - 1);
+            Name    : constant String := Spec (First .. Last - 1);
             Heading : constant String := "### " & Name & ASCII.LF;
          begin
-            Assert (Index (Doc, Heading) > 0, Path & ": undocumented function " & Name);
+            Assert
+              (Index (Doc, Heading) > 0,
+               Path & ": undocumented function " & Name);
          end;
          Cursor := Last;
       end loop;
@@ -125,10 +139,11 @@ package body Docs_Tests is
 
    procedure Check_Coverage (Doc : String) is
       use Ada.Directories;
-      Search : Search_Type;
+      Search     : Search_Type;
       Entry_Info : Directory_Entry_Type;
    begin
-      Start_Search (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
+      Start_Search
+        (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
       while More_Entries (Search) loop
          Get_Next_Entry (Search, Entry_Info);
          Check_Spec (Full_Name (Entry_Info), Doc);
@@ -137,20 +152,24 @@ package body Docs_Tests is
    end Check_Coverage;
 
    procedure Check_Metadata is
-      Toml : constant String := Read ("ada/alire.toml");
+      Toml  : constant String := Read ("ada/alire.toml");
       procedure Has (Line : String) is
       begin
-         Assert (Index (ASCII.LF & Toml, ASCII.LF & Line & ASCII.LF) > 0,
-                 "Alire metadata: " & Line);
+         Assert
+           (Index (ASCII.LF & Toml, ASCII.LF & Line & ASCII.LF) > 0,
+            "Alire metadata: " & Line);
       end Has;
-      Key : constant String := "description = " & '"';
+      Key   : constant String := "description = " & '"';
       First : constant Natural := Index (Toml, Key) + Key'Length;
-      Last : constant Natural := Index (Toml, "" & '"', First);
+      Last  : constant Natural := Index (Toml, "" & '"', First);
    begin
-      Assert (Index (Toml, Key) > 0 and then Last > First,
-              "Alire description is a nonempty quoted line");
-      Assert (Last - First <= 72 and then Index (Toml (First .. Last), "" & ASCII.LF) = 0,
-              "Alire description must fit on one line of at most 72 characters");
+      Assert
+        (Index (Toml, Key) > 0 and then Last > First,
+         "Alire description is a nonempty quoted line");
+      Assert
+        (Last - First <= 72
+         and then Index (Toml (First .. Last), "" & ASCII.LF) = 0,
+         "Alire description must fit on one line of at most 72 characters");
       Has ("website = ""https://ricemath.com/fluidfriction""");
       Has ("authors = [""Kevin J. Rice""]");
       Has ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]");
@@ -158,19 +177,25 @@ package body Docs_Tests is
       Has ("licenses = ""MIT OR Apache-2.0""");
       Has ("long-description = " & '"' & '"' & '"');
       Assert (Index (Toml, "tags = [" & '"') > 0, "Alire tags");
-      Assert (Index (Toml, "Colebrook") > 0 and then Index (Toml, "Clamond") > 0
-              and then Index (Toml, "pressure drop") > 0,
-              "Alire long description explains the main functions");
+      Assert
+        (Index (Toml, "Colebrook") > 0
+         and then Index (Toml, "Clamond") > 0
+         and then Index (Toml, "pressure drop") > 0,
+         "Alire long description explains the main functions");
    end Check_Metadata;
 
    procedure Run is
-      Doc : constant String := Read ("docs/ada.md");
+      Doc    : constant String := Read ("docs/ada.md");
       Source : constant String := Read ("ada/examples/pipe_example.adb");
-      Code : constant String := Block (Doc, "source", "ada");
+      Code   : constant String := Block (Doc, "source", "ada");
    begin
       Assert (Index (Doc, "<!-- user-page -->") > 0, "user page");
-      Assert (Difference (Code, Source, "source") = "", Difference (Code, Source, "source"));
-      Assert (Difference (Code & "changed", Source, "source") /= "", "changed source fails");
+      Assert
+        (Difference (Code, Source, "source") = "",
+         Difference (Code, Source, "source"));
+      Assert
+        (Difference (Code & "changed", Source, "source") /= "",
+         "changed source fails");
       Check_Output (Doc);
       Check_Coverage (Doc);
       Check_Metadata;

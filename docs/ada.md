@@ -39,7 +39,8 @@ positive finite answer. Read `Errors.Message (R.Error)` for the text.
 `Re` is the Reynolds number. `Ed` is wall roughness divided by pipe diameter.
 They have no units. Unless stated otherwise, `Re` must be finite and positive,
 and `Ed` must be finite and at least zero. These are input checks, not claims
-that a correlation is accurate for every such flow. Use the limits in each section.
+that a correlation is accurate for every such flow. Best ranges are not checked.
+Use the limits in each section.
 Math uses Ada elementary functions. Last bits can differ from the Rust library.
 
 Use these package instances with the same `V` throughout:
@@ -58,7 +59,7 @@ Use these package instances with the same `V` throughout:
 | `Dispatch` | `Generic_Dispatch (V, Evaluate)` |
 | `Pressure` | `Generic_Pressure (V, Dispatch.Friction_Factor)` |
 
-`Evaluate (Choice : Method; Re, Ed : V.Number) return V.Result` is your callback.
+`Evaluate (Choice : RFF.Method; Re, Ed : V.Number) return V.Result` is your callback.
 Map each supported `Method` to its formula. The example supports `Laminar` and
 `Clamond`; it returns `No_Value` for other choices. Add cases for other methods
 before using them with `Friction_Factor_With`. Each direct formula is independent.
@@ -137,7 +138,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Lam.Laminar (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lam.Laminar (1000.0);`
 
 ### Colebrook
@@ -145,7 +146,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `C.Colebrook (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result. This includes `Ed >= 3.7` and overflow of the scaled `Ed * Re`.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. This includes `Ed >= 3.7` and overflow of the scaled `Ed * Re`.
 **Example:** `R := C.Colebrook (1.0E5, 1.0E-4);`
 
 ### Clamond
@@ -153,7 +154,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Lim.Clamond (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Clamond (1.0E5, 1.0E-4);`
 
 ### Blasius
@@ -161,7 +162,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Lim.Blasius (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The formula was made for 3000 to 200000.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Blasius (1.0E5);`
 
 ### Prandtl_Von_Karman_Nikuradse
@@ -169,7 +170,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Lim.Prandtl_Von_Karman_Nikuradse (Re : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Prandtl_Von_Karman_Nikuradse (1.0E5);`
 
 ### Von_Karman
@@ -177,7 +178,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Lim.Von_Karman (Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more. The value 0 gives no result.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result. `Ed = 0` and `Ed = Real (3.7)` give `No_Value`.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. `Ed = 0` and `Ed = Real (3.7)` give `No_Value`.
 **Example:** `R := Lim.Von_Karman (1.0E-4);`
 
 ### Moody
@@ -185,7 +186,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E1.Moody (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to below 0.01. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Moody (1.0E5, 1.0E-4);`
 
 ### Alshul_1952
@@ -193,7 +194,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E1.Alshul_1952 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Alshul_1952 (1.0E5, 1.0E-4);`
 
 ### Wood_1966
@@ -201,7 +202,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E1.Wood_1966 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 50 million; roughness 0.00001 to 0.04. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Wood_1966 (1.0E5, 1.0E-4);`
 
 ### Churchill_1973
@@ -209,7 +210,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E1.Churchill_1973 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Churchill_1973 (1.0E5, 1.0E-4);`
 
 ### Eck_1973
@@ -217,7 +218,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E1.Eck_1973 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Eck_1973 (1.0E5, 1.0E-4);`
 
 ### Jain_1976
@@ -225,7 +226,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E2.Jain_1976 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5000 to 10 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E2.Jain_1976 (1.0E5, 1.0E-4);`
 
 ### Swamee_Jain_1976
@@ -233,7 +234,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E2.Swamee_Jain_1976 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E2.Swamee_Jain_1976 (1.0E5, 1.0E-4);`
 
 ### Churchill_1977
@@ -241,7 +242,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E2.Churchill_1977 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E2.Churchill_1977 (1.0E5, 1.0E-4);`
 
 ### Chen_1979
@@ -249,7 +250,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E2.Chen_1979 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million; roughness 0.0000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E2.Chen_1979 (1.0E5, 1.0E-4);`
 
 ### Round_1980
@@ -257,7 +258,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E2.Round_1980 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E2.Round_1980 (1.0E5, 1.0E-4);`
 
 ### Shacham_1980
@@ -265,7 +266,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E3.Shacham_1980 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E3.Shacham_1980 (1.0E5, 1.0E-4);`
 
 ### Barr_1981
@@ -273,7 +274,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E3.Barr_1981 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E3.Barr_1981 (1.0E5, 1.0E-4);`
 
 ### Zigrang_Sylvester_1
@@ -281,7 +282,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E3.Zigrang_Sylvester_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E3.Zigrang_Sylvester_1 (1.0E5, 1.0E-4);`
 
 ### Zigrang_Sylvester_2
@@ -289,7 +290,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E3.Zigrang_Sylvester_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E3.Zigrang_Sylvester_2 (1.0E5, 1.0E-4);`
 
 ### Haaland
@@ -297,7 +298,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E3.Haaland (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E3.Haaland (1.0E5, 1.0E-4);`
 
 ### Serghides_1
@@ -305,7 +306,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E4.Serghides_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E4.Serghides_1 (1.0E5, 1.0E-4);`
 
 ### Serghides_2
@@ -313,7 +314,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E4.Serghides_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E4.Serghides_2 (1.0E5, 1.0E-4);`
 
 ### Tsal_1989
@@ -321,7 +322,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E4.Tsal_1989 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E4.Tsal_1989 (1.0E5, 1.0E-4);`
 
 ### Manadilli_1997
@@ -329,7 +330,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E4.Manadilli_1997 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5245 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E4.Manadilli_1997 (1.0E5, 1.0E-4);`
 
 ### Romeo_2002
@@ -337,7 +338,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E4.Romeo_2002 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 3000 to 150 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E4.Romeo_2002 (1.0E5, 1.0E-4);`
 
 ### Sonnad_Goudar_2006
@@ -345,7 +346,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E5.Sonnad_Goudar_2006 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.000001 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E5.Sonnad_Goudar_2006 (1.0E5, 1.0E-4);`
 
 ### Rao_Kumar_2007
@@ -353,7 +354,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E5.Rao_Kumar_2007 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result. `Ed = 0` gives `No_Value`.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. `Ed = 0` gives `No_Value`.
 **Example:** `R := E5.Rao_Kumar_2007 (1.0E5, 1.0E-4);`
 
 ### Buzzelli_2008
@@ -361,7 +362,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E5.Buzzelli_2008 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E5.Buzzelli_2008 (1.0E5, 1.0E-4);`
 
 ### Avci_Karagoz_2009
@@ -369,7 +370,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E5.Avci_Karagoz_2009 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E5.Avci_Karagoz_2009 (1.0E5, 1.0E-4);`
 
 ### Papaevangelo_2010
@@ -377,7 +378,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E6.Papaevangelo_2010 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 10000 to 10 million; roughness 0.00001 to 0.001. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E6.Papaevangelo_2010 (1.0E5, 1.0E-4);`
 
 ### Brkic_2011_1
@@ -385,7 +386,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E6.Brkic_2011_1 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E6.Brkic_2011_1 (1.0E5, 1.0E-4);`
 
 ### Brkic_2011_2
@@ -393,7 +394,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E6.Brkic_2011_2 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E6.Brkic_2011_2 (1.0E5, 1.0E-4);`
 
 ### Fang_2011
@@ -401,15 +402,15 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `E6.Fang_2011 (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 3000 to 100 million; roughness 0 to 0.05. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E6.Fang_2011 (1.0E5, 1.0E-4);`
 
 ### Friction_Factor_With
 **In plain words:** Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
-**Call:** `Dispatch.Friction_Factor_With (Choice : Method; Re, Ed : V.Number) return V.Result`.
-**Inputs and units:** All numeric inputs are `V.Number`. `Choice : Method` selects the callback case. `method`: one value of `Method`, for example `Method::Moody`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more. The function checks both inputs, even when the method does not use `Ed`.
+**Call:** `Dispatch.Friction_Factor_With (Choice : RFF.Method; Re, Ed : V.Number) return V.Result`.
+**Inputs and units:** All numeric inputs are `V.Number`. `Choice : Method` selects the callback case. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more. The function checks both inputs, even when the method does not use `Ed`.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit. Below `Re = 2040`, it uses laminar flow; otherwise the selected callback case.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Dispatch.Friction_Factor_With (RFF.Clamond, 1.0E5, 1.0E-4);`
 
 ### Friction_Factor
@@ -417,7 +418,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Dispatch.Friction_Factor (Re, Ed : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `Re`: the Reynolds number. No unit. It must be a finite number greater than 0. `Ed`: the relative roughness (roughness divided by diameter). No unit. It must be a finite number of 0 or more.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit. Below `Re = 2040`, it uses laminar flow; otherwise Clamond.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Dispatch.Friction_Factor (1.0E5, 1.0E-4);`
 
 ### Darcy_Weisbach
@@ -425,7 +426,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Pressure.Darcy_Weisbach (Fd, L, D, Rho, V : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `fd`: the Darcy friction factor. No unit. It must be finite and greater than 0. `l`: the pipe length in m. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `v`: the mean speed in m/s. It must be finite and 0 or more.
 **Result:** `V.Result`. Positive pressure drop in Pa.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result. Derived-input errors can also propagate.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. Derived-input errors can also propagate.
 **Example:** `R := Pressure.Darcy_Weisbach (0.02, 10.0, 0.05, 1000.0, 1.0);`
 
 ### One_Phase_Dp
@@ -433,7 +434,7 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Call:** `Pressure.One_Phase_Dp (M, Rho, Mu, D, Roughness, L : V.Number) return V.Result`.
 **Inputs and units:** All numeric inputs are `V.Number`. `m`: the mass flow in kg/s. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `mu`: the dynamic viscosity in Pa s. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `roughness`: the wall roughness in m (not divided by the diameter). It must be finite and 0 or more. Use 0 for a smooth pipe. `l`: the pipe length in m. It must be finite and greater than 0.
 **Result:** `V.Result`. Positive pressure drop in Pa.
-**Errors:** `Invalid_Input` for inputs outside these limits; `No_Value` for no positive finite result. Derived-input errors can also propagate.
+**Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. Derived-input errors can also propagate.
 **Example:** `R := Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0);`
 
 ## Support functions

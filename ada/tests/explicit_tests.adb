@@ -189,6 +189,19 @@ package body Explicit_Tests is
             Check_Error (Functions (M) (1.0E5, Bad), "ed");
          end loop;
       end loop;
+      --  Given tiny positive Re, overflow must be returned as No_Value.
+      for M in RFF.Shacham_1980 .. RFF.Romeo_2002 loop
+         Check_Error (Functions (M) (Real'Succ (0.0), 0.0));
+      end loop;
+      --  Given valid inputs outside a logarithm's domain, return No_Value.
+      Check_Error (Eighties.Shacham_1980 (1.0, 0.0));
+      Check_Error (Eighties.Barr_1981 (1.0, 0.0));
+      Check_Error (Eighties.Zigrang_Sylvester_1 (1.0, 0.0));
+      Check_Error (Eighties.Zigrang_Sylvester_2 (1.0, 0.0));
+      Check_Error (Recent.Serghides_1 (1.0, 0.0));
+      Check_Error (Recent.Serghides_2 (1.0, 0.0));
+      Check_Error (Recent.Manadilli_1997 (1.0, 0.0));
+      Check_Error (Recent.Romeo_2002 (1.0, 0.0));
       Check_Error (Early.Wood_1966 (1.0E5, 0.0));
       Check_Error (Early.Eck_1973 (15.0, 0.0));
       Check_Error (Later.Round_1980 (6.5, 0.0));

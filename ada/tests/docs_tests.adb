@@ -67,13 +67,9 @@ package body Docs_Tests is
          while Spec (Last) not in ' ' | '(' | ASCII.LF loop
             Last := Last + 1;
          end loop;
-         declare
-            Name    : constant String := Spec (First .. Last - 1);
-            Heading : constant String := "### " & Name & ASCII.LF;
-            Start   : constant Natural := Index (Doc, Heading);
-         begin
-            Assert (Start > 0, Path & ": undocumented function " & Name);
-         end;
+         Assert
+           (Index (Doc, "### " & Spec (First .. Last - 1) & ASCII.LF) > 0,
+            Path & ": undocumented function " & Spec (First .. Last - 1));
          Cursor := Last;
       end loop;
    end Check_Spec;
@@ -108,24 +104,19 @@ package body Docs_Tests is
    procedure Run is
       use Ada.Directories;
       Doc    : constant String := Read ("docs/ada.md");
+      Source : constant String := Read ("ada/examples/pipe_example.adb");
+      Output : constant String := "target/ada/output.txt";
       File   : Ada.Text_IO.File_Type;
       Search : Search_Type;
       Item   : Directory_Entry_Type;
    begin
-      Compare
-        (Block (Doc, "source", "ada"),
-         Read ("ada/examples/pipe_example.adb"),
-         "source");
-      Ada.Text_IO.Create
-        (File, Ada.Text_IO.Out_File, "target/ada/example-output.txt");
+      Compare (Block (Doc, "source", "ada"), Source, "source");
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Output);
       Ada.Text_IO.Set_Output (File);
       Pipe_Example;
       Ada.Text_IO.Set_Output (Ada.Text_IO.Standard_Output);
       Ada.Text_IO.Close (File);
-      Compare
-        (Block (Doc, "output", "text"),
-         Read ("target/ada/example-output.txt"),
-         "output");
+      Compare (Block (Doc, "output", "text"), Read (Output), "output");
       Start_Search
         (Search, "ada/src", "*.ads", [Ordinary_File => True, others => False]);
       while More_Entries (Search) loop

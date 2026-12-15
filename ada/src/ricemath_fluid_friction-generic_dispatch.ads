@@ -1,11 +1,13 @@
 --  Method selection as in src/dispatch.rs. Evaluate calls the chosen
 --  correlation; it must preserve that function's arithmetic and errors.
+
 generic
    with package Values is new Generic_Values (<>);
-   with function Evaluate
-     (Choice : Method; Re, Ed : Values.Number) return Values.Result;
-package Ricemath_Fluid_Friction.Generic_Dispatch
-  with SPARK_Mode => Off  --  Float arithmetic is not proved.
+   with
+     function Evaluate
+       (Choice : Method; Re, Ed : Values.Number) return Values.Result;
+package Ricemath_Fluid_Friction.Generic_Dispatch with
+    SPARK_Mode => Off  --  Float arithmetic is not proved.
 is
    function Name (Choice : Method) return String;
    --  The Rust fixture name. No formula, units, or errors.

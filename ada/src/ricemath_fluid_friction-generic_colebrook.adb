@@ -3,16 +3,16 @@ package body Ricemath_Fluid_Friction.Generic_Colebrook
 is
    subtype Real is Values.Number;
    use type Real;
-   Ln_C_Over_251 : constant Long_Float := -0.779_397_488_455_682;
+   Ln_C_Over_251   : constant Long_Float := -0.779_397_488_455_682;
    Ln10_Over_18574 : constant Long_Float := 0.123_968_186_335_417_56;
-   C_Squared : constant Long_Float := 1.325_474_527_619_599_6;
-   Two_Thirds : constant Long_Float := 2.0 / 3.0;
-   Limit_64 : constant Long_Float := 3.7;
-   Near_64 : constant Long_Float := 3.3;
+   C_Squared       : constant Long_Float := 1.325_474_527_619_599_6;
+   Two_Thirds      : constant Long_Float := 2.0 / 3.0;
+   Limit_64        : constant Long_Float := 3.7;
+   Near_64         : constant Long_Float := 3.3;
    function W0_Exp (L : Real) return Real is
-      W : Real;
+      W                  : Real;
       Ly, Ll, Z, Q, Next : Real;
-      Done : Boolean;
+      Done               : Boolean;
    begin
       if L <= 1.0 then
          Ly := Ln_1p (Exp (L));
@@ -34,10 +34,10 @@ is
    end W0_Exp;
 
    function Near_Limit (Ln_X, Ed : Real) return Real is
-      Limit : constant Real := Real (Limit_64);
-      S : constant Real := (Ed - Limit) / Limit;
-      X : constant Real := Exp (Ln_X);
-      D : Real := X * S / (X + 1.0);
+      Limit         : constant Real := Real (Limit_64);
+      S             : constant Real := (Ed - Limit) / Limit;
+      X             : constant Real := Exp (Ln_X);
+      D             : Real := X * S / (X + 1.0);
       G, Step, Next : Real;
    begin
       for I in 1 .. 12 loop
@@ -52,7 +52,7 @@ is
    end Near_Limit;
 
    function Colebrook (Re, Ed : Real) return Values.Result is
-      Check : constant Values.Result := Values.Check_Inputs (Re, Ed);
+      Check           : constant Values.Result := Values.Check_Inputs (Re, Ed);
       Ln_X, A, W, Den : Real;
    begin
       if not Check.Success then

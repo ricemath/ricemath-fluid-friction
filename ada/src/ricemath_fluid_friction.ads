@@ -80,6 +80,14 @@ is
          end case;
       end record;
 
+      Re_Name      : aliased constant String := "re";
+      Ed_Name      : aliased constant String := "ed";
+      Positive     : aliased constant String :=
+        "must be finite and greater than 0";
+      Non_Negative : aliased constant String :=
+        "must be finite and at least 0";
+      No_Factor    : aliased constant String :=
+        "the formula gives no positive finite value for these inputs";
       function Message (E : Error) return String;
       --  The Rust Display text: "invalid input <name>: <reason>" or
       --  "no value: <reason>".
@@ -96,20 +104,42 @@ is
          case Success is
             when True =>
                Value : Real;
+
             when False =>
                Error : Errors.Error;
          end case;
       end record;
 
-      function Check_Inputs (Re, Ed : Real) return Result;
+      function Is_Finite (V : Real) return Boolean
+      is (V >= Real'First and then V <= Real'Last);
+      --  True for finite dimensionless V. No errors.
+      function No_Value (Reason : Errors.Text) return Result
+      is ((Success => False,
+           Error   => (Kind => Errors.No_Value, Reason => Reason)));
+      --  Builds a No_Value error. No arithmetic, units, or input errors.
+      function Check_Inputs (Re, Ed : Real) return Result
+      is (if not Is_Finite (Re) or else Re <= 0.0
+          then
+            (Success => False,
+             Error   =>
+               (Kind   => Errors.Invalid_Input,
+                Name   => Errors.Re_Name'Access,
+                Reason => Errors.Positive'Access))
+          elsif not Is_Finite (Ed) or else Ed < 0.0
+          then
+            (Success => False,
+             Error   =>
+               (Kind   => Errors.Invalid_Input,
+                Name   => Errors.Ed_Name'Access,
+                Reason => Errors.Non_Negative'Access))
+          else (Success => True, Value => 0.0));
       --  Dimensionless inputs: finite Re > 0, then finite Ed >= 0.
       --  Returns Invalid_Input with the first bad input name, or success.
-      function Checked_Value (V : Real) return Result;
+      function Checked_Value (V : Real) return Result
+      is (if Is_Finite (V) and then V > 0.0
+          then (Success => True, Value => V)
+          else No_Value (Errors.No_Factor'Access));
       --  A dimensionless factor must be positive and finite, else No_Value.
-      function No_Value (Reason : Errors.Text) return Result;
-      --  Builds a No_Value error. No arithmetic, units, or input errors.
-      function Is_Finite (V : Real) return Boolean;
-      --  True for finite dimensionless V. No errors.
 
       Laminar_Transition_Pipe : constant Real :=
         Real (Ricemath_Fluid_Friction.Laminar_Transition_Pipe);
@@ -119,7 +149,7 @@ is
    package Long_Float_Values is new Generic_Values (Long_Float);
 
 private
-   Colebrook_Overflow : aliased constant String := "ed * re overflows";
+   Colebrook_Overflow    : aliased constant String := "ed * re overflows";
    Colebrook_No_Solution : aliased constant String :=
      "the Colebrook equation has no solution (ed >= 3.7)";
 end Ricemath_Fluid_Friction;

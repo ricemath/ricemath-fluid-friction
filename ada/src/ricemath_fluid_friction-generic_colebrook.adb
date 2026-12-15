@@ -71,6 +71,10 @@ is
          end if;
       end if;
       W := W0_Exp (Ln_X + A);
+      --  Ada Log requires a positive argument. Rust log(0) leads to fd=0.
+      if W <= 0.0 then
+         return Values.No_Value (Errors.No_Factor'Access);
+      end if;
       Den := (if A < 0.5 * W then A - W else Ln (W) - Ln_X);
       if Den >= 0.0 or else Den /= Den then
          return Values.No_Value (Colebrook_No_Solution'Access);

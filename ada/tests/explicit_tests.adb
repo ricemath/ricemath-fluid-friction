@@ -165,10 +165,12 @@ package body Explicit_Tests is
       Check_Error (Early.Moody (1.0, Real'Last));
       Check_Error (Early.Wood_1966 (0.5, Real'Last));
       Check_Error (Later.Churchill_1977 (Real'Succ (0.0), 0.0));
-      --  Given each module's fixtures, replay both precisions with routes O, X and P.
+      --  Given each module's fixtures, when replayed in both precisions,
+      --  then all rows pass routes O, X and P.
       for M in Choice loop
          Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));
-         --  Given invalid inputs, return Re first and preserve the Rust error text.
+         --  Given invalid inputs, when evaluated, then Re fails first
+         --  and the result preserves the Rust error kind, name and text.
          for Bad of
            Numbers'
              [0.0,

@@ -4,3 +4,4 @@ I will restrict implementation changes to ada/ and run the declared project gate
 Extended the existing dual-precision replay to all ten new functions before implementation; checking the expected missing-package failure.
 Confirmed the tests fail without the packages. Added both generic packages with f64-derived constants, Rust operation order, and error-value handling; running the Ada gate now.
 The initial Ada gate passed all fixture rows in Float and Long_Float. Added tiny-positive-input and logarithm-domain error cases; checking these before the full gate.
+The focused AUnit run passes with the new edge cases. Reviewed each formula against Rust and clarified public error comments; the full gate is running.

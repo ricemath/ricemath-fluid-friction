@@ -15,8 +15,7 @@ package body Colebrook_Dispatch_Tests is
    use Ada.Strings.Unbounded;
    use type Err.Error_Kind;
    package V is new RFF.Generic_Values (Real);
-   --  These system math calls test the algorithm only. They do not establish
-   --  parity with the pending Ada ports of the Rust libm functions.
+   --  Test-only system math; Rust libm parity needs the pending Ada math port.
    function Sqrt_64 (X : Long_Float) return Long_Float
    with Import, Convention => C, External_Name => "sqrt";
    function Log10 (X : Long_Float) return Long_Float
@@ -94,7 +93,7 @@ package body Colebrook_Dispatch_Tests is
    end Check_Inputs;
    procedure Replay_Row (Line : String) is
       function Field (Index : Positive) return String
-      is (To_String (Field (Line, Index)));
+      is (To_String (Fixture_Reader.Field (Line, Index)));
       function Number (Index : Positive) return Long_Float is
          Present : Boolean;
       begin
@@ -143,7 +142,8 @@ package body Colebrook_Dispatch_Tests is
       while not End_Of_File (File) loop
          declare
             Line  : constant String := Get_Line (File);
-            Label : constant String := To_String (Field (Line, 1));
+            Label : constant String :=
+              To_String (Fixture_Reader.Field (Line, 1));
          begin
             for Choice in RFF.Method loop
                if Label = D.Name (Choice) then

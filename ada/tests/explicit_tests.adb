@@ -16,7 +16,6 @@ package body Explicit_Tests is
    package CB is new RFF.Generic_Colebrook (V);
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;
-   use type Err.Error_Kind;
    subtype Choice is RFF.Method range RFF.Moody .. RFF.Round_1980;
    use type RFF.Method;
    type Numbers is array (Positive range <>) of Real;
@@ -26,8 +25,6 @@ package body Explicit_Tests is
       Early.Churchill_1973'Access, Early.Eck_1973'Access,
       Later.Jain_1976'Access, Later.Swamee_Jain_1976'Access,
       Later.Churchill_1977'Access, Later.Chen_1979'Access, Later.Round_1980'Access];
-   function Evaluate (M : Choice; Re, Ed : Real) return V.Result
-   is (Functions (M) (Re, Ed));
    function F (Line : String; I : Positive) return String
    is (To_String (Fixture_Reader.Field (Line, I)));
    function Number (Text : String) return Long_Float is
@@ -40,25 +37,18 @@ package body Explicit_Tests is
    procedure Check_Error (R : V.Result; Name : String := "") is
    begin
       Assert (not R.Success, "expected error");
-      if Name = "" then
-         Assert (R.Error.Kind = Err.No_Value, "No_Value kind");
-         Assert (R.Error.Reason.all = Err.No_Factor, "No_Value reason");
-      else
-         Assert (R.Error.Kind = Err.Invalid_Input, "Invalid_Input kind");
-         Assert (R.Error.Name.all = Name, "first invalid input");
-         Assert
-           (R.Error.Reason.all
-            = (if Name = "re" then Err.Positive else Err.Non_Negative),
-            "reason");
-      end if;
+      Assert
+        (Err.Message (R.Error) =
+         (if Name = "" then "no value: " & Err.No_Factor
+          else "invalid input " & Name & ": " &
+            (if Name = "re" then Err.Positive else Err.Non_Negative)),
+         "error kind, input name and reason");
    end Check_Error;
    type Previous_Row is record
       Re, Ed, Y : Long_Float := 0.0;
    end record;
    procedure Check_Value
-     (Line     : String;
-      Re, Ed   : Real;
-      R        : V.Result;
+     (Line : String; Re, Ed : Real; R : V.Result;
       Previous : in out Previous_Row)
    is
       O    : constant Long_Float := N (Line, 5);
@@ -102,10 +92,7 @@ package body Explicit_Tests is
       Rows, Missing : Natural := 0;
       Previous      : Previous_Row;
    begin
-      Open
-        (File,
-         In_File,
-         "tests/fixtures/"
+      Open (File, In_File, "tests/fixtures/"
          & (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv"));
       while not End_Of_File (File) loop
          declare
@@ -115,7 +102,7 @@ package body Explicit_Tests is
                declare
                   Re : constant Real := Real (N (Line, 2));
                   Ed : constant Real := Real (N (Line, 3));
-                  R  : constant V.Result := Evaluate (M, Re, Ed);
+                  R  : constant V.Result := Functions (M) (Re, Ed);
                begin
                   Rows := Rows + 1;
                   if F (Line, 5) = "-" then
@@ -134,7 +121,7 @@ package body Explicit_Tests is
         (Missing = (if M = RFF.Wood_1966 then 14 else 0),
          Label & " No_Value count");
    end Replay;
-   procedure Check_Extremes is
+   procedure Run is
       R : V.Result;
    begin
       --  Given overflow in A3, the negative power still permits laminar flow.
@@ -149,10 +136,6 @@ package body Explicit_Tests is
       Check_Error (Early.Moody (1.0, Real'Last));
       Check_Error (Early.Wood_1966 (0.5, Real'Last));
       Check_Error (Later.Churchill_1977 (Real'Succ (0.0), 0.0));
-   end Check_Extremes;
-   procedure Run is
-   begin
-      Check_Extremes;
       --  Given each module's fixtures, replay both precisions with routes O, X and P.
       for M in Choice loop
          Replay (M, Ada.Characters.Handling.To_Lower (RFF.Method'Image (M)));
@@ -161,12 +144,12 @@ package body Explicit_Tests is
            [0.0, -1.0, Real (Number ("nan")), Real (Number ("inf")),
             Real (Number ("-inf"))]
          loop
-            Check_Error (Evaluate (M, Bad, -1.0), "re");
+            Check_Error (Functions (M) (Bad, -1.0), "re");
          end loop;
          for Bad of Numbers'
            [-1.0, Real (Number ("nan")), Real (Number ("inf")), Real (Number ("-inf"))]
          loop
-            Check_Error (Evaluate (M, 1.0E5, Bad), "ed");
+            Check_Error (Functions (M) (1.0E5, Bad), "ed");
          end loop;
       end loop;
       Check_Error (Early.Wood_1966 (1.0E5, 0.0));

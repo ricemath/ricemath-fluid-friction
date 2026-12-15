@@ -121,7 +121,6 @@ invalid input re: must be finite and greater than 0
 ## Functions
 
 In the examples below, `R` is a `V.Result`. Read it as shown above.
-
 ### Laminar
 **In plain words:** Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
 **Call:** `Lam.Laminar (Re : V.Number) return V.Result`.
@@ -129,7 +128,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lam.Laminar (1000.0);`
-
 ### Colebrook
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
 **Call:** `C.Colebrook (Re, Ed : V.Number) return V.Result`.
@@ -137,7 +135,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. This includes `Ed >= 3.7` and overflow of the scaled `Ed * Re`.
 **Example:** `R := C.Colebrook (1.0E5, 1.0E-4);`
-
 ### Clamond
 **In plain words:** Tells you the friction factor for swirling flow. It is almost as exact as `colebrook` and it is faster. It is the best choice for most work.
 **Call:** `Lim.Clamond (Re, Ed : V.Number) return V.Result`.
@@ -145,7 +142,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Clamond (1.0E5, 1.0E-4);`
-
 ### Blasius
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
 **Call:** `Lim.Blasius (Re : V.Number) return V.Result`.
@@ -153,7 +149,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Blasius (1.0E5);`
-
 ### Prandtl_Von_Karman_Nikuradse
 **In plain words:** Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than `blasius`.
 **Call:** `Lim.Prandtl_Von_Karman_Nikuradse (Re : V.Number) return V.Result`.
@@ -161,7 +156,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := Lim.Prandtl_Von_Karman_Nikuradse (1.0E5);`
-
 ### Von_Karman
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
 **Call:** `Lim.Von_Karman (Ed : V.Number) return V.Result`.
@@ -169,7 +163,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result. `Ed = 0` and `Ed = Real (3.7)` give `No_Value`.
 **Example:** `R := Lim.Von_Karman (1.0E-4);`
-
 ### Moody
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Moody (Re, Ed : V.Number) return V.Result`.
@@ -177,7 +170,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Moody (1.0E5, 1.0E-4);`
-
 ### Alshul_1952
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Alshul_1952 (Re, Ed : V.Number) return V.Result`.
@@ -185,7 +177,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Alshul_1952 (1.0E5, 1.0E-4);`
-
 ### Wood_1966
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Wood_1966 (Re, Ed : V.Number) return V.Result`.
@@ -193,7 +184,6 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 **Result:** `V.Result`. Positive Darcy friction factor, with no unit.
 **Errors:** `Invalid_Input` for nonfinite inputs or invalid signs; `No_Value` for no positive finite result.
 **Example:** `R := E1.Wood_1966 (1.0E5, 1.0E-4);`
-
 ### Churchill_1973
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 **Call:** `E1.Churchill_1973 (Re, Ed : V.Number) return V.Result`.

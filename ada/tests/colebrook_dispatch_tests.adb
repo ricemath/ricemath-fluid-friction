@@ -4,6 +4,7 @@ with Ricemath_Fluid_Friction.Generic_Dispatch;
 
 package body Colebrook_Dispatch_Tests is
    package RFF renames Ricemath_Fluid_Friction;
+   use type RFF.Method;
    package Values is new RFF.Generic_Values (Real);
    --  These system math calls test the algorithm only. They do not establish
    --  parity with the pending Ada ports of the Rust libm functions.

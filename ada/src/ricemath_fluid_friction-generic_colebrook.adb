@@ -9,10 +9,6 @@ is
    Two_Thirds : constant Long_Float := 2.0 / 3.0;
    Limit_64 : constant Long_Float := 3.7;
    Near_64 : constant Long_Float := 3.3;
-   Overflow : aliased constant String := "ed * re overflows";
-   No_Solution : aliased constant String :=
-     "the Colebrook equation has no solution (ed >= 3.7)";
-
    function W0_Exp (L : Real) return Real is
       W : Real;
       Ly, Ll, Z, Q, Next : Real;
@@ -65,11 +61,11 @@ is
       Ln_X := Ln (Re) + Real (Ln_C_Over_251);
       A := Real (Ln10_Over_18574) * Ed * Re;
       if not Values.Is_Finite (A) then
-         return Values.No_Value (Overflow'Access);
+         return Values.No_Value (Colebrook_Overflow'Access);
       end if;
       if Ed > Real (Near_64) then
          if (Ed - Real (Limit_64)) / Real (Limit_64) >= 0.0 then
-            return Values.No_Value (No_Solution'Access);
+            return Values.No_Value (Colebrook_No_Solution'Access);
          end if;
          Den := Near_Limit (Ln_X, Ed);
          if Den < 0.0 and then Values.Is_Finite (Den) then
@@ -79,7 +75,7 @@ is
       W := W0_Exp (Ln_X + A);
       Den := (if A < 0.5 * W then A - W else Ln (W) - Ln_X);
       if Den >= 0.0 or else Den /= Den then
-         return Values.No_Value (No_Solution'Access);
+         return Values.No_Value (Colebrook_No_Solution'Access);
       end if;
       return Values.Checked_Value (Real (C_Squared) / (Den * Den));
    end Colebrook;

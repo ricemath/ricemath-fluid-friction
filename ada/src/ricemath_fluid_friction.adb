@@ -35,16 +35,16 @@ is
         & Img (E.Found);
    end Message;
 
+   Re_Name : aliased constant String := "re";
+   Ed_Name : aliased constant String := "ed";
+   Positive : aliased constant String := "must be finite and greater than 0";
+   Non_Negative : aliased constant String := "must be finite and at least 0";
+   No_Factor : aliased constant String :=
+     "the formula gives no positive finite value for these inputs";
+
    package body Generic_Values
      with SPARK_Mode => Off  --  Float arithmetic is not proved.
    is
-      Re_Name : aliased constant String := "re";
-      Ed_Name : aliased constant String := "ed";
-      Positive : aliased constant String := "must be finite and greater than 0";
-      Non_Negative : aliased constant String := "must be finite and at least 0";
-      No_Factor : aliased constant String :=
-        "the formula gives no positive finite value for these inputs";
-
       function Is_Finite (V : Real) return Boolean is
         (V >= Real'First and then V <= Real'Last);
 

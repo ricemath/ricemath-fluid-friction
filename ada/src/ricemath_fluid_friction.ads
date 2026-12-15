@@ -118,4 +118,8 @@ is
    package Float_Values is new Generic_Values (Float);
    package Long_Float_Values is new Generic_Values (Long_Float);
 
+private
+   Colebrook_Overflow : aliased constant String := "ed * re overflows";
+   Colebrook_No_Solution : aliased constant String :=
+     "the Colebrook equation has no solution (ed >= 3.7)";
 end Ricemath_Fluid_Friction;

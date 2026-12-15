@@ -221,6 +221,11 @@ package body Explicit_Tests is
       Check_Error (Recent.Serghides_2 (1.0, 0.0));
       Check_Error (Recent.Manadilli_1997 (1.0, 0.0));
       Check_Error (Recent.Romeo_2002 (1.0, 0.0));
+      --  Given a zero logarithm or correction denominator, when evaluated,
+      --  then division by zero gives No_Value instead of an exception.
+      Check_Error (Eighties.Barr_1981 (7.0, 3.7));
+      Check_Error (Eighties.Haaland (6.9, 0.0));
+      Check_Error (Recent.Serghides_1 (Real'Last, 3.7));
       Check_Error (Early.Wood_1966 (1.0E5, 0.0));
       Check_Error (Early.Eck_1973 (15.0, 0.0));
       Check_Error (Later.Round_1980 (6.5, 0.0));
@@ -250,9 +255,9 @@ package body Explicit_Tests is
 
    procedure Run is
    begin
+      Check_Tsal_Branches;
       Check_Limits;
       Replay_All;
       Check_Domains;
-      Check_Tsal_Branches;
    end Run;
 end Explicit_Tests;

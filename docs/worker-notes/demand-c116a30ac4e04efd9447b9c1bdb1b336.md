@@ -15,3 +15,4 @@ SIMD tests on x86 and ARM, C API checks, and WebAssembly fixture replay passed. 
 The full gate stopped at Wine: /run/user/1000 is read-only. Rerunning with XDG_RUNTIME_DIR in target/wine-runtime; no gate or source changes needed.
 The gate rerun uses a writable Wine runtime directory. The Ada implementation and its tests remain unchanged after passing the focused checks.
 The gate rerun passed its cached Rust checks and is repeating cross-platform and binding checks with the Wine runtime override.
+The rerun reached XLL after passing ARM SIMD, C, WebAssembly and Excel checks; waiting for the Wine harness and remaining gate steps.

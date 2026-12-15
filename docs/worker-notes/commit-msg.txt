@@ -1,6 +1,0 @@
-FLUIDFRICTION-RELEASE-PUBLISHES-WITH-THE-ORG-TOKEN: publish with CARGO_REGISTRY_TOKEN
-
-Remove OIDC from release.yml, check the token form in gate-prerequisites.mjs,
-and add a negative test for job-level and second-step tokens.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

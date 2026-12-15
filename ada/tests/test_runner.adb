@@ -8,6 +8,7 @@ with AUnit.Test_Suites;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
+with Colebrook_Dispatch_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -95,12 +96,17 @@ procedure Test_Runner is
       Assert (R.Rows = Expected, File & ": row count");
    end Check_Rows;
 
+   package Tests_32 is new Colebrook_Dispatch_Tests (Float);
+   package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
+
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
       pragma Unreferenced (T);
       Bad  : constant String := "target/ada/bad_fixture.tsv";
       File : Ada.Text_IO.File_Type;
    begin
+      Tests_32.Run;
+      Tests_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);

@@ -18,3 +18,4 @@
 - 2026-12-15T21:58:15Z launcher: no commit for 60 s; 917 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-ba9fff21f8df4845a7d57a8aeb577ad8.md, tests/doc_examples.rs.
 - 2026-12-15T21:59:17Z launcher: no commit for 61 s; 979 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-ba9fff21f8df4845a7d57a8aeb577ad8.md, tests/doc_examples.rs.
 - 2026-12-15T22:00:18Z launcher: no commit for 60 s; 1040 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-ba9fff21f8df4845a7d57a8aeb577ad8.md, tests/doc_examples.rs.
+- Done: the one 4-column table is a 38-item list; tests/doc_examples.rs updated; tools/gate.sh ends GATE GREEN. Stopping.

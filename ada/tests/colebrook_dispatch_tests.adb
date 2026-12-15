@@ -10,7 +10,9 @@ package body Colebrook_Dispatch_Tests is
    package RFF renames Ricemath_Fluid_Friction;
    use type RFF.Method;
    use AUnit.Assertions;
-   use type RFF.Errors.Error_Kind;
+   package Err renames RFF.Errors;
+   package Fixtures renames Fixture_Reader;
+   use type Err.Error_Kind;
    package Values is new RFF.Generic_Values (Real);
    --  These system math calls test the algorithm only. They do not establish
    --  parity with the pending Ada ports of the Rust libm functions.
@@ -19,15 +21,21 @@ package body Colebrook_Dispatch_Tests is
    function Log_64 (X : Long_Float) return Long_Float
    with Import, Convention => C, External_Name => "log";
    function Ln (X : Real) return Real
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => (if Real'Size = 32 then "logf" else "log");
    function Exp (X : Real) return Real
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => (if Real'Size = 32 then "expf" else "exp");
    function Ln_1p (X : Real) return Real
-   with Import, Convention => C,
+   with
+     Import,
+     Convention    => C,
      External_Name => (if Real'Size = 32 then "log1pf" else "log1p");
-   package Solver is new RFF.Generic_Colebrook (Values, Ln, Exp, Ln_1p);
+   package CB is new RFF.Generic_Colebrook (Values, Ln, Exp, Ln_1p);
    Last_Method      : RFF.Method := RFF.Laminar;
    Last_Re, Last_Ed : Real := 0.0;
    function Evaluate (Choice : RFF.Method; Re, Ed : Real) return Values.Result
@@ -41,13 +49,14 @@ package body Colebrook_Dispatch_Tests is
       end if;
       return (Success => True, Value => 64.0 / Re);
    end Evaluate;
-   package Dispatch is new RFF.Generic_Dispatch (Values, Evaluate);
+   package D is new RFF.Generic_Dispatch (Values, Evaluate);
 
-   procedure Check_Error
-     (R : Values.Result; Kind : RFF.Errors.Error_Kind; Name : String := "") is
+   procedure Check_Error (R : Values.Result; Name : String := "") is
+      Kind : constant Err.Error_Kind :=
+        (if Name = "" then Err.No_Value else Err.Invalid_Input);
    begin
       Assert (not R.Success and then R.Error.Kind = Kind, "error kind");
-      if Kind = RFF.Errors.Invalid_Input then
+      if Kind = Err.Invalid_Input then
          Assert (R.Error.Name.all = Name, "error input name");
       end if;
    end Check_Error;
@@ -55,7 +64,7 @@ package body Colebrook_Dispatch_Tests is
    function Special (Text : String) return Real is
       Present : Boolean;
    begin
-      return Real (Fixture_Reader.To_Real (Text, Present));
+      return Real (Fixtures.To_Real (Text, Present));
    end Special;
 
    procedure Errors is
@@ -66,39 +75,28 @@ package body Colebrook_Dispatch_Tests is
       R      : Values.Result;
    begin
       for Bad of Bad_Re loop
-         Check_Error
-           (Solver.Colebrook (Bad, -1.0), RFF.Errors.Invalid_Input, "re");
+         Check_Error (CB.Colebrook (Bad, -1.0), "re");
          for Choice in RFF.Method loop
-            Check_Error
-              (Dispatch.Friction_Factor_With (Choice, Bad, -1.0),
-               RFF.Errors.Invalid_Input,
-               "re");
+            Check_Error (D.Friction_Factor_With (Choice, Bad, -1.0), "re");
          end loop;
       end loop;
       for Bad of Bad_Ed loop
-         Check_Error
-           (Solver.Colebrook (1.0E5, Bad), RFF.Errors.Invalid_Input, "ed");
+         Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
          for Choice in RFF.Method loop
             for Re of Numbers'[1000.0, 2040.0] loop
-               Check_Error
-                 (Dispatch.Friction_Factor_With (Choice, Re, Bad),
-                  RFF.Errors.Invalid_Input,
-                  "ed");
-               Check_Error
-                 (Dispatch.Friction_Factor (Re, Bad),
-                  RFF.Errors.Invalid_Input,
-                  "ed");
+               Check_Error (D.Friction_Factor_With (Choice, Re, Bad), "ed");
+               Check_Error (D.Friction_Factor (Re, Bad), "ed");
             end loop;
          end loop;
       end loop;
-      Check_Error (Solver.Colebrook (1.0E5, 4.0), RFF.Errors.No_Value);
-      R := Solver.Colebrook (Real'Last, 30.0);
-      Check_Error (R, RFF.Errors.No_Value);
+      Check_Error (CB.Colebrook (1.0E5, 4.0));
+      R := CB.Colebrook (Real'Last, 30.0);
+      Check_Error (R);
       Assert
         (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
-      R := Solver.Colebrook (0.0, 0.0);
+      R := CB.Colebrook (0.0, 0.0);
       Assert
-        (RFF.Errors.Message (R.Error)
+        (Err.Message (R.Error)
          = "invalid input re: must be finite and greater than 0",
          "error text");
    end Errors;
@@ -106,23 +104,23 @@ package body Colebrook_Dispatch_Tests is
    procedure Replay_Row (Line : String) is
       use Ada.Strings.Unbounded;
       function Field (Index : Positive) return String
-      is (To_String (Fixture_Reader.Field (Line, Index)));
+      is (To_String (Fixtures.Field (Line, Index)));
       function Number (Index : Positive) return Long_Float is
          Present : Boolean;
       begin
-         return Fixture_Reader.To_Real (Field (Index), Present);
+         return Fixtures.To_Real (Field (Index), Present);
       end Number;
       Re                      : constant Real := Real (Number (2));
       Ed                      : constant Real := Real (Number (3));
       R                       : constant Values.Result :=
-        Solver.Colebrook (Re, Ed);
+        CB.Colebrook (Re, Ed);
       O, X, Y, Root, Residual : Long_Float;
       K                       : constant Long_Float := Number (8);
       Eps                     : constant Long_Float :=
         Long_Float (Real'Model_Epsilon);
    begin
       if Field (5) = "-" then
-         Check_Error (R, RFF.Errors.No_Value);
+         Check_Error (R);
          return;
       end if;
       Assert (R.Success, "fixture result " & Line);
@@ -160,15 +158,14 @@ package body Colebrook_Dispatch_Tests is
       while not End_Of_File (File) loop
          declare
             Line  : constant String := Get_Line (File);
-            Label : constant String :=
-              To_String (Fixture_Reader.Field (Line, 1));
+            Label : constant String := To_String (Fixtures.Field (Line, 1));
          begin
             for Choice in RFF.Method loop
-               if Label = Dispatch.Name (Choice) then
+               if Label = D.Name (Choice) then
                   Seen (Choice) := True;
                end if;
             end loop;
-            if To_String (Fixture_Reader.Field (Line, 1)) = "colebrook" then
+            if Label = "colebrook" then
                Replay_Row (Line);
                Count := Count + 1;
             end if;
@@ -176,7 +173,7 @@ package body Colebrook_Dispatch_Tests is
       end loop;
       Close (File);
       for Choice in RFF.Method loop
-         Assert (Seen (Choice), "fixture label " & Dispatch.Name (Choice));
+         Assert (Seen (Choice), "fixture label " & D.Name (Choice));
       end loop;
       Assert
         (Count = (if Real'Size = 32 then 276 else 278), "Colebrook row count");
@@ -188,26 +185,24 @@ package body Colebrook_Dispatch_Tests is
    begin
       for Choice in RFF.Method loop
          for Re of Numbers'[1000.0, 2039.0] loop
-            R := Dispatch.Friction_Factor_With (Choice, Re, 1.0E-4);
+            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
             Assert (R.Success and then R.Value = 64.0 / Re, "laminar result");
             Assert (Last_Method = RFF.Laminar, "laminar override");
          end loop;
          for Re of Numbers'[2040.0, 2041.0, 1.0E5] loop
-            R := Dispatch.Friction_Factor_With (Choice, Re, 1.0E-4);
+            R := D.Friction_Factor_With (Choice, Re, 1.0E-4);
             Assert (R.Success, "selected success");
             Assert (Last_Method = Choice, "transition selects exact method");
             Assert (Last_Re = Re and then Last_Ed = 1.0E-4, "callback inputs");
          end loop;
          for Other in RFF.Method loop
             Assert
-              (Choice = Other
-               or else Dispatch.Name (Choice) /= Dispatch.Name (Other),
+              (Choice = Other or else D.Name (Choice) /= D.Name (Other),
                "distinct method names");
          end loop;
       end loop;
-      Check_Error
-        (Dispatch.Friction_Factor (2040.0, 4.0), RFF.Errors.No_Value);
-      R := Dispatch.Friction_Factor (2040.0, 0.0);
+      Check_Error (D.Friction_Factor (2040.0, 4.0));
+      R := D.Friction_Factor (2040.0, 0.0);
       Assert (R.Success, "default success");
       Assert (Last_Method = RFF.Clamond, "default selects Clamond");
    end Routing;

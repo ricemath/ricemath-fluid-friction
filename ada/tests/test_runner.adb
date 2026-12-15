@@ -143,8 +143,8 @@ procedure Test_Runner is
    package Tests_32 is new Colebrook_Dispatch_Tests (Float);
    package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
 
-   Basics     : aliased Basics_Test;
-   Fixture    : aliased Fixture_Test;
+   Basics  : aliased Basics_Test;
+   Fixture : aliased Fixture_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=

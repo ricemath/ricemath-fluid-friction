@@ -9,9 +9,11 @@ is
       case Choice is
          when Brkic_2011_One =>
             return "brkic_2011_1";
+
          when Brkic_2011_Two =>
             return "brkic_2011_2";
-         when others =>
+
+         when others         =>
             return Ada.Characters.Handling.To_Lower (Method'Image (Choice));
       end case;
    end Name;

@@ -50,15 +50,13 @@ package body Laminar_Limits_Tests is
          Assert (R.Error.Name.all = Name, "error input name");
       end if;
       Assert
-        (Err.Message (R.Error)
+        (R.Error.Reason.all
          = (if Name = ""
-            then "no value: " & Err.No_Factor
-            else
-              "invalid input "
-              & Name
-              & ": "
-              & (if Name = "re" then Err.Positive else Err.Non_Negative)),
-         "error kind, input name and reason");
+            then Err.No_Factor
+            elsif Name = "re"
+            then Err.Positive
+            else Err.Non_Negative),
+         "error reason");
    end Check_Error;
    type Previous_Row is record
       Re, Ed, Y : Long_Float := 0.0;

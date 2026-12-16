@@ -39,3 +39,4 @@ be needed for that; the owner decides).
 ## C and wasm/TypeScript part
 
 Nothing from this row is built, so no C (`capi/`) or wasm/TypeScript export was added for it; the C and wasm parts have nothing to expose.
+Nothing in the C (capi/) or wasm/TypeScript part of this row is built; no export is added there.

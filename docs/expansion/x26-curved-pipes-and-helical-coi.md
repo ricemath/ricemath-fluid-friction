@@ -27,3 +27,7 @@ No signatures exist yet. No function is already present.
 An owner row that adds the oracle formulas and fixtures, the `PROVENANCE.md` row for the papers, and the
 `src/lib.rs` module line. A later task can then add the functions, each method with its abbreviation in
 the name.
+
+## C and wasm/TypeScript part
+
+Status on 2026-12-15: nothing built in Rust, so no C ABI (`capi/`) or wasm/JavaScript/TypeScript export is added for this part.

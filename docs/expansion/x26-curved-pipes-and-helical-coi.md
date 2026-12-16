@@ -31,3 +31,7 @@ the name.
 ## C and wasm/TypeScript part
 
 Status on 2026-12-15: nothing built in Rust, so no C ABI (`capi/`) or wasm/JavaScript/TypeScript export is added for this part.
+
+## Python part
+
+Status on 2026-12-15: nothing built in Rust, so no Python (ctypes or pyo3) binding is added for this part.

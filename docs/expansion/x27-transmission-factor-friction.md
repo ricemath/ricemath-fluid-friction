@@ -35,3 +35,8 @@ be needed for that; the owner decides).
 - `docs/sverif/expansion.md:104` and `:107` ask to verify the pinned equation of `transmission_factor`
   and the range table of `friction_factor_methods`. Those checks are not done here: the functions are
   excluded, so the checks have no effect on this head.
+
+## C and wasm/TypeScript part
+
+Nothing from this row is built, so no C (`capi/`) or wasm/TypeScript export was added for it; the C and wasm parts have nothing to expose.
+Nothing in the C (capi/) or wasm/TypeScript part of this row is built; no export is added there.

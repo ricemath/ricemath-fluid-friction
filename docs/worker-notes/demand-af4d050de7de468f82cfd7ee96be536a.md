@@ -1,3 +1,4 @@
 # Worker notes: demand-af4d050de7de468f82cfd7ee96be536a
 
 - 2026-12-17T21:05:28Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs.
+Gate failed: prerequisites test TOOLS list lacked cobc. Added it to .github/workflows/gate-prerequisites.mjs; rerunning gate.

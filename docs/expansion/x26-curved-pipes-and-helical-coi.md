@@ -43,3 +43,7 @@ Status on 2026-12-16: nothing built in Rust, so no Go function (`go/`) is added 
 ## Ada and Perl part
 
 Status on 2026-12-16: nothing built in Rust, so no Ada port (`ada/`) or Perl binding (`perl/`) is added for this part.
+
+## MATLAB/Octave and Excel part
+
+Status on 2026-12-16: nothing built in Rust, so no MATLAB/Octave function (`matlab/`) and no Excel function (`excel/`, `excel-xll/`) is added for this part.

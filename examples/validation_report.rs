@@ -91,7 +91,7 @@ fn friction<T: Float>(rows: &[common::Row], method: Option<Method>) -> io::Resul
 fn pressure<T: Float>() -> io::Result<Measurement> {
     let mut report = Measurement::default();
     let t = T::from_f64;
-    for row in common::read_pressure::<T>().map_err(io::Error::other)? {
+    for row in common::read_pressure::<T>() {
         let result = one_phase_dp(
             t(row.m),
             t(row.rho),

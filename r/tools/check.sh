@@ -3,7 +3,7 @@
 # Usage: r/tools/check.sh LIBDIR FIXTURES TARGETDIR
 # LIBDIR holds libricemath_fluid_friction_capi; FIXTURES is tests/fixtures; TARGETDIR is scratch space.
 set -euo pipefail
-export PATH="$HOME/.local/rlang/bin:$PATH"
+export PATH="$PATH:$HOME/.local/rlang/bin"
 libdir=$(cd "$1" && pwd)
 fixtures=$(cd "$2" && pwd)
 scratch="$3/rlib"

@@ -53,7 +53,7 @@ static void *rp_proc(HMODULE xll, const char *name) {
 }
 
 /* Calls the UDF by name with n arguments (1, 2, 3, 5 or 6 doubles). */
-static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double *a) {
+static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double (*a)[6]) {
   char name[TEXT_CAP];
   const void *fn;
   (void)snprintf(name, sizeof name, "ff_%s", proc);

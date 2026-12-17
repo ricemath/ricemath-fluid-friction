@@ -137,7 +137,7 @@ func TestReadmePrograms(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(goTool, "run", ".") //nolint:gosec // The tool is the Go tool of this test run.
+		cmd := exec.Command("go", "run", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off")
 		out, err := cmd.CombinedOutput()

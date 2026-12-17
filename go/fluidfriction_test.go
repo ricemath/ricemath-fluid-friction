@@ -3,6 +3,7 @@ package fluidfriction
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"

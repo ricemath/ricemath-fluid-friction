@@ -1,0 +1,45 @@
+      *> Status codes, method numbers and constants of capi/include/ricemath_fluid_friction.h.
+      *> Integers are 4 bytes (int32_t): PIC S9(9) COMP-5. The Reynolds number below which flow is laminar is a COMP-2.
+       01 RM-FRICTION-OK                                     PIC S9(9) COMP-5 VALUE 0.
+       01 RM-FRICTION-INVALID-INPUT                          PIC S9(9) COMP-5 VALUE 1.
+       01 RM-FRICTION-NO-VALUE                               PIC S9(9) COMP-5 VALUE 2.
+       01 RM-FRICTION-NULL-POINTER                           PIC S9(9) COMP-5 VALUE 3.
+       01 RM-FRICTION-PANIC                                  PIC S9(9) COMP-5 VALUE 4.
+       01 RM-FRICTION-UNKNOWN-ERROR                          PIC S9(9) COMP-5 VALUE 5.
+       01 RM-FRICTION-UNKNOWN-METHOD                         PIC S9(9) COMP-5 VALUE 6.
+       01 RM-FRICTION-METHOD-LAMINAR                         PIC S9(9) COMP-5 VALUE 0.
+       01 RM-FRICTION-METHOD-COLEBROOK                       PIC S9(9) COMP-5 VALUE 1.
+       01 RM-FRICTION-METHOD-CLAMOND                         PIC S9(9) COMP-5 VALUE 2.
+       01 RM-FRICTION-METHOD-BLASIUS                         PIC S9(9) COMP-5 VALUE 3.
+       01 RM-FRICTION-METHOD-PRANDTL-VON-KARMAN-NIKURADSE    PIC S9(9) COMP-5 VALUE 4.
+       01 RM-FRICTION-METHOD-VON-KARMAN                      PIC S9(9) COMP-5 VALUE 5.
+       01 RM-FRICTION-METHOD-MOODY                           PIC S9(9) COMP-5 VALUE 6.
+       01 RM-FRICTION-METHOD-ALSHUL-1952                     PIC S9(9) COMP-5 VALUE 7.
+       01 RM-FRICTION-METHOD-WOOD-1966                       PIC S9(9) COMP-5 VALUE 8.
+       01 RM-FRICTION-METHOD-CHURCHILL-1973                  PIC S9(9) COMP-5 VALUE 9.
+       01 RM-FRICTION-METHOD-ECK-1973                        PIC S9(9) COMP-5 VALUE 10.
+       01 RM-FRICTION-METHOD-JAIN-1976                       PIC S9(9) COMP-5 VALUE 11.
+       01 RM-FRICTION-METHOD-SWAMEE-JAIN-1976                PIC S9(9) COMP-5 VALUE 12.
+       01 RM-FRICTION-METHOD-CHURCHILL-1977                  PIC S9(9) COMP-5 VALUE 13.
+       01 RM-FRICTION-METHOD-CHEN-1979                       PIC S9(9) COMP-5 VALUE 14.
+       01 RM-FRICTION-METHOD-ROUND-1980                      PIC S9(9) COMP-5 VALUE 15.
+       01 RM-FRICTION-METHOD-SHACHAM-1980                    PIC S9(9) COMP-5 VALUE 16.
+       01 RM-FRICTION-METHOD-BARR-1981                       PIC S9(9) COMP-5 VALUE 17.
+       01 RM-FRICTION-METHOD-ZIGRANG-SYLVESTER-1             PIC S9(9) COMP-5 VALUE 18.
+       01 RM-FRICTION-METHOD-ZIGRANG-SYLVESTER-2             PIC S9(9) COMP-5 VALUE 19.
+       01 RM-FRICTION-METHOD-HAALAND                         PIC S9(9) COMP-5 VALUE 20.
+       01 RM-FRICTION-METHOD-SERGHIDES-1                     PIC S9(9) COMP-5 VALUE 21.
+       01 RM-FRICTION-METHOD-SERGHIDES-2                     PIC S9(9) COMP-5 VALUE 22.
+       01 RM-FRICTION-METHOD-TSAL-1989                       PIC S9(9) COMP-5 VALUE 23.
+       01 RM-FRICTION-METHOD-MANADILLI-1997                  PIC S9(9) COMP-5 VALUE 24.
+       01 RM-FRICTION-METHOD-ROMEO-2002                      PIC S9(9) COMP-5 VALUE 25.
+       01 RM-FRICTION-METHOD-SONNAD-GOUDAR-2006              PIC S9(9) COMP-5 VALUE 26.
+       01 RM-FRICTION-METHOD-RAO-KUMAR-2007                  PIC S9(9) COMP-5 VALUE 27.
+       01 RM-FRICTION-METHOD-BUZZELLI-2008                   PIC S9(9) COMP-5 VALUE 28.
+       01 RM-FRICTION-METHOD-AVCI-KARAGOZ-2009               PIC S9(9) COMP-5 VALUE 29.
+       01 RM-FRICTION-METHOD-PAPAEVANGELO-2010               PIC S9(9) COMP-5 VALUE 30.
+       01 RM-FRICTION-METHOD-BRKIC-2011-1                    PIC S9(9) COMP-5 VALUE 31.
+       01 RM-FRICTION-METHOD-BRKIC-2011-2                    PIC S9(9) COMP-5 VALUE 32.
+       01 RM-FRICTION-METHOD-FANG-2011                       PIC S9(9) COMP-5 VALUE 33.
+       01 RM-FRICTION-METHOD-COUNT                           PIC S9(9) COMP-5 VALUE 34.
+       01 RM-FRICTION-LAMINAR-TRANSITION-PIPE                 COMP-2 VALUE 2040.0.

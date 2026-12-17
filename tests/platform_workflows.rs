@@ -27,7 +27,11 @@ enum ToolRun {
 }
 
 fn run_tool(program: &str, args: &[&str], skip_reason: &'static str) -> ToolRun {
-    match Command::new(program).args(args).current_dir(root()).output() {
+    match Command::new(program)
+        .args(args)
+        .current_dir(root())
+        .output()
+    {
         Err(error) if error.kind() == ErrorKind::NotFound => ToolRun::Skipped(skip_reason),
         Err(error) => panic!("cannot run {program}: {error}"),
         Ok(output) if output.status.success() => ToolRun::Ran,
@@ -74,9 +78,7 @@ fn wheels_calls_the_shared_wheel_workflow_and_keeps_publish() {
     let text = read_repo(".github/workflows/wheels.yml");
     assert!(text.contains("tags: [\"py-v*\"]"));
     assert!(text.contains("workflow_dispatch:"));
-    let (wheels, publish) = text
-        .split_once("\n  publish:\n")
-        .expect("publish job");
+    let (wheels, publish) = text.split_once("\n  publish:\n").expect("publish job");
     assert_pinned_call(wheels, WHEELS_PIN);
     assert!(wheels.contains("python-package: pyrmathfluidfriction"));
     assert!(wheels.contains("library-stem: ricemath_fluid_friction_capi"));
@@ -99,7 +101,10 @@ fn wheels_calls_the_shared_wheel_workflow_and_keeps_publish() {
         "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3",
         "packages-dir: dist\n",
     ] {
-        assert!(publish.contains(required), "publish job changed: {required}");
+        assert!(
+            publish.contains(required),
+            "publish job changed: {required}"
+        );
     }
 }
 
@@ -114,8 +119,8 @@ fn attributes_files() -> Vec<PathBuf> {
 fn assert_attributes(text: &str) {
     assert!(text.lines().any(|line| line == "* text=auto eol=lf"));
     for kind in [
-        "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf", "*.wasm", "*.zip", "*.gz",
-        "*.a", "*.lib", "*.so", "*.dylib", "*.dll", "*.exe",
+        "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf", "*.wasm", "*.zip", "*.gz", "*.a",
+        "*.lib", "*.so", "*.dylib", "*.dll", "*.exe",
     ] {
         assert!(
             text.lines().any(|line| line == format!("{kind} binary")),
@@ -134,7 +139,10 @@ fn text_files_use_lf_line_ends() {
     }
     let selected = files
         .iter()
-        .find(|path| path.file_name().is_some_and(|name| name == ".gitattributes"))
+        .find(|path| {
+            path.file_name()
+                .is_some_and(|name| name == ".gitattributes")
+        })
         .expect("attributes path");
     let relative = selected
         .strip_prefix(root())

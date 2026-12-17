@@ -53,433 +53,506 @@ module ricemath_fluid_friction_c
       import :: c_ptr, c_size_t
       type(c_ptr), value :: s
     end function c_strlen
-    integer(c_int32_t) function c_colebrook(re, ed, out) bind(C, name="rm_friction_colebrook")
+    integer(c_int32_t) function c_colebrook(re, ed, out) &
+      & bind(C, name="rm_friction_colebrook")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_colebrook
-    integer(c_int32_t) function c_colebrook_f32(re, ed, out) bind(C, name="rm_friction_colebrook_f32")
+    integer(c_int32_t) function c_colebrook_f32(re, ed, out) &
+      & bind(C, name="rm_friction_colebrook_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_colebrook_f32
-    integer(c_int32_t) function c_clamond(re, ed, out) bind(C, name="rm_friction_clamond")
+    integer(c_int32_t) function c_clamond(re, ed, out) &
+      & bind(C, name="rm_friction_clamond")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_clamond
-    integer(c_int32_t) function c_clamond_f32(re, ed, out) bind(C, name="rm_friction_clamond_f32")
+    integer(c_int32_t) function c_clamond_f32(re, ed, out) &
+      & bind(C, name="rm_friction_clamond_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_clamond_f32
-    integer(c_int32_t) function c_moody(re, ed, out) bind(C, name="rm_friction_moody")
+    integer(c_int32_t) function c_moody(re, ed, out) &
+      & bind(C, name="rm_friction_moody")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_moody
-    integer(c_int32_t) function c_moody_f32(re, ed, out) bind(C, name="rm_friction_moody_f32")
+    integer(c_int32_t) function c_moody_f32(re, ed, out) &
+      & bind(C, name="rm_friction_moody_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_moody_f32
-    integer(c_int32_t) function c_alshul_1952(re, ed, out) bind(C, name="rm_friction_alshul_1952")
+    integer(c_int32_t) function c_alshul_1952(re, ed, out) &
+      & bind(C, name="rm_friction_alshul_1952")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_alshul_1952
-    integer(c_int32_t) function c_alshul_1952_f32(re, ed, out) bind(C, name="rm_friction_alshul_1952_f32")
+    integer(c_int32_t) function c_alshul_1952_f32(re, ed, out) &
+      & bind(C, name="rm_friction_alshul_1952_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_alshul_1952_f32
-    integer(c_int32_t) function c_wood_1966(re, ed, out) bind(C, name="rm_friction_wood_1966")
+    integer(c_int32_t) function c_wood_1966(re, ed, out) &
+      & bind(C, name="rm_friction_wood_1966")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_wood_1966
-    integer(c_int32_t) function c_wood_1966_f32(re, ed, out) bind(C, name="rm_friction_wood_1966_f32")
+    integer(c_int32_t) function c_wood_1966_f32(re, ed, out) &
+      & bind(C, name="rm_friction_wood_1966_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_wood_1966_f32
-    integer(c_int32_t) function c_churchill_1973(re, ed, out) bind(C, name="rm_friction_churchill_1973")
+    integer(c_int32_t) function c_churchill_1973(re, ed, out) &
+      & bind(C, name="rm_friction_churchill_1973")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_churchill_1973
-    integer(c_int32_t) function c_churchill_1973_f32(re, ed, out) bind(C, name="rm_friction_churchill_1973_f32")
+    integer(c_int32_t) function c_churchill_1973_f32(re, ed, out) &
+      & bind(C, name="rm_friction_churchill_1973_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_churchill_1973_f32
-    integer(c_int32_t) function c_eck_1973(re, ed, out) bind(C, name="rm_friction_eck_1973")
+    integer(c_int32_t) function c_eck_1973(re, ed, out) &
+      & bind(C, name="rm_friction_eck_1973")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_eck_1973
-    integer(c_int32_t) function c_eck_1973_f32(re, ed, out) bind(C, name="rm_friction_eck_1973_f32")
+    integer(c_int32_t) function c_eck_1973_f32(re, ed, out) &
+      & bind(C, name="rm_friction_eck_1973_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_eck_1973_f32
-    integer(c_int32_t) function c_jain_1976(re, ed, out) bind(C, name="rm_friction_jain_1976")
+    integer(c_int32_t) function c_jain_1976(re, ed, out) &
+      & bind(C, name="rm_friction_jain_1976")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_jain_1976
-    integer(c_int32_t) function c_jain_1976_f32(re, ed, out) bind(C, name="rm_friction_jain_1976_f32")
+    integer(c_int32_t) function c_jain_1976_f32(re, ed, out) &
+      & bind(C, name="rm_friction_jain_1976_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_jain_1976_f32
-    integer(c_int32_t) function c_swamee_jain_1976(re, ed, out) bind(C, name="rm_friction_swamee_jain_1976")
+    integer(c_int32_t) function c_swamee_jain_1976(re, ed, out) &
+      & bind(C, name="rm_friction_swamee_jain_1976")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_swamee_jain_1976
-    integer(c_int32_t) function c_swamee_jain_1976_f32(re, ed, out) bind(C, name="rm_friction_swamee_jain_1976_f32")
+    integer(c_int32_t) function c_swamee_jain_1976_f32(re, ed, out) &
+      & bind(C, name="rm_friction_swamee_jain_1976_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_swamee_jain_1976_f32
-    integer(c_int32_t) function c_churchill_1977(re, ed, out) bind(C, name="rm_friction_churchill_1977")
+    integer(c_int32_t) function c_churchill_1977(re, ed, out) &
+      & bind(C, name="rm_friction_churchill_1977")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_churchill_1977
-    integer(c_int32_t) function c_churchill_1977_f32(re, ed, out) bind(C, name="rm_friction_churchill_1977_f32")
+    integer(c_int32_t) function c_churchill_1977_f32(re, ed, out) &
+      & bind(C, name="rm_friction_churchill_1977_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_churchill_1977_f32
-    integer(c_int32_t) function c_chen_1979(re, ed, out) bind(C, name="rm_friction_chen_1979")
+    integer(c_int32_t) function c_chen_1979(re, ed, out) &
+      & bind(C, name="rm_friction_chen_1979")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_chen_1979
-    integer(c_int32_t) function c_chen_1979_f32(re, ed, out) bind(C, name="rm_friction_chen_1979_f32")
+    integer(c_int32_t) function c_chen_1979_f32(re, ed, out) &
+      & bind(C, name="rm_friction_chen_1979_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_chen_1979_f32
-    integer(c_int32_t) function c_round_1980(re, ed, out) bind(C, name="rm_friction_round_1980")
+    integer(c_int32_t) function c_round_1980(re, ed, out) &
+      & bind(C, name="rm_friction_round_1980")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_round_1980
-    integer(c_int32_t) function c_round_1980_f32(re, ed, out) bind(C, name="rm_friction_round_1980_f32")
+    integer(c_int32_t) function c_round_1980_f32(re, ed, out) &
+      & bind(C, name="rm_friction_round_1980_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_round_1980_f32
-    integer(c_int32_t) function c_shacham_1980(re, ed, out) bind(C, name="rm_friction_shacham_1980")
+    integer(c_int32_t) function c_shacham_1980(re, ed, out) &
+      & bind(C, name="rm_friction_shacham_1980")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_shacham_1980
-    integer(c_int32_t) function c_shacham_1980_f32(re, ed, out) bind(C, name="rm_friction_shacham_1980_f32")
+    integer(c_int32_t) function c_shacham_1980_f32(re, ed, out) &
+      & bind(C, name="rm_friction_shacham_1980_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_shacham_1980_f32
-    integer(c_int32_t) function c_barr_1981(re, ed, out) bind(C, name="rm_friction_barr_1981")
+    integer(c_int32_t) function c_barr_1981(re, ed, out) &
+      & bind(C, name="rm_friction_barr_1981")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_barr_1981
-    integer(c_int32_t) function c_barr_1981_f32(re, ed, out) bind(C, name="rm_friction_barr_1981_f32")
+    integer(c_int32_t) function c_barr_1981_f32(re, ed, out) &
+      & bind(C, name="rm_friction_barr_1981_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_barr_1981_f32
-    integer(c_int32_t) function c_zigrang_sylvester_1(re, ed, out) bind(C, name="rm_friction_zigrang_sylvester_1")
+    integer(c_int32_t) function c_zigrang_sylvester_1(re, ed, out) &
+      & bind(C, name="rm_friction_zigrang_sylvester_1")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_zigrang_sylvester_1
-    integer(c_int32_t) function c_zigrang_sylvester_1_f32(re, ed, out) bind(C, name="rm_friction_zigrang_sylvester_1_f32")
+    integer(c_int32_t) function c_zigrang_sylvester_1_f32(re, ed, out) &
+      & bind(C, name="rm_friction_zigrang_sylvester_1_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_zigrang_sylvester_1_f32
-    integer(c_int32_t) function c_zigrang_sylvester_2(re, ed, out) bind(C, name="rm_friction_zigrang_sylvester_2")
+    integer(c_int32_t) function c_zigrang_sylvester_2(re, ed, out) &
+      & bind(C, name="rm_friction_zigrang_sylvester_2")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_zigrang_sylvester_2
-    integer(c_int32_t) function c_zigrang_sylvester_2_f32(re, ed, out) bind(C, name="rm_friction_zigrang_sylvester_2_f32")
+    integer(c_int32_t) function c_zigrang_sylvester_2_f32(re, ed, out) &
+      & bind(C, name="rm_friction_zigrang_sylvester_2_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_zigrang_sylvester_2_f32
-    integer(c_int32_t) function c_haaland(re, ed, out) bind(C, name="rm_friction_haaland")
+    integer(c_int32_t) function c_haaland(re, ed, out) &
+      & bind(C, name="rm_friction_haaland")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_haaland
-    integer(c_int32_t) function c_haaland_f32(re, ed, out) bind(C, name="rm_friction_haaland_f32")
+    integer(c_int32_t) function c_haaland_f32(re, ed, out) &
+      & bind(C, name="rm_friction_haaland_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_haaland_f32
-    integer(c_int32_t) function c_serghides_1(re, ed, out) bind(C, name="rm_friction_serghides_1")
+    integer(c_int32_t) function c_serghides_1(re, ed, out) &
+      & bind(C, name="rm_friction_serghides_1")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_serghides_1
-    integer(c_int32_t) function c_serghides_1_f32(re, ed, out) bind(C, name="rm_friction_serghides_1_f32")
+    integer(c_int32_t) function c_serghides_1_f32(re, ed, out) &
+      & bind(C, name="rm_friction_serghides_1_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_serghides_1_f32
-    integer(c_int32_t) function c_serghides_2(re, ed, out) bind(C, name="rm_friction_serghides_2")
+    integer(c_int32_t) function c_serghides_2(re, ed, out) &
+      & bind(C, name="rm_friction_serghides_2")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_serghides_2
-    integer(c_int32_t) function c_serghides_2_f32(re, ed, out) bind(C, name="rm_friction_serghides_2_f32")
+    integer(c_int32_t) function c_serghides_2_f32(re, ed, out) &
+      & bind(C, name="rm_friction_serghides_2_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_serghides_2_f32
-    integer(c_int32_t) function c_tsal_1989(re, ed, out) bind(C, name="rm_friction_tsal_1989")
+    integer(c_int32_t) function c_tsal_1989(re, ed, out) &
+      & bind(C, name="rm_friction_tsal_1989")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_tsal_1989
-    integer(c_int32_t) function c_tsal_1989_f32(re, ed, out) bind(C, name="rm_friction_tsal_1989_f32")
+    integer(c_int32_t) function c_tsal_1989_f32(re, ed, out) &
+      & bind(C, name="rm_friction_tsal_1989_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_tsal_1989_f32
-    integer(c_int32_t) function c_manadilli_1997(re, ed, out) bind(C, name="rm_friction_manadilli_1997")
+    integer(c_int32_t) function c_manadilli_1997(re, ed, out) &
+      & bind(C, name="rm_friction_manadilli_1997")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_manadilli_1997
-    integer(c_int32_t) function c_manadilli_1997_f32(re, ed, out) bind(C, name="rm_friction_manadilli_1997_f32")
+    integer(c_int32_t) function c_manadilli_1997_f32(re, ed, out) &
+      & bind(C, name="rm_friction_manadilli_1997_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_manadilli_1997_f32
-    integer(c_int32_t) function c_romeo_2002(re, ed, out) bind(C, name="rm_friction_romeo_2002")
+    integer(c_int32_t) function c_romeo_2002(re, ed, out) &
+      & bind(C, name="rm_friction_romeo_2002")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_romeo_2002
-    integer(c_int32_t) function c_romeo_2002_f32(re, ed, out) bind(C, name="rm_friction_romeo_2002_f32")
+    integer(c_int32_t) function c_romeo_2002_f32(re, ed, out) &
+      & bind(C, name="rm_friction_romeo_2002_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_romeo_2002_f32
-    integer(c_int32_t) function c_sonnad_goudar_2006(re, ed, out) bind(C, name="rm_friction_sonnad_goudar_2006")
+    integer(c_int32_t) function c_sonnad_goudar_2006(re, ed, out) &
+      & bind(C, name="rm_friction_sonnad_goudar_2006")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_sonnad_goudar_2006
-    integer(c_int32_t) function c_sonnad_goudar_2006_f32(re, ed, out) bind(C, name="rm_friction_sonnad_goudar_2006_f32")
+    integer(c_int32_t) function c_sonnad_goudar_2006_f32(re, ed, out) &
+      & bind(C, name="rm_friction_sonnad_goudar_2006_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_sonnad_goudar_2006_f32
-    integer(c_int32_t) function c_rao_kumar_2007(re, ed, out) bind(C, name="rm_friction_rao_kumar_2007")
+    integer(c_int32_t) function c_rao_kumar_2007(re, ed, out) &
+      & bind(C, name="rm_friction_rao_kumar_2007")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_rao_kumar_2007
-    integer(c_int32_t) function c_rao_kumar_2007_f32(re, ed, out) bind(C, name="rm_friction_rao_kumar_2007_f32")
+    integer(c_int32_t) function c_rao_kumar_2007_f32(re, ed, out) &
+      & bind(C, name="rm_friction_rao_kumar_2007_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_rao_kumar_2007_f32
-    integer(c_int32_t) function c_buzzelli_2008(re, ed, out) bind(C, name="rm_friction_buzzelli_2008")
+    integer(c_int32_t) function c_buzzelli_2008(re, ed, out) &
+      & bind(C, name="rm_friction_buzzelli_2008")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_buzzelli_2008
-    integer(c_int32_t) function c_buzzelli_2008_f32(re, ed, out) bind(C, name="rm_friction_buzzelli_2008_f32")
+    integer(c_int32_t) function c_buzzelli_2008_f32(re, ed, out) &
+      & bind(C, name="rm_friction_buzzelli_2008_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_buzzelli_2008_f32
-    integer(c_int32_t) function c_avci_karagoz_2009(re, ed, out) bind(C, name="rm_friction_avci_karagoz_2009")
+    integer(c_int32_t) function c_avci_karagoz_2009(re, ed, out) &
+      & bind(C, name="rm_friction_avci_karagoz_2009")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_avci_karagoz_2009
-    integer(c_int32_t) function c_avci_karagoz_2009_f32(re, ed, out) bind(C, name="rm_friction_avci_karagoz_2009_f32")
+    integer(c_int32_t) function c_avci_karagoz_2009_f32(re, ed, out) &
+      & bind(C, name="rm_friction_avci_karagoz_2009_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_avci_karagoz_2009_f32
-    integer(c_int32_t) function c_papaevangelo_2010(re, ed, out) bind(C, name="rm_friction_papaevangelo_2010")
+    integer(c_int32_t) function c_papaevangelo_2010(re, ed, out) &
+      & bind(C, name="rm_friction_papaevangelo_2010")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_papaevangelo_2010
-    integer(c_int32_t) function c_papaevangelo_2010_f32(re, ed, out) bind(C, name="rm_friction_papaevangelo_2010_f32")
+    integer(c_int32_t) function c_papaevangelo_2010_f32(re, ed, out) &
+      & bind(C, name="rm_friction_papaevangelo_2010_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_papaevangelo_2010_f32
-    integer(c_int32_t) function c_brkic_2011_1(re, ed, out) bind(C, name="rm_friction_brkic_2011_1")
+    integer(c_int32_t) function c_brkic_2011_1(re, ed, out) &
+      & bind(C, name="rm_friction_brkic_2011_1")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_brkic_2011_1
-    integer(c_int32_t) function c_brkic_2011_1_f32(re, ed, out) bind(C, name="rm_friction_brkic_2011_1_f32")
+    integer(c_int32_t) function c_brkic_2011_1_f32(re, ed, out) &
+      & bind(C, name="rm_friction_brkic_2011_1_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_brkic_2011_1_f32
-    integer(c_int32_t) function c_brkic_2011_2(re, ed, out) bind(C, name="rm_friction_brkic_2011_2")
+    integer(c_int32_t) function c_brkic_2011_2(re, ed, out) &
+      & bind(C, name="rm_friction_brkic_2011_2")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_brkic_2011_2
-    integer(c_int32_t) function c_brkic_2011_2_f32(re, ed, out) bind(C, name="rm_friction_brkic_2011_2_f32")
+    integer(c_int32_t) function c_brkic_2011_2_f32(re, ed, out) &
+      & bind(C, name="rm_friction_brkic_2011_2_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_brkic_2011_2_f32
-    integer(c_int32_t) function c_fang_2011(re, ed, out) bind(C, name="rm_friction_fang_2011")
+    integer(c_int32_t) function c_fang_2011(re, ed, out) &
+      & bind(C, name="rm_friction_fang_2011")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_fang_2011
-    integer(c_int32_t) function c_fang_2011_f32(re, ed, out) bind(C, name="rm_friction_fang_2011_f32")
+    integer(c_int32_t) function c_fang_2011_f32(re, ed, out) &
+      & bind(C, name="rm_friction_fang_2011_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_fang_2011_f32
-    integer(c_int32_t) function c_laminar(re, out) bind(C, name="rm_friction_laminar")
+    integer(c_int32_t) function c_laminar(re, out) &
+      & bind(C, name="rm_friction_laminar")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), intent(inout) :: out
     end function c_laminar
-    integer(c_int32_t) function c_laminar_f32(re, out) bind(C, name="rm_friction_laminar_f32")
+    integer(c_int32_t) function c_laminar_f32(re, out) &
+      & bind(C, name="rm_friction_laminar_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), intent(inout) :: out
     end function c_laminar_f32
-    integer(c_int32_t) function c_blasius(re, out) bind(C, name="rm_friction_blasius")
+    integer(c_int32_t) function c_blasius(re, out) &
+      & bind(C, name="rm_friction_blasius")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), intent(inout) :: out
     end function c_blasius
-    integer(c_int32_t) function c_blasius_f32(re, out) bind(C, name="rm_friction_blasius_f32")
+    integer(c_int32_t) function c_blasius_f32(re, out) &
+      & bind(C, name="rm_friction_blasius_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), intent(inout) :: out
     end function c_blasius_f32
-    integer(c_int32_t) function c_prandtl_von_karman_nikuradse(re, out) bind(C, name="rm_friction_prandtl_von_karman_nikuradse")
+    integer(c_int32_t) function c_prandtl_von_karman_nikuradse(re, out) &
+      & bind(C, name="rm_friction_prandtl_von_karman_nikuradse")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), intent(inout) :: out
     end function c_prandtl_von_karman_nikuradse
-    integer(c_int32_t) function c_prandtl_von_karman_nikuradse_f32(re, out) bind(C, name="rm_friction_prandtl_von_karman_nikuradse_f32")
+    integer(c_int32_t) function c_prandtl_von_karman_nikuradse_f32(re, out) &
+      & bind(C, name="rm_friction_prandtl_von_karman_nikuradse_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), intent(inout) :: out
     end function c_prandtl_von_karman_nikuradse_f32
-    integer(c_int32_t) function c_von_karman(ed, out) bind(C, name="rm_friction_von_karman")
+    integer(c_int32_t) function c_von_karman(ed, out) &
+      & bind(C, name="rm_friction_von_karman")
       import :: c_double, c_int32_t
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_von_karman
-    integer(c_int32_t) function c_von_karman_f32(ed, out) bind(C, name="rm_friction_von_karman_f32")
+    integer(c_int32_t) function c_von_karman_f32(ed, out) &
+      & bind(C, name="rm_friction_von_karman_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_von_karman_f32
-    integer(c_int32_t) function c_friction_factor(re, ed, out) bind(C, name="rm_friction_friction_factor")
+    integer(c_int32_t) function c_friction_factor(re, ed, out) &
+      & bind(C, name="rm_friction_friction_factor")
       import :: c_double, c_int32_t
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_friction_factor
-    integer(c_int32_t) function c_friction_factor_f32(re, ed, out) bind(C, name="rm_friction_friction_factor_f32")
+    integer(c_int32_t) function c_friction_factor_f32(re, ed, out) &
+      & bind(C, name="rm_friction_friction_factor_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_friction_factor_f32
-    integer(c_int32_t) function c_friction_factor_with(method, re, ed, out) bind(C, name="rm_friction_friction_factor_with")
+    integer(c_int32_t) function c_friction_factor_with(method, re, ed, out) &
+      & bind(C, name="rm_friction_friction_factor_with")
       import :: c_double, c_int32_t
       integer(c_int32_t), value :: method
       real(c_double), value :: re
       real(c_double), value :: ed
       real(c_double), intent(inout) :: out
     end function c_friction_factor_with
-    integer(c_int32_t) function c_friction_factor_with_f32(method, re, ed, out) bind(C, name="rm_friction_friction_factor_with_f32")
+    integer(c_int32_t) function c_friction_factor_with_f32(method, re, ed, out) &
+      & bind(C, name="rm_friction_friction_factor_with_f32")
       import :: c_float, c_int32_t
       integer(c_int32_t), value :: method
       real(c_float), value :: re
       real(c_float), value :: ed
       real(c_float), intent(inout) :: out
     end function c_friction_factor_with_f32
-    integer(c_int32_t) function c_darcy_weisbach(fd, l, d, rho, v, out) bind(C, name="rm_friction_darcy_weisbach")
+    integer(c_int32_t) function c_darcy_weisbach(fd, l, d, rho, v, out) &
+      & bind(C, name="rm_friction_darcy_weisbach")
       import :: c_double, c_int32_t
       real(c_double), value :: fd
       real(c_double), value :: l
@@ -488,7 +561,8 @@ module ricemath_fluid_friction_c
       real(c_double), value :: v
       real(c_double), intent(inout) :: out
     end function c_darcy_weisbach
-    integer(c_int32_t) function c_darcy_weisbach_f32(fd, l, d, rho, v, out) bind(C, name="rm_friction_darcy_weisbach_f32")
+    integer(c_int32_t) function c_darcy_weisbach_f32(fd, l, d, rho, v, out) &
+      & bind(C, name="rm_friction_darcy_weisbach_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: fd
       real(c_float), value :: l
@@ -497,7 +571,8 @@ module ricemath_fluid_friction_c
       real(c_float), value :: v
       real(c_float), intent(inout) :: out
     end function c_darcy_weisbach_f32
-    integer(c_int32_t) function c_one_phase_dp(m, rho, mu, d, roughness, l, out) bind(C, name="rm_friction_one_phase_dp")
+    integer(c_int32_t) function c_one_phase_dp(m, rho, mu, d, roughness, l, out) &
+      & bind(C, name="rm_friction_one_phase_dp")
       import :: c_double, c_int32_t
       real(c_double), value :: m
       real(c_double), value :: rho
@@ -507,7 +582,8 @@ module ricemath_fluid_friction_c
       real(c_double), value :: l
       real(c_double), intent(inout) :: out
     end function c_one_phase_dp
-    integer(c_int32_t) function c_one_phase_dp_f32(m, rho, mu, d, roughness, l, out) bind(C, name="rm_friction_one_phase_dp_f32")
+    integer(c_int32_t) function c_one_phase_dp_f32(m, rho, mu, d, roughness, l, out) &
+      & bind(C, name="rm_friction_one_phase_dp_f32")
       import :: c_float, c_int32_t
       real(c_float), value :: m
       real(c_float), value :: rho
@@ -517,29 +593,36 @@ module ricemath_fluid_friction_c
       real(c_float), value :: l
       real(c_float), intent(inout) :: out
     end function c_one_phase_dp_f32
-    integer(c_int32_t) function c_status_kind(status) bind(C, name="rm_friction_status_kind")
+    integer(c_int32_t) function c_status_kind(status) &
+      & bind(C, name="rm_friction_status_kind")
       import :: c_int32_t
       integer(c_int32_t), value :: status
     end function c_status_kind
-    integer(c_int32_t) function c_status_input(status) bind(C, name="rm_friction_status_input")
+    integer(c_int32_t) function c_status_input(status) &
+      & bind(C, name="rm_friction_status_input")
       import :: c_int32_t
       integer(c_int32_t), value :: status
     end function c_status_input
-    type(c_ptr) function c_status_name(status) bind(C, name="rm_friction_status_name")
+    type(c_ptr) function c_status_name(status) &
+      & bind(C, name="rm_friction_status_name")
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: status
     end function c_status_name
-    type(c_ptr) function c_version() bind(C, name="rm_friction_version")
+    type(c_ptr) function c_version() &
+      & bind(C, name="rm_friction_version")
       import :: c_ptr
     end function c_version
-    integer(c_int32_t) function c_method_count() bind(C, name="rm_friction_method_count")
+    integer(c_int32_t) function c_method_count() &
+      & bind(C, name="rm_friction_method_count")
       import :: c_int32_t
     end function c_method_count
-    type(c_ptr) function c_method_name(method) bind(C, name="rm_friction_method_name")
+    type(c_ptr) function c_method_name(method) &
+      & bind(C, name="rm_friction_method_name")
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: method
     end function c_method_name
-    real(c_double) function c_laminar_transition_pipe() bind(C, name="rm_friction_laminar_transition_pipe")
+    real(c_double) function c_laminar_transition_pipe() &
+      & bind(C, name="rm_friction_laminar_transition_pipe")
       import :: c_double
     end function c_laminar_transition_pipe
   end interface

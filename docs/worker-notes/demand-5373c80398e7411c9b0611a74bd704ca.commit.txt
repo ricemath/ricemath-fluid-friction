@@ -1,0 +1,11 @@
+FLUIDFRICTION-REFACTORY-13-DOCS-TEST: clear 3 lint findings in go/docs_test.go
+
+- misspell: "## Licence" is kept, because it is the heading that
+  go/README.md really has and the test must match it. The line has a
+  nolint:misspell comment with this reason.
+- govet shadow: reuse err instead of declaring it again.
+- gocritic weakCond: check len(m) < 2 instead of m == nil.
+
+tools/lint/baseline.txt has no entry for this file, so it does not change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

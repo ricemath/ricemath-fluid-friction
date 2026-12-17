@@ -138,7 +138,7 @@ func TestGoReadmeHasTheSectionsInOrder(t *testing.T) {
 		"# fluidfriction\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-friction.svg)](https://pkg.go.dev/ricemath.com/fluid-friction)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n", //nolint:misspell // It is the heading of go/README.md.
+		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
 	} {
 		i := strings.Index(doc[pos:], h)
 		if i < 0 {

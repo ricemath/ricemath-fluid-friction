@@ -1,6 +1,7 @@
-# Platform wheels of the Python package pyrmathfluidfriction (the pyo3 module inside, built with maturin).
-# This workflow builds the wheels and publishes them on a `py-v*` tag. The publish job uses PyPI
-# trusted publishing: no token and no secret. A `v*` tag (the Rust release) does not start it.
+# Platform wheels of the Python package pyrmathfluidfriction.
+# The wheels job calls the shared wheel workflow. The publish job stays in this file.
+# A py-v* tag publishes with trusted publishing. A start by hand does not publish.
+# A v* tag does not start this workflow.
 name: wheels
 
 on:
@@ -13,49 +14,16 @@ permissions:
 
 jobs:
   wheels:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: linux-x86_64, os: ubuntu-24.04 }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm }
-          - { name: macos-x86_64, os: macos-15-intel }
-          - { name: macos-arm64, os: macos-15 }
-          - { name: windows-AMD64, os: windows-2022 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The macOS runners have no python3 that accepts pip install, so the job sets up its own Python.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
-        with:
-          toolchain: stable
-      - name: Native replay results and the C library for the parity test
-        shell: bash
-        run: |
-          mkdir -p target/python
-          cargo run --locked --release --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
-          cargo build --locked --release -p ricemath-fluid-friction-capi
-      # maturin builds the abi3 (cp311) wheel: the pyo3 module pyrmathfluidfriction._native_pyo3 plus the ctypes layer.
-      - name: Build the wheel with maturin
-        shell: bash
-        run: |
-          python3 -m pip install "maturin>=1.16,<2" pytest
-          cd python && maturin build --locked --release -o ../wheelhouse
-      - name: Install the wheel and replay the fixtures through the pyo3 module
-        shell: bash
-        run: |
-          python3 -m pip install --no-deps --no-index wheelhouse/*.whl
-          mkdir -p wheel-run && cd wheel-run
-          RICEMATH_FLUID_FRICTION_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider --rootdir . "$GITHUB_WORKSPACE/python/tests/test_replay.py"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: wheels-${{ matrix.name }}
-          path: wheelhouse/*.whl
-          if-no-files-found: error
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # shared platform wheels
+    permissions:
+      contents: read
+    with:
+      python-package: pyrmathfluidfriction
+      c-library-package: ricemath-fluid-friction-capi
+      replay-package: ricemath-fluid-friction-wasm
+      replay-results-variable: RICEMATH_FLUID_FRICTION_RESULTS
+      replay-example: fixture_results
+      library-stem: ricemath_fluid_friction_capi
 
   publish:
     name: publish to PyPI

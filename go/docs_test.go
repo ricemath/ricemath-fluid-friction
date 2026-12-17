@@ -158,7 +158,7 @@ func TestGoReadmeHoldsTheFirstExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := checkReadmeExample(doc, parts[0], want); err != nil {
+	if err = checkReadmeExample(doc, parts[0], want); err != nil {
 		t.Fatal(err)
 	}
 	// A changed output line must fail and be named.
@@ -233,7 +233,7 @@ func TestGoDocLinksAreRelativeOrHTTPS(t *testing.T) {
 func TestGoChangelogTopVersionIsVersion(t *testing.T) {
 	doc := readText(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(doc)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of CHANGELOG.md is %v, want %s", m, Version)
 	}
 	if !strings.Contains(doc, "go/v"+Version) {

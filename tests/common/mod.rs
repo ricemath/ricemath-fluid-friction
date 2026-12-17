@@ -20,6 +20,14 @@
 //! failed row. [`replay_pressure`] and [`replay_darcy_weisbach`] do the same for
 //! `tests/fixtures/pressure.tsv` and `pressure_f32.tsv`.
 //!
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::indexing_slicing,
+        clippy::panic,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use std::fs;
 use std::path::PathBuf;
 

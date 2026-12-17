@@ -1,3 +1,7 @@
 # Only shrinks; a new exception adds its line in the same change.
+excel-xll/tests/replay.h 3
 go/cgo/frictioncgo.go 1
+go/docs_readme_test.go 1
+go/fluidfriction_test.go 1
 go/internal/fixture/fixture.go 1
+tests/common/mod.rs 2

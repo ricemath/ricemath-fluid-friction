@@ -142,7 +142,8 @@ fn each_function_section_has_every_part() {
             "{name}: {places:?}"
         );
         assert!(
-            section.contains("| Name | Type | Unit | Meaning | Limits |"),
+            section.contains("\n  - `")
+                && !section.contains("| Name | Type | Unit | Meaning | Limits |"),
             "{name}"
         );
     }

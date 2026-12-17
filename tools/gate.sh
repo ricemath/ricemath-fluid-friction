@@ -8,7 +8,7 @@ unset FORCE_COLOR
 export NO_COLOR=1
 export CARGO_TERM_COLOR=never
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
@@ -29,7 +29,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -40,6 +40,7 @@ perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is 
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
 [ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+Rscript -e "library(testthat)" >/dev/null 2>&1 || fail "required R package testthat is missing"
 [ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
 for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
@@ -549,6 +550,11 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "R: package builds against the C library and its tests replay the cases (r/)"
+cmp -s r/inst/include/ricemath_fluid_friction.h capi/include/ricemath_fluid_friction.h || fail "r/inst/include/ricemath_fluid_friction.h differs from capi/include/ricemath_fluid_friction.h"
+R_VERSION_CRATE=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv[1],"rb"))["package"]["version"])' Cargo.toml)
+grep -qx "Version: $R_VERSION_CRATE" r/DESCRIPTION || fail "r/DESCRIPTION version differs from Cargo.toml version $R_VERSION_CRATE"
+bash r/tools/check.sh "$PWD/target/release" "$PWD/tests/fixtures" "$PWD/target/r"
 step "Python: version equals the crate version"
 CRATE_VERSION=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv[1],"rb"))["package"]["version"])' Cargo.toml)
 PY_VERSION=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv[1],"rb"))["project"]["version"])' python/pyproject.toml)

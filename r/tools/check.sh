@@ -10,7 +10,7 @@ scratch="$3/rlib"
 here=$(cd "${BASH_SOURCE[0]%/*}/.." && pwd)
 python3 -c 'import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$scratch"
 mkdir -p "$scratch"
-RICEMATH_FLUID_FRICTION_LIBDIR="$libdir" R CMD INSTALL --no-test-load -l "$scratch" "$here"
+RICEMATH_FLUID_FRICTION_LIBDIR="$libdir" R CMD INSTALL --preclean --no-test-load -l "$scratch" "$here"
 cd "$here/tests"
 RICEMATH_FLUID_FRICTION_FIXTURES="$fixtures" R_LIBS="$scratch" Rscript -e '
 library(testthat)

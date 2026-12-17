@@ -1,0 +1,197 @@
+with AUnit.Assertions;
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Strings.Unbounded;
+with Ada.Text_IO;
+with Fixture_Reader;
+with Ricemath_Fluid_Friction.Generic_Colebrook;
+with Ricemath_Fluid_Friction.Generic_Dispatch;
+
+package body Colebrook_Dispatch_Tests is
+   package RFF renames Ricemath_Fluid_Friction;
+   use type RFF.Method;
+   use AUnit.Assertions;
+   package Err renames RFF.Errors;
+   use Fixture_Reader;
+   use Ada.Strings.Unbounded;
+   use type Err.Error_Kind;
+   use type Err.Text;
+   package V is new RFF.Generic_Values (Real);
+   package Math is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   package Native is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package CB is new RFF.Generic_Colebrook (V);
+   Sentinel         : V.Result := (Success => True, Value => 1.0);
+   Routing_Only     : Boolean := False;
+   function Clamond (Re, Ed : Real) return V.Result is
+      K1 : constant Long_Float := 0.123_968_186_335_417_55;
+      K2 : constant Long_Float := 0.779_397_488_455_681_9;
+      K3 : constant Long_Float := 1.325_474_527_619_599_6;
+      Fifth                       : constant Long_Float := 0.2;
+      X1                          : constant Real := Ed * Re * Real (K1);
+      X2                          : constant Real := Native.Log (Re) - Real (K2);
+      Third                       : constant Real := 1.0 / 3.0;
+      F                           : Real := X2 - Real (Fifth);
+      Sum, S, E, B, I : Real;
+   begin
+      Sum := X1 + F;
+      S := 1.0 + Sum;
+      E := (Native.Log (Sum) - Real (Fifth)) / S;
+      F := F - (S + 0.5 * E) * E * Sum / (S + E * (1.0 + Third * E));
+      Sum := X1 + F;
+      S := 1.0 + Sum;
+      E := (Native.Log (Sum) + F - X2) / S;
+      B := S + E * (1.0 + Third * E);
+      I := B / (B * F - (S + 0.5 * E) * E * Sum);
+      return V.Checked_Value (Real (K3) * (I * I));
+   end Clamond;
+   Last_Method      : RFF.Method := RFF.Laminar;
+   Last_Re, Last_Ed : Real := 0.0;
+   function Evaluate (Choice : RFF.Method; Re, Ed : Real) return V.Result is
+   begin
+      Last_Method := Choice;
+      Last_Re := Re;
+      Last_Ed := Ed;
+      if Routing_Only then
+         return Sentinel;
+      elsif Choice = RFF.Clamond then
+         return Clamond (Re, Ed);
+      end if;
+      return (Success => True, Value => 64.0 / Re);
+   end Evaluate;
+   package D is new RFF.Generic_Dispatch (V, Evaluate);
+   procedure Check_Error (R : V.Result; Name : String := "") is
+      Kind : constant Err.Error_Kind :=
+        (if Name = "" then Err.No_Value else Err.Invalid_Input);
+   begin
+      Assert (not R.Success and then R.Error.Kind = Kind, "error kind");
+      Assert (Name = "" or else R.Error.Name.all = Name, "error input name");
+   end Check_Error;
+   function Number (Text : String) return Long_Float is
+      Present : Boolean;
+   begin
+      return To_Real (Text, Present);
+   end Number;
+   type Numbers is array (Positive range <>) of Real;
+   function F (Line : String; I : Positive) return String
+   is (To_String (Fixture_Reader.Field (Line, I)));
+   function N (Line : String; I : Positive) return Long_Float
+   is (Number (F (Line, I)));
+   procedure Check_Routing (Choice : RFF.Method; Re, Ed : Real) is
+      R : V.Result;
+   begin
+      Routing_Only := True;
+      Sentinel := (Success => True, Value => Real (RFF.Method'Pos (Choice) + 1));
+      R := D.Friction_Factor_With (Choice, Re, Ed);
+      Assert (R.Success and then R.Value = Sentinel.Value, "forward value");
+      Assert
+        (Last_Method = (if Re < 2040.0 then RFF.Laminar else Choice), "routing");
+      Assert (Last_Re = Re and then Last_Ed = Ed, "forward inputs");
+      Sentinel := V.Checked_Value (-1.0);
+      R := D.Friction_Factor_With (Choice, Re, Ed);
+      Check_Error (R);
+      Assert (R.Error.Reason = Sentinel.Error.Reason, "forward error");
+      Routing_Only := False;
+      if Re < 2040.0 then
+         R := D.Friction_Factor_With (Choice, Re, Ed);
+         Assert (R.Success and then R.Value = 64.0 / Re, "laminar value");
+      end if;
+   end Check_Routing;
+   procedure Check_Value (Line : String; Re, Ed : Real; R : V.Result) is
+      O : constant Long_Float := N (Line, 5);
+      K : constant Long_Float := N (Line, 8);
+      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Y, X, Root, Residual : Long_Float;
+   begin
+      Assert (R.Success, "fixture result " & Line);
+      Y := Long_Float (R.Value);
+      Assert (abs (Y - O) <= K * Eps * abs O, "route O " & Line);
+      if F (Line, 7) /= "-" then
+         X := N (Line, 7);
+         Assert (abs (Y - X) <= K * Eps * abs X + abs (X - O), "route X " & Line);
+      end if;
+      if Real'Size = 64 and then F (Line, 1) = "colebrook" then
+         Root := 1.0 / Math.Sqrt (Y);
+         Residual := Root + 2.0 * Math.Log
+           (Long_Float (Ed) / 3.7 + 2.51 * Root / Long_Float (Re), 10.0);
+         Assert (abs Residual <= 2.0 * K * Eps * Root, "route P " & Line);
+      end if;
+   end Check_Value;
+   procedure Replay is
+      use Ada.Text_IO;
+      File : File_Type;
+      Count, Defaults, Routed : Natural := 0;
+      Seen : array (RFF.Method) of Boolean := [others => False];
+   begin
+      Open (File, In_File, "tests/fixtures/" &
+        (if Real'Size = 32 then "friction_f32.tsv" else "friction.tsv"));
+      while not End_Of_File (File) loop
+         declare
+            Line : constant String := Get_Line (File);
+            Label : constant String := F (Line, 1);
+            Re, Ed : Real;
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Label /= "function"
+            then
+               Re := (if F (Line, 2) = "-" then 1.0E5 else Real (N (Line, 2)));
+               Ed := Real (N (Line, 3));
+               for Choice in RFF.Method loop
+                  if Label = D.Name (Choice) then
+                     Seen (Choice) := True;
+                     Check_Routing (Choice, Re, Ed);
+                     Routed := Routed + 1;
+                  end if;
+               end loop;
+               if Label = "colebrook" then
+                  Check_Value (Line, Re, Ed, CB.Colebrook (Re, Ed));
+                  Count := Count + 1;
+               elsif Label = "friction_factor" then
+                  Check_Value (Line, Re, Ed, D.Friction_Factor (Re, Ed));
+                  Defaults := Defaults + 1;
+               end if;
+            end if;
+         end;
+      end loop;
+      Close (File);
+      for Choice in RFF.Method loop
+         Assert (Seen (Choice), "fixture label " & D.Name (Choice));
+         for Other in RFF.Method loop
+            Assert (Choice = Other or else D.Name (Choice) /= D.Name (Other), "unique name");
+         end loop;
+      end loop;
+      Assert (Count = (if Real'Size = 32 then 276 else 278), "Colebrook rows");
+      Assert (Defaults = 27, "default rows");
+      Assert (Routed = (if Real'Size = 32 then 4443 else 4445), "routing rows");
+   end Replay;
+   procedure Run is
+      R : V.Result;
+   begin
+      Replay;
+      for Choice in RFF.Method loop
+         for Bad of Numbers'[0.0, -1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
+            Check_Error (CB.Colebrook (Bad, -1.0), "re");
+            Check_Error (D.Friction_Factor_With (Choice, Bad, -1.0), "re");
+         end loop;
+         for Bad of Numbers'[-1.0, Real (Number ("nan")), Real (Number ("inf"))] loop
+            Check_Error (CB.Colebrook (1.0E5, Bad), "ed");
+            for Re of Numbers'[1000.0, 2040.0] loop
+               Check_Error (D.Friction_Factor_With (Choice, Re, Bad), "ed");
+               Check_Error (D.Friction_Factor (Re, Bad), "ed");
+            end loop;
+         end loop;
+      end loop;
+      Check_Error (CB.Colebrook (1.0E5, 4.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 0.0));
+      Check_Error (CB.Colebrook (Real'Succ (0.0), 3.6));
+      R := CB.Colebrook (Real'Last, 30.0);
+      Check_Error (R);
+      Assert
+        (R.Error.Reason.all = "ed * re overflows", "overflow before domain");
+      for Choice in RFF.Method loop
+         for Re of Numbers'[1000.0, 2039.0, 2040.0, 2041.0, 1.0E5] loop
+            Check_Routing (Choice, Re, 1.0E-4);
+         end loop;
+      end loop;
+      Assert (D.Friction_Factor (2040.0, 0.0).Success, "default success");
+      Assert (Last_Method = RFF.Clamond, "default method");
+   end Run;
+end Colebrook_Dispatch_Tests;

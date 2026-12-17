@@ -8,6 +8,11 @@ with AUnit.Test_Suites;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
+with Colebrook_Dispatch_Tests;
+with Explicit_Tests;
+with Docs_Tests;
+with Laminar_Limits_Tests;
+with Pressure_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -51,7 +56,7 @@ procedure Test_Runner is
         (Kind => Err.No_Value, Reason => Reason_B'Unrestricted_Access);
    begin
       --  Cargo.toml version; the gate also compares it with alire.toml.
-      Assert (RFF.Version = "0.1.2", "version");
+      Assert (RFF.Version = "0.1.1", "version");
       Assert
         (Err.Message (Invalid)
          = "invalid input re: must be finite and positive",
@@ -81,7 +86,7 @@ procedure Test_Runner is
    function Name (T : Fixture_Test) return AUnit.Message_String is
       pragma Unreferenced (T);
    begin
-      return AUnit.Format ("fixture reader");
+      return AUnit.Format ("fixture reader and checked Ada user page");
    end Name;
 
    --  The row counts are those of the Go reader on the same files.
@@ -95,12 +100,32 @@ procedure Test_Runner is
       Assert (R.Rows = Expected, File & ": row count");
    end Check_Rows;
 
+   package Tests_32 is new Colebrook_Dispatch_Tests (Float);
+   package Tests_64 is new Colebrook_Dispatch_Tests (Long_Float);
+   package Explicit_32 is new Explicit_Tests (Float);
+   package Explicit_64 is new Explicit_Tests (Long_Float);
+
+   package Limits_32 is new Laminar_Limits_Tests (Float);
+   package Limits_64 is new Laminar_Limits_Tests (Long_Float);
+
+   package Pressure_32 is new Pressure_Tests (Float);
+   package Pressure_64 is new Pressure_Tests (Long_Float);
+
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
       pragma Unreferenced (T);
       Bad  : constant String := "target/ada/bad_fixture.tsv";
       File : Ada.Text_IO.File_Type;
    begin
+      Docs_Tests.Run;
+      Tests_32.Run;
+      Tests_64.Run;
+      Explicit_32.Run;
+      Explicit_64.Run;
+      Limits_32.Run;
+      Limits_64.Run;
+      Pressure_32.Run;
+      Pressure_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);

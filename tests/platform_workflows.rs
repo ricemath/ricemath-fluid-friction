@@ -134,47 +134,31 @@ fn text_files_use_lf_line_ends() {
     }
     let selected = files
         .iter()
-        .find(|path| path.ends_with(".gitattributes"))
+        .find(|path| path.file_name().is_some_and(|name| name == ".gitattributes"))
         .expect("attributes path");
     let relative = selected
         .strip_prefix(root())
         .expect("attributes under the repository");
-    match run_tool(
-        "git",
-        &[
-            "-c",
-            &format!("core.attributesFile={}", relative.display()),
-            "check-attr",
-            "eol",
-            "--",
-            "src/lib.rs",
-        ],
-        GIT_SKIP,
-    ) {
-        ToolRun::Skipped(reason) => {
-            assert!(reason.contains("git"));
-            eprintln!("{reason}");
+    let config = format!("core.attributesFile={}", relative.display());
+    let output = match Command::new("git")
+        .args(["-c", &config, "check-attr", "eol", "--", "src/lib.rs"])
+        .current_dir(root())
+        .output()
+    {
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            assert!(GIT_SKIP.contains("git"));
+            eprintln!("{GIT_SKIP}");
+            return;
         }
-        ToolRun::Ran => {
-            let output = Command::new("git")
-                .args([
-                    "-c",
-                    &format!("core.attributesFile={}", relative.display()),
-                    "check-attr",
-                    "eol",
-                    "--",
-                    "src/lib.rs",
-                ])
-                .current_dir(root())
-                .output()
-                .expect("git check-attr");
-            let text = String::from_utf8_lossy(&output.stdout);
-            assert!(
-                output.status.success() && text.contains("eol: lf"),
-                "git did not select LF: {text}"
-            );
-        }
-    }
+        Err(error) => panic!("cannot run git: {error}"),
+        Ok(output) => output,
+    };
+    let text = String::from_utf8_lossy(&output.stdout);
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success() && text.contains("eol: lf"),
+        "git did not select LF: {text} {err}"
+    );
 }
 
 // Given no Python, when a repository pin check runs, then it skips with a reason.

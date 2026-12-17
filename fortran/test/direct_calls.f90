@@ -77,6 +77,8 @@ contains
       status = prandtl_von_karman_nikuradse(re, f)
     case ('von_karman')
       status = von_karman(ed, f)
+    case ('friction_factor')
+      status = friction_factor(re, ed, f)
     case default
       status = -1
     end select
@@ -155,6 +157,8 @@ contains
       status = prandtl_von_karman_nikuradse_f32(re, f)
     case ('von_karman')
       status = von_karman_f32(ed, f)
+    case ('friction_factor')
+      status = friction_factor_f32(re, ed, f)
     case default
       status = -1
     end select

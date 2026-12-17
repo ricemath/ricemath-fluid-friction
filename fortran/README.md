@@ -55,7 +55,10 @@ end program pipe_example
 The output:
 
 ```text
-OUTPUT
+colebrook status=0 f=0.01851387
+haaland status=0 f=0.01826505
+one_phase_dp status=0 dp=  63.4345 Pa
+bad input status=257 name=invalid_input input=0
 ```
 
 ## How to read an error

@@ -36,6 +36,10 @@ Status on 2026-12-15: nothing built in Rust, so no C ABI (`capi/`) or wasm/JavaS
 
 Status on 2026-12-15: nothing built in Rust, so no Python (ctypes or pyo3) binding is added for this part.
 
+## Go part
+
+Status on 2026-12-16: nothing built in Rust, so no Go function (`go/`) is added for this part.
+
 ## Ada and Perl part
 
 Status on 2026-12-16: nothing built in Rust, so no Ada port (`ada/`) or Perl binding (`perl/`) is added for this part.

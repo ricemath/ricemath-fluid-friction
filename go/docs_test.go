@@ -138,7 +138,7 @@ func TestGoReadmeHasTheSectionsInOrder(t *testing.T) {
 		"# fluidfriction\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-friction.svg)](https://pkg.go.dev/ricemath.com/fluid-friction)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n", //nolint:misspell // It is the heading of go/README.md.
 	} {
 		i := strings.Index(doc[pos:], h)
 		if i < 0 {
@@ -158,7 +158,7 @@ func TestGoReadmeHoldsTheFirstExample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := checkReadmeExample(doc, parts[0], want); err != nil {
+	if err = checkReadmeExample(doc, parts[0], want); err != nil {
 		t.Fatal(err)
 	}
 	// A changed output line must fail and be named.
@@ -233,7 +233,7 @@ func TestGoDocLinksAreRelativeOrHTTPS(t *testing.T) {
 func TestGoChangelogTopVersionIsVersion(t *testing.T) {
 	doc := readText(t, "CHANGELOG.md")
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(doc)
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of CHANGELOG.md is %v, want %s", m, Version)
 	}
 	if !strings.Contains(doc, "go/v"+Version) {

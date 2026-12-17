@@ -113,7 +113,7 @@ func TestReadmePrograms(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs go run")
 	}
-	goTool, err := exec.LookPath("go")
+	_, err := exec.LookPath("go")
 	if err != nil {
 		t.Skip("no go tool")
 	}
@@ -137,7 +137,7 @@ func TestReadmePrograms(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		cmd := exec.Command(goTool, "run", ".")
+		cmd := exec.Command("go", "run", ".")
 		cmd.Dir = dir
 		cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off")
 		out, err := cmd.CombinedOutput()

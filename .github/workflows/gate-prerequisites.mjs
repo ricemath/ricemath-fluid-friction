@@ -10,7 +10,7 @@ import { test } from 'node:test';
 const file = fileURLToPath(import.meta.url);
 const repo = join(file, '..', '..', '..');
 const TOOLS = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran',
   'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node', 'perl', 'perlcritic',
   'perltidy', 'prove', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc',

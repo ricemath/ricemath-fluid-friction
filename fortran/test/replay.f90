@@ -30,9 +30,12 @@ contains
     character(len=:), allocatable :: d
     character(len=1024) :: buf
     integer :: n, st
+    logical :: found
     call get_environment_variable('RICEMATH_FIXTURES', buf, n, st)
     if (st /= 0) then
       d = '../tests/fixtures'
+      inquire (file='tests/fixtures/friction.tsv', exist=found)
+      if (found) d = 'tests/fixtures'
     else
       d = buf(1:n)
     end if

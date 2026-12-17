@@ -29,7 +29,7 @@ require_target() {
   esac
 }
 
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -674,4 +674,14 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 matlab_time
+step "Fortran: fpm build and tests replay the cases (fortran/)"
+cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
+(
+  cd fortran
+  export LIBRARY_PATH="$OLDPWD/target/release${LIBRARY_PATH:+:$LIBRARY_PATH}"
+  export LD_LIBRARY_PATH="$OLDPWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export RICEMATH_FIXTURES="$OLDPWD/tests/fixtures"
+  fpm test --profile release --build-dir "$OLDPWD/target/fortran"
+  fpm run --profile release --build-dir "$OLDPWD/target/fortran" --example pipe_example
+)
 printf '\nGATE GREEN\n'

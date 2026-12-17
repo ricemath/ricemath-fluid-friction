@@ -1,0 +1,25 @@
+name = "ricemath-fluid-friction"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Darcy friction factors and pipe pressure drop, a Fortran binding of the C library."
+homepage = "https://github.com/ricemath/ricemath-fluid-friction/tree/main/fortran"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_fluid_friction_capi"]
+
+[library]
+source-dir = "src"
+
+[[test]]
+name = "replay"
+source-dir = "test"
+main = "replay.f90"
+
+[[example]]
+name = "pipe_example"
+source-dir = "example"
+main = "pipe_example.f90"

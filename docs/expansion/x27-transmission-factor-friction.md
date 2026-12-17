@@ -39,8 +39,15 @@ be needed for that; the owner decides).
 ## C and wasm/TypeScript part
 
 Nothing from this row is built, so no C (`capi/`) or wasm/TypeScript export was added for it; the C and wasm parts have nothing to expose.
-Nothing in the C (capi/) or wasm/TypeScript part of this row is built; no export is added there.
 
 ## Python part (ctypes and pyo3)
 
 Nothing from this row is built, so no ctypes or pyo3 binding was added for it; the Python part has nothing to expose.
+
+## Ada and Perl part
+
+Nothing from this row is built, so no Ada or Perl binding was added for it; the Ada and Perl parts have nothing to expose.
+
+## Go part
+
+Nothing from this row is built, so no Go (`go/`) port was added for it; the Go part has nothing to expose.

@@ -24,7 +24,7 @@ fn status_and_method_names_match_as_unsigned_bytes() {
     let status = bytes_of(capi::rm_friction_status_name(1));
     assert_eq!(status, b"invalid_input");
     let version = bytes_of(capi::rm_friction_version());
-    assert!(!version.is_empty());
+    assert_ne!(version, [] as [u8; 0]);
     for byte in version {
         assert!(character_eq(c_char::from_ne_bytes([*byte]), *byte));
     }

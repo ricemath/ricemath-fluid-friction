@@ -7,6 +7,8 @@
 #define RP_EPS 2.220446049250313e-16 /* 2^-52 */
 
 typedef XLOPER12 *(__stdcall *udf1_fn)(double);
+typedef XLOPER12 *(__stdcall *udf2_fn)(double, double);
+typedef XLOPER12 *(__stdcall *udf3_fn)(double, double, double);
 typedef XLOPER12 *(__stdcall *udf6_fn)(double, double, double, double, double, double);
 typedef XLOPER12 *(__stdcall *udf5_fn)(double, double, double, double, double);
 
@@ -53,7 +55,7 @@ static void *rp_proc(HMODULE xll, const char *name) {
 }
 
 /* Calls the UDF by name with n arguments (1, 2, 3, 5 or 6 doubles). */
-static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double (*a)[6]) {
+static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const double *a) {
   char name[TEXT_CAP];
   const void *fn;
   (void)snprintf(name, sizeof name, "ff_%s", proc);

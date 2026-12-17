@@ -35,3 +35,7 @@ Status on 2026-12-15: nothing built in Rust, so no C ABI (`capi/`) or wasm/JavaS
 ## Python part
 
 Status on 2026-12-15: nothing built in Rust, so no Python (ctypes or pyo3) binding is added for this part.
+
+## Go part
+
+Status on 2026-12-16: nothing built in Rust, so no Go function (`go/`) is added for this part.

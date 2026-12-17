@@ -287,21 +287,18 @@ test('release workflow check fails when the token is at job level or in a second
   assert.throws(() => checkReleaseWorkflow(jobLevel));
   assert.throws(() => checkReleaseWorkflow(secondStep));
 });
-test('repository and release-ci select the same Rust toolchain', () => {
+test('repository and c-release select the same Rust toolchain', () => {
   const config = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
-  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/c-release.yml'), 'utf8');
   const channel = config.match(/^channel = "([^"]+)"$/m);
   const ci = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
   assert.ok(channel, 'repository declares a Rust channel');
-  assert.ok(ci, 'release-ci declares a Rust toolchain');
+  assert.ok(ci, 'c-release declares a Rust toolchain');
   assert.equal(channel[1], ci[1]);
 });
-test('release-ci runs setup, the prerequisite test, and the gate with pinned actions', () => {
+test('release-ci calls the shared platform tests at a full commit id', () => {
   const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
-  assert.match(text, /bash \.github\/workflows\/gate-setup\.sh/);
-  assert.match(text, /node --test \.github\/workflows\/gate-prerequisites\.mjs/);
-  assert.match(text, /nice -n 10 tools\/gate\.sh/);
-  assert.match(text, /RUSTUP_TOOLCHAIN: 1\.100\.1/);
+  assert.match(text, /uses: ricemath\/ricemath-beams\/\.github\/workflows\/platform-tests\.yml@[0-9a-f]{40}\b/);
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const name of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
     assert.match(setup, new RegExp(`${escapeRegExp(name)}@`));
@@ -393,7 +390,7 @@ test('XLL linker flags include compiler runtime support in the binary', () => {
 // the same pinned version so installed cross targets belong to the compiler in use.
 test('local Rust toolchain matches the release CI pin', () => {
   const local = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
-  const workflow = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
+  const workflow = readFileSync(join(repo, '.github/workflows/c-release.yml'), 'utf8');
   const pinned = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
   assert.ok(pinned, 'release CI defines a pinned Rust toolchain');
   assert.match(local, new RegExp(`^channel = "${escapeRegExp(pinned[1])}"$`, 'm'));

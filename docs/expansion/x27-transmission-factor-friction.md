@@ -51,3 +51,7 @@ Nothing from this row is built, so no Ada or Perl binding was added for it; the 
 ## Go part
 
 Nothing from this row is built, so no Go (`go/`) port was added for it; the Go part has nothing to expose.
+
+## MATLAB/Octave and Excel parts (Office.js and XLL)
+
+Nothing from this row is built, so no MATLAB/Octave (`matlab/`) or Excel (Office.js `excel/`, XLL `excel-xll/`) binding was added for it; those parts have nothing to expose.

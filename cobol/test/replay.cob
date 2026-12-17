@@ -81,6 +81,7 @@ main.
         stop run
     end-if
     display "replay: all checks passed"
+    move 0 to return-code
     stop run.
 
 fail-check.
@@ -261,6 +262,19 @@ pressure-row.
     compute diff = function abs(p-out - w-o)
     compute tol = w-k * w-eps * function abs(w-o)
     if diff > tol perform fail-check end-if
+    *> darcy_weisbach from the route O values of fd (column 9) and v (column 7)
+    move 9 to ws-i perform parse-num move num-val to w-re
+    move 7 to ws-i perform parse-num move num-val to w-ed
+    move sentinel to w-out
+    call static "rm_friction_darcy_weisbach" using by value w-re p-l p-d p-rho w-ed
+         by reference w-out returning st
+    if st not = 0
+        perform fail-check
+    else
+        compute diff = function abs(w-out - w-o)
+        compute tol = w-k * w-eps * function abs(w-o) * 4
+        if diff > tol perform fail-check end-if
+    end-if
     if have-x = 'Y'
         compute diff = function abs(p-out - w-x)
         compute tol = w-k * w-eps * function abs(w-x) + function abs(w-x - w-o)

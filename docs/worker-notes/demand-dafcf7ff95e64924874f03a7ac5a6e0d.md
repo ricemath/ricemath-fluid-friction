@@ -1,20 +1,9 @@
 # Worker notes: demand-dafcf7ff95e64924874f03a7ac5a6e0d
 
-- 2026-12-17T15:51:21Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: none.
-- 2026-12-17T15:52:22Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:53:24Z launcher: no commit for 61 s; 214 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:54:26Z launcher: no commit for 61 s; 276 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:55:28Z launcher: no commit for 61 s; 338 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:56:29Z launcher: no commit for 61 s; 400 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:57:31Z launcher: no commit for 60 s; 461 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:58:32Z launcher: no commit for 60 s; 523 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T15:59:34Z launcher: no commit for 60 s; 584 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:00:36Z launcher: no commit for 61 s; 646 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:01:38Z launcher: no commit for 61 s; 708 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:02:40Z launcher: no commit for 61 s; 770 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:03:41Z launcher: no commit for 60 s; 832 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:04:42Z launcher: no commit for 60 s; 893 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:05:43Z launcher: no commit for 60 s; 954 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:06:45Z launcher: no commit for 60 s; 1015 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:07:46Z launcher: no commit for 60 s; 1076 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
-- 2026-12-17T16:08:47Z launcher: no commit for 60 s; 1137 s elapsed. Files changed so far: docs/worker-notes/demand-dafcf7ff95e64924874f03a7ac5a6e0d.md.
+Call the shared platform-tests and platform-wheels workflows at commit 6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb. Keep the PyPI publish job. Add LF attributes, skip repository-tool tests when Python or git is missing, and compare C string characters as u8 or c_char.
+
+The local beams history shows the caller inputs. This library uses crate ricemath-fluid-friction, capi ricemath-fluid-friction-capi, wasm ricemath-fluid-friction-wasm, Python pyrmathfluidfriction, results variable RICEMATH_FLUID_FRICTION_RESULTS, and library stem ricemath_fluid_friction_capi.
+
+No workflow names macos-13 or macos-14. The wheels gate self-test looks for a checkout step inside the build job. A reusable call has no steps, so that self-test anchor must move to the wheels job key or the gate stays red.
+
+Attributes go in `.gitattributes` and `.github/.gitattributes`. The shared workflow reads the folder file. A new root file may not be kept by the launcher, so the folder copy is the one the checkout uses.

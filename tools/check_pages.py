@@ -16,7 +16,7 @@ UC = "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
-    ("R (under construction)", UC + "r"), ("Perl", "docs/perl.md"),
+    ("R", "r/README.md"), ("Perl", "docs/perl.md"),
     ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"), ("MATLAB and Octave", "docs/matlab.md"),
@@ -39,9 +39,9 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
-KEYS = ["r", "java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"]
+KEYS = ["java", "ada", "kotlin", "fortran", "csharp", "php", "swift", "vb"]
 
 
 def norm(name: str) -> str:

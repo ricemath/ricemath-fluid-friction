@@ -1,0 +1,3 @@
+# RICEMATH_FLUID_FRICTION_LIBDIR names the folder of libricemath_fluid_friction_capi.
+PKG_CPPFLAGS = -I../inst/include
+PKG_LIBS = -L"$(RICEMATH_FLUID_FRICTION_LIBDIR)" -Wl,-rpath,"$(RICEMATH_FLUID_FRICTION_LIBDIR)" -lricemath_fluid_friction_capi

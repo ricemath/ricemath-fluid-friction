@@ -12,7 +12,7 @@ const repo = join(file, '..', '..', '..');
 const TOOLS = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
   'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node', 'perl', 'perlcritic',
-  'perltidy', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'perltidy', 'prove', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc',
 ];
 const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',

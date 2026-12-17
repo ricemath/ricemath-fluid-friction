@@ -1,11 +1,11 @@
-FLUIDFRICTION-REFACTORY-13-DOCS-TEST: clear 3 lint findings in go/docs_test.go
+FLUIDFRICTION-REFACTORY-13-DOCS-TEST: leave the Licence site unchanged
 
-- misspell: "## Licence" is kept, because it is the heading that
-  go/README.md really has and the test must match it. The line has a
-  nolint:misspell comment with this reason.
-- govet shadow: reuse err instead of declaring it again.
-- gocritic weakCond: check len(m) < 2 instead of m == nil.
+go/docs_test.go:141 misspell "Licence" stays: it is the heading that
+go/README.md really has, the test must match it, and the README is not a
+file of this task. A nolint comment is not used, because check_lints.py
+counts it as a new exception above the baseline.
 
+The govet shadow and gocritic weakCond sites are fixed.
 tools/lint/baseline.txt has no entry for this file, so it does not change.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

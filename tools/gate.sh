@@ -127,8 +127,8 @@ mutants = {
     "unpinned action": text.replace("@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3", "@v1.14.3", 1),
     "v* tag trigger": text.replace('tags: ["py-v*"]', 'tags: ["py-v*", "v*"]', 1),
     "id-token in a build job": text.replace(
-        "    steps:\n      - uses: actions/checkout",
-        "    permissions:\n      id-token: write\n    steps:\n      - uses: actions/checkout",
+        "  wheels:\n",
+        "  wheels:\n    permissions:\n      id-token: write\n",
         1,
     ),
     "publish without needs": text.replace("    needs: [wheels]", "    needs: []", 1),

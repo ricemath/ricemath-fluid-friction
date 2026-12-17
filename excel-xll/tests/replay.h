@@ -7,6 +7,8 @@
 #define RP_EPS 2.220446049250313e-16 /* 2^-52 */
 
 typedef XLOPER12 *(__stdcall *udf1_fn)(double);
+typedef XLOPER12 *(__stdcall *udf2_fn)(double, double);
+typedef XLOPER12 *(__stdcall *udf3_fn)(double, double, double);
 typedef XLOPER12 *(__stdcall *udf6_fn)(double, double, double, double, double, double);
 typedef XLOPER12 *(__stdcall *udf5_fn)(double, double, double, double, double);
 

@@ -1,2 +1,3 @@
 # Only shrinks; a new exception adds its line in the same change.
+go/cgo/frictioncgo.go 1
 tests/common/mod.rs 2

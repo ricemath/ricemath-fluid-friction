@@ -1,6 +1,5 @@
 //go:build cgo && ricemath_capi
 
-//nolint:revive // These thin wrappers share the documented fluidfriction API; repeated export comments would obscure the C mapping.
 package frictioncgo
 
 /*
@@ -58,193 +57,286 @@ type (
 	f32 = float32
 )
 
-func Laminar(r f64) (f64, error)         { return unary(C.fnptr(C.rm_friction_laminar), r, "re") }
-func LaminarF32(r f32) (f32, error)      { return unary(C.fnptr(C.rm_friction_laminar_f32), r, "re") }
-func Colebrook(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_colebrook), r, e) }
-func ColebrookF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_colebrook_f32), r, e) }
-func Clamond(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_clamond), r, e) }
-func ClamondF32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_clamond_f32), r, e) }
-func Blasius(r f64) (f64, error)         { return unary(C.fnptr(C.rm_friction_blasius), r, "re") }
-func BlasiusF32(r f32) (f32, error)      { return unary(C.fnptr(C.rm_friction_blasius_f32), r, "re") }
+// Laminar calls the C library rm_friction_laminar.
+func Laminar(r f64) (f64, error) { return unary(C.fnptr(C.rm_friction_laminar), r, "re") }
 
+// LaminarF32 calls the C library rm_friction_laminar_f32.
+func LaminarF32(r f32) (f32, error) { return unary(C.fnptr(C.rm_friction_laminar_f32), r, "re") }
+
+// Colebrook calls the C library rm_friction_colebrook.
+func Colebrook(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_colebrook), r, e) }
+
+// ColebrookF32 calls the C library rm_friction_colebrook_f32.
+func ColebrookF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_colebrook_f32), r, e) }
+
+// Clamond calls the C library rm_friction_clamond.
+func Clamond(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_clamond), r, e) }
+
+// ClamondF32 calls the C library rm_friction_clamond_f32.
+func ClamondF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_clamond_f32), r, e) }
+
+// Blasius calls the C library rm_friction_blasius.
+func Blasius(r f64) (f64, error) { return unary(C.fnptr(C.rm_friction_blasius), r, "re") }
+
+// BlasiusF32 calls the C library rm_friction_blasius_f32.
+func BlasiusF32(r f32) (f32, error) { return unary(C.fnptr(C.rm_friction_blasius_f32), r, "re") }
+
+// PrandtlVonKarmanNikuradse calls the C library rm_friction_prandtl_von_karman_nikuradse.
 func PrandtlVonKarmanNikuradse(r f64) (f64, error) {
 	return unary(C.fnptr(C.rm_friction_prandtl_von_karman_nikuradse), r, "re")
 }
 
+// PrandtlVonKarmanNikuradseF32 calls the C library rm_friction_prandtl_von_karman_nikuradse_f32.
 func PrandtlVonKarmanNikuradseF32(r f32) (f32, error) {
 	return unary(C.fnptr(C.rm_friction_prandtl_von_karman_nikuradse_f32), r, "re")
 }
 
+// VonKarman calls the C library rm_friction_von_karman.
 func VonKarman(e f64) (f64, error) { return unary(C.fnptr(C.rm_friction_von_karman), e, "ed") }
 
+// VonKarmanF32 calls the C library rm_friction_von_karman_f32.
 func VonKarmanF32(e f32) (f32, error) { return unary(C.fnptr(C.rm_friction_von_karman_f32), e, "ed") }
-func Moody(r, e f64) (f64, error)     { return pair(C.fnptr(C.rm_friction_moody), r, e) }
-func MoodyF32(r, e f32) (f32, error)  { return pair(C.fnptr(C.rm_friction_moody_f32), r, e) }
 
+// Moody calls the C library rm_friction_moody.
+func Moody(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_moody), r, e) }
+
+// MoodyF32 calls the C library rm_friction_moody_f32.
+func MoodyF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_moody_f32), r, e) }
+
+// Alshul1952 calls the C library rm_friction_alshul_1952.
 func Alshul1952(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_alshul_1952), r, e) }
 
+// Alshul1952F32 calls the C library rm_friction_alshul_1952_f32.
 func Alshul1952F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_alshul_1952_f32), r, e) }
 
+// Wood1966 calls the C library rm_friction_wood_1966.
 func Wood1966(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_wood_1966), r, e) }
 
+// Wood1966F32 calls the C library rm_friction_wood_1966_f32.
 func Wood1966F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_wood_1966_f32), r, e) }
 
+// Churchill1973 calls the C library rm_friction_churchill_1973.
 func Churchill1973(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_churchill_1973), r, e) }
 
+// Churchill1973F32 calls the C library rm_friction_churchill_1973_f32.
 func Churchill1973F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_churchill_1973_f32), r, e)
 }
-func Eck1973(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_eck_1973), r, e) }
+
+// Eck1973 calls the C library rm_friction_eck_1973.
+func Eck1973(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_eck_1973), r, e) }
+
+// Eck1973F32 calls the C library rm_friction_eck_1973_f32.
 func Eck1973F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_eck_1973_f32), r, e) }
 
+// Jain1976 calls the C library rm_friction_jain_1976.
 func Jain1976(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_jain_1976), r, e) }
 
+// Jain1976F32 calls the C library rm_friction_jain_1976_f32.
 func Jain1976F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_jain_1976_f32), r, e) }
 
+// SwameeJain1976 calls the C library rm_friction_swamee_jain_1976.
 func SwameeJain1976(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_swamee_jain_1976), r, e)
 }
 
+// SwameeJain1976F32 calls the C library rm_friction_swamee_jain_1976_f32.
 func SwameeJain1976F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_swamee_jain_1976_f32), r, e)
 }
 
+// Churchill1977 calls the C library rm_friction_churchill_1977.
 func Churchill1977(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_churchill_1977), r, e) }
 
+// Churchill1977F32 calls the C library rm_friction_churchill_1977_f32.
 func Churchill1977F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_churchill_1977_f32), r, e)
 }
 
+// Chen1979 calls the C library rm_friction_chen_1979.
 func Chen1979(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_chen_1979), r, e) }
 
+// Chen1979F32 calls the C library rm_friction_chen_1979_f32.
 func Chen1979F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_chen_1979_f32), r, e) }
 
+// Round1980 calls the C library rm_friction_round_1980.
 func Round1980(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_round_1980), r, e) }
 
+// Round1980F32 calls the C library rm_friction_round_1980_f32.
 func Round1980F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_round_1980_f32), r, e) }
 
+// Shacham1980 calls the C library rm_friction_shacham_1980.
 func Shacham1980(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_shacham_1980), r, e) }
 
+// Shacham1980F32 calls the C library rm_friction_shacham_1980_f32.
 func Shacham1980F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_shacham_1980_f32), r, e)
 }
 
+// Barr1981 calls the C library rm_friction_barr_1981.
 func Barr1981(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_barr_1981), r, e) }
 
+// Barr1981F32 calls the C library rm_friction_barr_1981_f32.
 func Barr1981F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_barr_1981_f32), r, e) }
 
+// ZigrangSylvester1 calls the C library rm_friction_zigrang_sylvester_1.
 func ZigrangSylvester1(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_1), r, e)
 }
 
+// ZigrangSylvester1F32 calls the C library rm_friction_zigrang_sylvester_1_f32.
 func ZigrangSylvester1F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_1_f32), r, e)
 }
 
+// ZigrangSylvester2 calls the C library rm_friction_zigrang_sylvester_2.
 func ZigrangSylvester2(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_2), r, e)
 }
 
+// ZigrangSylvester2F32 calls the C library rm_friction_zigrang_sylvester_2_f32.
 func ZigrangSylvester2F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_zigrang_sylvester_2_f32), r, e)
 }
-func Haaland(r, e f64) (f64, error)    { return pair(C.fnptr(C.rm_friction_haaland), r, e) }
+
+// Haaland calls the C library rm_friction_haaland.
+func Haaland(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_haaland), r, e) }
+
+// HaalandF32 calls the C library rm_friction_haaland_f32.
 func HaalandF32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_haaland_f32), r, e) }
 
+// Serghides1 calls the C library rm_friction_serghides_1.
 func Serghides1(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_serghides_1), r, e) }
 
+// Serghides1F32 calls the C library rm_friction_serghides_1_f32.
 func Serghides1F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_serghides_1_f32), r, e) }
 
+// Serghides2 calls the C library rm_friction_serghides_2.
 func Serghides2(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_serghides_2), r, e) }
 
+// Serghides2F32 calls the C library rm_friction_serghides_2_f32.
 func Serghides2F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_serghides_2_f32), r, e) }
-func Tsal1989(r, e f64) (f64, error)      { return pair(C.fnptr(C.rm_friction_tsal_1989), r, e) }
-func Tsal1989F32(r, e f32) (f32, error)   { return pair(C.fnptr(C.rm_friction_tsal_1989_f32), r, e) }
 
+// Tsal1989 calls the C library rm_friction_tsal_1989.
+func Tsal1989(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_tsal_1989), r, e) }
+
+// Tsal1989F32 calls the C library rm_friction_tsal_1989_f32.
+func Tsal1989F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_tsal_1989_f32), r, e) }
+
+// Manadilli1997 calls the C library rm_friction_manadilli_1997.
 func Manadilli1997(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_manadilli_1997), r, e) }
 
+// Manadilli1997F32 calls the C library rm_friction_manadilli_1997_f32.
 func Manadilli1997F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_manadilli_1997_f32), r, e)
 }
 
+// Romeo2002 calls the C library rm_friction_romeo_2002.
 func Romeo2002(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_romeo_2002), r, e) }
 
+// Romeo2002F32 calls the C library rm_friction_romeo_2002_f32.
 func Romeo2002F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_romeo_2002_f32), r, e) }
 
+// SonnadGoudar2006 calls the C library rm_friction_sonnad_goudar_2006.
 func SonnadGoudar2006(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_sonnad_goudar_2006), r, e)
 }
 
+// SonnadGoudar2006F32 calls the C library rm_friction_sonnad_goudar_2006_f32.
 func SonnadGoudar2006F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_sonnad_goudar_2006_f32), r, e)
 }
 
+// RaoKumar2007 calls the C library rm_friction_rao_kumar_2007.
 func RaoKumar2007(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_rao_kumar_2007), r, e) }
 
+// RaoKumar2007F32 calls the C library rm_friction_rao_kumar_2007_f32.
 func RaoKumar2007F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_rao_kumar_2007_f32), r, e)
 }
 
+// Buzzelli2008 calls the C library rm_friction_buzzelli_2008.
 func Buzzelli2008(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_buzzelli_2008), r, e) }
 
+// Buzzelli2008F32 calls the C library rm_friction_buzzelli_2008_f32.
 func Buzzelli2008F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_buzzelli_2008_f32), r, e)
 }
 
+// AvciKaragoz2009 calls the C library rm_friction_avci_karagoz_2009.
 func AvciKaragoz2009(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_avci_karagoz_2009), r, e)
 }
 
+// AvciKaragoz2009F32 calls the C library rm_friction_avci_karagoz_2009_f32.
 func AvciKaragoz2009F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_avci_karagoz_2009_f32), r, e)
 }
 
+// Papaevangelo2010 calls the C library rm_friction_papaevangelo_2010.
 func Papaevangelo2010(r, e f64) (f64, error) {
 	return pair(C.fnptr(C.rm_friction_papaevangelo_2010), r, e)
 }
 
+// Papaevangelo2010F32 calls the C library rm_friction_papaevangelo_2010_f32.
 func Papaevangelo2010F32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_papaevangelo_2010_f32), r, e)
 }
 
+// Brkic2011One calls the C library rm_friction_brkic_2011_1.
 func Brkic2011One(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_brkic_2011_1), r, e) }
 
+// Brkic2011OneF32 calls the C library rm_friction_brkic_2011_1_f32.
 func Brkic2011OneF32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_brkic_2011_1_f32), r, e)
 }
 
+// Brkic2011Two calls the C library rm_friction_brkic_2011_2.
 func Brkic2011Two(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_brkic_2011_2), r, e) }
 
+// Brkic2011TwoF32 calls the C library rm_friction_brkic_2011_2_f32.
 func Brkic2011TwoF32(r, e f32) (f32, error) {
 	return pair(C.fnptr(C.rm_friction_brkic_2011_2_f32), r, e)
 }
 
+// Fang2011 calls the C library rm_friction_fang_2011.
 func Fang2011(r, e f64) (f64, error) { return pair(C.fnptr(C.rm_friction_fang_2011), r, e) }
 
-func Fang2011F32(r, e f32) (f32, error)       { return pair(C.fnptr(C.rm_friction_fang_2011_f32), r, e) }
-func FrictionFactor(r, e f64) (f64, error)    { return FrictionFactorWith(ff.MethodClamond, r, e) }
+// Fang2011F32 calls the C library rm_friction_fang_2011_f32.
+func Fang2011F32(r, e f32) (f32, error) { return pair(C.fnptr(C.rm_friction_fang_2011_f32), r, e) }
+
+// FrictionFactor calls FrictionFactorWith using the Clamond method.
+func FrictionFactor(r, e f64) (f64, error) { return FrictionFactorWith(ff.MethodClamond, r, e) }
+
+// FrictionFactorF32 calls FrictionFactorWithF32 using the Clamond method.
 func FrictionFactorF32(r, e f32) (f32, error) { return FrictionFactorWithF32(ff.MethodClamond, r, e) }
 
+// FrictionFactorWith calls the C library rm_friction_friction_factor_with.
 func FrictionFactorWith(m ff.Method, r, e f64) (f64, error) {
 	return method(C.fnptr(C.rm_friction_friction_factor_with), m, r, e)
 }
 
+// FrictionFactorWithF32 calls the C library rm_friction_friction_factor_with_f32.
 func FrictionFactorWithF32(m ff.Method, r, e f32) (f32, error) {
 	return method(C.fnptr(C.rm_friction_friction_factor_with_f32), m, r, e)
 }
 
+// DarcyWeisbach calls the C library rm_friction_darcy_weisbach.
 func DarcyWeisbach(fd, l, d, rho, v f64) (f64, error) {
 	return darcy(C.fnptr(C.rm_friction_darcy_weisbach), fd, l, d, rho, v)
 }
 
+// DarcyWeisbachF32 calls the C library rm_friction_darcy_weisbach_f32.
 func DarcyWeisbachF32(fd, l, d, rho, v f32) (f32, error) {
 	return darcy(C.fnptr(C.rm_friction_darcy_weisbach_f32), fd, l, d, rho, v)
 }
 
+// OnePhaseDp calls the C library rm_friction_one_phase_dp.
 func OnePhaseDp(m, rho, mu, d, e, l f64) (f64, error) {
 	return pressure(C.fnptr(C.rm_friction_one_phase_dp), m, rho, mu, d, e, l)
 }
 
+// OnePhaseDpF32 calls the C library rm_friction_one_phase_dp_f32.
 func OnePhaseDpF32(m, rho, mu, d, e, l f32) (f32, error) {
 	return pressure(C.fnptr(C.rm_friction_one_phase_dp_f32), m, rho, mu, d, e, l)
 }

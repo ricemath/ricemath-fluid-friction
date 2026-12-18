@@ -1,6 +1,5 @@
 //go:build cgo && ricemath_capi
 
-//nolint:revive // These thin wrappers share the documented fluidfriction API; repeated export comments would obscure the C mapping.
 package frictioncgo
 
 /*

@@ -5,6 +5,7 @@ package fixture
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -21,7 +22,7 @@ type Table struct {
 // The first remaining line is the column names. Each later line is one row
 // and must have one field per column.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // Internal test helper intentionally reads caller-selected fixture paths.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, err
 	}

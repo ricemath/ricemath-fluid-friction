@@ -20,14 +20,6 @@
 //! failed row. [`replay_pressure`] and [`replay_darcy_weisbach`] do the same for
 //! `tests/fixtures/pressure.tsv` and `pressure_f32.tsv`.
 //!
-#![cfg_attr(
-    not(test),
-    expect(
-        clippy::indexing_slicing,
-        clippy::panic,
-        reason = "test helper: a malformed fixture must abort the test run; the fixture rows are indexed after a length check"
-    )
-)]
 use std::fs;
 use std::path::PathBuf;
 

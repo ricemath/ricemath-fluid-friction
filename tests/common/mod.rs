@@ -44,9 +44,12 @@ pub(crate) struct Row {
 }
 
 fn num(field: &str, line: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?} in {line:?}: {e}"))
+    let parsed = field.parse();
+    assert!(
+        parsed.is_ok(),
+        "bad number {field:?} in {line:?}: {parsed:?}"
+    );
+    parsed.unwrap_or(0.0)
 }
 
 fn opt(field: &str, line: &str) -> Option<f64> {
@@ -57,7 +60,9 @@ fn fixture_text(name: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    let content = fs::read_to_string(&path);
+    assert!(content.is_ok(), "{}: {content:?}", path.display());
+    content.unwrap_or_default()
 }
 
 /// The friction fixture file of the type `T`.
@@ -78,17 +83,20 @@ pub(crate) fn read_friction(name: &str) -> Vec<Row> {
     lines
         .map(|line| {
             let f: Vec<&str> = line.split('\t').collect();
-            assert_eq!(f.len(), 10, "{name}: bad row {line:?}");
+            let parts: Option<[&str; 10]> = f.try_into().ok();
+            assert!(parts.is_some(), "{name}: bad row {line:?}");
+            let [function, re, ed, in_range, o, _o_dec, x, k, band, mono] =
+                parts.unwrap_or([""; 10]);
             Row {
-                function: f[0].to_string(),
-                re: opt(f[1], line),
-                ed: opt(f[2], line),
-                in_range: f[3] == "1",
-                o: opt(f[4], line),
-                x: opt(f[6], line),
-                k: num(f[7], line),
-                band: opt(f[8], line),
-                mono: match f[9] {
+                function: function.to_string(),
+                re: opt(re, line),
+                ed: opt(ed, line),
+                in_range: in_range == "1",
+                o: opt(o, line),
+                x: opt(x, line),
+                k: num(k, line),
+                band: opt(band, line),
+                mono: match mono {
                     "yes" => Some(true),
                     "no" => Some(false),
                     _ => None,
@@ -281,24 +289,28 @@ pub(crate) fn read_pressure<T: Float>() -> Vec<PressureRow> {
     lines
         .map(|line| {
             let f: Vec<&str> = line.split('\t').collect();
-            assert_eq!(f.len(), 13, "{name}: bad row {line:?}");
-            let n = |i: usize| num(f[i], line);
+            let parts: Option<[&str; 13]> = f.try_into().ok();
+            assert!(parts.is_some(), "{name}: bad row {line:?}");
+            let [m, rho, mu, d, roughness, l, v, re, fd, dp, _dp_dec, x, k] =
+                parts.unwrap_or([""; 13]);
+            #[cfg(not(test))]
+            let _ = (v, re, fd);
             PressureRow {
-                m: n(0),
-                rho: n(1),
-                mu: n(2),
-                d: n(3),
-                roughness: n(4),
-                l: n(5),
+                m: num(m, line),
+                rho: num(rho, line),
+                mu: num(mu, line),
+                d: num(d, line),
+                roughness: num(roughness, line),
+                l: num(l, line),
                 #[cfg(test)]
-                v: n(6),
+                v: num(v, line),
                 #[cfg(test)]
-                re: n(7),
+                re: num(re, line),
                 #[cfg(test)]
-                fd: n(8),
-                dp: n(9),
-                x: opt(f[11], line),
-                k: n(12),
+                fd: num(fd, line),
+                dp: num(dp, line),
+                x: opt(x, line),
+                k: num(k, line),
             }
         })
         .collect()

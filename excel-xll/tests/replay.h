@@ -63,30 +63,34 @@ static const XLOPER12 *rp_call(HMODULE xll, const char *proc, int n, const doubl
   if (fn == NULL) {
     return NULL;
   }
+  double v[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+  for (int i = 0; i < n && i < 6; i++) {
+    v[i] = a[i];
+  }
   if (n == 1) {
     udf1_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0]);
+    return g(v[0]);
   }
   if (n == 2) {
     udf2_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1]);
+    return g(v[0], v[1]);
   }
   if (n == 3) {
     udf3_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
+    return g(v[0], v[1], v[2]);
   }
   if (n == 5) {
     udf5_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
+    return g(v[0], v[1], v[2], v[3], v[4]);
   }
   if (n == 6) {
     udf6_fn g = NULL;
     memcpy((void *)&g, (const void *)&fn, sizeof g);
-    return g(a[0], a[1], a[2], a[3], a[4], a[5]); // NOLINT(clang-analyzer-security.ArrayBound): n is the supplied array length
+    return g(v[0], v[1], v[2], v[3], v[4], v[5]);
   }
   return NULL;
 }

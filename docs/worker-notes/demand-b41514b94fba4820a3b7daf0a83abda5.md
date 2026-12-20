@@ -20,3 +20,4 @@ Go race tests passed for native and C bindings; benchmark smoke runs passed. The
 The gate exposed stale 0.1.1 versions in Ada. Updated the five packet-authorized Ada/R/Python-lock files to 0.1.2; only the two local packages changed in the lockfile. Running the focused Ada regression and locked Python checks.
 All seven Ada regression tests now pass. Corrected the Python lock update to use its actual Rust package name, ricemath-fluid-friction-pyo3; locked offline metadata passes.
 Focused Ada validation is fully green: build, formatting, 10 proved checks and both AUnit tests. Started the complete gate with the five release-version fixes and writable caches.
+The complete gate has passed the initial checks and Rust suites with the version fixes; waiting for downstream language validation.

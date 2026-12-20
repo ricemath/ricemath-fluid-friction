@@ -1,3 +1,5 @@
 I will verify the release-state changes already on this checkout and the retained gate failure.
 I will inspect the repository rules and the Go lint configuration before choosing a narrow fix.
 I will preserve release metadata and unrelated code, then run focused checks and tools/gate.sh.
+The release edits are already present; the merged Go wrapper uses built-in float types in public signatures, so I am checking the existing fix before changing code.
+Focused golangci-lint passed with 0 issues. The full gate is running; no source edit is needed for the reported unexported-return finding.

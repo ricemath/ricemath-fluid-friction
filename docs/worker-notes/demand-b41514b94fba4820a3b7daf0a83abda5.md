@@ -13,3 +13,4 @@ The XLL harness passed all 38 registrations and fixture replay. The gate stopped
 The gate rerun with writable cache directories has passed its initial checks and reached the test suites; the first run passed all checks before staticcheck.
 The rerun passed Rust tests, no_std, docs and SIMD host checks; aarch64 checks are running. Only the required worker notes have changed.
 QEMU, C API and WebAssembly checks passed again; the rerun is now in Excel checks and will then reach Go with writable caches.
+All 17 Excel tests passed again; XLL static checks are running before the Go stage. No additional implementation change is indicated.

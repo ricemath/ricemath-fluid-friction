@@ -17,3 +17,5 @@ All 17 Excel tests passed again; XLL static checks are running before the Go sta
 The full gate passed staticcheck and golangci-lint with 0 issues using writable caches, confirming the retained review finding is resolved on this base. Go race tests and later language checks remain.
 Go race tests passed for native and C bindings; benchmark smoke runs passed. The gate is cross-building Go targets next.
 - 2026-12-20T18:40:56Z launcher: no commit for 60 s; 881 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/npm.yml, .github/workflows/release.yml, docs/worker-notes/demand-b41514b94fba4820a3b7daf0a83abda5.md, go/cgo/frictioncgo.go.
+The gate exposed stale 0.1.1 versions in Ada. Updated the five packet-authorized Ada/R/Python-lock files to 0.1.2; only the two local packages changed in the lockfile. Running the focused Ada regression and locked Python checks.
+All seven Ada regression tests now pass. Corrected the Python lock update to use its actual Rust package name, ricemath-fluid-friction-pyo3; locked offline metadata passes.

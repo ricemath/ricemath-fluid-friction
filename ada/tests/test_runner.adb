@@ -56,7 +56,7 @@ procedure Test_Runner is
         (Kind => Err.No_Value, Reason => Reason_B'Unrestricted_Access);
    begin
       --  Cargo.toml version; the gate also compares it with alire.toml.
-      Assert (RFF.Version = "0.1.1", "version");
+      Assert (RFF.Version = "0.1.2", "version");
       Assert
         (Err.Message (Invalid)
          = "invalid input re: must be finite and positive",

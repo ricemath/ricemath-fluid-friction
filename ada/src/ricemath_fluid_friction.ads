@@ -4,7 +4,7 @@
 package Ricemath_Fluid_Friction
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  The Rust constant is an f64; the generic package builds Real from it.
    Laminar_Transition_Pipe : constant Long_Float := 2040.0;

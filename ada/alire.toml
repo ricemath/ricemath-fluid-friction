@@ -7,7 +7,7 @@ Use Colebrook, Clamond, laminar and smooth-pipe laws, 28 explicit correlations, 
 Choose the floating-point type with a generic package. Errors are values.
 See https://ricemath.com/fluidfriction for the library and user pages.
 """
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/fluidfriction"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]

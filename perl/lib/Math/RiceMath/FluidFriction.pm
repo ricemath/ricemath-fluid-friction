@@ -7,7 +7,7 @@ use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::FluidFriction::FFI;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Row: name, C name, argument names; makes the function and its _f32 twin.
 my @TABLE = (
@@ -95,7 +95,7 @@ Math::RiceMath::FluidFriction - Pipe friction factors and pressure loss
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

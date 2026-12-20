@@ -635,8 +635,8 @@ PERL_SRC_TMP=$(mktemp -d)
 PERL_OUT_TMP=$(mktemp -d)
 cp -R perl/. "$PERL_SRC_TMP/"
 (cd "$PERL_SRC_TMP" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$PERL_SRC_TMP/Math-RiceMath-FluidFriction-v0.1.1.tar.gz" -C "$PERL_OUT_TMP"
-(cd "$PERL_OUT_TMP/Math-RiceMath-FluidFriction-v0.1.1" && perl Makefile.PL && RICEMATH_FLUID_FRICTION_LIB="$PERL_REPO/target/release/libricemath_fluid_friction_capi.so" make test)
+tar -xzf "$PERL_SRC_TMP/Math-RiceMath-FluidFriction-v0.1.2.tar.gz" -C "$PERL_OUT_TMP"
+(cd "$PERL_OUT_TMP/Math-RiceMath-FluidFriction-v0.1.2" && perl Makefile.PL && RICEMATH_FLUID_FRICTION_LIB="$PERL_REPO/target/release/libricemath_fluid_friction_capi.so" make test)
 
 for tool in mh_style mh_lint mh_metric mkoctfile octave; do require_tool "$tool"; done
 MATLAB_START=$SECONDS

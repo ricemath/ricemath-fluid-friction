@@ -25,3 +25,4 @@ The complete run passed Rust, QEMU, C API and wasm validation and reached Excel.
 Excel and the XLL harness passed in the full run; the gate has reached Go lint and will then validate the corrected Ada release fields.
 The full gate passed Go lint/race/cross-builds, Ada validation and 107 Python tests. R built as 0.1.2 and is replaying fixtures.
 R fixture replay is still progressing without reported failures; its package installation and release-version check passed. Waiting for the full gate.
+R completed with 11 tests, 0 failures and 0 errors. The 0.1.2 wheel built with --locked, and installed-wheel replay/parity tests passed; PyO3 package lint/build checks are next.

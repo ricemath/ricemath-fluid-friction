@@ -1510,7 +1510,7 @@ The library was compared with two independent references on test inputs. The fir
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
 
-- Unreleased: the MATLAB and Octave functions are in this repository. Build them from a checkout. They are in no package registry. The Octave package archive is `ricemath-fluidfriction-0.1.1.tar.gz`.
+- Unreleased: the MATLAB and Octave functions are in this repository. Build them from a checkout. They are in no package registry. The Octave package archive is `ricemath-fluidfriction-0.1.2.tar.gz`.
 - 0.1.1 (2026-12-08): the Rust core, that the MEX file calls, is on crates.io as `ricemath-fluid-friction` 0.1.1.
 - 0.1.0 (2026-12-08): first release of the Rust core, with all 38 functions.
 

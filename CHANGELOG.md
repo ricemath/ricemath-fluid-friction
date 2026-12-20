@@ -6,6 +6,12 @@
 - The C library in `capi/` is in this repository. Build it from a checkout. It has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions.
 - The Go, Perl, MATLAB and Octave, and Excel bindings are in this repository. Build them from a checkout. They are in no package registry.
 
+## 0.1.2 - 2026-12-14
+
+- Rust crate `ricemath-fluid-friction` 0.1.2 and Python package `pyrmathfluidfriction` 0.1.2.
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## 0.1.1 - 2026-12-08
 
 - Rust crate `ricemath-fluid-friction` 0.1.1 is on crates.io (2026-12-08).

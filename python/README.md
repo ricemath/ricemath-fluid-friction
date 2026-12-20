@@ -1657,6 +1657,7 @@ A unit of machine epsilon is the size of the smallest step of a number in that p
 Newest first. Each item is a change that a Python user can see.
 
 - **Unreleased:** no change that a Python user can see.
+- **0.1.2** (PyPI, 2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - **0.1.1** (PyPI, 2026-12-11): the first release of `pyrmathfluidfriction`. It has all the functions on this page.
 - **0.1.0** (Rust crate, 2026-12-08): the first release of the calculation core. It has the formulas, the method choice and the pressure drop. Results are the same on every platform.
 

@@ -6,7 +6,7 @@ use warnings;
 use File::Spec;
 use Math::RiceMath::FluidFriction::Error;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 my $ERROR = 'Math::RiceMath::FluidFriction::Error';
 my $PLATYPUS;

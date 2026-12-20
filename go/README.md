@@ -1480,14 +1480,14 @@ Each formula was compared with a reference answer that was worked out with 60 di
 
 ## Versions
 
-- **Tag form:** each release is the git tag `go/vX.Y.Z`, for example `go/v0.1.1`.
+- **Tag form:** each release is the git tag `go/vX.Y.Z`, for example `go/v0.1.2`.
 - **Version number:** it is the version of the Rust crate. The constant `Version` holds it.
 - **Stability:** v0 makes no stability promise.
 - **Changes:** [CHANGELOG.md](CHANGELOG.md) lists them.
 
 ## Release notes
 
-Version 0.1.1 is the first Go release. Read [CHANGELOG.md](CHANGELOG.md) for the changes.
+Version 0.1.2 is the first Go release. Read [CHANGELOG.md](CHANGELOG.md) for the changes.
 
 ## Documentation
 

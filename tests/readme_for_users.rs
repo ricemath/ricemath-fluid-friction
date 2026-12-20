@@ -96,6 +96,7 @@ fn footer_and_release_notes_are_present() {
         .unwrap_or_default();
     let newest_first = [
         "### Unreleased",
+        "### 0.1.2 - 2026-12-14",
         "### 0.1.1 - 2026-12-08",
         "### 0.1.0 - 2026-12-08",
     ];

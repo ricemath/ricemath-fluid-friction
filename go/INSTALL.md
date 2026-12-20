@@ -16,7 +16,7 @@ go get ricemath.com/fluid-friction@latest
 To use a fixed version, run:
 
 ```text
-go get ricemath.com/fluid-friction@v0.1.1
+go get ricemath.com/fluid-friction@v0.1.2
 ```
 
 Import the package in your code:

@@ -27,7 +27,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-fluid-friction = "0.1"
 ```
 
-- Version 0.1.1 is on crates.io (released 2026-12-08). Version 0.1.0 came out the same day.
+- Version 0.1.2 is on crates.io (released 2026-12-14). Versions 0.1.0 and 0.1.1 came out on 2026-12-08.
 - The crate needs Rust 1.85 or later (edition 2024).
 - It builds on every platform that Rust supports. For `no_std`, add `default-features = false` to the dependency entry.
 - For the SIMD batch kernels, use `cargo add ricemath-fluid-friction --features simd`.
@@ -1371,6 +1371,11 @@ Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-f
 ### Unreleased
 
 - The SIMD kernels now need the `simd` feature. A default build uses the plain scalar code and forbids unsafe code.
+
+### 0.1.2 - 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
 ### 0.1.1 - 2026-12-08
 

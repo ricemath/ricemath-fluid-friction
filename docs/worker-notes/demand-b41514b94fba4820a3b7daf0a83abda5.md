@@ -22,3 +22,4 @@ All seven Ada regression tests now pass. Corrected the Python lock update to use
 Focused Ada validation is fully green: build, formatting, 10 proved checks and both AUnit tests. Started the complete gate with the five release-version fixes and writable caches.
 The complete gate has passed the initial checks and Rust suites with the version fixes; waiting for downstream language validation.
 The complete run passed Rust, QEMU, C API and wasm validation and reached Excel. Changes remain limited to release-version fields and required worker notes.
+Excel and the XLL harness passed in the full run; the gate has reached Go lint and will then validate the corrected Ada release fields.

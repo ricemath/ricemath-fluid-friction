@@ -6,3 +6,4 @@ Focused golangci-lint passed with 0 issues. The full gate is running; no source 
 Gate release metadata, fixture integrity, specs, formatting and clippy checks passed; continuing the remaining language checks without source changes.
 Rust, C API and WebAssembly tests passed, including README examples and 44 doctests; the full gate continues with no_std and platform checks.
 The no_std host tests, rustdoc and microcontroller build passed; the gate is now testing SIMD support. No source files changed.
+SIMD host checks passed, as did the aarch64 no_std build; QEMU batch tests are running and have reported no failures.

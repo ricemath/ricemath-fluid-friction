@@ -4,3 +4,4 @@ I will preserve release metadata and unrelated code, then run focused checks and
 The release edits are already present; the merged Go wrapper uses built-in float types in public signatures, so I am checking the existing fix before changing code.
 Focused golangci-lint passed with 0 issues. The full gate is running; no source edit is needed for the reported unexported-return finding.
 Gate release metadata, fixture integrity, specs, formatting and clippy checks passed; continuing the remaining language checks without source changes.
+Rust, C API and WebAssembly tests passed, including README examples and 44 doctests; the full gate continues with no_std and platform checks.

@@ -15,3 +15,4 @@ The rerun passed Rust tests, no_std, docs and SIMD host checks; aarch64 checks a
 QEMU, C API and WebAssembly checks passed again; the rerun is now in Excel checks and will then reach Go with writable caches.
 All 17 Excel tests passed again; XLL static checks are running before the Go stage. No additional implementation change is indicated.
 The full gate passed staticcheck and golangci-lint with 0 issues using writable caches, confirming the retained review finding is resolved on this base. Go race tests and later language checks remain.
+Go race tests passed for native and C bindings; benchmark smoke runs passed. The gate is cross-building Go targets next.

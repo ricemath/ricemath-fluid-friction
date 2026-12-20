@@ -7,3 +7,4 @@ Gate release metadata, fixture integrity, specs, formatting and clippy checks pa
 Rust, C API and WebAssembly tests passed, including README examples and 44 doctests; the full gate continues with no_std and platform checks.
 The no_std host tests, rustdoc and microcontroller build passed; the gate is now testing SIMD support. No source files changed.
 SIMD host checks passed, as did the aarch64 no_std build; QEMU batch tests are running and have reported no failures.
+QEMU SIMD, C function coverage, wasm smoke/replay and all 17 Excel tests passed; the gate is building the XLL next.

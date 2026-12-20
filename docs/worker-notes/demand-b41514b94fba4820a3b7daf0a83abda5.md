@@ -10,3 +10,4 @@ SIMD host checks passed, as did the aarch64 no_std build; QEMU batch tests are r
 QEMU SIMD, C function coverage, wasm smoke/replay and all 17 Excel tests passed; the gate is building the XLL next.
 The XLL cross build and static checks passed; the UDF harness is starting under Wine. The reported Go lint finding remains resolved on the base.
 The XLL harness passed all 38 registrations and fixture replay. The gate stopped because staticcheck could not write its default cache outside the writable checkout; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target.
+The gate rerun with writable cache directories has passed its initial checks and reached the test suites; the first run passed all checks before staticcheck.

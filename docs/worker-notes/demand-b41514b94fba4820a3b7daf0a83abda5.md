@@ -23,3 +23,4 @@ Focused Ada validation is fully green: build, formatting, 10 proved checks and b
 The complete gate has passed the initial checks and Rust suites with the version fixes; waiting for downstream language validation.
 The complete run passed Rust, QEMU, C API and wasm validation and reached Excel. Changes remain limited to release-version fields and required worker notes.
 Excel and the XLL harness passed in the full run; the gate has reached Go lint and will then validate the corrected Ada release fields.
+The full gate passed Go lint/race/cross-builds, Ada validation and 107 Python tests. R built as 0.1.2 and is replaying fixtures.

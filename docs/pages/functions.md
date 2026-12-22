@@ -25,6 +25,8 @@ Water, oil and air rub against the wall of a pipe when they flow. This rubbing w
 
 ## Laminar ducts (Rust)
 
+Rust only: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter.
+
 ### rectangular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.

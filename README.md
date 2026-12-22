@@ -1372,6 +1372,30 @@ Use `rectangular_hydraulic_diameter(width, height)` or
 `annular_hydraulic_diameter(inner_radius, outer_radius)` for that diameter.
 See the [duct function guide](docs/pages/functions.md#laminar-ducts-rust) for units and valid inputs.
 
+### rectangular_laminar_product
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+See the [duct guide](docs/pages/functions.md#rectangular-laminar-product) for inputs, units and examples.
+
+### annular_laminar_product
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+
+See the [duct guide](docs/pages/functions.md#annular-laminar-product) for inputs, units and examples.
+
+### rectangular_hydraulic_diameter
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+See the [duct guide](docs/pages/functions.md#rectangular-hydraulic-diameter) for inputs, units and examples.
+
+### annular_hydraulic_diameter
+
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+See the [duct guide](docs/pages/functions.md#annular-hydraulic-diameter) for inputs, units and examples.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md) has more.

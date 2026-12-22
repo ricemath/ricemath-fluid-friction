@@ -137,12 +137,17 @@ def check(root: Path) -> list:
     fpath = root / "docs/pages/functions.md"
     ref = sections(fpath.read_text()) if fpath.exists() else {}
     errs = check_functions(root, funcs, ref)
+    rust_only = set()
+    for line in fpath.read_text().splitlines() if fpath.exists() else []:
+        if line.startswith("Rust only: "):
+            rust_only.update(re.findall(r"[a-z][a-z0-9_]+", line.removeprefix("Rust only: ")))
     found = [*(root / "docs").glob("*.md"), *(root / "docs/pages").glob("*.md")]
     pages = PAGES + sorted(str(p.relative_to(root)) for p in found)
     for rel in dict.fromkeys(pages):
         p = root / rel
         if p.exists() and MARK in (text := p.read_text()):
-            errs.extend(check_page(rel, text, funcs, ref))
+            page_funcs = funcs if rel == "README.md" else [f for f in funcs if f not in rust_only]
+            errs.extend(check_page(rel, text, page_funcs, ref))
     return errs
 
 

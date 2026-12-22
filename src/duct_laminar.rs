@@ -38,6 +38,8 @@ use crate::{Error, Float};
 
 /// Darcy friction factor times Reynolds number for a rectangular duct.
 ///
+/// # Usage
+///
 /// `aspect_ratio` is dimensionless height/width, with height <= width; finite
 /// values in `[0, 1]` are accepted. Zero denotes the parallel-plate limit.
 /// The result is dimensionless; Reynolds number uses the hydraulic diameter.
@@ -54,6 +56,9 @@ use crate::{Error, Float};
 /// assert!(darcy_factor > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+/// [`rectangular_hydraulic_diameter`].
 pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error> {
     check_ratio("aspect_ratio", aspect_ratio, true)?;
     let a = aspect_ratio.to_f64();
@@ -80,6 +85,8 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 
 /// Darcy friction factor times Reynolds number for a concentric annulus.
 ///
+/// # Usage
+///
 /// `radius_ratio` is dimensionless inner/outer radius, finite in `[0, 1)`.
 /// Zero denotes a round pipe. The result is dimensionless; Reynolds number
 /// uses `Dh = 2 (outer_radius - inner_radius)`. The limit as the ratio tends
@@ -94,6 +101,9 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 /// assert_eq!(annular_laminar_product(0.0_f64)?, 64.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+/// [`annular_hydraulic_diameter`].
 pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
     check_ratio("radius_ratio", radius_ratio, false)?;
     let k = radius_ratio.to_f64();
@@ -120,6 +130,8 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 
 /// Hydraulic diameter `4 area / wetted_perimeter` of a rectangular duct.
 ///
+/// # Usage
+///
 /// `width` and `height` must be finite and positive, in the same length unit
 /// (metres for SI). The result uses that unit. The order of the sides is free.
 ///
@@ -133,6 +145,9 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 /// assert_eq!(rectangular_hydraulic_diameter(2.0_f64, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+/// [`rectangular_laminar_product`].
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_positive("height", height)?;
@@ -145,6 +160,8 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 }
 
 /// Hydraulic diameter of a concentric annulus, `2 (outer_radius-inner_radius)`.
+///
+/// # Usage
 ///
 /// Radii use the same length unit (metres for SI); the result uses that unit.
 /// Inputs must be finite, `outer_radius > 0` and `0 <= inner_radius < outer_radius`.
@@ -160,6 +177,9 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 /// assert_eq!(annular_hydraulic_diameter(1.0_f64, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # See also
+/// [`annular_laminar_product`].
 pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) -> Result<T, Error> {
     check_non_negative("inner_radius", inner_radius)?;
     check_positive("outer_radius", outer_radius)?;

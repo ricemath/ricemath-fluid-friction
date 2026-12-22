@@ -1,3 +1,5 @@
+//! Independent laminar duct references, limits, geometry and invalid arguments.
+
 use ricemath_fluid_friction::{
     Error, Float, annular_hydraulic_diameter, annular_laminar_product,
     rectangular_hydraulic_diameter, rectangular_laminar_product,
@@ -27,7 +29,7 @@ fn reference_velocity_solutions() {
         let a32 = <f32 as Float>::from_f64(a);
         let b32 = <f32 as Float>::from_f64(b);
         // The generator includes exact f32 inputs, so this also exercises their oracle rows.
-        if f64::from(a32) == a && f64::from(b32) == b {
+        if f64::from(a32).to_bits() == a.to_bits() && f64::from(b32).to_bits() == b.to_bits() {
             let actual32 = f64::from(evaluate(name, a32, b32));
             assert!((actual32 - expected).abs() <= 8.0 * f64::from(f32::EPSILON) * expected);
         }
@@ -51,6 +53,10 @@ fn limits_geometry_and_invalid_inputs() {
     assert_eq!(annular_laminar_product(0.0_f64), Ok(64.0));
     let narrow = annular_laminar_product(f64::from_bits(1.0_f64.to_bits() - 1)).unwrap();
     assert!((narrow - 96.0).abs() <= f64::EPSILON * 96.0);
+}
+
+#[test]
+fn invalid_inputs() {
     for bad in [-1.0, f64::NAN, f64::INFINITY, 1.01] {
         assert!(matches!(
             rectangular_laminar_product(bad),
@@ -70,6 +76,10 @@ fn limits_geometry_and_invalid_inputs() {
     for bad in [-1.0, 1.0, 2.0, f64::NAN, f64::INFINITY] {
         assert!(annular_hydraulic_diameter(bad, 1.0).is_err());
     }
+}
+
+#[test]
+fn geometry_properties() {
     assert_eq!(
         rectangular_hydraulic_diameter(f64::MAX, f64::MAX),
         Ok(f64::MAX)

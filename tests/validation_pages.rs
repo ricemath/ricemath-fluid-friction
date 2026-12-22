@@ -1,6 +1,7 @@
 #![doc = "Validation pages agree with the specifications, fixtures and measured report."]
 
 use core::fmt::Write as _;
+use ricemath_fluid_friction::Float;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -269,7 +270,6 @@ fn row_counts_match_fixtures() {
                 if duct && ty == "f32" {
                     let a: f64 = fields[1].parse().unwrap();
                     let b: f64 = fields[2].parse().unwrap();
-                    use ricemath_fluid_friction::Float;
                     if f64::from(<f32 as Float>::from_f64(a)).to_bits() != a.to_bits()
                         || f64::from(<f32 as Float>::from_f64(b)).to_bits() != b.to_bits()
                     {

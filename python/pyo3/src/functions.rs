@@ -93,7 +93,9 @@ macro_rules! all_scalars {
 macro_rules! duct_scalars {
     ($module:ident; $($name:ident($($arg:ident),+));+ $(;)?) => {
         pub(crate) mod $module {
-            use super::*;
+            use crate::errors;
+            use pyo3::prelude::*;
+            use ricemath_fluid_friction as core_api;
             $(
                 /// Laminar duct function; see the Rust crate `duct_laminar` module.
                 #[pyfunction]
@@ -120,11 +122,9 @@ macro_rules! all_ducts {
 all_scalars!(f64);
 all_scalars!(f32);
 pub(crate) mod ducts_f64 {
-    use super::*;
     all_ducts!(f64);
 }
 pub(crate) mod ducts_f32 {
-    use super::*;
     all_ducts!(f32);
 }
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {

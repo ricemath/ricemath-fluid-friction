@@ -32,7 +32,7 @@ def rectangle(ratio: Dyn) -> tuple[Dyn, Dyn]:
     # Integrate wall distance t=x/h; symmetry avoids huge cosh arguments.
     wall_integrals = mp.fsum(
         cast(
-            Dyn,
+            "Dyn",
             mp.quad(
                 lambda t, n=n: (
                     (mp.exp(-n * mp.pi * t) + mp.exp(-n * mp.pi * (width - t)))

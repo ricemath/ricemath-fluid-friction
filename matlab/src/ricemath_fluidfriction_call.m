@@ -35,7 +35,7 @@ function err = describe_error(name, args, err)
         args{index} = args{index}(err.index);
     end
     err = rmfield(err, 'index');
-    % The C status identifies the input; the core uses two input-domain reasons.
+    % The C status identifies the input; recover its domain reason from the call.
     if strcmp(err.kind_name, 'invalid_input')
         if ~isfield(err, 'name')
             % one_phase_dp can reject derived Re or relative roughness.
@@ -47,11 +47,13 @@ function err = describe_error(name, args, err)
                 err.name = 'ed';
             end
         end
-        if any(strcmp(err.name, {'ed', 'roughness', 'v'}))
+        if any(strcmp(err.name, {'ed', 'roughness', 'v', 'aspect_ratio', ...
+                                 'radius_ratio', 'inner_radius'}))
             err.reason = 'must be finite and at least 0';
         else
             err.reason = 'must be finite and greater than 0';
         end
+        err = describe_duct_error(args, err);
         err.message = ['invalid input ' err.name ': ' err.reason];
     elseif strcmp(err.kind_name, 'no_value')
         err.reason = 'the formula gives no positive finite value for these inputs';
@@ -70,5 +72,17 @@ function err = describe_error(name, args, err)
         err.message = ['no value: ' err.reason];
     else
         err.message = err.kind_name;
+    end
+end
+
+function err = describe_duct_error(args, err)
+    if ~isfinite(args{1}) || args{1} < 0
+        return
+    end
+    switch err.name
+        case {'aspect_ratio', 'radius_ratio'}
+            err.reason = 'must be at most 1 for a rectangle, and less than 1 for an annulus';
+        case 'inner_radius'
+            err.reason = 'must be less than outer_radius';
     end
 end

@@ -694,4 +694,16 @@ for prog in test/replay example/pipe_example; do
 done
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/replay
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/pipe_example
+step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
+require_tool javac
+require_tool java
+require_tool javadoc
+cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
+mkdir -p target/java/classes target/java/doc
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
+javadoc -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfriction/*.java
+for t in CoverageTest ReplayTest ErrorAndThreadTest ReadmeTest; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes "com.ricemath.fluidfriction.$t"
+done
+java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes example.Example >/dev/null
 printf '\nGATE GREEN\n'

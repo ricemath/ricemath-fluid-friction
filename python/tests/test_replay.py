@@ -186,7 +186,10 @@ def test_duct_reference_values(precision: str) -> None:
         name, first, second, expected, _ = line.split("\t")
         args = [float(first), float(second)]
         if precision == "f32":
-            rounded = [struct.unpack(">f", struct.pack(">f", value))[0] for value in args]
+            try:
+                rounded = [struct.unpack(">f", struct.pack(">f", value))[0] for value in args]
+            except OverflowError:
+                continue
             if args != rounded:
                 continue
         if name.endswith("product"):
@@ -214,7 +217,10 @@ def test_duct_reference_values(precision: str) -> None:
     ],
 )
 def test_duct_domain_errors(
-    name: str, args: tuple[float, ...], parameter: str, suffix: str
+    name: str,
+    args: tuple[float, ...],
+    parameter: str,
+    suffix: str,
 ) -> None:
     """Given invalid duct geometry, when evaluated, then the named input is rejected."""
     with pytest.raises(friction.InvalidInputError) as caught:

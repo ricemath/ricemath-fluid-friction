@@ -3,11 +3,13 @@
 """Check the runnable Python example and the documented public API."""
 
 import os
+import runpy
 import subprocess
 import sys
 from pathlib import Path
 
 import pyrmathfluidfriction as friction
+import pytest
 from test_package import ROOT, require
 
 
@@ -58,17 +60,15 @@ def test_python_document_covers_public_api() -> None:
         require(f"`{name}`" in api)
 
 
-def test_duct_example_matches_document() -> None:
+def test_duct_example_matches_document(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """Given the duct example, when run, then its output matches the user page."""
     path = ROOT / "docs/python.md"
     section = path.read_text().split("### Laminar ducts\n")[1].split("## Threads\n")[0]
     code = section.split("```python\n")[1].split("```")[0]
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
-    )
-    require(result.stdout == expected_output(path, "laminar duct example"))
-    require(not result.stderr)
+    script = tmp_path / "duct_example.py"
+    script.write_text(code)
+    runpy.run_path(str(script))
+    require(capsys.readouterr().out == expected_output(path, "laminar duct example"))

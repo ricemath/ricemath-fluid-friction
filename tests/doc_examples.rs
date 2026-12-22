@@ -5,13 +5,13 @@ use ricemath_fluid_friction::duct_laminar::{
     rectangular_laminar_product,
 };
 use ricemath_fluid_friction::{
-    Error, Method, alshul_1952, annular_laminar_product, avci_karagoz_2009, barr_1981, blasius,
-    brkic_2011_1, brkic_2011_2, buzzelli_2008, chen_1979, churchill_1973, churchill_1977, clamond,
-    colebrook, darcy_weisbach, eck_1973, fang_2011, friction_factor, friction_factor_with, haaland,
-    jain_1976, laminar, manadilli_1997, moody, one_phase_dp, papaevangelo_2010,
-    prandtl_von_karman_nikuradse, rao_kumar_2007, romeo_2002, round_1980, serghides_1, serghides_2,
-    shacham_1980, sonnad_goudar_2006, swamee_jain_1976, tsal_1989, von_karman, wood_1966,
-    zigrang_sylvester_1, zigrang_sylvester_2,
+    Error, Method, alshul_1952, avci_karagoz_2009, barr_1981, blasius, brkic_2011_1, brkic_2011_2,
+    buzzelli_2008, chen_1979, churchill_1973, churchill_1977, clamond, colebrook, darcy_weisbach,
+    eck_1973, fang_2011, friction_factor, friction_factor_with, haaland, jain_1976, laminar,
+    manadilli_1997, moody, one_phase_dp, papaevangelo_2010, prandtl_von_karman_nikuradse,
+    rao_kumar_2007, romeo_2002, round_1980, serghides_1, serghides_2, shacham_1980,
+    sonnad_goudar_2006, swamee_jain_1976, tsal_1989, von_karman, wood_1966, zigrang_sylvester_1,
+    zigrang_sylvester_2,
 };
 
 // Given the root re-exports, when reading the README index, then every function has a list item.
@@ -86,7 +86,10 @@ const ONE: [(&str, One); 6] = [
 ];
 
 const TWO: [(&str, Two); 33] = [
-    ("rectangular_hydraulic_diameter",),
+    (
+        "rectangular_hydraulic_diameter",
+        rectangular_hydraulic_diameter,
+    ),
     ("annular_hydraulic_diameter", annular_hydraulic_diameter),
     ("colebrook", colebrook),
     ("clamond", clamond),

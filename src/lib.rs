@@ -37,6 +37,7 @@ mod simd;
 pub mod batch;
 pub mod colebrook;
 pub mod dispatch;
+pub mod duct_laminar;
 pub mod explicit_1947_1973;
 pub mod explicit_1976_1980;
 pub mod explicit_1980_1983;
@@ -52,6 +53,7 @@ pub use input::Error;
 
 pub use colebrook::colebrook;
 pub use dispatch::{LAMINAR_TRANSITION_PIPE, Method, friction_factor, friction_factor_with};
+pub use duct_laminar::{annular_hydraulic_diameter, annular_laminar_product, rectangular_hydraulic_diameter, rectangular_laminar_product};
 pub use explicit_1947_1973::{alshul_1952, churchill_1973, eck_1973, moody, wood_1966};
 pub use explicit_1976_1980::{chen_1979, churchill_1977, jain_1976, round_1980, swamee_jain_1976};
 pub use explicit_1980_1983::{

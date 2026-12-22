@@ -236,7 +236,10 @@ fn replay_ducts<T: Bits>() -> Fallible<usize> {
     let mut calls = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
         let fields: Vec<_> = line.split('\t').collect();
-        duct::<T>(fields[0], num(fields[1], 0.0)?, num(fields[2], 0.0)?)?;
+        let [name, first, second, _, _] = fields.as_slice() else {
+            return Err("duct fixture requires five fields".into());
+        };
+        duct::<T>(name, num(first, 0.0)?, num(second, 0.0)?)?;
         calls += 1;
     }
     for (name, names) in [
@@ -250,9 +253,9 @@ fn replay_ducts<T: Bits>() -> Fallible<usize> {
     ] {
         for position in 0..names.len() {
             for bad in [-1.0, f64::NAN, f64::INFINITY] {
-                let mut inputs = [0.5, 1.0];
-                inputs[position] = bad;
-                duct::<T>(name, T::from_f64(inputs[0]), T::from_f64(inputs[1]))?;
+                let first = T::from_f64(if position == 0 { bad } else { 0.5 });
+                let second = T::from_f64(if position == 1 { bad } else { 1.0 });
+                duct::<T>(name, first, second)?;
                 calls += 1;
             }
         }

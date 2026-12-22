@@ -6,11 +6,15 @@ use ricemath_fluid_friction::{
 };
 
 #[test]
+// Given independently generated velocities, when both float APIs run, then products and
+// diameters agree with the declared oracle tolerances (criterion 1).
 fn reference_velocity_solutions() {
+    let mut count = 0;
     for line in include_str!("data/duct_laminar.tsv").lines() {
         if line.starts_with('#') || line.starts_with("function") {
             continue;
         }
+        count += 1;
         let mut fields = line.split('\t');
         let name = fields.next().unwrap();
         let a: f64 = fields.next().unwrap().parse().unwrap();
@@ -34,6 +38,7 @@ fn reference_velocity_solutions() {
             assert!((actual32 - expected).abs() <= 8.0 * f64::from(f32::EPSILON) * expected);
         }
     }
+    assert!(count > 50, "oracle table must contain all four functions");
 }
 
 fn evaluate<T: Float>(name: &str, a: T, b: T) -> T {
@@ -48,7 +53,7 @@ fn evaluate<T: Float>(name: &str, a: T, b: T) -> T {
 }
 
 #[test]
-fn limits_geometry_and_invalid_inputs() {
+fn parallel_plate_and_circular_limits() {
     assert_eq!(rectangular_laminar_product(0.0_f64), Ok(96.0));
     assert_eq!(annular_laminar_product(0.0_f64), Ok(64.0));
     let narrow = annular_laminar_product(f64::from_bits(1.0_f64.to_bits() - 1)).unwrap();

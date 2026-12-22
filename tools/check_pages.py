@@ -181,6 +181,9 @@ def self_test() -> int:
     tech = "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md"
     cases = [
         ("good", base | {go: page(full)}, None),
+        ("rust-only skips bindings", base | {FN: fx + "\nRust only: gamma\n", go: page(no_gamma)}, None),
+        ("rust-only still requires Rust docs", base | {FN: fx + "\nRust only: gamma\n", "README.md": page(no_gamma)}, "no section for gamma"),
+        ("rust-only needs canonical section", base | {FN: fx.replace(sec("gamma", "G"), "") + "\nRust only: gamma\n"}, "no ### section"),
         ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),
         ("no user-page line is skipped", base | {"README.md": "# x\nfixture\n"}, None),
         ("missing section", base | {FN: fx.replace("gamma", "other")}, "no ### section"),

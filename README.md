@@ -1364,6 +1364,14 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 - Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids. The specs of the crate keep the full citation of each function. The specification test rejects the locator `missing`.
 - The [provenance page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/PROVENANCE.md) lists every source, its licence, the citation table with its Read column, and the oracle tools. See [NOTICE](https://github.com/ricemath/ricemath-fluid-friction/blob/main/NOTICE) for third-party notices.
 
+## Laminar ducts in Rust
+
+Use `rectangular_laminar_product(aspect_ratio)` or `annular_laminar_product(radius_ratio)`
+to get Darcy factor times Reynolds number. Divide by Reynolds number based on hydraulic diameter.
+Use `rectangular_hydraulic_diameter(width, height)` or
+`annular_hydraulic_diameter(inner_radius, outer_radius)` for that diameter.
+See the [duct function guide](docs/pages/functions.md#laminar-ducts-rust) for units and valid inputs.
+
 ## Release notes
 
 Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md) has more.

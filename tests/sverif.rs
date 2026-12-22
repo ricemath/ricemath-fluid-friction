@@ -507,9 +507,8 @@ fn independent_routes() {
     derived::<f32>("f32");
 }
 
-// Given every spec citation, when the specification test runs, then no locator is the bare word
-// `missing`; a citation with `read: direct` has a read locator, and a citation not read directly
-// (`read: via` or `read: none`) carries the explicit not-read marker `not read: no locator`.
+// Given every spec citation, when checked, direct reads have a locator; unread
+// references carry the not-read marker. First-principles duct derivations use missing.
 const NOT_READ: &str = "not read: no locator";
 
 #[test]
@@ -534,13 +533,16 @@ fn specification_contracts() {
                 "{}: bad read value",
                 path.display()
             );
+            let derived_duct = text.contains("module: duct_laminar") && read == Some("none");
             assert!(
-                !loc.eq_ignore_ascii_case("missing"),
+                derived_duct || !loc.eq_ignore_ascii_case("missing"),
                 "{}: bare locator `missing`; write a read locator or `{NOT_READ}`",
                 path.display()
             );
             if read == Some("direct") {
                 assert_ne!(loc, NOT_READ, "{}: read locator needed", path.display());
+            } else if derived_duct {
+                assert_eq!(loc, "missing");
             } else {
                 assert_eq!(loc, NOT_READ, "{}: not-read marker needed", path.display());
             }

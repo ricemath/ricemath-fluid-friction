@@ -15,10 +15,15 @@ fn reference_velocity_solutions() {
         let b: f64 = fields.next().unwrap().parse().unwrap();
         let expected: f64 = fields.next().unwrap().parse().unwrap();
         let x: f64 = fields.next().unwrap().parse().unwrap();
-        assert!((x - expected).abs() <= 1e-7 * expected, "velocity cross-check {name}({a})");
+        assert!(
+            (x - expected).abs() <= 1e-7 * expected,
+            "velocity cross-check {name}({a})"
+        );
         let actual = evaluate(name, a, b);
-        assert!((actual - expected).abs() <= 64.0 * f64::EPSILON * expected,
-            "{name}({a}, {b}): {actual} != {expected}");
+        assert!(
+            (actual - expected).abs() <= 64.0 * f64::EPSILON * expected,
+            "{name}({a}, {b}): {actual} != {expected}"
+        );
         let a32 = <f32 as Float>::from_f64(a);
         let b32 = <f32 as Float>::from_f64(b);
         // The generator includes exact f32 inputs, so this also exercises their oracle rows.
@@ -36,7 +41,8 @@ fn evaluate<T: Float>(name: &str, a: T, b: T) -> T {
         "rectangular_hydraulic_diameter" => rectangular_hydraulic_diameter(a, b),
         "annular_hydraulic_diameter" => annular_hydraulic_diameter(a, b),
         _ => panic!("unknown fixture function"),
-    }.unwrap()
+    }
+    .unwrap()
 }
 
 #[test]
@@ -46,8 +52,14 @@ fn limits_geometry_and_invalid_inputs() {
     let narrow = annular_laminar_product(f64::from_bits(1.0_f64.to_bits() - 1)).unwrap();
     assert!((narrow - 96.0).abs() <= f64::EPSILON * 96.0);
     for bad in [-1.0, f64::NAN, f64::INFINITY, 1.01] {
-        assert!(matches!(rectangular_laminar_product(bad), Err(Error::InvalidInput { .. })));
-        assert!(matches!(annular_laminar_product(bad), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            rectangular_laminar_product(bad),
+            Err(Error::InvalidInput { .. })
+        ));
+        assert!(matches!(
+            annular_laminar_product(bad),
+            Err(Error::InvalidInput { .. })
+        ));
     }
     assert!(annular_laminar_product(1.0_f64).is_err());
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
@@ -58,10 +70,19 @@ fn limits_geometry_and_invalid_inputs() {
     for bad in [-1.0, 1.0, 2.0, f64::NAN, f64::INFINITY] {
         assert!(annular_hydraulic_diameter(bad, 1.0).is_err());
     }
-    assert_eq!(rectangular_hydraulic_diameter(f64::MAX, f64::MAX), Ok(f64::MAX));
+    assert_eq!(
+        rectangular_hydraulic_diameter(f64::MAX, f64::MAX),
+        Ok(f64::MAX)
+    );
     assert!(annular_hydraulic_diameter(0.0, f64::MAX).is_err());
     for (a, b) in [(1.0, 2.0), (1e-200, 1e200), (3.0, 7.0)] {
-        assert_eq!(rectangular_hydraulic_diameter(a, b), rectangular_hydraulic_diameter(b, a));
-        assert_eq!(annular_hydraulic_diameter(a, b), annular_hydraulic_diameter(a * 2.0, b * 2.0).map(|d| d / 2.0));
+        assert_eq!(
+            rectangular_hydraulic_diameter(a, b),
+            rectangular_hydraulic_diameter(b, a)
+        );
+        assert_eq!(
+            annular_hydraulic_diameter(a, b),
+            annular_hydraulic_diameter(a * 2.0, b * 2.0).map(|d| d / 2.0)
+        );
     }
 }

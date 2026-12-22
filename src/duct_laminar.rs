@@ -113,8 +113,7 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
         }
         128.0 * a / b
     } else {
-        64.0 * (1.0 - k) * (1.0 - k)
-            / (1.0 + k * k + (1.0 - k * k) / Float::ln(k))
+        64.0 * (1.0 - k) * (1.0 - k) / (1.0 + k * k + (1.0 - k * k) / Float::ln(k))
     };
     value(T::from_f64(product))
 }
@@ -137,7 +136,11 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_positive("height", height)?;
-    let (small, large) = if width <= height { (width, height) } else { (height, width) };
+    let (small, large) = if width <= height {
+        (width, height)
+    } else {
+        (height, width)
+    };
     value(small * (T::from_f64(2.0) / (T::ONE + small / large)))
 }
 
@@ -161,7 +164,10 @@ pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) ->
     check_non_negative("inner_radius", inner_radius)?;
     check_positive("outer_radius", outer_radius)?;
     if inner_radius >= outer_radius {
-        return Err(Error::InvalidInput { name: "inner_radius", reason: "must be less than outer_radius" });
+        return Err(Error::InvalidInput {
+            name: "inner_radius",
+            reason: "must be less than outer_radius",
+        });
     }
     value(T::from_f64(2.0) * (outer_radius - inner_radius))
 }
@@ -169,7 +175,10 @@ pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) ->
 fn check_ratio<T: Float>(name: &'static str, ratio: T, closed: bool) -> Result<(), Error> {
     check_non_negative(name, ratio)?;
     if ratio > T::ONE || (!closed && ratio == T::ONE) {
-        return Err(Error::InvalidInput { name, reason: "must be at most 1 for a rectangle, and less than 1 for an annulus" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must be at most 1 for a rectangle, and less than 1 for an annulus",
+        });
     }
     Ok(())
 }

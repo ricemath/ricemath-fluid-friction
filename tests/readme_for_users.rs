@@ -147,5 +147,5 @@ fn each_function_section_has_every_part() {
             "{name}"
         );
     }
-    assert_eq!(count, 38);
+    assert_eq!(count, 42);
 }

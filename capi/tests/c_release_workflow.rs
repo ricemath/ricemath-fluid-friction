@@ -100,9 +100,13 @@ fn check_workflow(text: &str) -> Result<(), String> {
             return Err(format!("missing build contract: {required}"));
         }
     }
+    check_release_steps(release_steps)
+}
+
+fn check_release_steps(release_steps: &str) -> Result<(), String> {
     for required in [
         "${GITHUB_REF_NAME#c-}",
-        "${tag#v}",
+        "${tag_version#v}",
         "capi/Cargo.toml",
         "Cargo.toml",
         "sha256sum",

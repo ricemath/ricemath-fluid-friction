@@ -58,7 +58,7 @@ unsafe fn run<T: Float>(
 macro_rules! re_ed_functions {
     ($($f64:ident, $f32:ident, $core:ident;)*) => {
         $(
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f64).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f64).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.
@@ -67,7 +67,7 @@ macro_rules! re_ed_functions {
                 // SAFETY: the caller supplies the output pointer required by run.
                 unsafe { run(&["re", "ed"], out, || ricemath_fluid_friction::$core(re, ed)) }
             }
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f32).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f32).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.
@@ -164,25 +164,25 @@ pub extern "C" fn rm_friction_version() -> *const c_char {
     VERSION_BYTES.as_ptr().cast()
 }
 macro_rules! value_functions {
-    ($($f64:ident, $f32:ident, $core:ident($($arg:ident),+);)*) => {
+    ($($f64:ident, $f32:ident, $($core:ident)::+($($arg:ident),+);)*) => {
         $(
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f64).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f64).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.
             #[unsafe(no_mangle)]
             pub unsafe extern "C" fn $f64($($arg: f64,)+ out: *mut f64) -> i32 {
                 // SAFETY: the caller supplies the output pointer required by run.
-                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$core($($arg),+)) }
+                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$($core)::+($($arg),+)) }
             }
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f32).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f32).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.
             #[unsafe(no_mangle)]
             pub unsafe extern "C" fn $f32($($arg: f32,)+ out: *mut f32) -> i32 {
                 // SAFETY: the caller supplies the output pointer required by run.
-                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$core($($arg),+)) }
+                unsafe { run(&[$(stringify!($arg)),+], out, || ricemath_fluid_friction::$($core)::+($($arg),+)) }
             }
         )*
     };
@@ -195,6 +195,10 @@ value_functions! {
     rm_friction_friction_factor, rm_friction_friction_factor_f32, friction_factor(re, ed);
     rm_friction_darcy_weisbach, rm_friction_darcy_weisbach_f32, darcy_weisbach(fd, l, d, rho, v);
     rm_friction_one_phase_dp, rm_friction_one_phase_dp_f32, one_phase_dp(m, rho, mu, d, roughness, l);
+    rm_friction_rectangular_laminar_product, rm_friction_rectangular_laminar_product_f32, duct_laminar::rectangular_laminar_product(aspect_ratio);
+    rm_friction_annular_laminar_product, rm_friction_annular_laminar_product_f32, duct_laminar::annular_laminar_product(radius_ratio);
+    rm_friction_rectangular_hydraulic_diameter, rm_friction_rectangular_hydraulic_diameter_f32, duct_laminar::rectangular_hydraulic_diameter(width, height);
+    rm_friction_annular_hydraulic_diameter, rm_friction_annular_hydraulic_diameter_f32, duct_laminar::annular_hydraulic_diameter(inner_radius, outer_radius);
 }
 /// A C friction function taking one input and an output pointer.
 pub type RmFrictionOne<T> = unsafe extern "C" fn(x: T, out: *mut T) -> i32;

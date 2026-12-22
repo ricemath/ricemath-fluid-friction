@@ -14,6 +14,8 @@ fn reference_velocity_solutions() {
         let a: f64 = fields.next().unwrap().parse().unwrap();
         let b: f64 = fields.next().unwrap().parse().unwrap();
         let expected: f64 = fields.next().unwrap().parse().unwrap();
+        let x: f64 = fields.next().unwrap().parse().unwrap();
+        assert!((x - expected).abs() <= 1e-7 * expected, "velocity cross-check {name}({a})");
         let actual = evaluate(name, a, b);
         assert!((actual - expected).abs() <= 64.0 * f64::EPSILON * expected,
             "{name}({a}, {b}): {actual} != {expected}");

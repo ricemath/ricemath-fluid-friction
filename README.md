@@ -1335,7 +1335,9 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 - **Call:**
 
   ```rust
-  pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error>
+  pub fn rectangular_laminar_product<T: Float>(
+      aspect_ratio: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -1366,7 +1368,9 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 - **Call:**
 
   ```rust
-  pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error>
+  pub fn annular_laminar_product<T: Float>(
+      radius_ratio: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -1397,7 +1401,10 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 - **Call:**
 
   ```rust
-  pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>
+  pub fn rectangular_hydraulic_diameter<T: Float>(
+      width: T,
+      height: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**
@@ -1428,7 +1435,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 - **Call:**
 
   ```rust
-  pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) -> Result<T, Error>
+  pub fn annular_hydraulic_diameter<T: Float>(
+      inner_radius: T,
+      outer_radius: T,
+  ) -> Result<T, Error>
   ```
 
 - **Inputs:**

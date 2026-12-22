@@ -30,6 +30,14 @@ else:
     __version__ = _impl.__version__
     _BACKEND = "pyo3"
 
+rectangular_laminar_product = _impl.rectangular_laminar_product
+rectangular_laminar_product_f32 = _impl.rectangular_laminar_product_f32
+annular_laminar_product = _impl.annular_laminar_product
+annular_laminar_product_f32 = _impl.annular_laminar_product_f32
+rectangular_hydraulic_diameter = _impl.rectangular_hydraulic_diameter
+rectangular_hydraulic_diameter_f32 = _impl.rectangular_hydraulic_diameter_f32
+annular_hydraulic_diameter = _impl.annular_hydraulic_diameter
+annular_hydraulic_diameter_f32 = _impl.annular_hydraulic_diameter_f32
 LAMINAR_TRANSITION_PIPE: float = _impl.LAMINAR_TRANSITION_PIPE
 alshul_1952 = _impl.alshul_1952
 alshul_1952_f32 = _impl.alshul_1952_f32
@@ -108,6 +116,14 @@ zigrang_sylvester_1_f32 = _impl.zigrang_sylvester_1_f32
 zigrang_sylvester_2 = _impl.zigrang_sylvester_2
 zigrang_sylvester_2_f32 = _impl.zigrang_sylvester_2_f32
 __all__ = [
+    "rectangular_laminar_product",
+    "rectangular_laminar_product_f32",
+    "annular_laminar_product",
+    "annular_laminar_product_f32",
+    "rectangular_hydraulic_diameter",
+    "rectangular_hydraulic_diameter_f32",
+    "annular_hydraulic_diameter",
+    "annular_hydraulic_diameter_f32",
     "LAMINAR_TRANSITION_PIPE",
     "FrictionError",
     "InvalidInputError",

@@ -522,3 +522,43 @@ def one_phase_dp_f32(
 ) -> float:
     """Return :func:`one_phase_dp` evaluated in f32 precision."""
     return _call("one_phase_dp_f32", m, rho, mu, d, roughness, l)
+
+
+def rectangular_laminar_product(aspect_ratio: float) -> float:
+    """Return the laminar duct value for rectangular laminar product."""
+    return _call("rectangular_laminar_product", aspect_ratio)
+
+
+def rectangular_laminar_product_f32(aspect_ratio: float) -> float:
+    """Return :func:`rectangular_laminar_product` evaluated in f32 precision."""
+    return _call("rectangular_laminar_product_f32", aspect_ratio)
+
+
+def annular_laminar_product(radius_ratio: float) -> float:
+    """Return the laminar duct value for annular laminar product."""
+    return _call("annular_laminar_product", radius_ratio)
+
+
+def annular_laminar_product_f32(radius_ratio: float) -> float:
+    """Return :func:`annular_laminar_product` evaluated in f32 precision."""
+    return _call("annular_laminar_product_f32", radius_ratio)
+
+
+def rectangular_hydraulic_diameter(width: float, height: float) -> float:
+    """Return the laminar duct value for rectangular hydraulic diameter."""
+    return _call("rectangular_hydraulic_diameter", width, height)
+
+
+def rectangular_hydraulic_diameter_f32(width: float, height: float) -> float:
+    """Return :func:`rectangular_hydraulic_diameter` evaluated in f32 precision."""
+    return _call("rectangular_hydraulic_diameter_f32", width, height)
+
+
+def annular_hydraulic_diameter(inner_radius: float, outer_radius: float) -> float:
+    """Return the laminar duct value for annular hydraulic diameter."""
+    return _call("annular_hydraulic_diameter", inner_radius, outer_radius)
+
+
+def annular_hydraulic_diameter_f32(inner_radius: float, outer_radius: float) -> float:
+    """Return :func:`annular_hydraulic_diameter` evaluated in f32 precision."""
+    return _call("annular_hydraulic_diameter_f32", inner_radius, outer_radius)

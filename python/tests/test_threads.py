@@ -12,7 +12,7 @@ from time import monotonic
 import pyrmathfluidfriction as friction
 from test_package import require
 
-FUNCTION_COUNT = 76
+FUNCTION_COUNT = 84
 TIME_LIMIT = 20.0
 
 
@@ -35,6 +35,12 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
                 "m": re * 1e-6,
                 "mu": 1e-5,
                 "roughness": ed * 0.1,
+                "aspect_ratio": i / 19,
+                "radius_ratio": i / 20,
+                "width": 0.1 + i * 0.01,
+                "height": 0.1 + j * 0.01,
+                "inner_radius": i * 0.01,
+                "outer_radius": 1.0 + j * 0.01,
             }
             cases.append(tuple(values[p] for p in parameters))
     for position, parameter in enumerate(parameters):
@@ -68,6 +74,7 @@ def test_threads_equal_serial_bits() -> None:
     work = [(function, inputs(function)) for function in functions]
     serial = list(starmap(outcomes, work))
     for results in serial:
+        require(all(isinstance(result, bytes) for result in results[:200]))
         require(all(isinstance(result, tuple) for result in results[200:]))
     # docs/c-api.md: no mutable global state; calls may run at the same time.
     # ctypes.CDLL releases the Python lock during the C call.

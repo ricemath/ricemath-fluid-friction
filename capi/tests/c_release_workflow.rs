@@ -79,20 +79,24 @@ fn check_workflow(text: &str) -> Result<(), String> {
     for required in [
         "fail-fast: false",
         "cargo build --offline --locked --release --target",
-        "-p ricemath-fluid-friction-capi",
-        "capi/include/ricemath_fluid_friction.h",
+        "-p \"$LIB_CAPI_PACKAGE\"",
+        "LIB_CAPI_PACKAGE: ricemath-fluid-friction-capi\n",
+        "LIB_CAPI_FILE: ricemath_fluid_friction_capi\n",
+        "LIB_HEADER: ricemath_fluid_friction.h\n",
+        "capi/include/\"$LIB_HEADER\"",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
-        "libricemath_fluid_friction_capi.so",
-        "libricemath_fluid_friction_capi.dylib",
-        "libricemath_fluid_friction_capi.a",
-        "ricemath_fluid_friction_capi.dll.lib",
-        "ricemath_fluid_friction_capi.lib",
+        "shared: so\n",
+        "shared: dylib\n",
+        "static: a\n",
+        "${LIB_CAPI_FILE}.dll.lib",
+        "static: lib\n",
         "capi/tests/smoke.c",
         "if-no-files-found: error",
     ] {
-        if !build.contains(required) {
+        // The env block is in the head, so the build contract is read from the head and build.
+        if !head.contains(required) && !build.contains(required) {
             return Err(format!("missing build contract: {required}"));
         }
     }

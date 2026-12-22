@@ -49,3 +49,11 @@ end
 %! catch exception
 %!     assert(~isempty(strfind(exception.message, 'docs/matlab.md line ')));
 %! end
+
+%!test
+%! % Given the duct example, when run, then its output matches the user page.
+%! document = fileread('docs/matlab.md');
+%! section = strsplit(document, '### Laminar ducts');
+%! block = regexp(section{2}, '```matlab\n([\s\S]*?)```', 'tokens', 'once');
+%! expected = regexp(section{2}, '```text\n([\s\S]*?)```', 'tokens', 'once');
+%! assert(strcmp(evalc(block{1}), expected{1}));

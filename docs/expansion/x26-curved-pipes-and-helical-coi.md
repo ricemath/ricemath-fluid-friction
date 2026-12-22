@@ -41,6 +41,8 @@ properties. Existing round-pipe reference files are unchanged.
 ## Language binding progress
 
 C and Java expose all four functions in both precisions. Python exposes them
-through ctypes and pyo3. Python tests replay native results and the independent
+through ctypes and pyo3. MATLAB and Octave expose the four generated wrappers
+through the MEX gateway, with native replay and checked examples.
+Python tests replay native results and the independent
 reference table and exercise concurrent calls and documented examples.
 The remaining language bindings are pending.

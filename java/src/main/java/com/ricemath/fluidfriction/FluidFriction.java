@@ -89,6 +89,14 @@ public final class FluidFriction {
     private static final MethodHandle H_DARCY_WEISBACH_F32 = NativeLib.handle("rm_friction_darcy_weisbach_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
     private static final MethodHandle H_ONE_PHASE_DP = NativeLib.handle("rm_friction_one_phase_dp", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
     private static final MethodHandle H_ONE_PHASE_DP_F32 = NativeLib.handle("rm_friction_one_phase_dp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RECTANGULAR_LAMINAR_PRODUCT = NativeLib.handle("rm_friction_rectangular_laminar_product", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RECTANGULAR_LAMINAR_PRODUCT_F32 = NativeLib.handle("rm_friction_rectangular_laminar_product_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ANNULAR_LAMINAR_PRODUCT = NativeLib.handle("rm_friction_annular_laminar_product", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ANNULAR_LAMINAR_PRODUCT_F32 = NativeLib.handle("rm_friction_annular_laminar_product_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RECTANGULAR_HYDRAULIC_DIAMETER = NativeLib.handle("rm_friction_rectangular_hydraulic_diameter", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RECTANGULAR_HYDRAULIC_DIAMETER_F32 = NativeLib.handle("rm_friction_rectangular_hydraulic_diameter_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ANNULAR_HYDRAULIC_DIAMETER = NativeLib.handle("rm_friction_annular_hydraulic_diameter", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ANNULAR_HYDRAULIC_DIAMETER_F32 = NativeLib.handle("rm_friction_annular_hydraulic_diameter_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
 
     private FluidFriction() {
     }
@@ -1063,6 +1071,98 @@ public final class FluidFriction {
      */
     public static float onePhaseDp(float m, float rho, float mu, float d, float roughness, float l) {
         return callFloat(H_ONE_PHASE_DP_F32, m, rho, mu, d, roughness, l);
+    }
+
+    /**
+     * Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+     *
+     * @param aspectRatio the smaller side divided by the larger side, from 0 to 1
+     * @return the result (friction factor times Reynolds number, no unit)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double rectangularLaminarProduct(double aspectRatio) {
+        return callDouble(H_RECTANGULAR_LAMINAR_PRODUCT, aspectRatio);
+    }
+
+    /**
+     * Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+     *
+     * @param aspectRatio the smaller side divided by the larger side, from 0 to 1
+     * @return the result (friction factor times Reynolds number, no unit)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float rectangularLaminarProduct(float aspectRatio) {
+        return callFloat(H_RECTANGULAR_LAMINAR_PRODUCT_F32, aspectRatio);
+    }
+
+    /**
+     * Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+     *
+     * @param radiusRatio the inner radius divided by the outer radius, from 0 up to but excluding 1
+     * @return the result (friction factor times Reynolds number, no unit)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double annularLaminarProduct(double radiusRatio) {
+        return callDouble(H_ANNULAR_LAMINAR_PRODUCT, radiusRatio);
+    }
+
+    /**
+     * Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+     *
+     * @param radiusRatio the inner radius divided by the outer radius, from 0 up to but excluding 1
+     * @return the result (friction factor times Reynolds number, no unit)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float annularLaminarProduct(float radiusRatio) {
+        return callFloat(H_ANNULAR_LAMINAR_PRODUCT_F32, radiusRatio);
+    }
+
+    /**
+     * Turns the width and height of a rectangular duct into its hydraulic diameter.
+     *
+     * @param width the width in m
+     * @param height the height in m
+     * @return the result (hydraulic diameter in m)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double rectangularHydraulicDiameter(double width, double height) {
+        return callDouble(H_RECTANGULAR_HYDRAULIC_DIAMETER, width, height);
+    }
+
+    /**
+     * Turns the width and height of a rectangular duct into its hydraulic diameter.
+     *
+     * @param width the width in m
+     * @param height the height in m
+     * @return the result (hydraulic diameter in m)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float rectangularHydraulicDiameter(float width, float height) {
+        return callFloat(H_RECTANGULAR_HYDRAULIC_DIAMETER_F32, width, height);
+    }
+
+    /**
+     * Gives the hydraulic diameter of the space between concentric round walls.
+     *
+     * @param innerRadius the inner radius in m
+     * @param outerRadius the outer radius in m
+     * @return the result (hydraulic diameter in m)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double annularHydraulicDiameter(double innerRadius, double outerRadius) {
+        return callDouble(H_ANNULAR_HYDRAULIC_DIAMETER, innerRadius, outerRadius);
+    }
+
+    /**
+     * Gives the hydraulic diameter of the space between concentric round walls.
+     *
+     * @param innerRadius the inner radius in m
+     * @param outerRadius the outer radius in m
+     * @return the result (hydraulic diameter in m)
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float annularHydraulicDiameter(float innerRadius, float outerRadius) {
+        return callFloat(H_ANNULAR_HYDRAULIC_DIAMETER_F32, innerRadius, outerRadius);
     }
 
     private static double callDouble(MethodHandle h, int method, double a, double b) {

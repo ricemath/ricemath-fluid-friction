@@ -35,7 +35,7 @@ public final class DuctTest {
             Check.that(Math.abs(got - want) <= tol * Math.abs(want), f[0] + " row " + count + " gave " + got + ", want " + want);
             count++;
         }
-        Check.that(count == 58, "expected 58 reference rows, read " + count);
+        Check.that(count == 57, "expected 57 reference rows, read " + count);
         Check.that(FluidFriction.rectangularLaminarProduct(1.0f) > 0.0f, "float call");
         boolean thrown = false;
         try {

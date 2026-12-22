@@ -1,6 +1,6 @@
 //! C boundary for the core friction functions, with no formulas or mutable global state.
 //!
-//! Exports 83 C functions: 64 status and two-input functions, plus 19 remaining API functions.
+//! Exports 91 C functions: 64 status and two-input functions, 8 duct functions, plus 19 remaining API functions.
 //!
 //! Each value function returns an i32 status and writes its value through the last parameter, `out`.
 //! Status 0 writes `*out` exactly once; every other status leaves it untouched.

@@ -1588,6 +1588,126 @@ COLEBROOK 1 34
 
 `LAMINAR_TRANSITION_PIPE` is a `float` constant. Its value is 2040.0. Below this Reynolds number the flow in a round pipe counts as laminar. `__version__` is a `str`. It holds the version of the calculation core.
 
+### `rectangular_laminar_product`
+
+**In plain words:** Return Darcy friction factor times Reynolds number for a rectangular duct.
+
+**Call:** `rectangular_laminar_product(aspect_ratio: float) -> float`
+
+**32-bit form:** `rectangular_laminar_product_f32(aspect_ratio: float) -> float`
+
+**Inputs:** A dimensionless shorter/longer side ratio, finite in [0, 1]. Zero means parallel plates.
+
+**Result:** A dimensionless product. Divide by Reynolds number based on hydraulic diameter to get the Darcy friction factor. This assumes fully developed laminar flow.
+
+**Errors:** `InvalidInputError` when the ratio is nonfinite or outside [0, 1]. Hydraulic diameters also raise `NoValueError` if the result is nonfinite or is 0 or less.
+
+**Example:**
+
+```python
+from pyrmathfluidfriction import rectangular_laminar_product
+
+print(f"{rectangular_laminar_product(0.5):.6f}")
+```
+
+The program prints this:
+
+```text
+62.192225
+```
+
+**Method:** It integrates the fully developed laminar velocity series.
+
+### `annular_laminar_product`
+
+**In plain words:** Return Darcy friction factor times Reynolds number for a concentric annulus.
+
+**Call:** `annular_laminar_product(radius_ratio: float) -> float`
+
+**32-bit form:** `annular_laminar_product_f32(radius_ratio: float) -> float`
+
+**Inputs:** A dimensionless inner/outer radius ratio, finite in [0, 1). Zero means a round pipe.
+
+**Result:** A dimensionless product. Divide by Reynolds number based on hydraulic diameter to get the Darcy friction factor. This assumes fully developed laminar flow.
+
+**Errors:** `InvalidInputError` when the ratio is nonfinite or outside [0, 1). Hydraulic diameters also raise `NoValueError` if the result is nonfinite or is 0 or less.
+
+**Example:**
+
+```python
+from pyrmathfluidfriction import annular_laminar_product
+
+print(f"{annular_laminar_product(0.5):.6f}")
+```
+
+The program prints this:
+
+```text
+95.250161
+```
+
+**Method:** It integrates the fully developed annular laminar velocity solution.
+
+### `rectangular_hydraulic_diameter`
+
+**In plain words:** Return hydraulic diameter for a rectangular duct.
+
+**Call:** `rectangular_hydraulic_diameter(width: float, height: float) -> float`
+
+**32-bit form:** `rectangular_hydraulic_diameter_f32(width: float, height: float) -> float`
+
+**Inputs:** Width and height in one common length unit, both finite and positive.
+
+**Result:** A float in the input length unit, equal to 2 width height / (width + height). This assumes fully developed laminar flow.
+
+**Errors:** `InvalidInputError` when a side is nonfinite or is 0 or less. Hydraulic diameters also raise `NoValueError` if the result is nonfinite or is 0 or less.
+
+**Example:**
+
+```python
+from pyrmathfluidfriction import rectangular_hydraulic_diameter
+
+print(f"{rectangular_hydraulic_diameter(0.1, 0.2):.6f}")
+```
+
+The program prints this:
+
+```text
+0.133333
+```
+
+**Method:** It uses four times area divided by wetted perimeter.
+
+### `annular_hydraulic_diameter`
+
+**In plain words:** Return hydraulic diameter for a concentric annulus.
+
+**Call:** `annular_hydraulic_diameter(inner_radius: float, outer_radius: float) -> float`
+
+**32-bit form:** `annular_hydraulic_diameter_f32(inner_radius: float, outer_radius: float) -> float`
+
+**Inputs:** Inner and outer radius in one common length unit, finite with 0 <= inner < outer.
+
+**Result:** A float in the input length unit, equal to twice the gap between radii. This assumes fully developed laminar flow.
+
+**Errors:** `InvalidInputError` when a radius is nonfinite or the radii do not satisfy 0 <= inner < outer. Hydraulic diameters also raise `NoValueError` if the result is nonfinite or is 0 or less.
+
+**Example:**
+
+```python
+from pyrmathfluidfriction import annular_hydraulic_diameter
+
+print(f"{annular_hydraulic_diameter(0.05, 0.1):.6f}")
+```
+
+The program prints this:
+
+```text
+0.100000
+```
+
+**Method:** It uses four times area divided by wetted perimeter.
+
 ## Errors
 
 `re` must be finite and positive. `ed` must be finite and zero or positive. A correlation can return a value outside its stated range. The package has these exception classes:

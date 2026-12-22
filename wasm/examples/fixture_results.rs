@@ -230,7 +230,8 @@ fn replay_pressure<T: Bits>(pressure: &str) -> Fallible<usize> {
 // Python opts in so existing consumers retain their replay protocol and call count.
 fn replay_ducts<T: Bits>() -> Fallible<usize> {
     let text = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"), "/../tests/data/duct_laminar.tsv"
+        env!("CARGO_MANIFEST_DIR"),
+        "/../tests/data/duct_laminar.tsv"
     ))?;
     let mut calls = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
@@ -242,7 +243,10 @@ fn replay_ducts<T: Bits>() -> Fallible<usize> {
         ("rectangular_laminar_product", &["aspect_ratio"][..]),
         ("annular_laminar_product", &["radius_ratio"][..]),
         ("rectangular_hydraulic_diameter", &["width", "height"][..]),
-        ("annular_hydraulic_diameter", &["inner_radius", "outer_radius"][..]),
+        (
+            "annular_hydraulic_diameter",
+            &["inner_radius", "outer_radius"][..],
+        ),
     ] {
         for position in 0..names.len() {
             for bad in [-1.0, f64::NAN, f64::INFINITY] {
@@ -260,12 +264,27 @@ fn duct<T: Bits>(name: &str, a: T, b: T) -> Fallible<()> {
     let (result, names): (_, &[&str]) = match name {
         "rectangular_laminar_product" => (ducts::rectangular_laminar_product(a), &["aspect_ratio"]),
         "annular_laminar_product" => (ducts::annular_laminar_product(a), &["radius_ratio"]),
-        "rectangular_hydraulic_diameter" => (ducts::rectangular_hydraulic_diameter(a, b), &["width", "height"]),
-        "annular_hydraulic_diameter" => (ducts::annular_hydraulic_diameter(a, b), &["inner_radius", "outer_radius"]),
+        "rectangular_hydraulic_diameter" => (
+            ducts::rectangular_hydraulic_diameter(a, b),
+            &["width", "height"],
+        ),
+        "annular_hydraulic_diameter" => (
+            ducts::annular_hydraulic_diameter(a, b),
+            &["inner_radius", "outer_radius"],
+        ),
         _ => return Err(format!("unknown duct function: {name}").into()),
     };
-    let second = if names.len() == 1 { "-".to_owned() } else { b.hex() };
-    emit("F", &format!("{name}\t{}\t{second}", a.hex()), result, names)
+    let second = if names.len() == 1 {
+        "-".to_owned()
+    } else {
+        b.hex()
+    };
+    emit(
+        "F",
+        &format!("{name}\t{}\t{second}", a.hex()),
+        result,
+        names,
+    )
 }
 fn main() -> Fallible<()> {
     let mut count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)?

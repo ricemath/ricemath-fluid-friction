@@ -23,6 +23,36 @@ Water, oil and air rub against the wall of a pipe when they flow. This rubbing w
 - **Colebrook equation**: The standard equation for the friction factor in turbulent flow. It has no simple closed form, so some functions solve it and others estimate it.
 - **Method**: One way to find the friction factor. This library has 34 methods.
 
+## Laminar ducts (Rust)
+
+Import these functions from `ricemath_fluid_friction::duct_laminar`.
+
+Rust only: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter.
+
+### rectangular_laminar_product
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+### annular_laminar_product
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+
+Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+### rectangular_hydraulic_diameter
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+### annular_hydraulic_diameter
+
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
 ## Exact and limiting solutions
 
 ### laminar

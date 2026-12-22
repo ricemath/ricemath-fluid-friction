@@ -197,6 +197,7 @@ PREFIXES = ("src/", "tests/", "examples/")
 EXTRA = ("PLAN.md", "benches/batch.rs", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
          "docs/excel.md", "docs/go.md", "docs/guide/", "docs/matlab.md", "docs/metadata.toml",
          "docs/perl.md", "docs/python.md", "docs/validation/", "docs/validation-report.json",
+         "docs/expansion/validation/",
          "docs/wasm.md", "spec/")
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000

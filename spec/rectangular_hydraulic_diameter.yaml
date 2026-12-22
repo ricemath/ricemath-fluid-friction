@@ -1,0 +1,25 @@
+name: rectangular_hydraulic_diameter
+module: duct_laminar
+status: implemented
+row: FLUIDFRICTION-DUCTS-RS
+signature: "pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>"
+summary: "Hydraulic diameter in the input length unit; finite positive sides."
+fluids_function: none
+fixture: rectangular_hydraulic_diameter
+formula_tex: "4 A/P = 2 width height/(width+height)"
+range_note: "Hydraulic diameter in the input length unit; finite positive sides. Fully developed Newtonian laminar flow for the friction products."
+citations:
+  - source: "Area and wetted perimeter of a rectangle; derivation in src/duct_laminar.rs"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "90-digit independent generator, tests/data/duct_laminar.tsv; 64 eps relative f64, 8 eps f32"
+    test: tests/duct_laminar.rs
+  - route: X
+    what: "Independent velocity quadrature for flow, exact arithmetic for geometry; 1e-7 relative"
+    test: tests/duct_laminar.rs
+  - route: P
+    what: "Parallel-plate and circular limits; geometry symmetry and scaling; invalid arguments"
+    test: tests/duct_laminar.rs
+types: [f32, f64]

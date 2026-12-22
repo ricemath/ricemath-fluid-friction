@@ -6,7 +6,8 @@
 //!
 //! The crate provides laminar flow, the exact Colebrook solution, explicit correlations,
 //! method selection, and Darcy-Weisbach pressure drop. Functions are available at the crate
-//! root and through their public modules.
+//! root and through their public modules. Laminar duct functions are in
+//! [`duct_laminar`]; bindings for them are deferred.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -37,6 +38,7 @@ mod simd;
 pub mod batch;
 pub mod colebrook;
 pub mod dispatch;
+pub mod duct_laminar;
 pub mod explicit_1947_1973;
 pub mod explicit_1976_1980;
 pub mod explicit_1980_1983;

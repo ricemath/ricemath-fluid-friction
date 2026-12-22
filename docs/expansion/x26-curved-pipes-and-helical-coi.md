@@ -1,49 +1,39 @@
 # X26: curved pipes, helical coils, non-round ducts
 
-Status on 2026-12-15: nothing built. A search of `src/` for curved, helical, coil, Dean, annulus,
-rectangular and hydraulic-diameter code found no hit. Each function below is left out.
+Rectangular and concentric annular laminar ducts are implemented in Rust as of 2026-12-22.
+The derivations are in `src/duct_laminar.rs`; no external source or fitted constant was used.
 
-## Functions left out
+## Rust signatures
 
-- Curved-pipe friction factor (Dean-number based, for example the Ito and the White methods): left out.
-- Helical-coil friction factor and the laminar-to-turbulent transition of a coil (Ito, Srinivasan and
-  Mishra methods): left out.
-- Non-round ducts (rectangular, annular, hydraulic diameter): left out.
+All four names are public in `ricemath_fluid_friction::duct_laminar`. They have no root
+aliases because the root API is checked for complete Go port parity; bindings are deferred
+by this task. Later binding tasks can add aliases with their ports.
 
-No signatures exist yet. No function is already present.
+```rust
+pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error>
+pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error>
+pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error>
+pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) -> Result<T, Error>
+```
 
-## Reason
+`Float` is f32 or f64. Products are dimensionless Darcy factor times Reynolds number,
+with Reynolds number based on hydraulic diameter. Rectangle aspect ratio is smaller/larger
+side in [0, 1]; zero denotes parallel plates. Annulus radius ratio is inner/outer in [0, 1);
+zero denotes a round pipe. Radii and sides use one common length unit, also used by the result.
+Rectangular sides are finite and positive. Annular radii satisfy finite 0 <= inner < outer.
+Errors use the existing `InvalidInput` and `NoValue` types.
 
-1. `PLAN.md` lists these items under "Later, not in 0.1". It is a deferral, not a ban.
-2. AGENTS.md section 2: a test needs independent reference values made by `tools/oracle/gen_fixtures.py`,
-   and a function row may not change `tools/oracle/`, `tests/fixtures/` or `tests/common/`. Those paths are
-   outside this task. A fixture value must not be typed by hand.
-3. AGENTS.md section 3.1: a new module needs a line in `src/lib.rs`, and a row may not edit it.
-4. AGENTS.md section 4: the papers were not read here (offline), so no locator can be written.
-5. `PROVENANCE.md` lists fluids `friction.py` only; the curved-pipe formulas need a new row first.
+## Left out
 
-## Needed to proceed
+- Curved pipes, helical coils and their transitions: separate scope; they need their own derivations
+  and independent validation.
+- Turbulent duct correlations and other cross sections: outside the laminar two-shape scope.
+- All language bindings, including C and WebAssembly: subsequent tasks consume the signatures above.
+  No binding or existing function result changes in this task.
 
-An owner row that adds the oracle formulas and fixtures, the `PROVENANCE.md` row for the papers, and the
-`src/lib.rs` module line. A later task can then add the functions, each method with its abbreviation in
-the name.
+## Validation
 
-## C and wasm/TypeScript part
-
-Status on 2026-12-15: nothing built in Rust, so no C ABI (`capi/`) or wasm/JavaScript/TypeScript export is added for this part.
-
-## Python part
-
-Status on 2026-12-15: nothing built in Rust, so no Python (ctypes or pyo3) binding is added for this part.
-
-## Go part
-
-Status on 2026-12-16: nothing built in Rust, so no Go function (`go/`) is added for this part.
-
-## Ada and Perl part
-
-Status on 2026-12-16: nothing built in Rust, so no Ada port (`ada/`) or Perl binding (`perl/`) is added for this part.
-
-## MATLAB/Octave and Excel part
-
-Status on 2026-12-16: nothing built in Rust, so no MATLAB/Octave function (`matlab/`) and no Excel function (`excel/`, `excel-xll/`) is added for this part.
+`tools/oracle/gen_duct_laminar.py` generates `tests/data/duct_laminar.tsv` and its integrity manifest
+from 90-digit velocity solutions. Velocity quadrature provides a separate check; geometry uses exact
+arithmetic. `tests/duct_laminar.rs` replays both float types, limits, invalid inputs and geometry
+properties. Existing round-pipe reference files are unchanged.

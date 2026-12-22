@@ -58,7 +58,7 @@ unsafe fn run<T: Float>(
 macro_rules! re_ed_functions {
     ($($f64:ident, $f32:ident, $core:ident;)*) => {
         $(
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f64).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f64).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.
@@ -67,7 +67,7 @@ macro_rules! re_ed_functions {
                 // SAFETY: the caller supplies the output pointer required by run.
                 unsafe { run(&["re", "ed"], out, || ricemath_fluid_friction::$core(re, ed)) }
             }
-            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($($core)::+), "` (f32).")]
+            #[doc = concat!("C boundary for `ricemath_fluid_friction::", stringify!($core), "` (f32).")]
             ///
             /// # Safety
             /// `out` must be null, or aligned and writable for one output value.

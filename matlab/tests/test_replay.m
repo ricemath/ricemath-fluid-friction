@@ -8,7 +8,7 @@ function test_replay()
         output = original;
     else
         % Detail mode adds fields without changing the stream used by other bindings.
-        command = 'nice -n 10 target/debug/examples/fixture_results --details';
+        command = 'nice -n 10 target/debug/examples/fixture_results --details --ducts';
         [status, output] = system(command);
         assert(status, 0, 'Native error-detail producer failed');
         plain = regexprep(strtrim(output), ...

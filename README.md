@@ -1376,25 +1376,25 @@ See the [duct function guide](docs/pages/functions.md#laminar-ducts-rust) for un
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
 
-See the [duct guide](docs/pages/functions.md#rectangular-laminar-product) for inputs, units and examples.
+See the [duct guide](docs/pages/functions.md#rectangular_laminar_product) for inputs, units and examples.
 
 ### annular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 
-See the [duct guide](docs/pages/functions.md#annular-laminar-product) for inputs, units and examples.
+See the [duct guide](docs/pages/functions.md#annular_laminar_product) for inputs, units and examples.
 
 ### rectangular_hydraulic_diameter
 
 **In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
 
-See the [duct guide](docs/pages/functions.md#rectangular-hydraulic-diameter) for inputs, units and examples.
+See the [duct guide](docs/pages/functions.md#rectangular_hydraulic_diameter) for inputs, units and examples.
 
 ### annular_hydraulic_diameter
 
 **In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
 
-See the [duct guide](docs/pages/functions.md#annular-hydraulic-diameter) for inputs, units and examples.
+See the [duct guide](docs/pages/functions.md#annular_hydraulic_diameter) for inputs, units and examples.
 
 ## Release notes
 

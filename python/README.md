@@ -77,6 +77,7 @@ Each name links to its section. Each function also has a 32-bit form with the su
 | --- | --- |
 | Exact and limiting solutions | [`laminar`](#laminar), [`colebrook`](#colebrook), [`clamond`](#clamond), [`blasius`](#blasius), [`prandtl_von_karman_nikuradse`](#prandtl_von_karman_nikuradse), [`von_karman`](#von_karman) |
 | Explicit correlations (formulas fitted to measured data) | [`moody`](#moody), [`alshul_1952`](#alshul_1952), [`wood_1966`](#wood_1966), [`churchill_1973`](#churchill_1973), [`eck_1973`](#eck_1973), [`jain_1976`](#jain_1976), [`swamee_jain_1976`](#swamee_jain_1976), [`churchill_1977`](#churchill_1977), [`chen_1979`](#chen_1979), [`round_1980`](#round_1980), [`shacham_1980`](#shacham_1980), [`barr_1981`](#barr_1981), [`zigrang_sylvester_1`](#zigrang_sylvester_1), [`zigrang_sylvester_2`](#zigrang_sylvester_2), [`haaland`](#haaland), [`serghides_1`](#serghides_1), [`serghides_2`](#serghides_2), [`tsal_1989`](#tsal_1989), [`manadilli_1997`](#manadilli_1997), [`romeo_2002`](#romeo_2002), [`sonnad_goudar_2006`](#sonnad_goudar_2006), [`rao_kumar_2007`](#rao_kumar_2007), [`buzzelli_2008`](#buzzelli_2008), [`avci_karagoz_2009`](#avci_karagoz_2009), [`papaevangelo_2010`](#papaevangelo_2010), [`brkic_2011_1`](#brkic_2011_1), [`brkic_2011_2`](#brkic_2011_2), [`fang_2011`](#fang_2011) |
+| Laminar ducts | [`rectangular_laminar_product`](#rectangular_laminar_product), [`annular_laminar_product`](#annular_laminar_product), [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter), [`annular_hydraulic_diameter`](#annular_hydraulic_diameter) |
 | Choosing a method | [`friction_factor`](#friction_factor), [`friction_factor_with`](#friction_factor_with) |
 | Pressure drop | [`darcy_weisbach`](#darcy_weisbach), [`one_phase_dp`](#one_phase_dp) |
 | Other names | [`Method`](#method), `LAMINAR_TRANSITION_PIPE`, `__version__` |
@@ -1590,7 +1591,7 @@ COLEBROOK 1 34
 
 ### `rectangular_laminar_product`
 
-**In plain words:** Return Darcy friction factor times Reynolds number for a rectangular duct.
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
 
 **Call:** `rectangular_laminar_product(aspect_ratio: float) -> float`
 
@@ -1620,7 +1621,7 @@ The program prints this:
 
 ### `annular_laminar_product`
 
-**In plain words:** Return Darcy friction factor times Reynolds number for a concentric annulus.
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 
 **Call:** `annular_laminar_product(radius_ratio: float) -> float`
 
@@ -1650,7 +1651,7 @@ The program prints this:
 
 ### `rectangular_hydraulic_diameter`
 
-**In plain words:** Return hydraulic diameter for a rectangular duct.
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
 
 **Call:** `rectangular_hydraulic_diameter(width: float, height: float) -> float`
 
@@ -1680,7 +1681,7 @@ The program prints this:
 
 ### `annular_hydraulic_diameter`
 
-**In plain words:** Return hydraulic diameter for a concentric annulus.
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
 
 **Call:** `annular_hydraulic_diameter(inner_radius: float, outer_radius: float) -> float`
 

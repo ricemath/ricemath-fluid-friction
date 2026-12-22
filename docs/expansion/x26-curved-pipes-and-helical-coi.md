@@ -37,3 +37,10 @@ Errors use the existing `InvalidInput` and `NoValue` types.
 from 90-digit velocity solutions. Velocity quadrature provides a separate check; geometry uses exact
 arithmetic. `tests/duct_laminar.rs` replays both float types, limits, invalid inputs and geometry
 properties. Existing round-pipe reference files are unchanged.
+
+## Language binding progress
+
+C and Java expose all four functions in both precisions. Python exposes them
+through ctypes and pyo3. Python tests replay native results and the independent
+reference table and exercise concurrent calls and documented examples.
+The remaining language bindings are pending.

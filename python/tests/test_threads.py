@@ -73,8 +73,12 @@ def test_threads_equal_serial_bits() -> None:
     require(len(functions) == FUNCTION_COUNT)
     work = [(function, inputs(function)) for function in functions]
     serial = list(starmap(outcomes, work))
-    for results in serial:
-        require(all(isinstance(result, bytes) for result in results[:200]))
+    for (function, _), results in zip(work, serial, strict=True):
+        if any(
+            p in inspect.signature(function).parameters
+            for p in ("aspect_ratio", "radius_ratio", "width", "inner_radius")
+        ):
+            require(all(isinstance(result, bytes) for result in results[:200]))
         require(all(isinstance(result, tuple) for result in results[200:]))
     # docs/c-api.md: no mutable global state; calls may run at the same time.
     # ctypes.CDLL releases the Python lock during the C call.

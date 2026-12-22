@@ -16,7 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["laminar", "colebrook", "limits", "explicit_1947_1973", "explicit_1976_1980",
            "explicit_1980_1983", "explicit_1984_2002", "explicit_2006_2009", "explicit_2010_2011",
-           "dispatch", "pressure"]
+           "dispatch", "pressure", "duct_laminar"]
 KEYS = ["name", "module", "status", "row", "signature", "summary", "fluids_function", "fixture",
         "formula_tex", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
@@ -105,6 +105,9 @@ def main() -> None:
     fixture_names = {
         line.split("\t", 1)[0] for line in fixture.splitlines() if not line.startswith("#")
     }
+    duct_fixture = (ROOT / "tests/data/duct_laminar.tsv").read_text(encoding="utf-8")
+    fixture_names.update(line.split("\t", 1)[0] for line in duct_fixture.splitlines()
+                         if not line.startswith("#") and not line.startswith("function"))
     fns = _find_functions(lib, errors)
     seen = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):

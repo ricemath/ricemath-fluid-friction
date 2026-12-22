@@ -23,7 +23,7 @@ Numerical Recipes or of Boost while writing this repository.
 
 ## Citation table
 
-Each spec in `spec/` records its citations. A spec citation that no one read has `read: via` or `read: none`, and the not-read marker `not read: no locator`. The specification test rejects the locator `missing`. No locator is invented. The specs record fluids by Caleb Bell (MIT), `fluids/friction.py`, commit `7737f7051109d4de62cfccfc38af37a9214c3103`, as `read: direct`, with each function's docstring and code as locator. The papers below are `read: via` fluids; their source texts were not read.
+Each spec in `spec/` records its citations. A spec citation that no one read has `read: via` or `read: none`, and the not-read marker `not read: no locator`. For first-principles duct derivations, `read: none` uses `locator: missing`. No locator is invented. The specs record fluids by Caleb Bell (MIT), `fluids/friction.py`, commit `7737f7051109d4de62cfccfc38af37a9214c3103`, as `read: direct`, with each function's docstring and code as locator. The papers below are `read: via` fluids; their source texts were not read.
 
 | Citation | Spec | Read | Locator |
 |---|---|---|---|
@@ -64,3 +64,7 @@ Each spec in `spec/` records its citations. A spec citation that no one read has
 | Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323. | [spec/zigrang_sylvester_1.yaml](spec/zigrang_sylvester_1.yaml) | via | not read: no locator |
 | Fritsch, Shafer and Crowley (1973), for the Lambert W iteration | [spec/colebrook.yaml](spec/colebrook.yaml) | none | not read: no locator |
 | Winitzki (2003), for the Lambert W start value | [spec/colebrook.yaml](spec/colebrook.yaml) | none | not read: no locator |
+
+The duct functions derive no-slip Poisson solutions and area/perimeter identities in
+`src/duct_laminar.rs`; no paper was read and no fitted constant is used. The independent
+`tools/oracle/gen_duct_laminar.py` oracle uses mpmath under the licence listed above.

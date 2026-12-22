@@ -34,7 +34,7 @@ option of `Clamond`.
 
 Later, not in 0.1: material roughness tables (`_roughness`, `HHR_roughness`, `roughness_Farshad`; the data
 have their own source terms: an owner check), curved pipes and helical coils, plate heat exchangers,
-non-round ducts, two-phase flow, the Python package (its own repository, per D25), other
+other non-round ducts, two-phase flow, the Python package (its own repository, per D25), other
 languages, the platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -86,3 +86,9 @@ function rows run in parallel without conflicts.
 ## Lint standard v1
 
 The clippy config directory is set by `tools/gate.sh` in this crate.
+
+## Laminar duct extension
+
+Implemented rectangular and concentric annular laminar friction products and hydraulic diameters
+in `src/duct_laminar.rs`. These two non-round duct shapes are complete; the expansion note records
+signatures and the separately deferred curved and turbulent flow work.

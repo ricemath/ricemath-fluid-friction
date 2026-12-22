@@ -50,7 +50,7 @@ use crate::{Error, Float};
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::rectangular_laminar_product;
+/// use ricemath_fluid_friction::duct_laminar::rectangular_laminar_product;
 /// let product = rectangular_laminar_product(0.5_f64)?;
 /// let darcy_factor = product / 100.0; // Re = 100
 /// assert!(darcy_factor > 0.0);
@@ -97,7 +97,7 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::annular_laminar_product;
+/// use ricemath_fluid_friction::duct_laminar::annular_laminar_product;
 /// assert_eq!(annular_laminar_product(0.0_f64)?, 64.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
@@ -141,7 +141,7 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::rectangular_hydraulic_diameter;
+/// use ricemath_fluid_friction::duct_laminar::rectangular_hydraulic_diameter;
 /// assert_eq!(rectangular_hydraulic_diameter(2.0_f64, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
@@ -173,7 +173,7 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 ///
 /// # Examples
 /// ```
-/// use ricemath_fluid_friction::annular_hydraulic_diameter;
+/// use ricemath_fluid_friction::duct_laminar::annular_hydraulic_diameter;
 /// assert_eq!(annular_hydraulic_diameter(1.0_f64, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```

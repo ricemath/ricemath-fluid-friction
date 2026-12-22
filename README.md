@@ -1326,6 +1326,9 @@ The module `ricemath_fluid_friction::batch` has `friction_factor_with_batch`, `f
 - `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
 - The [measured benchmarks](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/benchmarks.md) give the timings and how to run them again.
 
+The following four functions are in the Rust module `ricemath_fluid_friction::duct_laminar`.
+They are for fully developed laminar flow. Their language bindings are separate work.
+
 ### `rectangular_laminar_product`
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
@@ -1348,7 +1351,9 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 - **Example:**
 
   ```rust
-  use ricemath_fluid_friction::rectangular_laminar_product;
+  use ricemath_fluid_friction::duct_laminar::{
+      rectangular_laminar_product,
+  };
   let value = rectangular_laminar_product(0.0_f64)?;
   println!("{value:.6}");
   ```
@@ -1381,7 +1386,9 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 - **Example:**
 
   ```rust
-  use ricemath_fluid_friction::annular_laminar_product;
+  use ricemath_fluid_friction::duct_laminar::{
+      annular_laminar_product,
+  };
   let value = annular_laminar_product(0.0_f64)?;
   println!("{value:.6}");
   ```
@@ -1415,7 +1422,9 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 - **Example:**
 
   ```rust
-  use ricemath_fluid_friction::rectangular_hydraulic_diameter;
+  use ricemath_fluid_friction::duct_laminar::{
+      rectangular_hydraulic_diameter,
+  };
   let value = rectangular_hydraulic_diameter(2.0_f64, 2.0)?;
   println!("{value:.6}");
   ```
@@ -1449,7 +1458,9 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 - **Example:**
 
   ```rust
-  use ricemath_fluid_friction::annular_hydraulic_diameter;
+  use ricemath_fluid_friction::duct_laminar::{
+      annular_hydraulic_diameter,
+  };
   let value = annular_hydraulic_diameter(1.0_f64, 2.0)?;
   println!("{value:.6}");
   ```

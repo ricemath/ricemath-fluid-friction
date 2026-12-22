@@ -25,6 +25,8 @@ Water, oil and air rub against the wall of a pipe when they flow. This rubbing w
 
 ## Laminar ducts (Rust)
 
+Import these functions from `ricemath_fluid_friction::duct_laminar`.
+
 Rust only: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter.
 
 ### rectangular_laminar_product

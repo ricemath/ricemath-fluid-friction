@@ -5,6 +5,10 @@ The derivations are in `src/duct_laminar.rs`; no external source or fitted const
 
 ## Rust signatures
 
+All four names are public in `ricemath_fluid_friction::duct_laminar`. They have no root
+aliases because the root API is checked for complete Go port parity; bindings are deferred
+by this task. Later binding tasks can add aliases with their ports.
+
 ```rust
 pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error>
 pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error>

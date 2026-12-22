@@ -1,9 +1,10 @@
 //! Independent laminar duct references, limits, geometry and invalid arguments.
 
-use ricemath_fluid_friction::{
-    Error, Float, annular_hydraulic_diameter, annular_laminar_product,
-    rectangular_hydraulic_diameter, rectangular_laminar_product,
+use ricemath_fluid_friction::duct_laminar::{
+    annular_hydraulic_diameter, annular_laminar_product, rectangular_hydraulic_diameter,
+    rectangular_laminar_product,
 };
+use ricemath_fluid_friction::{Error, Float};
 
 #[test]
 // Given independently generated velocities, when both float APIs run, then products and

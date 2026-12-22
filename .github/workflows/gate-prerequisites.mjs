@@ -291,14 +291,14 @@ test('repository and c-release select the same Rust toolchain', () => {
   const config = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
   const workflow = readFileSync(join(repo, '.github/workflows/c-release.yml'), 'utf8');
   const channel = config.match(/^channel = "([^"]+)"$/m);
-  const ci = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  const ci = workflow.match(/^\s+toolchain: (\d\S*)$/m);
   assert.ok(channel, 'repository declares a Rust channel');
   assert.ok(ci, 'c-release declares a Rust toolchain');
   assert.equal(channel[1], ci[1]);
 });
-test('release-ci calls the shared platform tests at a full commit id', () => {
+test('release-ci calls no workflow of another repository', () => {
   const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
-  assert.match(text, /uses: ricemath\/ricemath-beams\/\.github\/workflows\/platform-tests\.yml@[0-9a-f]{40}\b/);
+  assert.doesNotMatch(text, /uses: ricemath\//);
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
   for (const name of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
     assert.match(setup, new RegExp(`${escapeRegExp(name)}@`));
@@ -391,7 +391,7 @@ test('XLL linker flags include compiler runtime support in the binary', () => {
 test('local Rust toolchain matches the release CI pin', () => {
   const local = readFileSync(join(repo, 'rust-toolchain.toml'), 'utf8');
   const workflow = readFileSync(join(repo, '.github/workflows/c-release.yml'), 'utf8');
-  const pinned = workflow.match(/^  RUSTUP_TOOLCHAIN: (\S+)$/m);
+  const pinned = workflow.match(/^\s+toolchain: (\d\S*)$/m);
   assert.ok(pinned, 'release CI defines a pinned Rust toolchain');
   assert.match(local, new RegExp(`^channel = "${escapeRegExp(pinned[1])}"$`, 'm'));
 });

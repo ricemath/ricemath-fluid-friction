@@ -93,6 +93,11 @@ Use the [guide index and “Which function do I need?” map](https://github.com
 
 ## Functions
 
+- [`rectangular_laminar_product`](#rectangular_laminar_product): returns a laminar duct product or hydraulic diameter; inputs `aspect_ratio`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/rectangular_laminar_product.yaml)
+- [`annular_laminar_product`](#annular_laminar_product): returns a laminar duct product or hydraulic diameter; inputs `radius_ratio`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/annular_laminar_product.yaml)
+- [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter): returns a laminar duct product or hydraulic diameter; inputs `width, height`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/rectangular_hydraulic_diameter.yaml)
+- [`annular_hydraulic_diameter`](#annular_hydraulic_diameter): returns a laminar duct product or hydraulic diameter; inputs `inner_radius, outer_radius`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/annular_hydraulic_diameter.yaml)
+
 `re` is the Reynolds number. `ed` is the absolute roughness divided by the pipe diameter. Both have no unit. The friction factor is the Darcy factor. All functions return `Result<T, Error>`. `T` is `f32` or `f64`. Each name in the table links to its section. The note column links to the spec of the function, with its formula, stated range and citations.
 
 - [`laminar`](#laminar): returns Darcy factor (dimensionless); inputs re (dimensionless). [Laminar round-pipe law, 64 / Re.](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/laminar.yaml)
@@ -1321,6 +1326,78 @@ The module `ricemath_fluid_friction::batch` has `friction_factor_with_batch`, `f
 - `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
 - The [measured benchmarks](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/benchmarks.md) give the timings and how to run them again.
 
+### `rectangular_laminar_product`
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::rectangular_laminar_product;
+  let value = rectangular_laminar_product(0.0_f64)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  96.000000
+  ```
+
+### `annular_laminar_product`
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+
+Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::annular_laminar_product;
+  let value = annular_laminar_product(0.0_f64)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  64.000000
+  ```
+
+### `rectangular_hydraulic_diameter`
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::rectangular_hydraulic_diameter;
+  let value = rectangular_hydraulic_diameter(2.0_f64, 2.0)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  2.000000
+  ```
+
+### `annular_hydraulic_diameter`
+
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::annular_hydraulic_diameter;
+  let value = annular_hydraulic_diameter(1.0_f64, 2.0)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  2.000000
+  ```
+
 ## Errors
 
 All scalar functions return the non-exhaustive [`Error`](https://github.com/ricemath/ricemath-fluid-friction/blob/main/src/input.rs) type:
@@ -1363,38 +1440,6 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 - The Lambert W method for Colebrook follows Fritsch, Shafer and Crowley (1973), with a start value of Winitzki (2003). Nobody read these two sources. The formulas are written as commonly given.
 - Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids. The specs of the crate keep the full citation of each function. The specification test rejects the locator `missing`.
 - The [provenance page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/PROVENANCE.md) lists every source, its licence, the citation table with its Read column, and the oracle tools. See [NOTICE](https://github.com/ricemath/ricemath-fluid-friction/blob/main/NOTICE) for third-party notices.
-
-## Laminar ducts in Rust
-
-Use `rectangular_laminar_product(aspect_ratio)` or `annular_laminar_product(radius_ratio)`
-to get Darcy factor times Reynolds number. Divide by Reynolds number based on hydraulic diameter.
-Use `rectangular_hydraulic_diameter(width, height)` or
-`annular_hydraulic_diameter(inner_radius, outer_radius)` for that diameter.
-See the [duct function guide](docs/pages/functions.md#laminar-ducts-rust) for units and valid inputs.
-
-### rectangular_laminar_product
-
-**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
-
-See the [duct guide](docs/pages/functions.md#rectangular_laminar_product) for inputs, units and examples.
-
-### annular_laminar_product
-
-**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
-
-See the [duct guide](docs/pages/functions.md#annular_laminar_product) for inputs, units and examples.
-
-### rectangular_hydraulic_diameter
-
-**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
-
-See the [duct guide](docs/pages/functions.md#rectangular_hydraulic_diameter) for inputs, units and examples.
-
-### annular_hydraulic_diameter
-
-**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
-
-See the [duct guide](docs/pages/functions.md#annular_hydraulic_diameter) for inputs, units and examples.
 
 ## Release notes
 

@@ -1,13 +1,14 @@
 //! Executable README and guide examples, with checks for the documented root API.
 
 use ricemath_fluid_friction::{
-    Error, Method, alshul_1952, avci_karagoz_2009, barr_1981, blasius, brkic_2011_1, brkic_2011_2,
-    buzzelli_2008, chen_1979, churchill_1973, churchill_1977, clamond, colebrook, darcy_weisbach,
-    eck_1973, fang_2011, friction_factor, friction_factor_with, haaland, jain_1976, laminar,
-    manadilli_1997, moody, one_phase_dp, papaevangelo_2010, prandtl_von_karman_nikuradse,
-    rao_kumar_2007, romeo_2002, round_1980, serghides_1, serghides_2, shacham_1980,
-    sonnad_goudar_2006, swamee_jain_1976, tsal_1989, von_karman, wood_1966, zigrang_sylvester_1,
-    zigrang_sylvester_2,
+    Error, Method, alshul_1952, annular_hydraulic_diameter, annular_laminar_product,
+    avci_karagoz_2009, barr_1981, blasius, brkic_2011_1, brkic_2011_2, buzzelli_2008, chen_1979,
+    churchill_1973, churchill_1977, clamond, colebrook, darcy_weisbach, eck_1973, fang_2011,
+    friction_factor, friction_factor_with, haaland, jain_1976, laminar, manadilli_1997, moody,
+    one_phase_dp, papaevangelo_2010, prandtl_von_karman_nikuradse, rao_kumar_2007,
+    rectangular_hydraulic_diameter, rectangular_laminar_product, romeo_2002, round_1980,
+    serghides_1, serghides_2, shacham_1980, sonnad_goudar_2006, swamee_jain_1976, tsal_1989,
+    von_karman, wood_1966, zigrang_sylvester_1, zigrang_sylvester_2,
 };
 
 // Given the root re-exports, when reading the README index, then every function has a list item.
@@ -72,14 +73,21 @@ type Two = fn(f64, f64) -> Result<f64, Error>;
 type Five = fn(f64, f64, f64, f64, f64) -> Result<f64, Error>;
 type Six = fn(f64, f64, f64, f64, f64, f64) -> Result<f64, Error>;
 
-const ONE: [(&str, One); 4] = [
+const ONE: [(&str, One); 6] = [
+    ("rectangular_laminar_product", rectangular_laminar_product),
+    ("annular_laminar_product", annular_laminar_product),
     ("laminar", laminar),
     ("blasius", blasius),
     ("prandtl_von_karman_nikuradse", prandtl_von_karman_nikuradse),
     ("von_karman", von_karman),
 ];
 
-const TWO: [(&str, Two); 31] = [
+const TWO: [(&str, Two); 33] = [
+    (
+        "rectangular_hydraulic_diameter",
+        rectangular_hydraulic_diameter,
+    ),
+    ("annular_hydraulic_diameter", annular_hydraulic_diameter),
     ("colebrook", colebrook),
     ("clamond", clamond),
     ("friction_factor", friction_factor),
@@ -225,8 +233,8 @@ fn readme_examples(readme: &str) -> Vec<(String, String, String)> {
 #[test]
 fn readme_examples_print_the_shown_result() {
     let examples = readme_examples(include_str!("../README.md"));
-    // Two quick start programs and one example for each of the 38 functions.
-    assert_eq!(examples.len(), 2 + 38, "{}", examples.len());
+    // Two quick start programs and one example for each of the 42 functions.
+    assert_eq!(examples.len(), 2 + 42, "{}", examples.len());
     for (section, code, shown) in &examples {
         assert_eq!(&run_example(code), shown, "{section}");
     }

@@ -15,6 +15,7 @@ import pytest
 RESULTS_VARIABLE = "RICEMATH_FLUID_FRICTION_RESULTS"
 FORMATS = {"f64": ">d", "f32": ">f"}
 END_FIELDS = 2
+DUCT_FUNCTION_COUNT = 4
 FIELD_COUNTS = {"F": 7, "W": 7, "P": 10, "Q": 9}
 ERROR_TYPES = {
     1: friction.InvalidInputError,
@@ -197,4 +198,25 @@ def test_duct_reference_values(precision: str) -> None:
             f"{name}: {line}",
         )
         seen.add(name)
-    check(len(seen) == 4, f"missing duct oracle functions: {seen}")
+    check(len(seen) == DUCT_FUNCTION_COUNT, f"missing duct oracle functions: {seen}")
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("name", "args", "parameter"),
+    [
+        ("rectangular_laminar_product", (1.01,), "aspect_ratio"),
+        ("annular_laminar_product", (1.0,), "radius_ratio"),
+        ("rectangular_hydraulic_diameter", (0.0, 1.0), "width"),
+        ("rectangular_hydraulic_diameter", (1.0, 0.0), "height"),
+        ("annular_hydraulic_diameter", (1.0, 1.0), "inner_radius"),
+        ("annular_hydraulic_diameter", (0.0, 0.0), "outer_radius"),
+    ],
+)
+def test_duct_domain_errors(
+    name: str, args: tuple[float, ...], parameter: str, suffix: str
+) -> None:
+    """Given invalid duct geometry, when evaluated, then the named input is rejected."""
+    with pytest.raises(friction.InvalidInputError) as caught:
+        getattr(friction, name + suffix)(*args)
+    check(caught.value.input == parameter, f"{name}: incorrect error input")

@@ -56,3 +56,19 @@ def test_python_document_covers_public_api() -> None:
     api = document.split("\n## API\n")[1].split("\n## Threads\n")[0]
     for name in vars(friction)["__all__"]:
         require(f"`{name}`" in api)
+
+
+def test_duct_example_matches_document() -> None:
+    """Given the duct example, when run, then its output matches the user page."""
+    path = ROOT / "docs/python.md"
+    section = path.read_text().split("### Laminar ducts\n")[1].split("## Threads\n")[0]
+    code = section.split("```python\n")[1].split("```")[0]
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    require(result.stdout == expected_output(path, "laminar duct example"))
+    require(not result.stderr)

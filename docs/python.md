@@ -192,13 +192,23 @@ Annular radii must be finite with 0 <= inner < outer. Invalid domains raise
 `NoValueError`. The `_f32` forms follow each plain call and use f32 precision.
 
 ```python
+import pyrmathfluidfriction as friction
+
 print(f"{friction.rectangular_laminar_product(0.5):.6f}")
 print(f"{friction.annular_laminar_product(0.5):.6f}")
 print(f"{friction.rectangular_hydraulic_diameter(0.1, 0.2):.6f} m")
 print(f"{friction.annular_hydraulic_diameter(0.05, 0.1):.6f} m")
 ```
 
-The checked outputs appear in the individual examples in
+<!-- expected output of laminar duct example -->
+```text
+62.192225
+95.250161
+0.133333 m
+0.100000 m
+```
+
+The individual calls also appear in
 [the Python package page](../python/README.md#functions).
 
 ## Threads

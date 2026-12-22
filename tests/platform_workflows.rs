@@ -6,8 +6,6 @@ use std::{
     process::Command,
 };
 
-const TESTS_PIN: &str = "ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb";
-const WHEELS_PIN: &str = "ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb";
 const PYTHON_SKIP: &str = "SKIPPED: repository pin checks require python3, which is not installed";
 const GIT_SKIP: &str = "SKIPPED: line-end checks require git, which is not installed";
 
@@ -42,48 +40,52 @@ fn run_tool(program: &str, args: &[&str], skip_reason: &'static str) -> ToolRun 
     }
 }
 
-fn assert_pinned_call(text: &str, pin: &str) {
-    let line = text
-        .lines()
-        .find(|line| line.contains(pin))
-        .unwrap_or_else(|| panic!("missing shared workflow {pin}"));
+fn assert_no_foreign_workflow(text: &str) {
     assert!(
-        line.trim_start().starts_with("uses: "),
-        "shared workflow call must be a uses line: {line}"
-    );
-    assert!(
-        line.contains("# "),
-        "shared workflow pin needs a full commit comment: {line}"
+        !text.lines().any(|line| {
+            let line = line.trim_start().trim_start_matches("- ");
+            line.starts_with("uses: ricemath/")
+        }),
+        "a workflow of another repository is called"
     );
     assert!(!text.contains("macos-13"), "retired runner");
     assert!(!text.contains("macos-14"), "retired runner");
+    assert!(!text.contains("-march=native"), "native code generation");
+    assert!(
+        !text.contains("target-cpu=native"),
+        "native code generation"
+    );
 }
 
-// Given release-ci.yml, when it is read, then its test job calls the shared workflow.
+// Given release-ci.yml, when it is read, then it holds its own jobs and this library's names.
 #[test]
-fn release_ci_calls_the_shared_test_workflow() {
+fn release_ci_holds_its_own_jobs() {
     let text = read_repo(".github/workflows/release-ci.yml");
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
-    assert_pinned_call(&text, TESTS_PIN);
-    assert!(text.contains("crate-name: ricemath-fluid-friction"));
-    assert!(text.contains("c-library-package: ricemath-fluid-friction-capi"));
-    assert!(text.contains("wasm-package: ricemath-fluid-friction-wasm"));
-    assert!(!text.contains("\n    runs-on:"));
+    assert_no_foreign_workflow(&text);
+    assert!(text.contains("LIB_CRATE: ricemath-fluid-friction\n"));
+    assert!(text.contains("LIB_CAPI_PACKAGE: ricemath-fluid-friction-capi\n"));
+    assert!(text.contains("LIB_CAPI_FILE: ricemath_fluid_friction_capi\n"));
+    assert!(text.contains("LIB_WASM_PACKAGE: ricemath-fluid-friction-wasm\n"));
+    assert!(text.contains("LIB_PYTHON_PACKAGE: pyrmathfluidfriction\n"));
+    for job in ["\n  native:\n", "\n  musl:\n", "\n  emulated:\n"] {
+        assert!(text.contains(job), "missing job {job}");
+    }
 }
 
-// Given wheels.yml, when it is read, then the build job calls the shared workflow.
+// Given wheels.yml, when it is read, then it builds its own wheels and keeps the publish job.
 #[test]
-fn wheels_calls_the_shared_wheel_workflow_and_keeps_publish() {
+fn wheels_holds_its_own_build_and_keeps_publish() {
     let text = read_repo(".github/workflows/wheels.yml");
     assert!(text.contains("tags: [\"py-v*\"]"));
     assert!(text.contains("workflow_dispatch:"));
     let (wheels, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert_pinned_call(wheels, WHEELS_PIN);
-    assert!(wheels.contains("python-package: pyrmathfluidfriction"));
-    assert!(wheels.contains("library-stem: ricemath_fluid_friction_capi"));
-    assert!(wheels.contains("replay-results-variable: RICEMATH_FLUID_FRICTION_RESULTS"));
-    assert!(!wheels.contains("pip install"));
+    assert_no_foreign_workflow(wheels);
+    assert!(wheels.contains("LIB_PYTHON_PACKAGE: pyrmathfluidfriction\n"));
+    assert!(wheels.contains("LIB_REPLAY_RESULTS_VARIABLE: RICEMATH_FLUID_FRICTION_RESULTS\n"));
+    assert!(wheels.contains("python/tests/test_replay.py"));
+    assert!(!wheels.contains("catalog"));
     for required in [
         "name: publish to PyPI\n",
         "needs: [wheels]\n",

@@ -173,10 +173,9 @@ def test_results_variable_is_required(
 def test_duct_reference_values(precision: str) -> None:
     """Given velocity references, when ducts run, then the Rust oracle tolerance holds."""
     data = (Path(__file__).resolve().parents[2] / "tests/data/duct_laminar.tsv").read_text()
-    rule = next(
+    rules = next(
         line.removeprefix("# O: ") for line in data.splitlines() if line.startswith("# O: ")
-    )
-    rules = rule.split("; ")
+    ).split("; ")
     coefficient = float(rules[precision == "f32"].split()[0])
     epsilon = 2 ** (-23 if precision == "f32" else -52)
     seen = set()

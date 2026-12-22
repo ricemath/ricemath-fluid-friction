@@ -11,7 +11,11 @@ UNITS = {"re": "Reynolds number (unitless)", "ed": "relative roughness (unitless
              "method": "method number (integer)", "fd": "Darcy factor (unitless)",
              "l": "length (m)", "d": "diameter (m)", "rho": "density (kg/m^3)",
              "v": "velocity (m/s)", "m": "mass flow (kg/s)", "mu": "viscosity (Pa s)",
-             "roughness": "roughness (m)"}
+             "roughness": "roughness (m)",
+             "aspect_ratio": "shorter/longer side ratio (unitless)",
+             "radius_ratio": "inner/outer radius ratio (unitless)",
+             "width": "width (m)", "height": "height (m)",
+             "inner_radius": "inner radius (m)", "outer_radius": "outer radius (m)"}
 
 
 def generate() -> tuple[dict[str, str], list[str]]:
@@ -31,8 +35,14 @@ def generate() -> tuple[dict[str, str], list[str]]:
         entries.append(f'    {{"{name}", {len(args)}, {{{quoted}}}, '
                        f'call_{name}, call_{name}_f32}},\n')
         inputs = "".join(f"%   {a}: {UNITS[a]}; real array.\n" for a in args)
-        result = ("pressure drop (Pa)" if name in ("darcy_weisbach", "one_phase_dp")
-                  else "Darcy factor (unitless)")
+        if name in ("darcy_weisbach", "one_phase_dp"):
+            result = "pressure drop (Pa)"
+        elif name.endswith("_laminar_product"):
+            result = "Darcy factor times Reynolds number (unitless)"
+        elif name.endswith("_hydraulic_diameter"):
+            result = "hydraulic diameter (m)"
+        else:
+            result = "Darcy factor (unitless)"
         files[f"+ricemath/+fluidfriction/{name}.m"] = (
             f"function [result, err] = {name}({', '.join(args)})\n"
             f"% {name.upper()} Compute {result}.\n"

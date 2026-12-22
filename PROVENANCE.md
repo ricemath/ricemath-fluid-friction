@@ -64,4 +64,3 @@ Each spec in `spec/` records its citations. A spec citation that no one read has
 | Zigrang, D. J., and N. D. Sylvester. 'Explicit Approximations to the Solution of Colebrook's Friction Factor Equation.' AIChE Journal 28, no. 3 (May 1, 1982): 514-15. doi:10.1002/aic.690280323. | [spec/zigrang_sylvester_1.yaml](spec/zigrang_sylvester_1.yaml) | via | not read: no locator |
 | Fritsch, Shafer and Crowley (1973), for the Lambert W iteration | [spec/colebrook.yaml](spec/colebrook.yaml) | none | not read: no locator |
 | Winitzki (2003), for the Lambert W start value | [spec/colebrook.yaml](spec/colebrook.yaml) | none | not read: no locator |
-| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |

@@ -9,14 +9,15 @@ import hashlib
 import platform
 import struct
 from pathlib import Path
+from typing import Any, cast
 
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 90
+Dyn = Any  # mpmath numbers, matching the shared oracle typing convention
 
 
-def rectangle(ratio: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def rectangle(ratio: Dyn) -> tuple[Dyn, Dyn]:
     """Integrate the separated no-slip solution with G=mu=h=1."""
     if not ratio:
         return mp.mpf(96), mp.mpf(96)
@@ -30,12 +31,15 @@ def rectangle(ratio: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     # Independent quadrature of each transverse velocity mode across x.
     # Integrate wall distance t=x/h; symmetry avoids huge cosh arguments.
     wall_integrals = mp.fsum(
-        mp.quad(
-            lambda t, n=n: (
-                (mp.exp(-n * mp.pi * t) + mp.exp(-n * mp.pi * (width - t)))
-                / (1 + mp.exp(-n * mp.pi * width))
+        cast(
+            Dyn,
+            mp.quad(
+                lambda t, n=n: (
+                    (mp.exp(-n * mp.pi * t) + mp.exp(-n * mp.pi * (width - t)))
+                    / (1 + mp.exp(-n * mp.pi * width))
+                ),
+                [0, width / 2],
             ),
-            [0, width / 2],
         )
         / n**4
         for n in range(1, 65, 2)
@@ -44,7 +48,7 @@ def rectangle(ratio: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     return product, 2 * diameter**2 / mean_x
 
 
-def annulus(ratio: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+def annulus(ratio: Dyn) -> tuple[Dyn, Dyn]:
     """Solve radial velocity and integrate r*u(r), with G=mu=Ro=1."""
     if not ratio:
         return mp.mpf(64), mp.mpf(64)
@@ -52,7 +56,7 @@ def annulus(ratio: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
     mean = (1 + ratio**2 + (1 - ratio**2) / log_ratio) / 8
     diameter = 2 * (1 - ratio)
 
-    def velocity(radius: mp.mpf) -> mp.mpf:
+    def velocity(radius: Dyn) -> Dyn:
         return (1 - radius**2 - (1 - ratio**2) * mp.log(radius) / log_ratio) / 4
 
     mean_x = 2 * mp.quad(lambda r: r * velocity(r), [ratio, (1 + ratio) / 2, 1]) / (1 - ratio**2)
@@ -80,16 +84,16 @@ def main() -> None:
         1.0,
     ]
     ratios = sorted(set(ratios + [struct.unpack("f", struct.pack("f", a))[0] for a in ratios]))
-    for name, solve in [
+    for name, solve in (
         ("rectangular_laminar_product", rectangle),
         ("annular_laminar_product", annulus),
-    ]:
+    ):
         for a in ratios:
             if name.startswith("annular") and a == 1:
                 continue
             o, x = solve(mp.mpf(a))
             rows.append(f"{name}\t{a!r}\t0.0\t{float(o)!r}\t{float(x)!r}")
-    for a, b in [
+    for a, b in (
         (1.0, 1.0),
         (1.0, 2.0),
         (0.0, 1.0),
@@ -97,7 +101,7 @@ def main() -> None:
         (1e-200, 1e200),
         (1e200, 2e200),
         (2**-100, 2**-99),
-    ]:
+    ):
         ma, mb = mp.mpf(a), mp.mpf(b)
         if a:
             value = 2 * ma * mb / (ma + mb)
@@ -130,4 +134,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(90):
+        main()

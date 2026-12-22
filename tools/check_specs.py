@@ -14,11 +14,35 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["laminar", "colebrook", "limits", "explicit_1947_1973", "explicit_1976_1980",
-           "explicit_1980_1983", "explicit_1984_2002", "explicit_2006_2009", "explicit_2010_2011",
-           "dispatch", "pressure"]
-KEYS = ["name", "module", "status", "row", "signature", "summary", "fluids_function", "fixture",
-        "formula_tex", "range_note", "citations", "validation", "types"]
+MODULES = [
+    "laminar",
+    "colebrook",
+    "limits",
+    "explicit_1947_1973",
+    "explicit_1976_1980",
+    "explicit_1980_1983",
+    "explicit_1984_2002",
+    "explicit_2006_2009",
+    "explicit_2010_2011",
+    "dispatch",
+    "pressure",
+    "duct_laminar",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "signature",
+    "summary",
+    "fluids_function",
+    "fixture",
+    "formula_tex",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
@@ -75,9 +99,7 @@ def _check_status(where: object, text: str, top: dict, fns: dict, errors: list) 
             f"{where}: status {status}, but pub fn {name} in src/{mod}.rs exists: {exists}"
         )
     elif status == "implemented":
-        errors.extend(
-            f"{where}: test file {t} missing" for t in tests if not (ROOT / t).is_file()
-        )
+        errors.extend(f"{where}: test file {t} missing" for t in tests if not (ROOT / t).is_file())
 
 
 def _check_spec(spec: pathlib.Path, fixture_names: set, fns: dict, errors: list) -> str | None:
@@ -105,6 +127,12 @@ def main() -> None:
     fixture_names = {
         line.split("\t", 1)[0] for line in fixture.splitlines() if not line.startswith("#")
     }
+    duct_fixture = (ROOT / "tests/data/duct_laminar.tsv").read_text(encoding="utf-8")
+    fixture_names.update(
+        line.split("\t", 1)[0]
+        for line in duct_fixture.splitlines()
+        if not line.startswith(("#", "function"))
+    )
     fns = _find_functions(lib, errors)
     seen = set()
     for spec in sorted((ROOT / "spec").glob("*.yaml")):

@@ -52,6 +52,11 @@ def main() -> None:
         for path in sorted(FIX.iterdir())
         if path.name != "MANIFEST" and path not in listed
     )
+    duct_manifest = ROOT / "tests/data/duct_laminar.MANIFEST"
+    for line in duct_manifest.read_text(encoding="utf-8").splitlines():
+        digest, rel = line.split()
+        if hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != digest:
+            errors.append(f"{rel}: sha256 differs from duct manifest")
     for e in errors:
         print(f"check_fixtures: {e}", file=sys.stderr)
     if errors:

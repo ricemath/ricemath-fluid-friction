@@ -1,6 +1,6 @@
 # ricemath-fluid-friction
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-friction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-friction/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-friction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-friction/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-friction/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb)
 
 Water, oil and air rub against the wall of a pipe when they flow. This rubbing wastes some of the push that moves the fluid. This library tells you how strong the rubbing is. It gives you one number, the *friction factor*. It can also turn that number into a *pressure drop*, which is the pressure that the fluid loses along the pipe. An engineer who sizes a pump, a plumber who picks a pipe size, and a student who does homework can all use it. For example, you can ask: "Water flows at 10 kg every second in a smooth pipe that is 0.1 m wide and 1 m long. How much pressure does it lose?" The answer is about 63.4 Pa.
 
@@ -92,6 +92,11 @@ Use the [guide index and “Which function do I need?” map](https://github.com
 - [Calculate the Darcy-Weisbach pipe pressure drop](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/darcy-weisbach-pipe-pressure-drop.md): from a known friction factor, or from mass flow and fluid properties.
 
 ## Functions
+
+- [`rectangular_laminar_product`](#rectangular_laminar_product): returns a laminar duct product or hydraulic diameter; inputs `aspect_ratio`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/rectangular_laminar_product.yaml)
+- [`annular_laminar_product`](#annular_laminar_product): returns a laminar duct product or hydraulic diameter; inputs `radius_ratio`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/annular_laminar_product.yaml)
+- [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter): returns a laminar duct product or hydraulic diameter; inputs `width, height`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/rectangular_hydraulic_diameter.yaml)
+- [`annular_hydraulic_diameter`](#annular_hydraulic_diameter): returns a laminar duct product or hydraulic diameter; inputs `inner_radius, outer_radius`. [Spec](https://github.com/ricemath/ricemath-fluid-friction/blob/main/spec/annular_hydraulic_diameter.yaml)
 
 `re` is the Reynolds number. `ed` is the absolute roughness divided by the pipe diameter. Both have no unit. The friction factor is the Darcy factor. All functions return `Result<T, Error>`. `T` is `f32` or `f64`. Each name in the table links to its section. The note column links to the spec of the function, with its formula, stated range and citations.
 
@@ -1320,6 +1325,151 @@ The module `ricemath_fluid_friction::batch` has `friction_factor_with_batch`, `f
 - Unsafe code is only in `src/simd/`. Only the `simd` feature compiles it.
 - `RICEMATH_FLUID_FRICTION_BATCH_KERNEL=scalar` forces the scalar kernel.
 - The [measured benchmarks](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/benchmarks.md) give the timings and how to run them again.
+
+The following four functions are in the Rust module `ricemath_fluid_friction::duct_laminar`.
+They are for fully developed laminar flow. Their language bindings are separate work.
+
+### `rectangular_laminar_product`
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+- **Call:**
+
+  ```rust
+  pub fn rectangular_laminar_product<T: Float>(
+      aspect_ratio: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `aspect_ratio` (`T`, no unit): Finite smaller/larger side ratio in [0, 1]. Zero denotes parallel plates.
+- **Result:** Dimensionless Darcy friction factor times Reynolds number based on hydraulic diameter.
+- **Errors:** `InvalidInput` for inputs outside the limits. The diameter functions return `NoValue` if the positive result cannot be represented. Give finite inputs in range to fix `InvalidInput`; use another common length unit to avoid overflow for a diameter.
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::duct_laminar::{
+      rectangular_laminar_product,
+  };
+  let value = rectangular_laminar_product(0.0_f64)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  96.000000
+  ```
+
+- **Method:** A separated no-slip Poisson velocity series.
+
+### `annular_laminar_product`
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+
+Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+- **Call:**
+
+  ```rust
+  pub fn annular_laminar_product<T: Float>(
+      radius_ratio: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `radius_ratio` (`T`, no unit): Finite inner/outer radius ratio in [0, 1). Zero denotes a round pipe.
+- **Result:** Dimensionless Darcy friction factor times Reynolds number based on hydraulic diameter.
+- **Errors:** `InvalidInput` for inputs outside the limits. The diameter functions return `NoValue` if the positive result cannot be represented. Give finite inputs in range to fix `InvalidInput`; use another common length unit to avoid overflow for a diameter.
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::duct_laminar::{
+      annular_laminar_product,
+  };
+  let value = annular_laminar_product(0.0_f64)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  64.000000
+  ```
+
+- **Method:** The exact no-slip radial velocity solution.
+
+### `rectangular_hydraulic_diameter`
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+- **Call:**
+
+  ```rust
+  pub fn rectangular_hydraulic_diameter<T: Float>(
+      width: T,
+      height: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `width` and `height` (`T`, length): Finite positive sides in one common length unit, such as metres.
+- **Result:** Hydraulic diameter, in the same length unit as the sides.
+- **Errors:** `InvalidInput` for inputs outside the limits. The diameter functions return `NoValue` if the positive result cannot be represented. Give finite inputs in range to fix `InvalidInput`; use another common length unit to avoid overflow for a diameter.
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::duct_laminar::{
+      rectangular_hydraulic_diameter,
+  };
+  let value = rectangular_hydraulic_diameter(2.0_f64, 2.0)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  2.000000
+  ```
+
+- **Method:** Four times area divided by wetted perimeter.
+
+### `annular_hydraulic_diameter`
+
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+- **Call:**
+
+  ```rust
+  pub fn annular_hydraulic_diameter<T: Float>(
+      inner_radius: T,
+      outer_radius: T,
+  ) -> Result<T, Error>
+  ```
+
+- **Inputs:**
+
+  - `inner_radius` and `outer_radius` (`T`, length): Finite radii in one common length unit, with 0 <= inner_radius < outer_radius.
+- **Result:** Hydraulic diameter, in the same length unit as the radii.
+- **Errors:** `InvalidInput` for inputs outside the limits. The diameter functions return `NoValue` if the positive result cannot be represented. Give finite inputs in range to fix `InvalidInput`; use another common length unit to avoid overflow for a diameter.
+- **Example:**
+
+  ```rust
+  use ricemath_fluid_friction::duct_laminar::{
+      annular_hydraulic_diameter,
+  };
+  let value = annular_hydraulic_diameter(1.0_f64, 2.0)?;
+  println!("{value:.6}");
+  ```
+
+  ```text
+  2.000000
+  ```
+
+- **Method:** Twice the difference between outer and inner radius.
 
 ## Errors
 

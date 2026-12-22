@@ -1,0 +1,1201 @@
+package com.ricemath.fluidfriction;
+
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
+import java.lang.invoke.MethodHandle;
+
+/**
+ * Darcy friction factors and single phase pipe pressure drop. Every method calls the C library
+ * {@code ricemath_fluid_friction_capi}. Each call uses its own confined arena and keeps no memory.
+ * The methods are safe to call from more than one thread. Lengths are in m, mass flow in kg/s,
+ * density in kg/m3, viscosity in Pa s, speed in m/s and pressure drop in Pa. Friction factors have no unit.
+ */
+public final class FluidFriction {
+    private static final MethodHandle H_COLEBROOK = NativeLib.handle("rm_friction_colebrook", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_COLEBROOK_F32 = NativeLib.handle("rm_friction_colebrook_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CLAMOND = NativeLib.handle("rm_friction_clamond", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CLAMOND_F32 = NativeLib.handle("rm_friction_clamond_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_MOODY = NativeLib.handle("rm_friction_moody", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_MOODY_F32 = NativeLib.handle("rm_friction_moody_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ALSHUL_1952 = NativeLib.handle("rm_friction_alshul_1952", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ALSHUL_1952_F32 = NativeLib.handle("rm_friction_alshul_1952_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_WOOD_1966 = NativeLib.handle("rm_friction_wood_1966", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_WOOD_1966_F32 = NativeLib.handle("rm_friction_wood_1966_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHURCHILL_1973 = NativeLib.handle("rm_friction_churchill_1973", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHURCHILL_1973_F32 = NativeLib.handle("rm_friction_churchill_1973_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ECK_1973 = NativeLib.handle("rm_friction_eck_1973", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ECK_1973_F32 = NativeLib.handle("rm_friction_eck_1973_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_JAIN_1976 = NativeLib.handle("rm_friction_jain_1976", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_JAIN_1976_F32 = NativeLib.handle("rm_friction_jain_1976_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SWAMEE_JAIN_1976 = NativeLib.handle("rm_friction_swamee_jain_1976", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SWAMEE_JAIN_1976_F32 = NativeLib.handle("rm_friction_swamee_jain_1976_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHURCHILL_1977 = NativeLib.handle("rm_friction_churchill_1977", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHURCHILL_1977_F32 = NativeLib.handle("rm_friction_churchill_1977_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHEN_1979 = NativeLib.handle("rm_friction_chen_1979", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_CHEN_1979_F32 = NativeLib.handle("rm_friction_chen_1979_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ROUND_1980 = NativeLib.handle("rm_friction_round_1980", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ROUND_1980_F32 = NativeLib.handle("rm_friction_round_1980_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SHACHAM_1980 = NativeLib.handle("rm_friction_shacham_1980", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SHACHAM_1980_F32 = NativeLib.handle("rm_friction_shacham_1980_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BARR_1981 = NativeLib.handle("rm_friction_barr_1981", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BARR_1981_F32 = NativeLib.handle("rm_friction_barr_1981_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ZIGRANG_SYLVESTER_1 = NativeLib.handle("rm_friction_zigrang_sylvester_1", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ZIGRANG_SYLVESTER_1_F32 = NativeLib.handle("rm_friction_zigrang_sylvester_1_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ZIGRANG_SYLVESTER_2 = NativeLib.handle("rm_friction_zigrang_sylvester_2", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ZIGRANG_SYLVESTER_2_F32 = NativeLib.handle("rm_friction_zigrang_sylvester_2_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_HAALAND = NativeLib.handle("rm_friction_haaland", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_HAALAND_F32 = NativeLib.handle("rm_friction_haaland_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SERGHIDES_1 = NativeLib.handle("rm_friction_serghides_1", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SERGHIDES_1_F32 = NativeLib.handle("rm_friction_serghides_1_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SERGHIDES_2 = NativeLib.handle("rm_friction_serghides_2", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SERGHIDES_2_F32 = NativeLib.handle("rm_friction_serghides_2_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_TSAL_1989 = NativeLib.handle("rm_friction_tsal_1989", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_TSAL_1989_F32 = NativeLib.handle("rm_friction_tsal_1989_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_MANADILLI_1997 = NativeLib.handle("rm_friction_manadilli_1997", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_MANADILLI_1997_F32 = NativeLib.handle("rm_friction_manadilli_1997_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ROMEO_2002 = NativeLib.handle("rm_friction_romeo_2002", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ROMEO_2002_F32 = NativeLib.handle("rm_friction_romeo_2002_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SONNAD_GOUDAR_2006 = NativeLib.handle("rm_friction_sonnad_goudar_2006", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_SONNAD_GOUDAR_2006_F32 = NativeLib.handle("rm_friction_sonnad_goudar_2006_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RAO_KUMAR_2007 = NativeLib.handle("rm_friction_rao_kumar_2007", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_RAO_KUMAR_2007_F32 = NativeLib.handle("rm_friction_rao_kumar_2007_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BUZZELLI_2008 = NativeLib.handle("rm_friction_buzzelli_2008", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BUZZELLI_2008_F32 = NativeLib.handle("rm_friction_buzzelli_2008_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_AVCI_KARAGOZ_2009 = NativeLib.handle("rm_friction_avci_karagoz_2009", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_AVCI_KARAGOZ_2009_F32 = NativeLib.handle("rm_friction_avci_karagoz_2009_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_PAPAEVANGELO_2010 = NativeLib.handle("rm_friction_papaevangelo_2010", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_PAPAEVANGELO_2010_F32 = NativeLib.handle("rm_friction_papaevangelo_2010_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BRKIC_2011_1 = NativeLib.handle("rm_friction_brkic_2011_1", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BRKIC_2011_1_F32 = NativeLib.handle("rm_friction_brkic_2011_1_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BRKIC_2011_2 = NativeLib.handle("rm_friction_brkic_2011_2", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BRKIC_2011_2_F32 = NativeLib.handle("rm_friction_brkic_2011_2_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FANG_2011 = NativeLib.handle("rm_friction_fang_2011", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FANG_2011_F32 = NativeLib.handle("rm_friction_fang_2011_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_LAMINAR = NativeLib.handle("rm_friction_laminar", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_LAMINAR_F32 = NativeLib.handle("rm_friction_laminar_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BLASIUS = NativeLib.handle("rm_friction_blasius", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_BLASIUS_F32 = NativeLib.handle("rm_friction_blasius_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_PRANDTL_VON_KARMAN_NIKURADSE = NativeLib.handle("rm_friction_prandtl_von_karman_nikuradse", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_PRANDTL_VON_KARMAN_NIKURADSE_F32 = NativeLib.handle("rm_friction_prandtl_von_karman_nikuradse_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_VON_KARMAN = NativeLib.handle("rm_friction_von_karman", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_VON_KARMAN_F32 = NativeLib.handle("rm_friction_von_karman_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FRICTION_FACTOR = NativeLib.handle("rm_friction_friction_factor", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FRICTION_FACTOR_F32 = NativeLib.handle("rm_friction_friction_factor_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FRICTION_FACTOR_WITH = NativeLib.handle("rm_friction_friction_factor_with", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_FRICTION_FACTOR_WITH_F32 = NativeLib.handle("rm_friction_friction_factor_with_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_DARCY_WEISBACH = NativeLib.handle("rm_friction_darcy_weisbach", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_DARCY_WEISBACH_F32 = NativeLib.handle("rm_friction_darcy_weisbach_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ONE_PHASE_DP = NativeLib.handle("rm_friction_one_phase_dp", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS));
+    private static final MethodHandle H_ONE_PHASE_DP_F32 = NativeLib.handle("rm_friction_one_phase_dp_f32", FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS));
+
+    private FluidFriction() {
+    }
+
+    /**
+     * Returns the version text of the C library.
+     *
+     * @return the version
+     */
+    public static String version() {
+        return NativeLib.string(NativeLib.handle("rm_friction_version", FunctionDescriptor.of(ValueLayout.ADDRESS)), null);
+    }
+
+    /**
+     * Returns the number of methods that the C library has.
+     *
+     * @return the number of methods
+     */
+    public static int methodCount() {
+        try {
+            return (int) COUNT.invokeExact();
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    /**
+     * Returns the short text name of a method.
+     *
+     * @param method the method
+     * @return the name, for example {@code moody}
+     */
+    public static String methodName(Method method) {
+        return NativeLib.string(NAME, method.code());
+    }
+
+    /**
+     * Returns the Reynolds number below which the flow in a round pipe counts as laminar.
+     *
+     * @return 2040
+     */
+    public static double laminarTransitionPipe() {
+        try {
+            return (double) TRANSITION.invokeExact();
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static final MethodHandle COUNT =
+        NativeLib.handle("rm_friction_method_count", FunctionDescriptor.of(ValueLayout.JAVA_INT));
+    private static final MethodHandle NAME =
+        NativeLib.handle("rm_friction_method_name", FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));
+    private static final MethodHandle TRANSITION =
+        NativeLib.handle("rm_friction_laminar_transition_pipe", FunctionDescriptor.of(ValueLayout.JAVA_DOUBLE));
+
+    /**
+     * Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double colebrook(double re, double ed) {
+        return callDouble(H_COLEBROOK, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float colebrook(float re, float ed) {
+        return callFloat(H_COLEBROOK_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow. It is almost as exact as colebrook and it is faster. It is the best choice for most work.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double clamond(double re, double ed) {
+        return callDouble(H_CLAMOND, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow. It is almost as exact as colebrook and it is faster. It is the best choice for most work.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float clamond(float re, float ed) {
+        return callFloat(H_CLAMOND_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double moody(double re, double ed) {
+        return callDouble(H_MOODY, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float moody(float re, float ed) {
+        return callFloat(H_MOODY_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double alshul1952(double re, double ed) {
+        return callDouble(H_ALSHUL_1952, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float alshul1952(float re, float ed) {
+        return callFloat(H_ALSHUL_1952_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double wood1966(double re, double ed) {
+        return callDouble(H_WOOD_1966, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float wood1966(float re, float ed) {
+        return callFloat(H_WOOD_1966_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double churchill1973(double re, double ed) {
+        return callDouble(H_CHURCHILL_1973, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float churchill1973(float re, float ed) {
+        return callFloat(H_CHURCHILL_1973_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double eck1973(double re, double ed) {
+        return callDouble(H_ECK_1973, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float eck1973(float re, float ed) {
+        return callFloat(H_ECK_1973_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double jain1976(double re, double ed) {
+        return callDouble(H_JAIN_1976, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float jain1976(float re, float ed) {
+        return callFloat(H_JAIN_1976_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double swameeJain1976(double re, double ed) {
+        return callDouble(H_SWAMEE_JAIN_1976, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float swameeJain1976(float re, float ed) {
+        return callFloat(H_SWAMEE_JAIN_1976_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double churchill1977(double re, double ed) {
+        return callDouble(H_CHURCHILL_1977, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float churchill1977(float re, float ed) {
+        return callFloat(H_CHURCHILL_1977_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double chen1979(double re, double ed) {
+        return callDouble(H_CHEN_1979, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float chen1979(float re, float ed) {
+        return callFloat(H_CHEN_1979_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double round1980(double re, double ed) {
+        return callDouble(H_ROUND_1980, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float round1980(float re, float ed) {
+        return callFloat(H_ROUND_1980_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double shacham1980(double re, double ed) {
+        return callDouble(H_SHACHAM_1980, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float shacham1980(float re, float ed) {
+        return callFloat(H_SHACHAM_1980_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double barr1981(double re, double ed) {
+        return callDouble(H_BARR_1981, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float barr1981(float re, float ed) {
+        return callFloat(H_BARR_1981_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double zigrangSylvester1(double re, double ed) {
+        return callDouble(H_ZIGRANG_SYLVESTER_1, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float zigrangSylvester1(float re, float ed) {
+        return callFloat(H_ZIGRANG_SYLVESTER_1_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double zigrangSylvester2(double re, double ed) {
+        return callDouble(H_ZIGRANG_SYLVESTER_2, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float zigrangSylvester2(float re, float ed) {
+        return callFloat(H_ZIGRANG_SYLVESTER_2_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double haaland(double re, double ed) {
+        return callDouble(H_HAALAND, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float haaland(float re, float ed) {
+        return callFloat(H_HAALAND_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double serghides1(double re, double ed) {
+        return callDouble(H_SERGHIDES_1, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float serghides1(float re, float ed) {
+        return callFloat(H_SERGHIDES_1_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double serghides2(double re, double ed) {
+        return callDouble(H_SERGHIDES_2, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float serghides2(float re, float ed) {
+        return callFloat(H_SERGHIDES_2_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double tsal1989(double re, double ed) {
+        return callDouble(H_TSAL_1989, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float tsal1989(float re, float ed) {
+        return callFloat(H_TSAL_1989_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double manadilli1997(double re, double ed) {
+        return callDouble(H_MANADILLI_1997, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float manadilli1997(float re, float ed) {
+        return callFloat(H_MANADILLI_1997_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double romeo2002(double re, double ed) {
+        return callDouble(H_ROMEO_2002, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float romeo2002(float re, float ed) {
+        return callFloat(H_ROMEO_2002_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double sonnadGoudar2006(double re, double ed) {
+        return callDouble(H_SONNAD_GOUDAR_2006, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float sonnadGoudar2006(float re, float ed) {
+        return callFloat(H_SONNAD_GOUDAR_2006_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double raoKumar2007(double re, double ed) {
+        return callDouble(H_RAO_KUMAR_2007, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float raoKumar2007(float re, float ed) {
+        return callFloat(H_RAO_KUMAR_2007_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double buzzelli2008(double re, double ed) {
+        return callDouble(H_BUZZELLI_2008, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float buzzelli2008(float re, float ed) {
+        return callFloat(H_BUZZELLI_2008_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double avciKaragoz2009(double re, double ed) {
+        return callDouble(H_AVCI_KARAGOZ_2009, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float avciKaragoz2009(float re, float ed) {
+        return callFloat(H_AVCI_KARAGOZ_2009_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double papaevangelo2010(double re, double ed) {
+        return callDouble(H_PAPAEVANGELO_2010, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float papaevangelo2010(float re, float ed) {
+        return callFloat(H_PAPAEVANGELO_2010_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double brkic2011_1(double re, double ed) {
+        return callDouble(H_BRKIC_2011_1, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float brkic2011_1(float re, float ed) {
+        return callFloat(H_BRKIC_2011_1_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double brkic2011_2(double re, double ed) {
+        return callDouble(H_BRKIC_2011_2, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float brkic2011_2(float re, float ed) {
+        return callFloat(H_BRKIC_2011_2_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double fang2011(double re, double ed) {
+        return callDouble(H_FANG_2011, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float fang2011(float re, float ed) {
+        return callFloat(H_FANG_2011_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double laminar(double re) {
+        return callDouble(H_LAMINAR, re);
+    }
+
+    /**
+     * Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float laminar(float re) {
+        return callFloat(H_LAMINAR_F32, re);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double blasius(double re) {
+        return callDouble(H_BLASIUS, re);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float blasius(float re) {
+        return callFloat(H_BLASIUS_F32, re);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than blasius.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double prandtlVonKarmanNikuradse(double re) {
+        return callDouble(H_PRANDTL_VON_KARMAN_NIKURADSE, re);
+    }
+
+    /**
+     * Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than blasius.
+     *
+     * @param re the Reynolds number, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float prandtlVonKarmanNikuradse(float re) {
+        return callFloat(H_PRANDTL_VON_KARMAN_NIKURADSE_F32, re);
+    }
+
+    /**
+     * Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
+     *
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double vonKarman(double ed) {
+        return callDouble(H_VON_KARMAN, ed);
+    }
+
+    /**
+     * Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
+     *
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float vonKarman(float ed) {
+        return callFloat(H_VON_KARMAN_F32, ed);
+    }
+
+    /**
+     * Tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double frictionFactor(double re, double ed) {
+        return callDouble(H_FRICTION_FACTOR, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
+     *
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float frictionFactor(float re, float ed) {
+        return callFloat(H_FRICTION_FACTOR_F32, re, ed);
+    }
+
+    /**
+     * Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
+     *
+     * @param method the method to use
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double frictionFactorWith(Method method, double re, double ed) {
+        return callDouble(H_FRICTION_FACTOR_WITH, method.code(), re, ed);
+    }
+
+    /**
+     * Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
+     *
+     * @param method the method to use
+     * @param re the Reynolds number, no unit
+     * @param ed the relative roughness, no unit
+     * @return the result (Darcy friction factor, no unit), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float frictionFactorWith(Method method, float re, float ed) {
+        return callFloat(H_FRICTION_FACTOR_WITH_F32, method.code(), re, ed);
+    }
+
+    /**
+     * Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
+     *
+     * @param fd the Darcy friction factor, no unit
+     * @param l the pipe length in m
+     * @param d the inside diameter in m
+     * @param rho the fluid density in kg/m3
+     * @param v the mean speed in m/s
+     * @return the result (pressure drop in Pa), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double darcyWeisbach(double fd, double l, double d, double rho, double v) {
+        return callDouble(H_DARCY_WEISBACH, fd, l, d, rho, v);
+    }
+
+    /**
+     * Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
+     *
+     * @param fd the Darcy friction factor, no unit
+     * @param l the pipe length in m
+     * @param d the inside diameter in m
+     * @param rho the fluid density in kg/m3
+     * @param v the mean speed in m/s
+     * @return the result (pressure drop in Pa), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float darcyWeisbach(float fd, float l, float d, float rho, float v) {
+        return callFloat(H_DARCY_WEISBACH_F32, fd, l, d, rho, v);
+    }
+
+    /**
+     * Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
+     *
+     * @param m the mass flow in kg/s
+     * @param rho the fluid density in kg/m3
+     * @param mu the dynamic viscosity in Pa s
+     * @param d the inside diameter in m
+     * @param roughness the wall roughness in m
+     * @param l the pipe length in m
+     * @return the result (pressure drop in Pa), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static double onePhaseDp(double m, double rho, double mu, double d, double roughness, double l) {
+        return callDouble(H_ONE_PHASE_DP, m, rho, mu, d, roughness, l);
+    }
+
+    /**
+     * Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
+     *
+     * @param m the mass flow in kg/s
+     * @param rho the fluid density in kg/m3
+     * @param mu the dynamic viscosity in Pa s
+     * @param d the inside diameter in m
+     * @param roughness the wall roughness in m
+     * @param l the pipe length in m
+     * @return the result (pressure drop in Pa), greater than 0
+     * @throws FluidFrictionException when the C library rejects the input or has no value
+     */
+    public static float onePhaseDp(float m, float rho, float mu, float d, float roughness, float l) {
+        return callFloat(H_ONE_PHASE_DP_F32, m, rho, mu, d, roughness, l);
+    }
+
+    private static double callDouble(MethodHandle h, int method, double a, double b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            int status = (int) h.invokeExact(method, a, b, out);
+            return checkDouble(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static double callDouble(MethodHandle h, double p0) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            int status = (int) h.invokeExact(p0, out);
+            return checkDouble(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static double callDouble(MethodHandle h, double p0, double p1) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            int status = (int) h.invokeExact(p0, p1, out);
+            return checkDouble(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static double callDouble(MethodHandle h, double p0, double p1, double p2, double p3, double p4) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            int status = (int) h.invokeExact(p0, p1, p2, p3, p4, out);
+            return checkDouble(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static double callDouble(MethodHandle h, double p0, double p1, double p2, double p3, double p4, double p5) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 8);
+            int status = (int) h.invokeExact(p0, p1, p2, p3, p4, p5, out);
+            return checkDouble(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static double checkDouble(int status, MemorySegment out) {
+        if (status != 0) {
+            throw NativeLib.error(status);
+        }
+        return out.get(ValueLayout.JAVA_DOUBLE, 0);
+    }
+
+    private static float callFloat(MethodHandle h, int method, float a, float b) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            int status = (int) h.invokeExact(method, a, b, out);
+            return checkFloat(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static float callFloat(MethodHandle h, float p0) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            int status = (int) h.invokeExact(p0, out);
+            return checkFloat(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static float callFloat(MethodHandle h, float p0, float p1) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            int status = (int) h.invokeExact(p0, p1, out);
+            return checkFloat(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static float callFloat(MethodHandle h, float p0, float p1, float p2, float p3, float p4) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            int status = (int) h.invokeExact(p0, p1, p2, p3, p4, out);
+            return checkFloat(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static float callFloat(MethodHandle h, float p0, float p1, float p2, float p3, float p4, float p5) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(4, 4);
+            int status = (int) h.invokeExact(p0, p1, p2, p3, p4, p5, out);
+            return checkFloat(status, out);
+        } catch (FluidFrictionException e) {
+            throw e;
+        } catch (Throwable t) {
+            throw NativeLib.unexpected(t);
+        }
+    }
+
+    private static float checkFloat(int status, MemorySegment out) {
+        if (status != 0) {
+            throw NativeLib.error(status);
+        }
+        return out.get(ValueLayout.JAVA_FLOAT, 0);
+    }
+}

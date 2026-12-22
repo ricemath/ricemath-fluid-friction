@@ -42,7 +42,12 @@ fn specs() -> Vec<String> {
 }
 
 fn page_path(spec: &str) -> PathBuf {
-    PathBuf::from(format!("docs/validation/{}.md", field(spec, "name")))
+    let folder = if field(spec, "module") == "duct_laminar" {
+        "docs/expansion/validation"
+    } else {
+        "docs/validation"
+    };
+    PathBuf::from(format!("{folder}/{}.md", field(spec, "name")))
 }
 
 fn section<'a>(page: &'a str, heading: &str) -> &'a str {
@@ -146,8 +151,9 @@ fn every_public_function_has_a_page() {
     }
     assert!(!names.is_empty(), "no public function exports found");
     for name in names {
-        let path = format!("docs/validation/{name}.md");
-        assert!(root().join(&path).is_file(), "missing {path}");
+        let spec = read(format!("spec/{name}.yaml"));
+        let path = page_path(&spec);
+        assert!(root().join(&path).is_file(), "missing {}", path.display());
     }
 }
 
@@ -241,7 +247,12 @@ fn row_counts_match_fixtures() {
                 "friction"
             };
             let suffix = if ty == "f32" { "_f32" } else { "" };
-            let file = format!("tests/fixtures/{base}{suffix}.tsv");
+            let duct = field(&spec, "module") == "duct_laminar";
+            let file = if duct {
+                "tests/data/duct_laminar.tsv".to_owned()
+            } else {
+                format!("tests/fixtures/{base}{suffix}.tsv")
+            };
             assert_eq!(row[1], file, "{} {ty}: fixture file", path.display());
             let data = read(&file);
             let mut lines = data
@@ -255,6 +266,16 @@ fn row_counts_match_fixtures() {
             for line in lines {
                 let fields: Vec<_> = line.split('\t').collect();
                 assert_eq!(fields.len(), header.len(), "{file}: columns");
+                if duct && ty == "f32" {
+                    let a: f64 = fields[1].parse().unwrap();
+                    let b: f64 = fields[2].parse().unwrap();
+                    use ricemath_fluid_friction::Float;
+                    if f64::from(<f32 as Float>::from_f64(a)).to_bits() != a.to_bits()
+                        || f64::from(<f32 as Float>::from_f64(b)).to_bits() != b.to_bits()
+                    {
+                        continue;
+                    }
+                }
                 if fixture == "pressure"
                     || fixture == "all"
                     || fields[function.expect("function column")] == fixture
@@ -333,7 +354,7 @@ fn report_values_match() {
 #[test]
 fn no_page_without_spec() {
     let expected: BTreeSet<_> = specs().iter().map(|spec| page_path(spec)).collect();
-    let actual: BTreeSet<_> = fs::read_dir(root().join("docs/validation"))
+    let mut actual: BTreeSet<_> = fs::read_dir(root().join("docs/validation"))
         .expect("docs/validation directory")
         .map(|entry| {
             let entry = entry.expect("validation page entry");
@@ -345,6 +366,13 @@ fn no_page_without_spec() {
             PathBuf::from("docs/validation").join(entry.file_name())
         })
         .collect();
+    actual.extend(
+        fs::read_dir(root().join("docs/expansion/validation"))
+            .expect("duct validation directory")
+            .map(|entry| {
+                PathBuf::from("docs/expansion/validation").join(entry.unwrap().file_name())
+            }),
+    );
     assert_eq!(
         actual, expected,
         "validation pages must match spec names exactly"

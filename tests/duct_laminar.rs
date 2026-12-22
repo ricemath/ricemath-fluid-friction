@@ -9,8 +9,21 @@ use ricemath_fluid_friction::{
 // Given independently generated velocities, when both float APIs run, then products and
 // diameters agree with the declared oracle tolerances (criterion 1).
 fn reference_velocity_solutions() {
+    let data = include_str!("data/duct_laminar.tsv");
+    let rules = data
+        .lines()
+        .find_map(|line| line.strip_prefix("# O: "))
+        .unwrap();
+    let (f64_rule, f32_rule) = rules.split_once("; ").unwrap();
+    let tolerance64 = coefficient(f64_rule) * f64::EPSILON;
+    let tolerance32 = coefficient(f32_rule) * f64::from(f32::EPSILON);
+    let tolerance_x = coefficient(
+        data.lines()
+            .find_map(|line| line.strip_prefix("# X: velocity quadrature, "))
+            .unwrap(),
+    );
     let mut count = 0;
-    for line in include_str!("data/duct_laminar.tsv").lines() {
+    for line in data.lines() {
         if line.starts_with('#') || line.starts_with("function") {
             continue;
         }
@@ -22,12 +35,12 @@ fn reference_velocity_solutions() {
         let expected: f64 = fields.next().unwrap().parse().unwrap();
         let x: f64 = fields.next().unwrap().parse().unwrap();
         assert!(
-            (x - expected).abs() <= 1e-7 * expected,
+            (x - expected).abs() <= tolerance_x * expected,
             "velocity cross-check {name}({a})"
         );
         let actual = evaluate(name, a, b);
         assert!(
-            (actual - expected).abs() <= 64.0 * f64::EPSILON * expected,
+            (actual - expected).abs() <= tolerance64 * expected,
             "{name}({a}, {b}): {actual} != {expected}"
         );
         let a32 = <f32 as Float>::from_f64(a);
@@ -35,10 +48,14 @@ fn reference_velocity_solutions() {
         // The generator includes exact f32 inputs, so this also exercises their oracle rows.
         if f64::from(a32).to_bits() == a.to_bits() && f64::from(b32).to_bits() == b.to_bits() {
             let actual32 = f64::from(evaluate(name, a32, b32));
-            assert!((actual32 - expected).abs() <= 8.0 * f64::from(f32::EPSILON) * expected);
+            assert!((actual32 - expected).abs() <= tolerance32 * expected);
         }
     }
     assert!(count > 50, "oracle table must contain all four functions");
+}
+
+fn coefficient(rule: &str) -> f64 {
+    rule.split_whitespace().next().unwrap().parse().unwrap()
 }
 
 fn evaluate<T: Float>(name: &str, a: T, b: T) -> T {

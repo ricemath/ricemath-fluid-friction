@@ -7,8 +7,11 @@ package com.ricemath.fluidfriction;
 public final class FluidFrictionException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
+    /** The error kind. */
     private final ErrorKind kind;
+    /** The position of the invalid input. */
     private final int inputIndex;
+    /** The name of the kind. */
     private final String kindName;
 
     /**

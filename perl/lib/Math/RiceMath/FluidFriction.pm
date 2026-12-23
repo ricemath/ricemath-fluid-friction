@@ -48,11 +48,11 @@ my @TABLE = (
     [ friction_factor              => 'friction_factor',              [qw(re ed)] ],
     [ friction_factor_with         => 'friction_factor_with',         [qw(method re ed)] ],
     [ darcy_weisbach               => 'darcy_weisbach',               [qw(fd l d rho v)] ],
-    [ one_phase_dp                 => 'one_phase_dp', [qw(m rho mu d roughness l)] ],
-    [ rectangular_laminar_product  => 'rectangular_laminar_product',  [qw(aspect_ratio)] ],
-    [ annular_laminar_product      => 'annular_laminar_product',      [qw(radius_ratio)] ],
+    [ one_phase_dp                 => 'one_phase_dp',                [qw(m rho mu d roughness l)] ],
+    [ rectangular_laminar_product  => 'rectangular_laminar_product', [qw(aspect_ratio)] ],
+    [ annular_laminar_product      => 'annular_laminar_product',     [qw(radius_ratio)] ],
     [ rectangular_hydraulic_diameter => 'rectangular_hydraulic_diameter', [qw(width height)] ],
-    [ annular_hydraulic_diameter   => 'annular_hydraulic_diameter',   [qw(inner_radius outer_radius)] ],
+    [ annular_hydraulic_diameter => 'annular_hydraulic_diameter', [qw(inner_radius outer_radius)] ],
 );
 
 our @EXPORT_OK   = ( ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ), 'laminar_transition_pipe' );

@@ -145,7 +145,8 @@ await test("laminar duct functions match tests/data/duct_laminar.tsv at the Rust
     const args = name.endsWith("_product") ? [Number(a)] : [Number(a), Number(b)];
     const y = run(name, args);
     const want = Number(o);
-    if (!(Math.abs(y - want) <= tolerance * want)) diffs.push(`${name}(${a}, ${b}): ${str(y)} != ${o}`);
+    if (!(Math.abs(y - want) <= tolerance * want))
+      diffs.push(`${name}(${a}, ${b}): ${str(y)} != ${o}`);
     count++;
   }
   assert.ok(count > 50, "reference table must hold all four functions");
@@ -153,9 +154,21 @@ await test("laminar duct functions match tests/data/duct_laminar.tsv at the Rust
 });
 
 await test("laminar duct functions reject one invalid input with the Excel error", (): void => {
-  assert.throws(() => fns.rectangularLaminarProduct(-1), { code: "#NUM!", message: "invalid input aspect_ratio" });
-  assert.throws(() => fns.annularLaminarProduct(Number.NaN), { code: "#NUM!", message: "invalid input radius_ratio" });
-  assert.throws(() => fns.rectangularHydraulicDiameter(1, -1), { code: "#NUM!", message: "invalid input height" });
-  assert.throws(() => fns.annularHydraulicDiameter(0.5, Infinity), { code: "#NUM!", message: "invalid input outer_radius" });
+  assert.throws(() => fns.rectangularLaminarProduct(-1), {
+    code: "#NUM!",
+    message: "invalid input aspect_ratio",
+  });
+  assert.throws(() => fns.annularLaminarProduct(Number.NaN), {
+    code: "#NUM!",
+    message: "invalid input radius_ratio",
+  });
+  assert.throws(() => fns.rectangularHydraulicDiameter(1, -1), {
+    code: "#NUM!",
+    message: "invalid input height",
+  });
+  assert.throws(() => fns.annularHydraulicDiameter(0.5, Infinity), {
+    code: "#NUM!",
+    message: "invalid input outer_radius",
+  });
   assert.equal(fns.laminarTransitionPipe(), 2040);
 });

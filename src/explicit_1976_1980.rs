@@ -6,6 +6,8 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Jain (1976) Darcy friction factor.
 ///
 /// With `s = 2.28 - 4 log10(ed + (29.843 / re)^0.9)`, returns `4 / s^2`.
@@ -34,6 +36,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::swamee_jain_1976()`] is a similar single-logarithm formula from the same year. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::swamee_jain_1976()`] has a different stated range.
@@ -46,6 +53,8 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Swamee-Jain (1976) Darcy friction factor.
 ///
 /// With `s = -4 log10((6.97 / re)^0.9 + ed / 3.7)`, returns `4 / s^2`.
@@ -74,6 +83,11 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::haaland()`] is another single-logarithm formula. [`crate::jain_1976()`] is from the same year. [`crate::colebrook()`] is the exact equation that both approximate.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::jain_1976()`] has a different stated range.
@@ -86,6 +100,8 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Churchill (1977) Darcy friction factor across flow regimes.
 ///
 /// Returns `8 [(8/re)^12 + (A2 + A3)^(-1.5)]^(1/12)`, where
@@ -114,6 +130,11 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::churchill_1973()`] is the earlier formula for fast flow only. [`crate::friction_factor()`] also switches between slow and fast flow, but it does so at Reynolds number 2040. [`crate::colebrook()`] is the exact equation for fast flow.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::churchill_1973()`] is the earlier logarithmic correlation.
@@ -131,6 +152,8 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Chen (1979) Darcy friction factor.
 ///
 /// With `A4 = ed^1.1098 / 2.8257 + (7.149/re)^0.8981` and
@@ -160,6 +183,11 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::round_1980()`] is another formula from the same period. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::round_1980()`] uses a single logarithm.
@@ -174,6 +202,8 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Round (1980) Darcy friction factor.
 ///
 /// With `s = -3.6 log10(re / (0.135 re ed + 6.5))`, returns `4 / s^2`.
@@ -201,6 +231,11 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!(fd > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::chen_1979()`] is another formula from the same period. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor()`] picks the flow regime for you.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

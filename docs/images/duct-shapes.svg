@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" font-family="sans-serif" font-size="14">
+<title>Rectangular duct and ring-shaped duct, cross-sections</title>
+<desc>Left: the cross-section of a rectangular duct with width w and height h. The aspect ratio is h divided by w. The hydraulic diameter is 4 times the area divided by the wetted perimeter. Right: the cross-section of the ring-shaped gap between two concentric round walls, with inner radius ri and outer radius ro. The radius ratio is ri divided by ro. Illustration, not to scale.</desc>
+<rect id="bg" width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="70" width="260" height="130" fill="#2f7fd0" fill-opacity="0.2" stroke="#222222" stroke-width="3"/>
+<line x1="40" y1="222" x2="300" y2="222" stroke="#222222" stroke-width="2"/>
+<text x="170" y="244" text-anchor="middle" fill="#222222">w = width (m)</text>
+<line x1="20" y1="70" x2="20" y2="200" stroke="#222222" stroke-width="2"/>
+<text x="12" y="140" text-anchor="end" fill="#222222">h</text>
+<text x="170" y="142" text-anchor="middle" fill="#222222">flow</text>
+<text x="170" y="40" text-anchor="middle" fill="#222222" font-weight="bold">Rectangular duct</text>
+<text x="170" y="268" text-anchor="middle" fill="#222222">aspect ratio = h / w (0 to 1)</text>
+<circle cx="535" cy="135" r="90" fill="#2f7fd0" fill-opacity="0.2" stroke="#222222" stroke-width="3"/>
+<circle cx="535" cy="135" r="40" fill="#808080" fill-opacity="0.35" stroke="#222222" stroke-width="3"/>
+<line x1="535" y1="135" x2="625" y2="135" stroke="#222222" stroke-width="2"/>
+<line x1="535" y1="135" x2="535" y2="95" stroke="#222222" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="590" y="126" text-anchor="middle" fill="#222222">ro</text>
+<text x="545" y="118" fill="#222222">ri</text>
+<text x="535" y="40" text-anchor="middle" fill="#222222" font-weight="bold">Ring-shaped gap (annulus)</text>
+<text x="535" y="268" text-anchor="middle" fill="#222222">radius ratio = ri / ro (0 up to 1)</text>
+<text x="535" y="152" text-anchor="middle" fill="#222222" font-size="12">inner wall</text>
+<text x="710" y="292" text-anchor="end" fill="#222222" font-size="12">Illustration, not to scale.</text>
+</svg>

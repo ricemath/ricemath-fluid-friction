@@ -6,6 +6,8 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Calculates the Darcy friction factor with Papaevangelo (2010).
 ///
 /// With `q = 7 - log10(re)` and `a = log10(ed/3.615 + 7.366/re^0.9142)`,
@@ -41,6 +43,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Outside the range, use [`crate::fang_2011()`] or [`crate::colebrook()`]. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`fang_2011`]: a wider stated range.
@@ -62,6 +69,8 @@ fn brkic_beta<T: Float>(re: T) -> T {
     (re / (T::from_f64(1.816) * (scaled_re / scaled_re.ln_1p()).ln())).ln()
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Calculates the Darcy friction factor with the first Brkic (2011) formula.
 ///
 /// With `beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re))))`,
@@ -95,6 +104,11 @@ fn brkic_beta<T: Float>(re: T) -> T {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::brkic_2011_2()`] uses the same beta in a different argument of the logarithm. [`crate::clamond()`] is an iterative solution of the Colebrook equation. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`brkic_2011_2`]: same `beta`, another argument of the logarithm.
@@ -111,6 +125,8 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (a * a))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Calculates the Darcy friction factor with the second Brkic (2011) formula.
 ///
 /// With `beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re))))`,
@@ -144,6 +160,11 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::brkic_2011_1()`] uses the same beta in a different argument of the logarithm. [`crate::clamond()`] is an iterative solution of the Colebrook equation. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`brkic_2011_1`]: same `beta`, another argument of the logarithm.
@@ -157,6 +178,8 @@ pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (a * a))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Calculates the Darcy friction factor with Fang (2011).
 ///
 /// The formula is `f_D = 1.613 / ln(a)^2`, where
@@ -189,6 +212,11 @@ pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!((fd - exact).abs() <= 0.006 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::papaevangelo_2010()`] has a narrower stated range. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

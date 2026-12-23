@@ -6,6 +6,8 @@
 use crate::float::Float;
 use crate::input::{Error, check_non_negative, check_positive, value};
 
+/// This function tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
+///
 /// Calculates the Darcy-Weisbach pressure drop in Pa.
 ///
 /// The formula is `fd * l / d * rho * v * v / 2`.
@@ -37,6 +39,11 @@ use crate::input::{Error, check_non_negative, check_positive, value};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Get the friction factor first with [`crate::friction_factor()`] or [`crate::friction_factor_with()`]. If you only know the mass flow and the fluid, use [`crate::one_phase_dp()`], which does all the steps.
+/// Background: [Darcy-Weisbach equation](https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation).
+///
 /// # See also
 ///
 /// - [`one_phase_dp`]: computes pressure drop from mass flow and fluid properties.
@@ -50,6 +57,8 @@ pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Er
     value(fd * l / d * rho * v * v / T::from_f64(2.0))
 }
 
+/// This function tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
+///
 /// Calculates single-phase pipe pressure drop in Pa using the default friction factor.
 ///
 /// # Usage
@@ -82,6 +91,11 @@ pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Er
 /// assert!((dp - expected).abs() <= 32.0 * f64::EPSILON * expected);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`crate::friction_factor()`] and [`crate::darcy_weisbach()`] for you. Call those two yourself when you already know the friction factor or the speed. Note that `roughness` is in metres here, not divided by the diameter.
+/// Background: [Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop).
 ///
 /// # See also
 ///

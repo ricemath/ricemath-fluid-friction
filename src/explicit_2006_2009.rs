@@ -6,6 +6,8 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Sonnad–Goudar (2006) Darcy friction factor.
 ///
 /// With `S = 0.1240 ed Re + ln(0.4587 Re)`, the formula is
@@ -37,6 +39,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::buzzelli_2008()`] is a formula with a smaller error. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`buzzelli_2008`]: a formula with a smaller band.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
@@ -50,6 +57,8 @@ pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Rao–Kumar (2007) Darcy friction factor.
 ///
 /// With `beta = 1 - 0.55 exp(-0.33 ln(Re/6.5)^2)`, the formula is
@@ -83,6 +92,11 @@ pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// For design values, use [`crate::colebrook()`] or [`crate::buzzelli_2008()`]. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`colebrook`](crate::colebrook()): the exact turbulent solution.
 /// - [`buzzelli_2008`]: an approximation close to Colebrook.
@@ -98,6 +112,8 @@ pub fn rao_kumar_2007<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Buzzelli (2008) Darcy friction factor.
 ///
 /// `B1 = (0.774 ln(Re) - 1.41)/(1 + 1.32 sqrt(ed))`,
@@ -130,6 +146,11 @@ pub fn rao_kumar_2007<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::serghides_1()`] is another close multi-step formula. [`crate::sonnad_goudar_2006()`] uses natural logarithms and has a larger error. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`serghides_1`](crate::serghides_1): another close multi-step formula.
 /// - [`sonnad_goudar_2006`]: a formula with natural logarithms and a wider band.
@@ -145,6 +166,8 @@ pub fn buzzelli_2008<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Avci–Karagoz (2009) Darcy friction factor.
 ///
 /// `fd = 6.4 / (ln(Re) - ln(1 + 0.01 Re ed (1 + 10 sqrt(ed))))^2.4`.
@@ -175,6 +198,11 @@ pub fn buzzelli_2008<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!(avci_karagoz_2009(0.5_f64, 0.0).is_err());
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::buzzelli_2008()`] is a formula with a smaller error. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 /// - [`buzzelli_2008`]: a formula with a smaller band.

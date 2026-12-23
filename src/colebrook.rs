@@ -27,6 +27,8 @@ const LN10_OVER_18_574: f64 = 0.123_968_186_335_417_56;
 /// `(ln(10) / 2)^2` (mpmath, rounded to f64).
 const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 
+/// This function tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
+///
 /// The Darcy friction factor from the Colebrook equation, solved exactly.
 ///
 /// `re` is the Reynolds number, `ed` the relative roughness (roughness / diameter). The
@@ -55,6 +57,11 @@ const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 /// let fd = colebrook(1e5_f64, 1e-4).unwrap();
 /// assert!((fd - 0.018513866077471648).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::clamond()`] solves the same equation with another method. [`crate::friction_factor()`] also handles slow flow. The explicit formulas, for example [`crate::haaland()`] and [`crate::swamee_jain_1976()`], approximate this result in one step.
+/// Background: [Colebrook-White equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation).
 ///
 /// # See also
 ///

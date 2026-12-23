@@ -36,6 +36,8 @@
 use crate::input::{check_non_negative, check_positive, value};
 use crate::{Error, Float};
 
+/// This function gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+///
 /// Darcy friction factor times Reynolds number for a rectangular duct.
 ///
 /// # Usage
@@ -56,6 +58,11 @@ use crate::{Error, Float};
 /// assert!(darcy_factor > 0.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Get that diameter with [`crate::duct_laminar::rectangular_hydraulic_diameter()`]. For a round pipe, use [`crate::laminar()`] instead.
+/// Background: [Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter).
 ///
 /// # See also
 /// [`rectangular_hydraulic_diameter`].
@@ -83,6 +90,8 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
     value(T::from_f64(96.0 / ((1.0 + a) * (1.0 + a) * bracket)))
 }
 
+/// This function gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+///
 /// Darcy friction factor times Reynolds number for a concentric annulus.
 ///
 /// # Usage
@@ -101,6 +110,11 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 /// assert_eq!(annular_laminar_product(0.0_f64)?, 64.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Get that diameter with [`crate::duct_laminar::annular_hydraulic_diameter()`]. For a round pipe, use [`crate::laminar()`] instead.
+/// Background: [Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter).
 ///
 /// # See also
 /// [`annular_hydraulic_diameter`].
@@ -128,6 +142,8 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
     value(T::from_f64(product))
 }
 
+/// This function turns the width and height of a rectangular duct into its hydraulic diameter.
+///
 /// Hydraulic diameter `4 area / wetted_perimeter` of a rectangular duct.
 ///
 /// # Usage
@@ -146,6 +162,11 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// Use the result as the diameter when you work out the Reynolds number for [`crate::duct_laminar::rectangular_laminar_product()`].
+/// Background: [Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter).
+///
 /// # See also
 /// [`rectangular_laminar_product`].
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
@@ -159,6 +180,8 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
     value(small * (T::from_f64(2.0) / (T::ONE + small / large)))
 }
 
+/// This function gives the hydraulic diameter of the space between concentric round walls.
+///
 /// Hydraulic diameter of a concentric annulus, `2 (outer_radius-inner_radius)`.
 ///
 /// # Usage
@@ -177,6 +200,11 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 /// assert_eq!(annular_hydraulic_diameter(1.0_f64, 2.0)?, 2.0);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Use the result as the diameter when you work out the Reynolds number for [`crate::duct_laminar::annular_laminar_product()`].
+/// Background: [Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter).
 ///
 /// # See also
 /// [`annular_laminar_product`].

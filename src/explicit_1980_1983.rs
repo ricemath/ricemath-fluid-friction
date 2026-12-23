@@ -6,6 +6,8 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Darcy friction factor from Shacham (1980).
 ///
 /// With `a = ed/3.7`, `t = -4 log10(a - (5.02/re) log10(a + 14.5/re))`,
@@ -36,6 +38,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::zigrang_sylvester_1()`] has the same nested form with other numbers. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`zigrang_sylvester_1`]: same nested form with other constants.
@@ -49,6 +56,8 @@ pub fn shacham_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Darcy friction factor from Barr (1981).
 ///
 /// With `a = ed/3.7 + 4.518 log10(re/7)/(re (1 + re^0.52 ed^0.7/29))`,
@@ -79,6 +88,11 @@ pub fn shacham_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::haaland()`] is a shorter formula of the same period. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`haaland`]: a shorter formula of the same period.
@@ -94,6 +108,8 @@ pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Darcy friction factor from the first Zigrang–Sylvester (1982) approximation.
 ///
 /// With `a = ed/3.7`, `A5 = a + 13/re`, and
@@ -127,6 +143,11 @@ pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::zigrang_sylvester_2()`] adds one more nesting step. [`crate::shacham_1980()`] has the same nested form with other numbers. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`zigrang_sylvester_2`]: the second, more nested approximation.
 /// - [`shacham_1980`]: same nested form with other constants.
@@ -140,6 +161,8 @@ pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Darcy friction factor from the second Zigrang–Sylvester (1982) approximation.
 ///
 /// With `a = ed/3.7`, `A5 = a + 13/re`, `A6 = a - (5.02/re) log10(A5)`,
@@ -173,6 +196,11 @@ pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::zigrang_sylvester_1()`] is the first, shorter approximation. [`crate::serghides_1()`] is another multi-step formula. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 /// - [`zigrang_sylvester_1`]: the first, shorter approximation.
 /// - [`serghides_1`](crate::serghides_1): another multi-step approximation.
@@ -188,6 +216,8 @@ pub fn zigrang_sylvester_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Darcy friction factor from Haaland (1983).
 ///
 /// With `a = (ed/3.7)^1.11 + 6.9/re`, the Darcy factor is
@@ -218,6 +248,11 @@ pub fn zigrang_sylvester_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!((fd - exact).abs() <= 0.015 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::swamee_jain_1976()`] is another single-logarithm formula. [`crate::colebrook()`] is the exact equation. For many inputs at once, the `batch` module has `friction_factor_with_batch`.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.

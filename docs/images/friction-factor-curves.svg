@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img" font-family="sans-serif" font-size="13">
+<title>Darcy friction factor against Reynolds number</title>
+<desc>Log-log graph. A falling straight line, 64 divided by the Reynolds number, for laminar flow below 2040. For turbulent flow from 4000, two curves from the Colebrook equation: a smooth pipe (relative roughness 0) and a rough pipe (relative roughness 0.001). The rough curve flattens at high Reynolds number.</desc>
+<rect id="bg" width="100%" height="100%" fill="#ffffff"/>
+<g fill="none" stroke="#222222" stroke-opacity="0.25">
+<line x1="70.0" y1="50" x2="70.0" y2="370"/>
+<line x1="175.0" y1="50" x2="175.0" y2="370"/>
+<line x1="280.0" y1="50" x2="280.0" y2="370"/>
+<line x1="385.0" y1="50" x2="385.0" y2="370"/>
+<line x1="490.0" y1="50" x2="490.0" y2="370"/>
+<line x1="595.0" y1="50" x2="595.0" y2="370"/>
+<line x1="700.0" y1="50" x2="700.0" y2="370"/>
+<line x1="70" y1="370.0" x2="700" y2="370.0"/>
+<line x1="70" y1="328.1" x2="700" y2="328.1"/>
+<line x1="70" y1="286.3" x2="700" y2="286.3"/>
+<line x1="70" y1="230.9" x2="700" y2="230.9"/>
+<line x1="70" y1="189.1" x2="700" y2="189.1"/>
+<line x1="70" y1="147.2" x2="700" y2="147.2"/>
+<line x1="70" y1="91.9" x2="700" y2="91.9"/>
+<line x1="70" y1="50.0" x2="700" y2="50.0"/>
+</g>
+<rect x="70" y="50" width="630" height="320" fill="none" stroke="#222222"/>
+<text x="70.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">2</tspan></text>
+<text x="175.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">3</tspan></text>
+<text x="280.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">4</tspan></text>
+<text x="385.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">5</tspan></text>
+<text x="490.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">6</tspan></text>
+<text x="595.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">7</tspan></text>
+<text x="700.0" y="388" text-anchor="middle" fill="#222222">10<tspan font-size="12" dy="-6">8</tspan></text>
+<text x="62" y="374.0" text-anchor="end" fill="#222222">0.005</text>
+<text x="62" y="332.1" text-anchor="end" fill="#222222">0.01</text>
+<text x="62" y="290.3" text-anchor="end" fill="#222222">0.02</text>
+<text x="62" y="234.9" text-anchor="end" fill="#222222">0.05</text>
+<text x="62" y="193.1" text-anchor="end" fill="#222222">0.1</text>
+<text x="62" y="151.2" text-anchor="end" fill="#222222">0.2</text>
+<text x="62" y="95.9" text-anchor="end" fill="#222222">0.5</text>
+<text x="62" y="54.0" text-anchor="end" fill="#222222">1</text>
+<text x="385.0" y="416" text-anchor="middle" fill="#222222">Reynolds number (no unit, log scale)</text>
+<text transform="translate(18 210.0) rotate(-90)" text-anchor="middle" fill="#222222">Darcy friction factor (no unit, log scale)</text>
+<line x1="207.5" y1="50" x2="207.5" y2="370" stroke="#d98a00" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="213.5" y="66" fill="#222222">2040: the library</text>
+<text x="213.5" y="82" fill="#222222">switches here</text>
+<polyline fill="none" stroke="#2f7fd0" stroke-width="3" points="70.0,77.0 75.2,83.9 80.5,90.9 85.7,97.8 91.0,104.8 96.2,111.7 101.5,118.7 106.8,125.6 112.0,132.6 117.3,139.5 122.5,146.5 127.7,153.4 133.0,160.4 138.2,167.3 143.5,174.3 148.8,181.3 154.0,188.2 159.2,195.2 164.5,202.1 169.8,209.1 175.0,216.0 180.2,223.0 185.5,229.9 190.8,236.9 196.0,243.8 201.2,250.8 206.5,257.7 207.5,259.1"/>
+<text x="120.1" y="133.3" fill="#2f7fd0" font-weight="bold">laminar: 64 / Re</text>
+<polyline fill="none" stroke="#1a9a6a" stroke-width="3" points="238.2,244.5 243.5,246.6 248.7,248.6 254.0,250.6 259.2,252.5 264.5,254.5 269.7,256.4 275.0,258.3 280.2,260.1 285.5,261.9 290.7,263.7 296.0,265.5 301.2,267.3 306.5,269.0 311.7,270.7 317.0,272.4 322.2,274.1 327.5,275.8 332.7,277.4 338.0,279.0 343.2,280.6 348.5,282.2 353.7,283.7 359.0,285.3 364.2,286.8 369.5,288.3 374.7,289.8 380.0,291.3 385.2,292.7 390.5,294.2 395.7,295.6 401.0,297.0 406.2,298.4 411.5,299.8 416.7,301.2 422.0,302.5 427.2,303.9 432.5,305.2 437.7,306.5 443.0,307.8 448.2,309.1 453.5,310.4 458.7,311.6 464.0,312.9 469.2,314.1 474.5,315.4 479.7,316.6 485.0,317.8 490.2,319.0 495.5,320.2 500.7,321.3 506.0,322.5 511.2,323.7 516.5,324.8 521.7,325.9 527.0,327.1 532.2,328.2 537.5,329.3 542.7,330.4 548.0,331.5 553.2,332.6 558.5,333.6 563.7,334.7 569.0,335.7 574.2,336.8 579.5,337.8 584.7,338.9 590.0,339.9 595.2,340.9 600.5,341.9 605.7,342.9 611.0,343.9 616.2,344.9 621.5,345.8 626.7,346.8 632.0,347.8 637.2,348.7 642.5,349.7 647.7,350.6 653.0,351.5 658.2,352.5 663.5,353.4 668.7,354.3 674.0,355.2 679.2,356.1 684.5,357.0 689.7,357.9 695.0,358.8"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="3" points="238.2,243.0 243.5,245.0 248.7,246.8 254.0,248.7 259.2,250.5 264.5,252.2 269.7,253.9 275.0,255.6 280.2,257.2 285.5,258.8 290.7,260.4 296.0,261.9 301.2,263.3 306.5,264.7 311.7,266.1 317.0,267.4 322.2,268.7 327.5,269.9 332.7,271.1 338.0,272.2 343.2,273.3 348.5,274.3 353.7,275.3 359.0,276.2 364.2,277.1 369.5,277.9 374.7,278.7 380.0,279.4 385.2,280.1 390.5,280.7 395.7,281.3 401.0,281.8 406.2,282.3 411.5,282.8 416.7,283.2 422.0,283.6 427.2,284.0 432.5,284.3 437.7,284.6 443.0,284.9 448.2,285.1 453.5,285.4 458.7,285.6 464.0,285.8 469.2,285.9 474.5,286.1 479.7,286.2 485.0,286.3 490.2,286.4 495.5,286.5 500.7,286.6 506.0,286.7 511.2,286.8 516.5,286.8 521.7,286.9 527.0,287.0 532.2,287.0 537.5,287.0 542.7,287.1 548.0,287.1 553.2,287.1 558.5,287.2 563.7,287.2 569.0,287.2 574.2,287.2 579.5,287.2 584.7,287.3 590.0,287.3 595.2,287.3 600.5,287.3 605.7,287.3 611.0,287.3 616.2,287.3 621.5,287.3 626.7,287.3 632.0,287.3 637.2,287.3 642.5,287.3 647.7,287.4 653.0,287.4 658.2,287.4 663.5,287.4 668.7,287.4 674.0,287.4 679.2,287.4 684.5,287.4 689.7,287.4 695.0,287.4"/>
+<text x="393.3" y="334.9" fill="#1a9a6a" font-weight="bold">smooth pipe, ed = 0</text>
+<text x="403.5" y="270.1" fill="#c0392b" font-weight="bold">rough pipe, ed = 0.001</text>
+<text x="70" y="22" fill="#222222">Turbulent curves: Colebrook equation, from Reynolds number 4000.</text>
+<text x="70" y="40" fill="#222222">Values worked out for this drawing from the equation; ed = roughness / diameter.</text>
+</svg>

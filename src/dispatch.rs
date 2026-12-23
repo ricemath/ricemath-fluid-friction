@@ -123,6 +123,8 @@ impl Method {
         Self::Fang2011,
     ];
 
+    /// This function tells you the short text name of a method, for example for a menu or a report. You call it as `Method::name`.
+    ///
     /// The Rust function name, also used in the reference fixtures.
     ///
     /// # Usage
@@ -137,6 +139,11 @@ impl Method {
     /// use ricemath_fluid_friction::Method;
     /// assert_eq!(Method::Colebrook.name(), "colebrook");
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Pass the same `Method` to [`crate::friction_factor_with()`] to compute the value. [`crate::friction_factor()`] uses the default method, `Clamond`.
+    /// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
     ///
     /// # See also
     ///
@@ -183,6 +190,8 @@ impl Method {
     }
 }
 
+/// This function tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
+///
 /// Returns the Darcy friction factor: laminar below Reynolds number 2040, else Clamond.
 ///
 /// # Usage
@@ -205,6 +214,11 @@ impl Method {
 /// assert_eq!(friction_factor(128.0_f64, 0.0), Ok(0.5));
 /// ```
 ///
+/// # How it fits
+///
+/// It is the same as [`crate::friction_factor_with()`] with the method `Clamond`. [`crate::one_phase_dp()`] calls it for you. After it, you can call [`crate::darcy_weisbach()`] to get a pressure drop.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`friction_factor_with`] lets you choose the method.
@@ -214,6 +228,8 @@ pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
     friction_factor_with(Method::Clamond, re, ed)
 }
 
+/// This function tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
+///
 /// Returns the Darcy friction factor using `method` at or above Reynolds number 2040.
 /// Below that boundary every method uses [`crate::laminar::laminar`].
 /// Both inputs are checked even when the selected formula uses only one.
@@ -238,6 +254,11 @@ pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// use ricemath_fluid_friction::{Method, friction_factor_with};
 /// assert!(friction_factor_with(Method::Moody, 1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::friction_factor()`] is the same with the default method. [`Method::name`] gives the text name of a method. Each method is also a function of its own: for example [`crate::colebrook()`], [`crate::haaland()`] or [`crate::moody()`].
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

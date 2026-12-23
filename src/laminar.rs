@@ -6,6 +6,8 @@
 use crate::float::Float;
 use crate::input::{Error, check_re, value};
 
+/// This function tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
+///
 /// The Darcy friction factor of laminar flow, `fd = 64 / re`.
 ///
 /// # Usage
@@ -28,6 +30,11 @@ use crate::input::{Error, check_re, value};
 /// assert_eq!(laminar(128.0_f64)?, 0.5);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::friction_factor()`] uses this formula below Reynolds number 2040 and switches to [`crate::clamond()`] above. For fast flow, see [`crate::blasius()`] or [`crate::colebrook()`]. To get a pressure drop next, pass the result to [`crate::darcy_weisbach()`].
+/// Background: [Laminar flow](https://en.wikipedia.org/wiki/Laminar_flow).
 ///
 /// # See also
 ///

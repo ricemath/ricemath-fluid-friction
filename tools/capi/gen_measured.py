@@ -82,14 +82,14 @@ def c_table(es: list) -> str:
                 f"{{ {T} xx[{n}]; {T} ss[{n}]; int32_t i; for (i = 0; i < {n}; i++) "
                 f"{{ xx[i] = ({T})x[i]; ss[i] = ({T})s[i]; }} "
                 f"return rm_friction_{name}_propagate{suf}(xx, ss, NULL, v, d, n, NULL, NULL); }}")
-    out.append("typedef struct { const char *name; int n; double x[6]; "
+    out.extend([("typedef struct { const char *name; int n; double x[6]; "
                "int32_t (*m64)(const double *, const double *, rm_measured_out *, const char **); "
                "int32_t (*m32)(const double *, "
                "const double *, rm_measured_out_f32 *, const char **); "
                "int32_t (*p64)(const double *, const double *, double *, double *, int32_t *); "
                "int32_t (*p32)(const double *, const double *, "
-               "float *, float *, int32_t *); } Entry;")
-    out.append("static const Entry TABLE[] = {")
+               "float *, float *, int32_t *); } Entry;"),
+               "static const Entry TABLE[] = {"])
     for name, args in es:
         xs = ", ".join(DEFAULTS[a] for a in args)
         p = "0, 0" if name == "friction_factor_with" else f"p_{name}, p_{name}_f32"

@@ -184,6 +184,11 @@ Every function gives one Perl number, or throws an error object. All friction fu
 | [`friction_factor_with`](#friction_factor_with) | `friction_factor_with_f32` |  |
 | [`darcy_weisbach`](#darcy_weisbach) | `darcy_weisbach_f32` |  |
 | [`one_phase_dp`](#one_phase_dp) | `one_phase_dp_f32` |  |
+| [`rectangular_laminar_product`](#rectangular_laminar_product) | `rectangular_laminar_product_f32` |  |
+| [`annular_laminar_product`](#annular_laminar_product) | `annular_laminar_product_f32` |  |
+| [`rectangular_hydraulic_diameter`](#rectangular_hydraulic_diameter) | `rectangular_hydraulic_diameter_f32` |  |
+| [`annular_hydraulic_diameter`](#annular_hydraulic_diameter) | `annular_hydraulic_diameter_f32` |  |
+| [`laminar_transition_pipe`](#laminar_transition_pipe) | none |  |
 
 `friction_factor` uses the laminar formula below the Reynolds number 2040, and Clamond above it. `friction_factor_with` uses the laminar formula below 2040, and the method that you pick above it. The method is an integer from 0 to 33, such as 0 for laminar, 1 for Colebrook, 2 for Clamond and 33 for Fang. The full list is in the [C method table](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md#methods). The Perl module has no function that gives the name of a method.
 
@@ -1556,6 +1561,181 @@ Printed:
 ```
 
 **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
+
+### `rectangular_laminar_product`
+
+**In plain words:** Gives the friction factor times the Reynolds number for slow, smooth flow in a rectangular duct.
+
+**Call:** `my $result = rectangular_laminar_product(0.5);` for double precision and `my $result = rectangular_laminar_product_f32(0.5);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `aspect_ratio` | double | none | Short side divided by long side. | finite, 0 to 1 |
+
+**Result:** The product, a number with no unit. Perl gives it as one number, or the call throws an error object.
+
+**Errors:**
+
+- `Math::RiceMath::FluidFriction::Error::InvalidInput`: fails when `aspect_ratio` is not finite or is outside 0 to 1. Correct the input.
+- A wrong number of arguments stops with a plain `croak` text, not with an error object. Correct the call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::FluidFriction qw(rectangular_laminar_product rectangular_laminar_product_f32);
+printf "%.8f\n", rectangular_laminar_product(0.5);
+printf "%.8f\n", rectangular_laminar_product_f32(0.5);
+```
+
+Printed:
+
+```text
+62.19222459
+62.19222641
+```
+
+**Method:** It adds up a series for fully developed laminar flow. Zero gives 96.
+
+### `annular_laminar_product`
+
+**In plain words:** Gives the friction factor times the Reynolds number for slow, smooth flow in a ring-shaped gap.
+
+**Call:** `my $result = annular_laminar_product(0.5);` for double precision and `my $result = annular_laminar_product_f32(0.5);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `radius_ratio` | double | none | Inner radius divided by outer radius. | finite, at least 0 and less than 1 |
+
+**Result:** The product, a number with no unit. Perl gives it as one number, or the call throws an error object.
+
+**Errors:**
+
+- `Math::RiceMath::FluidFriction::Error::InvalidInput`: fails when `radius_ratio` is not finite, is below 0 or is 1 or more. Correct the input.
+- A wrong number of arguments stops with a plain `croak` text, not with an error object. Correct the call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::FluidFriction qw(annular_laminar_product annular_laminar_product_f32);
+printf "%.8f\n", annular_laminar_product(0.5);
+printf "%.8f\n", annular_laminar_product_f32(0.5);
+```
+
+Printed:
+
+```text
+95.25016064
+95.25016022
+```
+
+**Method:** It uses the closed form for fully developed laminar flow. Zero gives 64.
+
+### `rectangular_hydraulic_diameter`
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+**Call:** `my $result = rectangular_hydraulic_diameter(0.2, 0.1);` for double precision and `my $result = rectangular_hydraulic_diameter_f32(0.2, 0.1);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `width` | double | m | Width of the duct. | finite, greater than 0 |
+| `height` | double | m | Height of the duct. | finite, greater than 0 |
+
+**Result:** The hydraulic diameter in m. Perl gives it as one number, or the call throws an error object.
+
+**Errors:**
+
+- `Math::RiceMath::FluidFriction::Error::InvalidInput`: fails when `width` or `height` is not finite or is 0 or less. Correct the input.
+- A wrong number of arguments stops with a plain `croak` text, not with an error object. Correct the call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::FluidFriction qw(rectangular_hydraulic_diameter rectangular_hydraulic_diameter_f32);
+printf "%.8f\n", rectangular_hydraulic_diameter(0.2, 0.1);
+printf "%.8f\n", rectangular_hydraulic_diameter_f32(0.2, 0.1);
+```
+
+Printed:
+
+```text
+0.13333333
+0.13333334
+```
+
+**Method:** It computes 2 * width * height / (width + height).
+
+### `annular_hydraulic_diameter`
+
+**In plain words:** Gives the hydraulic diameter of the gap between two round walls.
+
+**Call:** `my $result = annular_hydraulic_diameter(0.05, 0.1);` for double precision and `my $result = annular_hydraulic_diameter_f32(0.05, 0.1);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `inner_radius` | double | m | Radius of the inner wall. | finite, at least 0, less than `outer_radius` |
+| `outer_radius` | double | m | Radius of the outer wall. | finite, greater than `inner_radius` |
+
+**Result:** The hydraulic diameter in m. Perl gives it as one number, or the call throws an error object.
+
+**Errors:**
+
+- `Math::RiceMath::FluidFriction::Error::InvalidInput`: fails when the radii are not finite, the inner radius is below 0, or it is not less than the outer radius. Correct the input.
+- A wrong number of arguments stops with a plain `croak` text, not with an error object. Correct the call.
+
+**Example:**
+
+```perl
+use Math::RiceMath::FluidFriction qw(annular_hydraulic_diameter annular_hydraulic_diameter_f32);
+printf "%.8f\n", annular_hydraulic_diameter(0.05, 0.1);
+printf "%.8f\n", annular_hydraulic_diameter_f32(0.05, 0.1);
+```
+
+Printed:
+
+```text
+0.10000000
+0.10000000
+```
+
+**Method:** It subtracts the inner diameter from the outer diameter.
+
+### `laminar_transition_pipe`
+
+**In plain words:** Gives the Reynolds number below which the dispatchers use laminar flow in a round pipe.
+
+**Call:** `my $result = laminar_transition_pipe();`. It has no `_f32` form. The name is in `Math::RiceMath::FluidFriction`.
+
+**Inputs:** none.
+
+**Result:** The number 2040, with no unit, as a double-precision Perl number.
+
+**Errors:**
+
+- A call with arguments stops with a plain `croak` text. Call it with no argument.
+
+**Example:**
+
+```perl
+use Math::RiceMath::FluidFriction qw(laminar_transition_pipe);
+printf "%.1f\n", laminar_transition_pipe();
+```
+
+Printed:
+
+```text
+2040.0
+```
+
+**Method:** It returns the constant of the C library.
 
 ## Errors
 

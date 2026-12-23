@@ -621,6 +621,58 @@ module ricemath_fluid_friction_c
       import :: c_int32_t, c_ptr
       integer(c_int32_t), value :: method
     end function c_method_name
+    integer(c_int32_t) function c_rectangular_laminar_product(aspect_ratio, out) &
+      & bind(C, name="rm_friction_rectangular_laminar_product")
+      import :: c_double, c_int32_t
+      real(c_double), value :: aspect_ratio
+      real(c_double), intent(inout) :: out
+    end function c_rectangular_laminar_product
+    integer(c_int32_t) function c_rectangular_laminar_product_f32(aspect_ratio, out) &
+      & bind(C, name="rm_friction_rectangular_laminar_product_f32")
+      import :: c_float, c_int32_t
+      real(c_float), value :: aspect_ratio
+      real(c_float), intent(inout) :: out
+    end function c_rectangular_laminar_product_f32
+    integer(c_int32_t) function c_annular_laminar_product(radius_ratio, out) &
+      & bind(C, name="rm_friction_annular_laminar_product")
+      import :: c_double, c_int32_t
+      real(c_double), value :: radius_ratio
+      real(c_double), intent(inout) :: out
+    end function c_annular_laminar_product
+    integer(c_int32_t) function c_annular_laminar_product_f32(radius_ratio, out) &
+      & bind(C, name="rm_friction_annular_laminar_product_f32")
+      import :: c_float, c_int32_t
+      real(c_float), value :: radius_ratio
+      real(c_float), intent(inout) :: out
+    end function c_annular_laminar_product_f32
+    integer(c_int32_t) function c_rectangular_hydraulic_diameter(width, height, out) &
+      & bind(C, name="rm_friction_rectangular_hydraulic_diameter")
+      import :: c_double, c_int32_t
+      real(c_double), value :: width
+      real(c_double), value :: height
+      real(c_double), intent(inout) :: out
+    end function c_rectangular_hydraulic_diameter
+    integer(c_int32_t) function c_rectangular_hydraulic_diameter_f32(width, height, out) &
+      & bind(C, name="rm_friction_rectangular_hydraulic_diameter_f32")
+      import :: c_float, c_int32_t
+      real(c_float), value :: width
+      real(c_float), value :: height
+      real(c_float), intent(inout) :: out
+    end function c_rectangular_hydraulic_diameter_f32
+    integer(c_int32_t) function c_annular_hydraulic_diameter(inner_radius, outer_radius, out) &
+      & bind(C, name="rm_friction_annular_hydraulic_diameter")
+      import :: c_double, c_int32_t
+      real(c_double), value :: inner_radius
+      real(c_double), value :: outer_radius
+      real(c_double), intent(inout) :: out
+    end function c_annular_hydraulic_diameter
+    integer(c_int32_t) function c_annular_hydraulic_diameter_f32(inner_radius, outer_radius, out) &
+      & bind(C, name="rm_friction_annular_hydraulic_diameter_f32")
+      import :: c_float, c_int32_t
+      real(c_float), value :: inner_radius
+      real(c_float), value :: outer_radius
+      real(c_float), intent(inout) :: out
+    end function c_annular_hydraulic_diameter_f32
     real(c_double) function c_laminar_transition_pipe() &
       & bind(C, name="rm_friction_laminar_transition_pipe")
       import :: c_double

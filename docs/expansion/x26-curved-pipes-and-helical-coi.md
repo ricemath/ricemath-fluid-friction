@@ -49,4 +49,5 @@ through ctypes and pyo3. MATLAB and Octave expose the four generated wrappers
 through the MEX gateway, with native replay and checked examples.
 Python tests replay native results and the independent
 reference table and exercise concurrent calls and documented examples.
+Go (native port, `go/duct_laminar.go`) and Ada (`Generic_Duct_Laminar`) have the four functions as of 2026-12-23.
 The remaining language bindings are pending.

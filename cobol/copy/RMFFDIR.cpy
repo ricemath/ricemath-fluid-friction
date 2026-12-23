@@ -108,6 +108,18 @@
                CALL STATIC "rm_friction_friction_factor"
                     USING BY VALUE W-RE W-ED
                     BY REFERENCE W-OUT RETURNING ST
+           WHEN "rectangular_laminar_product"
+               CALL STATIC "rm_friction_rectangular_laminar_product" USING BY VALUE W-RE
+                    BY REFERENCE W-OUT RETURNING ST
+           WHEN "annular_laminar_product"
+               CALL STATIC "rm_friction_annular_laminar_product" USING BY VALUE W-RE
+                    BY REFERENCE W-OUT RETURNING ST
+           WHEN "rectangular_hydraulic_diameter"
+               CALL STATIC "rm_friction_rectangular_hydraulic_diameter" USING BY VALUE W-RE W-ED
+                    BY REFERENCE W-OUT RETURNING ST
+           WHEN "annular_hydraulic_diameter"
+               CALL STATIC "rm_friction_annular_hydraulic_diameter" USING BY VALUE W-RE W-ED
+                    BY REFERENCE W-OUT RETURNING ST
            WHEN OTHER
                MOVE 'N' TO FOUND-FN
            END-EVALUATE

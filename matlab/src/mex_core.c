@@ -81,48 +81,64 @@ static void evaluate(const Binding *binding, mxArray **output, mxArray **detail,
     }
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    char name[96];
-    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1 ||
-        mxGetNumberOfDimensions(prhs[0]) != 2 ||
-        mxGetString(prhs[0], name, sizeof(name)) != 0 ||
-        strlen(name) != mxGetNumberOfElements(prhs[0])) {
-        fail("Expected a function name and at most two outputs");
-    }
-    if (strcmp(name, "version") == 0 && nrhs == 1) {
+static int valid_name(int nlhs, int nrhs, const mxArray *prhs[], char *name, size_t size) {
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) { return 0; }
+    if (mxGetNumberOfDimensions(prhs[0]) != 2) { return 0; }
+    if (mxGetString(prhs[0], name, (mwSize)size) != 0) { return 0; }
+    return strlen(name) == mxGetNumberOfElements(prhs[0]);
+}
+
+static int builtin(const char *name, int nrhs, mxArray *plhs[]) {
+    if (nrhs != 1) { return 0; }
+    if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_friction_version());
-        return;
+        return 1;
     }
-    if (strcmp(name, "laminar_transition_pipe") == 0 && nrhs == 1) {
+    if (strcmp(name, "laminar_transition_pipe") == 0) {
         plhs[0] = mxCreateDoubleScalar(rm_friction_laminar_transition_pipe());
-        return;
+        return 1;
     }
-    if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        plhs[0] = mxCreateCellMatrix(1, sizeof(bindings) / sizeof(bindings[0]));
-        for (mwIndex i = 0; i < (mwIndex)(sizeof(bindings) / sizeof(bindings[0])); ++i) {
+    if (strcmp(name, "functions") == 0) {
+        mwSize count = (mwSize)(sizeof(bindings) / sizeof(bindings[0]));
+        plhs[0] = mxCreateCellMatrix(1, count);
+        for (mwIndex i = 0; i < count; ++i) {
             mxSetCell(plhs[0], i, mxCreateString(bindings[i].name));
         }
+        return 1;
+    }
+    return 0;
+}
+
+static void finish_detail(mxArray *detail, int nlhs, mxArray *plhs[]) {
+    if (nlhs == 2) {
+        plhs[1] = detail;
         return;
     }
+    if (mxIsEmpty(detail)) {
+        mxDestroyArray(detail);
+        return;
+    }
+    char kind[48];
+    char identifier[96];
+    (void)mxGetString(mxGetField(detail, 0, "kind_name"), kind, sizeof(kind));
+    (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidfriction:%s", kind);
+    mxDestroyArray(detail);
+    mexErrMsgIdAndTxt(identifier, "%s", kind);
+}
+
+void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
+    char name[96];
+    if (!valid_name(nlhs, nrhs, prhs, name, sizeof(name))) {
+        fail("Expected a function name and at most two outputs");
+    }
+    if (builtin(name, nrhs, plhs)) { return; }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
-        if (strcmp(name, bindings[i].name) == 0) {
-            if (nrhs != bindings[i].count + 1) { fail("Incorrect input count"); }
-            mxArray *detail = NULL;
-            evaluate(&bindings[i], &plhs[0], &detail, &prhs[1]);
-            if (nlhs == 2) {
-                plhs[1] = detail;
-            } else if (!mxIsEmpty(detail)) {
-                char kind[48];
-                char identifier[96];
-                (void)mxGetString(mxGetField(detail, 0, "kind_name"), kind, sizeof(kind));
-                (void)snprintf(identifier, sizeof(identifier), "ricemath:fluidfriction:%s", kind);
-                mxDestroyArray(detail);
-                mexErrMsgIdAndTxt(identifier, "%s", kind);
-            } else {
-                mxDestroyArray(detail);
-            }
-            return;
-        }
+        if (strcmp(name, bindings[i].name) != 0) { continue; }
+        if (nrhs != bindings[i].count + 1) { fail("Incorrect input count"); }
+        mxArray *detail = NULL;
+        evaluate(&bindings[i], &plhs[0], &detail, &prhs[1]);
+        finish_detail(detail, nlhs, plhs);
+        return;
     }
     fail("Unknown function name");
 }

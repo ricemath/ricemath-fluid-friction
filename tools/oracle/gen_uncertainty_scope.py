@@ -8,21 +8,25 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 
 import formulas as f
 import mpmath as mp
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
+Dyn = Any  # mpmath numbers, matching the shared oracle typing convention
 D = mp.mpf
 
 
-def number(value: mp.mpf) -> str:
+def number(value: Dyn) -> str:
     """Format a computed value without implying binary floating-point accuracy."""
-    return mp.nstr(value, 14)
+    return cast("str", mp.nstr(value, 14))
 
 
-def colebrook(reynolds: mp.mpf, roughness: mp.mpf) -> mp.mpf:
+def colebrook(reynolds: Dyn, roughness: Dyn) -> Dyn:
     """Evaluate the independent closed form of the implicit equation."""
     c = mp.log(10) / 2
     x = c * reynolds / D("2.51")
@@ -31,14 +35,16 @@ def colebrook(reynolds: mp.mpf, roughness: mp.mpf) -> mp.mpf:
     return c * c / (a - w) ** 2
 
 
-def formula(name: str, reynolds: mp.mpf, roughness: mp.mpf) -> mp.mpf:
+def formula(name: str, reynolds: Dyn, roughness: Dyn) -> Dyn:
     """Evaluate a method independently, with exact decimal formula constants."""
     if name in {"colebrook", "prandtl_von_karman_nikuradse"}:
         return colebrook(reynolds, D(0) if name != "colebrook" else roughness)
     return getattr(f, name)(f.MP, reynolds, roughness)
 
 
-def seam(label: str, point: mp.mpf, left: object, right: object, unit: str) -> str:
+def seam(
+    label: str, point: Dyn, left: Callable[[Dyn], Dyn], right: Callable[[Dyn], Dyn], unit: str
+) -> str:
     """Compute branch values, derivatives, and the stated illustrative jump rule."""
     lv, rv = left(point), right(point)
     ls, rs = mp.diff(left, point), mp.diff(right, point)
@@ -51,7 +57,7 @@ def seam(label: str, point: mp.mpf, left: object, right: object, unit: str) -> s
     )
 
 
-def rectangle(a: mp.mpf) -> mp.mpf:
+def rectangle(a: Dyn) -> Dyn:
     """Evaluate the finite rectangle sum and tail used by the source."""
     total = mp.fsum(mp.tanh(n * mp.pi / (2 * a)) / D(n) ** 5 for n in range(1, 256, 2))
     x = D(256)
@@ -59,12 +65,12 @@ def rectangle(a: mp.mpf) -> mp.mpf:
     return 96 / ((1 + a) ** 2 * (1 - 192 * a * total / mp.pi**5))
 
 
-def annular_direct(k: mp.mpf) -> mp.mpf:
+def annular_direct(k: Dyn) -> Dyn:
     """Evaluate the logarithmic annulus expression."""
     return 64 * (1 - k) ** 2 / (1 + k * k + (1 - k * k) / mp.log(k))
 
 
-def annular_series(k: mp.mpf) -> mp.mpf:
+def annular_series(k: Dyn) -> Dyn:
     """Evaluate the source's forty-term annulus series."""
     q = (1 - k) / (1 + k)
     a = mp.fsum(q ** (2 * j) / (2 * j + 1) for j in range(40))
@@ -256,7 +262,7 @@ def build() -> str:
             "ed; Re=100000; a=W/2",
         )
     )
-    for label, roughness in [("L1 colebrook", ed), ("L2 smooth-pipe", D(0))]:
+    for label, roughness in (("L1 colebrook", ed), ("L2 smooth-pipe", D(0))):
         re_l = mp.findroot(
             lambda r, e=roughness: (
                 mp.log(mp.log(10) / 2 * r / D("2.51")) + mp.log(10) * e * r / D("18.574") - 1
@@ -272,27 +278,33 @@ def build() -> str:
                 "Re; ed=" + str(roughness),
             )
         )
-    lines.append(
-        seam("A2 annular_laminar_product", D(1) / 3, annular_direct, annular_series, "radius_ratio")
-    )
-    lines.append(
-        seam(
-            "H1 rectangular_hydraulic_diameter",
-            D(1),
-            lambda w: 2 * w / (1 + w),
-            lambda w: 2 / (1 + 1 / w),
-            "width (m); height=1 m",
+    lines.extend(
+        (
+            seam(
+                "A2 annular_laminar_product",
+                D(1) / 3,
+                annular_direct,
+                annular_series,
+                "radius_ratio",
+            ),
+            seam(
+                "H1 rectangular_hydraulic_diameter",
+                D(1),
+                lambda w: 2 * w / (1 + w),
+                lambda w: 2 / (1 + 1 / w),
+                "width (m); height=1 m",
+            ),
         )
     )
     # Pressure follows the dispatch seam on a mass-flow coordinate.
     rho, mu, diameter, length = D(1000), D("0.001"), D("0.1"), D(1)
     mass = D(2040) * mp.pi * diameter * mu / 4
 
-    def scale(m: mp.mpf) -> mp.mpf:
+    def scale(m: Dyn) -> Dyn:
         """Return pressure per friction factor at fixed pipe conditions."""
         return length / diameter * rho * (4 * m / (mp.pi * diameter**2 * rho)) ** 2 / 2
 
-    def reynolds(m: mp.mpf) -> mp.mpf:
+    def reynolds(m: Dyn) -> Dyn:
         """Return Reynolds number along the mass-flow coordinate."""
         return 4 * m / (mp.pi * diameter * mu)
 
@@ -404,4 +416,5 @@ def build() -> str:
 
 
 if __name__ == "__main__":
-    (ROOT / "docs/uncertainty-scope.md").write_text(build())
+    with mp.workdps(50):
+        (ROOT / "docs/uncertainty-scope.md").write_text(build())

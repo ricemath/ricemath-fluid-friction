@@ -52,7 +52,7 @@ fn replay_reference_rows_through_the_c_exports() {
 
 #[test]
 fn correlation_gradient_and_errors() {
-    let f = rm_friction_colebrook_propagate as Prop2;
+    let f: Prop2 = rm_friction_colebrook_propagate;
     let x = [1e5, 1e-4];
     let sd = [1e3, 1e-5];
     let (st, _, s0, _, g) = call2(f, x, sd, None);

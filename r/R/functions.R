@@ -153,3 +153,19 @@ one_phase_dp <- function(m, rho, mu, d, roughness, l) .rm_call("one_phase_dp", F
 one_phase_dp_f32 <- function(m, rho, mu, d, roughness, l) .rm_call("one_phase_dp", TRUE, m = m, rho = rho, mu = mu, d = d, roughness = roughness, l = l)
 
 Method <- c(laminar = 0L, colebrook = 1L, clamond = 2L, blasius = 3L, prandtl_von_karman_nikuradse = 4L, von_karman = 5L, moody = 6L, alshul_1952 = 7L, wood_1966 = 8L, churchill_1973 = 9L, eck_1973 = 10L, jain_1976 = 11L, swamee_jain_1976 = 12L, churchill_1977 = 13L, chen_1979 = 14L, round_1980 = 15L, shacham_1980 = 16L, barr_1981 = 17L, zigrang_sylvester_1 = 18L, zigrang_sylvester_2 = 19L, haaland = 20L, serghides_1 = 21L, serghides_2 = 22L, tsal_1989 = 23L, manadilli_1997 = 24L, romeo_2002 = 25L, sonnad_goudar_2006 = 26L, rao_kumar_2007 = 27L, buzzelli_2008 = 28L, avci_karagoz_2009 = 29L, papaevangelo_2010 = 30L, brkic_2011_1 = 31L, brkic_2011_2 = 32L, fang_2011 = 33L)
+
+rectangular_laminar_product <- function(aspect_ratio) .rm_call("rectangular_laminar_product", FALSE, aspect_ratio = aspect_ratio)
+
+rectangular_laminar_product_f32 <- function(aspect_ratio) .rm_call("rectangular_laminar_product", TRUE, aspect_ratio = aspect_ratio)
+
+annular_laminar_product <- function(radius_ratio) .rm_call("annular_laminar_product", FALSE, radius_ratio = radius_ratio)
+
+annular_laminar_product_f32 <- function(radius_ratio) .rm_call("annular_laminar_product", TRUE, radius_ratio = radius_ratio)
+
+rectangular_hydraulic_diameter <- function(width, height) .rm_call("rectangular_hydraulic_diameter", FALSE, width = width, height = height)
+
+rectangular_hydraulic_diameter_f32 <- function(width, height) .rm_call("rectangular_hydraulic_diameter", TRUE, width = width, height = height)
+
+annular_hydraulic_diameter <- function(inner_radius, outer_radius) .rm_call("annular_hydraulic_diameter", FALSE, inner_radius = inner_radius, outer_radius = outer_radius)
+
+annular_hydraulic_diameter_f32 <- function(inner_radius, outer_radius) .rm_call("annular_hydraulic_diameter", TRUE, inner_radius = inner_radius, outer_radius = outer_radius)

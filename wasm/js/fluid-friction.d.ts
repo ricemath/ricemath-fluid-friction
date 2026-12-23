@@ -94,6 +94,10 @@ export interface Functions {
   friction_factor_with(method: MethodName | number, re: number, ed: number): number;
   darcy_weisbach(fd: number, l: number, d: number, rho: number, v: number): number;
   one_phase_dp(m: number, rho: number, mu: number, d: number, roughness: number, l: number): number;
+  rectangular_laminar_product(aspect_ratio: number): number;
+  annular_laminar_product(radius_ratio: number): number;
+  rectangular_hydraulic_diameter(width: number, height: number): number;
+  annular_hydraulic_diameter(inner_radius: number, outer_radius: number): number;
 }
 
 export interface FluidFriction {

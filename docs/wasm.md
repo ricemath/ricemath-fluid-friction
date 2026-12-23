@@ -67,7 +67,7 @@ It instantiates with `{}` and returns `{ version, exports, f64, f32 }`. `exports
 `instance.exports` for expert use. A method-count, method-name, or transition mismatch
 throws `Error("module and wrapper do not match")`.
 
-Both `f64` and `f32` have these 38 members. Every input and result is a JavaScript number,
+Both `f64` and `f32` have these 42 members. Every input and result is a JavaScript number,
 except `method`, which accepts a method name or an integer from 0 through 33.
 
 | Members | Inputs |
@@ -84,6 +84,12 @@ except `method`, which accepts a method name or an integer from 0 through 33.
 | `friction_factor_with` | `method, re, ed` |
 | `darcy_weisbach` | `fd, l, d, rho, v` |
 | `one_phase_dp` | `m, rho, mu, d, roughness, l` |
+| `rectangular_laminar_product` | `aspect_ratio` |
+| `annular_laminar_product` | `radius_ratio` |
+| `rectangular_hydraulic_diameter` | `width, height` |
+| `annular_hydraulic_diameter` | `inner_radius, outer_radius` |
+
+The four duct members return the laminar Darcy factor times Reynolds number or the hydraulic diameter; an invalid input throws `FrictionError` with the C status. `laminar_transition_pipe` is a getter on the module exports (`rm_friction_wasm_laminar_transition_pipe`, 2040) and is used by the Excel add-in.
 
 `re` is Reynolds number and `ed` is relative roughness. Pressure inputs are friction
 factor `fd`, length `l` (m), diameter `d` (m), density `rho` (kg/m³), velocity `v` (m/s),
@@ -226,7 +232,7 @@ where the function takes that input.
 `tools/wasm-replay/replay.mjs` reconstructs inputs with `DataView`, calls the
 JavaScript wrapper under Node, and compares each status and each successful
 result's bits with the native core. It requires the END count and calls to all
-38 members in each precision. For successful direct f64 laminar calls it also
+42 members in each precision. For successful direct f64 laminar calls it also
 requires `Object.is(value, 64 / re)` in JavaScript.
 The gate runs the example and replay offline after building the module.
 The replay prints **18,810 calls with equal bits (f64 and f32)** and

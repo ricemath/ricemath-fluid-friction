@@ -40,6 +40,11 @@ const functions = {
   BRKIC_2011_1: f.brkic20111,
   BRKIC_2011_2: f.brkic20112,
   FANG_2011: f.fang2011,
+  RECTANGULAR_LAMINAR_PRODUCT: f.rectangularLaminarProduct,
+  ANNULAR_LAMINAR_PRODUCT: f.annularLaminarProduct,
+  RECTANGULAR_HYDRAULIC_DIAMETER: f.rectangularHydraulicDiameter,
+  ANNULAR_HYDRAULIC_DIAMETER: f.annularHydraulicDiameter,
+  LAMINAR_TRANSITION_PIPE: f.laminarTransitionPipe,
 };
 void Office.onReady(() => {
   void initialize();

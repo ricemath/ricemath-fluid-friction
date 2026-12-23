@@ -115,6 +115,14 @@ value_exports! {
     rm_friction_wasm_friction_factor_with_f32 [f32, f32_out] = with32, (method: u32, re: f32, ed: f32);
     rm_friction_wasm_darcy_weisbach_f32 [f32, f32_out] = capi::rm_friction_darcy_weisbach_f32, (fd: f32, l: f32, d: f32, rho: f32, v: f32);
     rm_friction_wasm_one_phase_dp_f32 [f32, f32_out] = capi::rm_friction_one_phase_dp_f32, (m: f32, rho: f32, mu: f32, d: f32, roughness: f32, l: f32);
+    rm_friction_wasm_rectangular_laminar_product [f64, f64_out] = capi::rm_friction_rectangular_laminar_product, (aspect_ratio: f64);
+    rm_friction_wasm_annular_laminar_product [f64, f64_out] = capi::rm_friction_annular_laminar_product, (radius_ratio: f64);
+    rm_friction_wasm_rectangular_hydraulic_diameter [f64, f64_out] = capi::rm_friction_rectangular_hydraulic_diameter, (width: f64, height: f64);
+    rm_friction_wasm_annular_hydraulic_diameter [f64, f64_out] = capi::rm_friction_annular_hydraulic_diameter, (inner_radius: f64, outer_radius: f64);
+    rm_friction_wasm_rectangular_laminar_product_f32 [f32, f32_out] = capi::rm_friction_rectangular_laminar_product_f32, (aspect_ratio: f32);
+    rm_friction_wasm_annular_laminar_product_f32 [f32, f32_out] = capi::rm_friction_annular_laminar_product_f32, (radius_ratio: f32);
+    rm_friction_wasm_rectangular_hydraulic_diameter_f32 [f32, f32_out] = capi::rm_friction_rectangular_hydraulic_diameter_f32, (width: f32, height: f32);
+    rm_friction_wasm_annular_hydraulic_diameter_f32 [f32, f32_out] = capi::rm_friction_annular_hydraulic_diameter_f32, (inner_radius: f32, outer_radius: f32);
 }
 fn method_text(method: u32) -> *const c_char {
     capi::rm_friction_method_name(i32::try_from(method).unwrap_or(-1))
@@ -292,6 +300,134 @@ mod tests {
         rm_friction_darcy_weisbach_f32,
         rm_friction_one_phase_dp_f32
     );
+
+    macro_rules! duct_parity {
+        ($ty:ty, $field:ident, $wasm:ident, $c:ident, [$($arg:expr),+]) => {{
+            let mut expected: $ty = 0.0;
+            // SAFETY: expected is an aligned, writable local value.
+            let status = unsafe { capi::$c($($arg,)+ &mut expected) };
+            // SAFETY: LOCK serializes every test that accesses the buffers.
+            let before = unsafe { (*BUFFERS.0.get()).$field }.to_bits();
+            assert_eq!($wasm($($arg),+), status);
+            // SAFETY: LOCK serializes every test that accesses the buffers.
+            let after = unsafe { (*BUFFERS.0.get()).$field }.to_bits();
+            assert_eq!(after, if status == 0 { expected.to_bits() } else { before });
+            status
+        }};
+    }
+
+    #[test]
+    fn duct_exports_equal_the_c_api_bit_for_bit() {
+        let _guard = LOCK.lock().unwrap();
+        for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {
+            let statuses = [
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_rectangular_laminar_product,
+                    rm_friction_rectangular_laminar_product,
+                    [a]
+                ),
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_annular_laminar_product,
+                    rm_friction_annular_laminar_product,
+                    [a]
+                ),
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_rectangular_hydraulic_diameter,
+                    rm_friction_rectangular_hydraulic_diameter,
+                    [a, b]
+                ),
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_annular_hydraulic_diameter,
+                    rm_friction_annular_hydraulic_diameter,
+                    [a, b]
+                ),
+            ];
+            assert_eq!(statuses, [0; 4]);
+        }
+    }
+
+    #[test]
+    fn duct_f32_exports_equal_the_c_api_bit_for_bit() {
+        let _guard = LOCK.lock().unwrap();
+        for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {
+            let statuses = [
+                duct_parity!(
+                    f32,
+                    f32_out,
+                    rm_friction_wasm_rectangular_laminar_product_f32,
+                    rm_friction_rectangular_laminar_product_f32,
+                    [a]
+                ),
+                duct_parity!(
+                    f32,
+                    f32_out,
+                    rm_friction_wasm_annular_laminar_product_f32,
+                    rm_friction_annular_laminar_product_f32,
+                    [a]
+                ),
+                duct_parity!(
+                    f32,
+                    f32_out,
+                    rm_friction_wasm_rectangular_hydraulic_diameter_f32,
+                    rm_friction_rectangular_hydraulic_diameter_f32,
+                    [a, b]
+                ),
+                duct_parity!(
+                    f32,
+                    f32_out,
+                    rm_friction_wasm_annular_hydraulic_diameter_f32,
+                    rm_friction_annular_hydraulic_diameter_f32,
+                    [a, b]
+                ),
+            ];
+            assert_eq!(statuses, [0; 4]);
+        }
+    }
+
+    #[test]
+    fn duct_exports_report_the_c_api_error_code_and_keep_the_buffer() {
+        let _guard = LOCK.lock().unwrap();
+        for bad in [-1.0, f64::NAN, f64::INFINITY] {
+            assert_ne!(
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_rectangular_laminar_product,
+                    rm_friction_rectangular_laminar_product,
+                    [bad]
+                ),
+                0
+            );
+            assert_ne!(
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_rectangular_hydraulic_diameter,
+                    rm_friction_rectangular_hydraulic_diameter,
+                    [bad, 1.0]
+                ),
+                0
+            );
+            assert_ne!(
+                duct_parity!(
+                    f64,
+                    f64_out,
+                    rm_friction_wasm_annular_hydraulic_diameter,
+                    rm_friction_annular_hydraulic_diameter,
+                    [0.5, bad]
+                ),
+                0
+            );
+        }
+    }
 
     #[test]
     fn addresses_preserve_low_32_bits() {

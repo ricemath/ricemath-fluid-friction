@@ -1,0 +1,512 @@
+//! Numbers with an uncertainty: the types and the shared propagation code.
+//!
+//! A [`Measured`] number holds a value and a standard deviation. The `_u` functions take
+//! `Measured` inputs and give an [`Uncertain`] result; the `_propagate` functions take arrays and
+//! give the gradient too. The value of a result has the same bits as the plain result.
+//! The plain calls do not use this module.
+
+use core::fmt;
+
+use crate::float::Float;
+use crate::input::Error;
+
+/// A value with a standard deviation (0 means an exact input).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Measured<T> {
+    value: T,
+    std_dev: T,
+}
+
+impl<T: Float> Measured<T> {
+    /// Makes a measured number. `new` does not check the value: the function that receives it does.
+    ///
+    /// # Errors
+    ///
+    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
+        if std_dev.is_finite() && std_dev >= T::ZERO {
+            Ok(Self { value, std_dev })
+        } else {
+            Err(UncertainError::BadStdDev { input: "" })
+        }
+    }
+
+    /// An exact number: `std_dev` is 0.
+    #[must_use]
+    pub fn exact(value: T) -> Self {
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
+    }
+}
+
+impl<T: Copy> Measured<T> {
+    /// The value.
+    #[must_use]
+    pub fn value(&self) -> T {
+        self.value
+    }
+
+    /// The standard deviation.
+    #[must_use]
+    pub fn std_dev(&self) -> T {
+        self.std_dev
+    }
+}
+
+/// Why a result has a warning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum WarningKind {
+    /// The nominal value +/- 2 standard deviations leaves the range of an input, or crosses a corner.
+    NearLimit,
+}
+
+/// A warning that names an input.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Warning {
+    /// The kind.
+    pub kind: WarningKind,
+    /// The input that is near a limit.
+    pub input: &'static str,
+}
+
+impl fmt::Display for Warning {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.kind {
+            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
+        }
+    }
+}
+
+/// A result with its standard deviation and an optional warning.
+#[must_use]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Uncertain<T> {
+    /// The value; the same bits as the plain result.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// A warning, when there is one.
+    pub warning: Option<Warning>,
+}
+
+impl<T: fmt::Display> fmt::Display for Uncertain<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} +/- {}", self.value, self.std_dev)?;
+        if let Some(w) = &self.warning {
+            write!(f, " (warning: {w})")?;
+        }
+        Ok(())
+    }
+}
+
+/// An output that has no correct standard deviation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Unavailable {
+    /// Why.
+    pub reason: &'static str,
+}
+
+impl fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unavailable: {}", self.reason)
+    }
+}
+
+/// One output of a function with more outputs.
+pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+
+/// Why an uncertain call gave no result.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum UncertainError {
+    /// A standard deviation is negative, infinite or NaN (`input` is empty when unknown).
+    BadStdDev {
+        /// The input.
+        input: &'static str,
+    },
+    /// The correlation matrix is not valid.
+    BadCorrelation {
+        /// What is wrong.
+        reason: &'static str,
+    },
+    /// The only output is unavailable.
+    Unavailable(Unavailable),
+    /// The plain call gave an error.
+    Plain(Error),
+}
+
+impl fmt::Display for UncertainError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BadStdDev { input } if input.is_empty() => {
+                write!(f, "std_dev is negative, infinite or NaN")
+            }
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
+            Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
+            Self::Unavailable(u) => write!(f, "{u}"),
+            Self::Plain(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl core::error::Error for UncertainError {}
+
+impl From<Error> for UncertainError {
+    fn from(e: Error) -> Self {
+        Self::Plain(e)
+    }
+}
+
+/// The result of a `_propagate` form with one output.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Propagated<T, const N: usize> {
+    /// The value, the standard deviation and the warning.
+    pub output: Uncertain<T>,
+    /// The full partial derivatives, also of an exact input.
+    pub gradient: [T; N],
+}
+
+/// The range of one input, for the `near_limit` warning.
+pub(crate) struct Range {
+    pub name: &'static str,
+    pub lo: f64,
+    pub lo_open: bool,
+    pub hi: f64,
+    pub hi_open: bool,
+}
+
+impl Range {
+    pub(crate) const fn new(
+        name: &'static str,
+        lo: f64,
+        lo_open: bool,
+        hi: f64,
+        hi_open: bool,
+    ) -> Self {
+        Self {
+            name,
+            lo,
+            lo_open,
+            hi,
+            hi_open,
+        }
+    }
+}
+
+/// A value with the partial derivatives for `N` inputs (forward mode, private).
+#[derive(Clone, Copy)]
+pub(crate) struct Dual<const N: usize> {
+    pub v: f64,
+    pub g: [f64; N],
+}
+
+impl<const N: usize> Dual<N> {
+    pub(crate) fn var(v: f64, i: usize) -> Self {
+        let mut g = [0.0; N];
+        g[i] = 1.0;
+        Self { v, g }
+    }
+    pub(crate) fn c(v: f64) -> Self {
+        Self { v, g: [0.0; N] }
+    }
+    fn map(self, v: f64, d: f64) -> Self {
+        let mut g = self.g;
+        for x in &mut g {
+            *x *= d;
+        }
+        Self { v, g }
+    }
+    pub(crate) fn ln(self) -> Self {
+        self.map(Float::ln(self.v), 1.0 / self.v)
+    }
+    pub(crate) fn log10(self) -> Self {
+        self.map(
+            Float::log10(self.v),
+            1.0 / (self.v * core::f64::consts::LN_10),
+        )
+    }
+    pub(crate) fn exp(self) -> Self {
+        let e = Float::exp(self.v);
+        self.map(e, e)
+    }
+    pub(crate) fn cbrt(self) -> Self {
+        let r = Float::cbrt(self.v);
+        self.map(r, 1.0 / (3.0 * r * r))
+    }
+    pub(crate) fn powf(self, p: f64) -> Self {
+        let r = Float::powf(self.v, p);
+        self.map(r, p * Float::powf(self.v, p - 1.0))
+    }
+}
+
+impl<const N: usize> core::ops::Add for Dual<N> {
+    type Output = Self;
+    fn add(self, b: Self) -> Self {
+        let g = core::array::from_fn(|i| self.g[i] + b.g[i]);
+        Self { v: self.v + b.v, g }
+    }
+}
+
+impl<const N: usize> core::ops::Sub for Dual<N> {
+    type Output = Self;
+    fn sub(self, b: Self) -> Self {
+        let g = core::array::from_fn(|i| self.g[i] - b.g[i]);
+        Self { v: self.v - b.v, g }
+    }
+}
+
+impl<const N: usize> core::ops::Mul for Dual<N> {
+    type Output = Self;
+    fn mul(self, b: Self) -> Self {
+        let g = core::array::from_fn(|i| self.g[i] * b.v + self.v * b.g[i]);
+        Self { v: self.v * b.v, g }
+    }
+}
+
+impl<const N: usize> core::ops::Div for Dual<N> {
+    type Output = Self;
+    fn div(self, b: Self) -> Self {
+        let q = self.v / b.v;
+        let g = core::array::from_fn(|i| (self.g[i] - q * b.g[i]) / b.v);
+        Self { v: q, g }
+    }
+}
+
+/// Checks the standard deviations.
+pub(crate) fn check_sd<T: Float, const N: usize>(
+    sd: &[T; N],
+    names: &[&'static str; N],
+) -> Result<(), UncertainError> {
+    for i in 0..N {
+        if !(sd[i].is_finite() && sd[i] >= T::ZERO) {
+            return Err(UncertainError::BadStdDev { input: names[i] });
+        }
+    }
+    Ok(())
+}
+
+/// Checks the correlation matrix: symmetric, diagonal 1, positive semidefinite.
+pub(crate) fn check_corr<T: Float, const N: usize>(
+    r: Option<&[[T; N]; N]>,
+) -> Result<(), UncertainError> {
+    let Some(r) = r else { return Ok(()) };
+    let bad = |reason| Err(UncertainError::BadCorrelation { reason });
+    let mut a = [[0.0_f64; N]; N];
+    for i in 0..N {
+        for j in 0..N {
+            let x = r[i][j].to_f64();
+            if !x.is_finite() {
+                return bad("has a value that is not finite");
+            }
+            a[i][j] = x;
+        }
+    }
+    for i in 0..N {
+        if a[i][i] != 1.0 {
+            return bad("has a diagonal value other than 1");
+        }
+        for j in 0..i {
+            if a[i][j] != a[j][i] {
+                return bad("is not symmetric");
+            }
+        }
+    }
+    let tol = 1e-12;
+    let mut l = [[0.0_f64; N]; N];
+    for j in 0..N {
+        let mut s = a[j][j];
+        for k in 0..j {
+            s -= l[j][k] * l[j][k];
+        }
+        if s < -tol {
+            return bad("is not positive semidefinite");
+        }
+        let d = if s > 0.0 { s.sqrt() } else { 0.0 };
+        for i in (j + 1)..N {
+            let mut t = a[i][j];
+            for k in 0..j {
+                t -= l[i][k] * l[j][k];
+            }
+            if d > tol {
+                l[i][j] = t / d;
+            } else if t.abs() > tol {
+                return bad("is not positive semidefinite");
+            }
+        }
+        l[j][j] = d;
+    }
+    Ok(())
+}
+
+/// `sqrt(sum g_i g_j u_i u_j r_ij)`.
+pub(crate) fn std_of<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; N]) -> f64 {
+    let mut var = 0.0;
+    for i in 0..N {
+        for j in 0..N {
+            var += g[i] * g[j] * u[i] * u[j] * r[i][j];
+        }
+    }
+    if var > 0.0 { var.sqrt() } else { 0.0 }
+}
+
+/// One side of a seam: its value and full gradient.
+pub(crate) type Side<const N: usize> = (f64, [f64; N]);
+
+/// What a function tells `finish` about its inputs.
+pub(crate) struct Spec<'a, const N: usize> {
+    pub names: &'a [&'static str; N],
+    pub ranges: &'a [Range; N],
+    /// The sides of a seam that is near, with the input to name in the warning.
+    pub seam: Option<(&'static str, &'a [Side<N>])>,
+    /// True for `_propagate`: a gradient that is not finite makes the output unavailable even for
+    /// an exact input.
+    pub strict: bool,
+}
+
+/// The common end of every `_propagate` function. `plain` is the plain result; `x` the nominal
+/// values; `g` the gradient.
+pub(crate) fn finish<T: Float, const N: usize>(
+    plain: T,
+    x: &[T; N],
+    sd: &[T; N],
+    corr: Option<&[[T; N]; N]>,
+    g: [f64; N],
+    spec: &Spec<'_, N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let u: [f64; N] = core::array::from_fn(|i| sd[i].to_f64());
+    let mut r = [[0.0_f64; N]; N];
+    for i in 0..N {
+        for j in 0..N {
+            r[i][j] = match corr {
+                Some(c) => c[i][j].to_f64(),
+                None => f64::from(u8::from(i == j)),
+            };
+        }
+    }
+    let all_exact = u.iter().all(|&s| s == 0.0);
+    let unavailable = |i: usize| {
+        UncertainError::Unavailable(Unavailable {
+            reason: match spec.names[i] {
+                "re" => "the slope with respect to re is not finite",
+                "ed" => "the slope with respect to ed is not finite",
+                _ => "the slope with respect to an input is not finite",
+            },
+        })
+    };
+    let mut warning = None;
+    for i in 0..N {
+        let xi = x[i].to_f64();
+        let rg = &spec.ranges[i];
+        let lo_hit = if rg.lo_open {
+            xi - 2.0 * u[i] <= rg.lo
+        } else {
+            xi - 2.0 * u[i] < rg.lo
+        };
+        let hi_hit = if rg.hi_open {
+            xi + 2.0 * u[i] >= rg.hi
+        } else {
+            xi + 2.0 * u[i] > rg.hi
+        };
+        if u[i] > 0.0 && (lo_hit || hi_hit) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: rg.name,
+            });
+            break;
+        }
+    }
+    let mut std = 0.0;
+    let mut grad = g;
+    if spec.strict {
+        for i in 0..N {
+            if !g[i].is_finite() {
+                return Err(unavailable(i));
+            }
+        }
+    }
+    if !all_exact {
+        for i in 0..N {
+            if u[i] > 0.0 && !g[i].is_finite() {
+                return Err(unavailable(i));
+            }
+        }
+        let gz: [f64; N] = core::array::from_fn(|i| if g[i].is_finite() { g[i] } else { 0.0 });
+        std = std_of(&gz, &u, &r);
+        if let Some((name, sides)) = spec.seam {
+            let mut best = std;
+            let mut best_g = gz;
+            let (mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY);
+            for (v, sg) in sides {
+                let s = std_of(sg, &u, &r);
+                if s > best {
+                    best = s;
+                    best_g = *sg;
+                }
+                vmin = vmin.min(*v);
+                vmax = vmax.max(*v);
+            }
+            let step = vmax - vmin;
+            if step <= 0.01 * best {
+                if best > 0.0 {
+                    let k = (best + step) / best;
+                    for (o, b) in grad.iter_mut().zip(best_g) {
+                        *o = b * k;
+                    }
+                }
+                std = best + step;
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: name,
+                });
+            } else {
+                return Err(UncertainError::Unavailable(Unavailable {
+                    reason: "the formula has a jump within 2 standard deviations",
+                }));
+            }
+        }
+    }
+    if !std.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value: plain,
+            std_dev: T::from_f64(std),
+            warning,
+        },
+        gradient: core::array::from_fn(|i| T::from_f64(grad[i])),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn measured_checks() {
+        assert!(Measured::new(1.0_f64, 0.1).is_ok());
+        assert_eq!(
+            Measured::new(1.0_f64, -1.0),
+            Err(UncertainError::BadStdDev { input: "" })
+        );
+        assert!(Measured::new(1.0_f32, f32::NAN).is_err());
+        assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
+        assert_eq!(Measured::exact(2.0_f64).value(), 2.0);
+    }
+
+    #[test]
+    fn corr_checks() {
+        assert!(check_corr(Some(&[[1.0_f64, 0.5], [0.5, 1.0]])).is_ok());
+        assert!(check_corr(Some(&[[1.0_f64, 0.5], [0.4, 1.0]])).is_err());
+        assert!(check_corr(Some(&[[2.0_f64, 0.0], [0.0, 1.0]])).is_err());
+        assert!(check_corr(Some(&[[1.0_f64, 1.5], [1.5, 1.0]])).is_err());
+        assert!(check_corr(Some(&[[1.0_f64, 1.0], [1.0, 1.0]])).is_ok());
+    }
+}

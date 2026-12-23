@@ -662,7 +662,7 @@ Also in `FluidFriction`:
 
 **Method:** It uses the formula of Papaevangelo (2010), written as one expression.
 
-### Brkic20111
+### Brkic2011_1
 
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -680,7 +680,7 @@ Also in `FluidFriction`:
 
 **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
 
-### Brkic20112
+### Brkic2011_2
 
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.

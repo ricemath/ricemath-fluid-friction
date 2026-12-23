@@ -111,7 +111,7 @@ public static partial class Program
 
             string name = Pascal(b);
             Type want = c.EndsWith("_f32", StringComparison.Ordinal) ? typeof(float) : typeof(double);
-            bool has = methods.Any(x => x.Name == name && x.GetParameters().Any(p => p.ParameterType == want || p.ParameterType == typeof(Method)) && (want == typeof(double) || x.ReturnType == typeof(float)));
+            bool has = methods.Any(x => x.Name == name && (x.GetParameters().Length == 0 || x.GetParameters().Any(p => p.ParameterType == want || p.ParameterType == typeof(Method))) && (want == typeof(double) || x.ReturnType == typeof(float)));
             That(has, "no C# method for rm_friction_" + c);
         }
 

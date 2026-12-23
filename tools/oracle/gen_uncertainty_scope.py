@@ -383,6 +383,23 @@ def build() -> str:
         ),
         "",
     ]
+    reference = (ROOT / "docs/pages/functions.md").read_text()
+    language_line = next(
+        line for line in reference.splitlines() if line.startswith("**Languages:**")
+    )
+    lines.insert(2, language_line + "\n")
+    # Use the canonical descriptions and footer so the website keeps its page standard.
+    descriptions = []
+    for section in re.split(r"^### ", reference, flags=re.MULTILINE)[1:]:
+        heading = section.splitlines()[0]
+        plain = next(
+            (line for line in section.splitlines() if line.startswith("**In plain words:**")), None
+        )
+        if plain:
+            descriptions.extend(["### " + heading, "", plain, ""])
+    position = lines.index("## Release notes")
+    lines[position:position] = ["## Plain call reference", "", *descriptions]
+    lines.append(reference[reference.rfind("\n---\n") :].strip() + "\n")
     return "\n".join(lines)
 
 

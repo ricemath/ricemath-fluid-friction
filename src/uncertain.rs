@@ -664,9 +664,9 @@ pub(crate) fn run_re_ed<T: Float>(
     ];
     let u: [f64; 2] = [sd[0].to_f64(), sd[1].to_f64()];
     let r = corr_f64(corr);
-    let near = seam.as_ref().is_some_and(|s| {
-        (s.decision - s.threshold).abs() <= 2.0 * std_of(&s.grad, &u, &r)
-    });
+    let near = seam
+        .as_ref()
+        .is_some_and(|s| (s.decision - s.threshold).abs() <= 2.0 * std_of(&s.grad, &u, &r));
     let sides = seam.as_ref().map(|s| s.sides);
     let spec = Spec {
         names: &names,

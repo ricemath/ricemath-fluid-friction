@@ -266,7 +266,8 @@ re_ed_uncertain!(
     rao_kumar_2007_propagate,
     deriv_rao_kumar,
     f64::INFINITY,
-    "rao_kumar_2007", true
+    "rao_kumar_2007",
+    true
 );
 
 re_ed_uncertain!(

@@ -313,8 +313,8 @@ fn dual_manadilli(re: D, ed: D) -> D {
 }
 
 fn dual_romeo(re: D, ed: D) -> D {
-    let inner = (ed / D::c(7.7918)).powf(0.9924)
-        + (D::c(5.3326) / (D::c(208.815) + re)).powf(0.9345);
+    let inner =
+        (ed / D::c(7.7918)).powf(0.9924) + (D::c(5.3326) / (D::c(208.815) + re)).powf(0.9345);
     let middle = ed / D::c(3.827) - D::c(4.567) / re * inner.log10();
     let outer = ed / D::c(3.7065) - D::c(5.0272) / re * middle.log10();
     let inv = -2.0 * outer.log10();

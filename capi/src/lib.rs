@@ -10,6 +10,8 @@
 //! `NoValue` returns 2. Unwinding panics are caught and return 4 without writing.
 //! Builds using panic=abort terminate on panic instead of unwinding.
 use core::ffi::c_char;
+mod uncertain;
+pub use uncertain::*;
 use ricemath_fluid_friction::{Error, Float, Method};
 /// Successful evaluation.
 pub const RM_FRICTION_OK: i32 = 0;

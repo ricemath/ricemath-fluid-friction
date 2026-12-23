@@ -125,6 +125,14 @@ def _check_spec(spec: pathlib.Path, fixture_names: set, fns: dict, errors: list)
     return top["name"]
 
 
+def _plain_name(name: str) -> str | None:
+    """Return the plain function of a `_u`, `_u_f32` or `_propagate` name, or None."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return None
+
+
 def main() -> None:
     """Check every spec against the function modules and exit 1 on any error."""
     errors: list = []
@@ -146,7 +154,9 @@ def main() -> None:
         if name is not None:
             seen.add(name)
     errors.extend(
-        f"src/{mod}.rs: pub fn {n} has no spec/{n}.yaml" for n, mod in fns.items() if n not in seen
+        f"src/{mod}.rs: pub fn {n} has no spec/{n}.yaml"
+        for n, mod in fns.items()
+        if n not in seen and _plain_name(n) not in seen
     )
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)

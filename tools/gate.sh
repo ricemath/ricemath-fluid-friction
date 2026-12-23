@@ -194,7 +194,7 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 PREFIXES = ("src/", "tests/", "examples/")
 # Paths outside the default list that a test reads; Cargo.toml `include` and docs/RELEASE.md name them.
-EXTRA = ("PLAN.md", "benches/batch.rs", "benches/plain_calls.rs", "capi/include/ricemath_fluid_friction.h", "docs/uncertainty-scope.md", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
+EXTRA = ("PLAN.md", "benches/batch.rs", "benches/plain_calls.rs", "capi/include/ricemath_fluid_friction.h", "capi/include/ricemath_fluid_friction_uncertain.h", "docs/uncertainty-scope.md", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
          "docs/excel.md", "docs/go.md", "docs/guide/", "docs/matlab.md", "docs/metadata.toml",
          "docs/perl.md", "docs/python.md", "docs/validation/", "docs/validation-report.json",
          "docs/expansion/validation/",
@@ -334,6 +334,11 @@ printf '#include "ricemath_fluid_friction.h"\n' | c++ -std=c++11 -Wall -Wextra -
 step "C library: C test of every exported function"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/functions.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/functions
 target/capi/functions
+
+step "C library: optional uncertainty header, C99 test and C++11 header order"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/uncertain.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain
+c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include capi/tests/uncertain_headers.cpp
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/example

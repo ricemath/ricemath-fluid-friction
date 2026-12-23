@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.FluidFriction;
@@ -9,13 +8,12 @@ internal static class Loader
 {
     private const string Variable = "RICEMATH_FLUID_FRICTION_LIB";
 
-    [ModuleInitializer]
-    internal static void Init()
+    static Loader()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
     }
 
-    /// <summary>Makes sure that the resolver is set, also when the module initializer did not run.</summary>
+    /// <summary>Makes sure that the resolver is set. The call runs the static constructor.</summary>
     internal static void EnsureReady()
     {
     }

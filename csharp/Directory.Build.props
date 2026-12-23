@@ -6,8 +6,8 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/bin/$(MSBuildProjectName)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../target/csharp/obj/$(MSBuildProjectName)$(PackageSuffix)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../target/csharp/bin/$(MSBuildProjectName)$(PackageSuffix)/</BaseOutputPath>
     <RestoreSources></RestoreSources>
   </PropertyGroup>
 </Project>

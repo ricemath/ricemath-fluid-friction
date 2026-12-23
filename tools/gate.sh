@@ -749,4 +749,53 @@ if not {"maven-compiler-plugin", "maven-source-plugin", "maven-javadoc-plugin"} 
 if get("m:properties/m:maven.compiler.release") != "22":
     sys.exit("pom.xml must target Java 22")
 PY
+step "C#: build and replay from the sources, pack the NuGet package, replay from the package with no library variable"
+require_tool dotnet
+cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+case "$(uname -m)" in aarch64|arm64) cs_arch=arm64 ;; *) cs_arch=x64 ;; esac
+cs_rid="linux-$cs_arch"
+rm -rf target/csharp/stage target/nuget target/csharp/obj/Tests-pkg target/csharp/bin/Tests-pkg target/csharp/packages
+mkdir -p "target/csharp/stage/runtimes/$cs_rid/native" target/nuget
+cp target/release/libricemath_fluid_friction_capi.so "target/csharp/stage/runtimes/$cs_rid/native/"
+RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" dotnet run --project csharp/tests/Tests.csproj
+dotnet pack csharp/src/RiceMath.FluidFriction.csproj -c Release -o target/nuget "-p:NativeStage=$PWD/target/csharp/stage"
+python3 -I - "$cs_version" "$cs_rid" <<'PY' || fail "NuGet package check failed"
+import glob
+import sys
+import xml.etree.ElementTree as ET
+import zipfile
+version, rid = sys.argv[1], sys.argv[2]
+files = glob.glob("target/nuget/*.nupkg")
+if files != ["target/nuget/RiceMath.FluidFriction." + version + ".nupkg"]:
+    sys.exit("unexpected package files: " + repr(files))
+z = zipfile.ZipFile(files[0])
+names = z.namelist()
+spec = [n for n in names if n.endswith(".nuspec")][0]
+root = ET.fromstring(z.read(spec))
+ns = {"n": root.tag.split("}")[0].strip("{")}
+meta = root.find("n:metadata", ns)
+def get(tag):
+    node = meta.find("n:" + tag, ns)
+    return (node.text or "").strip() if node is not None else ""
+if get("id") != "RiceMath.FluidFriction" or get("version") != version:
+    sys.exit("package id or version is wrong")
+if get("license") != "MIT OR Apache-2.0" or get("readme") != "README.md":
+    sys.exit("package licence or readme is wrong")
+if get("projectUrl").rstrip("/") != "https://ricemath.com":
+    sys.exit("package project url is wrong")
+repo = meta.find("n:repository", ns)
+if repo is None or not repo.get("url"):
+    sys.exit("package lacks the repository field")
+if meta.find("n:dependencies/n:group/n:dependency", ns) is not None:
+    sys.exit("package has a dependency")
+for need in ("README.md", "lib/net10.0/RiceMath.FluidFriction.dll", "lib/net10.0/RiceMath.FluidFriction.xml", "runtimes/" + rid + "/native/libricemath_fluid_friction_capi.so"):
+    if need not in names:
+        sys.exit("package lacks " + need)
+PY
+(
+  unset RICEMATH_FLUID_FRICTION_LIB LD_LIBRARY_PATH
+  dotnet restore csharp/tests/Tests.csproj --source "$PWD/target/nuget" --packages "$PWD/target/csharp/packages" -p:UsePackage=true "-p:PackageVersion=$cs_version" -p:PackageSuffix=-pkg
+  dotnet run --no-restore --project csharp/tests/Tests.csproj -p:UsePackage=true "-p:PackageVersion=$cs_version" -p:PackageSuffix=-pkg
+)
 printf '\nGATE GREEN\n'

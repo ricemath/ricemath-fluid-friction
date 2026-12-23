@@ -90,11 +90,23 @@ struct Ptrs<T> {
     error_detail: *mut *const c_char,
 }
 
+/// Copies `n` values from a non-null pointer.
+unsafe fn read_all<T: Float>(p: *const T, n: usize) -> Vec<T> {
+    // SAFETY: the caller gives a non-null pointer to n readable values.
+    unsafe { core::slice::from_raw_parts(p, n) }.to_vec()
+}
+
+/// Writes one value through a non-null pointer.
+unsafe fn put<T>(p: *mut T, v: T) {
+    // SAFETY: the caller gives a non-null, aligned, writable pointer.
+    unsafe { p.write(v) };
+}
+
 /// Shared body. `call` runs the core `_propagate` function.
 // The caller passes NULL or valid pointers for N inputs and one output.
 unsafe fn run_propagate<T: Float, const N: usize>(
     names: &[&str; N],
-    p: Ptrs<T>,
+    p: &Ptrs<T>,
     call: Box<Call<T, N>>,
 ) -> i32 {
     let detail = p.error_detail;
@@ -110,16 +122,23 @@ unsafe fn run_propagate<T: Float, const N: usize>(
     let zero = T::from_f64(0.0);
     let mut xs = [zero; N];
     let mut sd = [zero; N];
+    // SAFETY: x is non-null and holds N values.
+    let xv = unsafe { read_all(p.x, N) };
+    // SAFETY: std_dev is non-null and holds N values.
+    let sv = unsafe { read_all(p.std_dev, N) };
+    for (d, s) in xs.iter_mut().zip(&xv) {
+        *d = *s;
+    }
+    for (d, s) in sd.iter_mut().zip(&sv) {
+        *d = *s;
+    }
     let mut matrix = [[zero; N]; N];
-    // SAFETY: x and std_dev are non-null and hold N values; a non-null correlation holds N * N.
-    unsafe {
-        for i in 0..N {
-            xs[i] = p.x.add(i).read();
-            sd[i] = p.std_dev.add(i).read();
-            if !p.correlation.is_null() {
-                for j in 0..N {
-                    matrix[i][j] = p.correlation.add(i * N + j).read();
-                }
+    if !p.correlation.is_null() {
+        // SAFETY: a non-null correlation holds N * N values.
+        let flat = unsafe { read_all(p.correlation, N * N) };
+        for (row, src) in matrix.iter_mut().zip(flat.chunks(N)) {
+            for (d, s) in row.iter_mut().zip(src) {
+                *d = *s;
             }
         }
     }
@@ -138,16 +157,16 @@ unsafe fn run_propagate<T: Float, const N: usize>(
                 WarningKind::NearLimit => encode(RM_FRICTION_NOTE_NEAR_LIMIT, names, w.input),
                 _ => RM_FRICTION_NOTE_NEAR_LIMIT,
             });
-            // SAFETY: required pointers were checked; out_grad is NULL or holds N values.
-            unsafe {
-                p.out_value.write(r.output.value);
-                p.out_std_dev.write(r.output.std_dev);
-                p.out_note.write(note);
-                if !p.out_grad.is_null() {
-                    for (i, g) in r.gradient.iter().enumerate() {
-                        p.out_grad.add(i).write(*g);
-                    }
-                }
+            // SAFETY: required pointers were checked.
+            unsafe { put(p.out_value, r.output.value) };
+            // SAFETY: required pointers were checked.
+            unsafe { put(p.out_std_dev, r.output.std_dev) };
+            // SAFETY: required pointers were checked.
+            unsafe { put(p.out_note, note) };
+            if !p.out_grad.is_null() {
+                // SAFETY: a non-null out_grad holds N values.
+                unsafe { core::slice::from_raw_parts_mut(p.out_grad, N) }
+                    .copy_from_slice(&r.gradient);
             }
             crate::RM_FRICTION_OK
         }
@@ -191,7 +210,7 @@ macro_rules! propagate_exports {
                 let p = Ptrs { x, std_dev, correlation, out_value, out_std_dev, out_note,
                     out_grad, error_detail };
                 // SAFETY: the caller meets the pointer rules above.
-                unsafe { run_propagate(&[$($name),+], p, Box::new(|x, s, c| $core(x, s, c))) }
+                unsafe { run_propagate(&[$($name),+], &p, Box::new(|x, s, c| $core(x, s, c))) }
             }
             #[doc = concat!("Propagation for `", stringify!($core), "` (f32).")]
             ///
@@ -206,7 +225,7 @@ macro_rules! propagate_exports {
                 let p = Ptrs { x, std_dev, correlation, out_value, out_std_dev, out_note,
                     out_grad, error_detail };
                 // SAFETY: the caller meets the pointer rules above.
-                unsafe { run_propagate(&[$($name),+], p, Box::new(|x, s, c| $core(x, s, c))) }
+                unsafe { run_propagate(&[$($name),+], &p, Box::new(|x, s, c| $core(x, s, c))) }
             }
         )*
     };
@@ -279,7 +298,7 @@ macro_rules! with_exports {
                 };
                 // SAFETY: the caller meets the pointer rules above.
                 unsafe {
-                    run_propagate(&["re", "ed"], p, Box::new(move |x, s, c| {
+                    run_propagate(&["re", "ed"], &p, Box::new(move |x, s, c| {
                         core_api::friction_factor_with_propagate(m, x, s, c)
                     }))
                 }

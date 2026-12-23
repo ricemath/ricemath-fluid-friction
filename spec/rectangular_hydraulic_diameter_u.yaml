@@ -1,0 +1,25 @@
+name: rectangular_hydraulic_diameter_u
+module: duct_laminar
+status: implemented
+row: FLUIDFRICTION-UNCERTAIN-02-RUST-U-FUNCTIONS
+signature: "pub fn rectangular_hydraulic_diameter_u<T: Float>(width: Measured<T>, height: Measured<T>) -> Result<Uncertain<T>, UncertainError>"
+summary: "Rectangular hydraulic diameter with first-order standard uncertainty."
+fluids_function: none
+fixture: rectangular_hydraulic_diameter
+formula_tex: "D = 2 w h/(w+h); g = [2 h^2/(w+h)^2, 2 w^2/(w+h)^2]; variance = sum_i sum_j g_i g_j u_i u_j r_ij"
+range_note: "Finite positive width and height. Warn within two standard deviations of zero or width = height; the ordering seam is continuous with equal gradients. Nominal values use the unchanged plain call; standard deviations must be finite and nonnegative. Inputs are independent."
+citations:
+  - source: "Area and wetted perimeter derivation in src/duct_laminar.rs; differentiation and covariance propagation"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Nominal geometry values replay the independent 90-digit reference through tests/common/mod.rs."
+    test: tests/duct_laminar.rs
+  - route: X
+    what: "Nominal geometry values replay the independent exact geometry reference through tests/common/mod.rs."
+    test: tests/duct_laminar.rs
+  - route: P
+    what: "hydraulic_diameters checks analytic gradients, standard deviations, bit equality, corners, range warnings, and correlated cancellation."
+    test: tests/uncertain_duct.rs
+types: [f32, f64]

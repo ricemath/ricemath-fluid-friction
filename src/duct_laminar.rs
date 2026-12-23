@@ -387,10 +387,12 @@ one_real_uncertain!(
     radius_ratio
 );
 
+type Grad2 = fn(f64, f64) -> [f64; 2];
+
 fn two_inputs<T: Float>(
     plain: fn(T, T) -> Result<T, Error>,
     (names, ranges): ([&'static str; 2], &[Range; 2]),
-    (grad, seam): (fn(f64, f64) -> [f64; 2], bool),
+    (grad, seam): (Grad2, bool),
     x: [T; 2],
     sd: [T; 2],
     corr: Option<&[[T; 2]; 2]>,

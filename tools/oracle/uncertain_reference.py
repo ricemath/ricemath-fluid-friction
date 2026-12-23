@@ -10,12 +10,13 @@ Columns: function, x1, x2, value, d_x1, d_x2 (x2, d_x2 are `-` for a function of
 """
 
 from collections.abc import Callable
+from typing import Any, TypeAlias
 
 import mpmath
 from mpmath import cbrt, diff, findroot, inf, log, log10, mp, mpf, nsum, pi, tanh
 
-Mpf = mpmath.mpf
-Fn2 = Callable[[Mpf, Mpf], Mpf]
+Mpf: TypeAlias = Any
+Fn2: TypeAlias = Callable[[Any, Any], Any]
 
 mp.dps = 50
 
@@ -159,7 +160,7 @@ def main() -> None:
             g1 = d1(fn, re, ed)
             g2 = d2(fn, re, ed, one_sided=ed_f == 0.0)
             print("\t".join([name, repr(re_f), repr(ed_f), fmt(v), fmt(g1), fmt(g2)]))
-    for w, h in [(0.2, 0.1), (0.05, 0.3)]:
+    for w, h in ((0.2, 0.1), (0.05, 0.3)):
         a, b = mpf(w), mpf(h)
         print(
             "\t".join(
@@ -185,7 +186,7 @@ def main() -> None:
                 ]
             )
         )
-    for a_f in [0.1, 0.5, 0.9]:
+    for a_f in (0.1, 0.5, 0.9):
         a = mpf(a_f)
         print(
             "\t".join(
@@ -199,7 +200,7 @@ def main() -> None:
                 ]
             )
         )
-    for k_f in [0.1, 0.2, 0.5, 0.8]:
+    for k_f in (0.1, 0.2, 0.5, 0.8):
         k = mpf(k_f)
         print(
             "\t".join(

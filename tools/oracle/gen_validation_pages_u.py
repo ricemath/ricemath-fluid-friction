@@ -18,7 +18,7 @@ MIN_QUOTED = 2
 def scalar(value: str) -> str:
     """Strip blanks and one pair of double quotes."""
     value = value.strip()
-    if len(value) >= MIN_QUOTED and value[0] == '"' and value[-1] == '"':
+    if len(value) >= MIN_QUOTED and value[0] == value[-1] == '"':
         return value[1:-1]
     return value
 
@@ -71,6 +71,7 @@ def routes(spec: str) -> list[str]:
 def replace_section(page: str, heading: str, lines: list[str]) -> str:
     """Replace the body of the section `heading`."""
     pat = re.compile(rf"(## {re.escape(heading)}\n\n).*?(\n\n## )", re.DOTALL)
+    # chained return keeps the replacement on one line
     return pat.sub(lambda m: m.group(1) + "\n".join(lines) + m.group(2), page, count=1)
 
 

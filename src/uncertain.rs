@@ -659,7 +659,7 @@ macro_rules! re_ed_uncertain {
         ///
         /// # Errors
         ///
-        /// [`UncertainError`] for a bad standard deviation, for an error of the plain call, or when
+        /// [`UncertainError`](crate::uncertain::UncertainError) for a bad standard deviation, for an error of the plain call, or when
         /// the slope is not finite.
         ///
         /// # Examples
@@ -694,7 +694,7 @@ macro_rules! re_ed_uncertain {
         ///
         /// # Errors
         ///
-        /// [`UncertainError`], also for a matrix that is not valid.
+        /// [`UncertainError`](crate::uncertain::UncertainError), also for a matrix that is not valid.
         ///
         /// # Examples
         ///

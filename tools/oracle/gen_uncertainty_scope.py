@@ -195,7 +195,10 @@ def build() -> str:
             lines.append(f"| `{key}` | out: {reason} | — | — |")
         elif name.endswith(("_u", "_propagate")):
             base = name.removesuffix("_u").removesuffix("_propagate")
-            lines.append(f"| `{key}` | out: uncertainty form of {base}, not a plain input | {limits(base)} | {seam_names(base)} |")
+            lines.append(
+                f"| `{key}` | out: uncertainty form of {base}, not a plain input | "
+                f"{limits(base)} | {seam_names(base)} |"
+            )
         else:
             lines.append(f"| `{key}` | in scope | {limits(name)} | {seam_names(name)} |")
     lines += [

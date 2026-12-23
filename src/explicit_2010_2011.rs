@@ -232,3 +232,77 @@ pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error> {
     .ln();
     value(T::from_f64(1.613) / (a * a))
 }
+
+use crate::uncertain::{Dual, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+fn dual_beta(re: D) -> D {
+    let scaled = 1.1 * re;
+    (re / (1.816 * (scaled / (D::c(1.0) + scaled).ln()).ln())).ln()
+}
+
+fn dual_papaevangelo(re: D, ed: D) -> D {
+    let q = D::c(7.0) - re.log10();
+    let q2 = q * q;
+    let a = (ed / D::c(3.615) + D::c(7.366) / re.powf(0.9142)).log10();
+    (D::c(0.2479) - 0.000_094_7 * q2 * q2) / (a * a)
+}
+
+fn dual_brkic_1(re: D, ed: D) -> D {
+    let beta = dual_beta(re);
+    let coefficient = 4343.0 / 10000.0;
+    let ten_power = ((D::c(0.0) - coefficient * beta) * D::c(core::f64::consts::LN_10)).exp();
+    let a = -2.0 * (ten_power + ed / D::c(3.71)).log10();
+    D::c(1.0) / (a * a)
+}
+
+fn dual_brkic_2(re: D, ed: D) -> D {
+    let beta = dual_beta(re);
+    let a = -2.0 * (2.18 * beta / re + ed / D::c(3.71)).log10();
+    D::c(1.0) / (a * a)
+}
+
+fn dual_fang(re: D, ed: D) -> D {
+    let a = (0.234 * ed.powf(1.1007) - 60.525 * D::c(1.0) / re.powf(1.1105)
+        + 56.291 * D::c(1.0) / re.powf(1.0712))
+    .ln();
+    D::c(1.613) / (a * a)
+}
+
+re_ed_uncertain!(
+    papaevangelo_2010,
+    papaevangelo_2010_u,
+    papaevangelo_2010_propagate,
+    |x| grad_of(dual_papaevangelo, x),
+    f64::INFINITY,
+    "papaevangelo_2010"
+);
+re_ed_uncertain!(
+    brkic_2011_1,
+    brkic_2011_1_u,
+    brkic_2011_1_propagate,
+    |x| grad_of(dual_brkic_1, x),
+    f64::INFINITY,
+    "brkic_2011_1"
+);
+re_ed_uncertain!(
+    brkic_2011_2,
+    brkic_2011_2_u,
+    brkic_2011_2_propagate,
+    |x| grad_of(dual_brkic_2, x),
+    f64::INFINITY,
+    "brkic_2011_2"
+);
+re_ed_uncertain!(
+    fang_2011,
+    fang_2011_u,
+    fang_2011_propagate,
+    |x| grad_of(dual_fang, x),
+    f64::INFINITY,
+    "fang_2011"
+);

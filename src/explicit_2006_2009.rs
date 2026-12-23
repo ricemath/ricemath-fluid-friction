@@ -278,3 +278,18 @@ re_ed_uncertain!(
     f64::INFINITY,
     "buzzelli_2008"
 );
+
+fn dual_avci(re: D, ed: D) -> D {
+    // ed + 10 ed^1.5 has the finite slope 1 + 15 sqrt(ed), also at ed = 0.
+    let roughness = D::c(1.0) + 0.01 * re * (ed + 10.0 * ed.powf(1.5));
+    D::c(6.4) / (re.ln() - roughness.ln()).powf(2.4)
+}
+
+re_ed_uncertain!(
+    avci_karagoz_2009,
+    avci_karagoz_2009_u,
+    avci_karagoz_2009_propagate,
+    |x| grad_of(dual_avci, x),
+    f64::INFINITY,
+    "avci_karagoz_2009"
+);

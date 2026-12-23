@@ -65,3 +65,15 @@ mod tests {
         ));
     }
 }
+
+use crate::uncertain::{Range, one_input_uncertain};
+
+one_input_uncertain!(
+    laminar,
+    laminar_u,
+    laminar_propagate,
+    |re| -64.0 / (re * re),
+    Range::new("re", 0.0, true, f64::INFINITY, true),
+    re,
+    "1000.0"
+);

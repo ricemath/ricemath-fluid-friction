@@ -229,3 +229,68 @@ pub fn von_karman<T: Float>(ed: T) -> Result<T, Error> {
     let den = T::from_f64(-2.0) * (ed / T::from_f64(3.7)).log10();
     value(T::ONE / (den * den))
 }
+
+use crate::uncertain::{Dual, Range, one_input_uncertain, re_ed_uncertain};
+
+fn clamond_gradient(x: &[f64; 2]) -> [f64; 2] {
+    // The result of `clamond` approximates the root of the Colebrook equation, so the slope is
+    // the implicit derivative of that equation (see `colebrook_gradient`).
+    crate::colebrook::colebrook_gradient(x)
+}
+
+re_ed_uncertain!(
+    clamond,
+    clamond_u,
+    clamond_propagate,
+    clamond_gradient,
+    f64::INFINITY,
+    "clamond"
+);
+
+fn blasius_slope(re: f64) -> f64 {
+    -0.25 * 0.3164 * Float::powf(re, -1.25)
+}
+
+one_input_uncertain!(
+    blasius,
+    blasius_u,
+    blasius_propagate,
+    blasius_slope,
+    Range::new("re", 0.0, true, f64::INFINITY, true),
+    re,
+    "1e5"
+);
+
+/// Implicit slope: `w + ln(w) = ln(re) + ln(c / 2.51)` gives `dw/dre = w / ((1 + w) re)`.
+fn pkn_slope(re: f64) -> f64 {
+    let c = core::f64::consts::LN_10 / 2.0;
+    let w = w0_exp(Float::ln(re) + Float::ln(c / 2.51));
+    -2.0 * c * c / (w * w * (1.0 + w) * re)
+}
+
+one_input_uncertain!(
+    prandtl_von_karman_nikuradse,
+    prandtl_von_karman_nikuradse_u,
+    prandtl_von_karman_nikuradse_propagate,
+    pkn_slope,
+    Range::new("re", 0.0, true, f64::INFINITY, true),
+    re,
+    "1e5"
+);
+
+fn von_karman_slope(ed: f64) -> f64 {
+    let x = Dual::<1>::var(ed, 0);
+    let den = -2.0 * (x / Dual::c(3.7)).log10();
+    (Dual::c(1.0) / (den * den)).g[0]
+}
+
+one_input_uncertain!(
+    von_karman,
+    von_karman_u,
+    von_karman_propagate,
+    von_karman_slope,
+    Range::new("ed", 0.0, true, f64::INFINITY, true),
+    ed,
+    "1e-4"
+);
+

@@ -124,7 +124,7 @@ use crate::uncertain::re_ed_uncertain;
 /// the equation is `F = x + 2 log10(u) = 0`, `u = ed / 3.7 + 2.51 x / re`; `dx/dp = -F_p / F_x`.
 /// The two branches of the plain function (`ed = 3.3`, `a = W / 2`, the Lambert start) solve the
 /// same equation, so they share this derivative.
-fn colebrook_gradient(x: &[f64; 2]) -> [f64; 2] {
+pub(crate) fn colebrook_gradient(x: &[f64; 2]) -> [f64; 2] {
     let (re, ed) = (x[0], x[1]);
     let Ok(fd) = colebrook::<f64>(re, ed) else {
         return [f64::NAN; 2];

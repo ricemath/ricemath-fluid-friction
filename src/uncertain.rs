@@ -758,6 +758,94 @@ macro_rules! re_ed_uncertain {
 }
 pub(crate) use re_ed_uncertain;
 
+/// The shared body of the `_propagate` functions of a function of one real input.
+/// `deriv` gives the slope from the input in f64.
+pub(crate) fn run_one<T: Float>(
+    plain: fn(T) -> Result<T, Error>,
+    deriv: fn(f64) -> f64,
+    range: Range,
+    x: [T; 1],
+    sd: [T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = [range.name];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = plain(x[0])?;
+    let g = [deriv(x[0].to_f64())];
+    let ranges = [range];
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam: None,
+        strict,
+    };
+    finish(value, &x, &sd, corr, g, &spec)
+}
+
+/// Writes `NAME_u` and `NAME_propagate` for a plain function of one real input.
+macro_rules! one_input_uncertain {
+    ($plain:ident, $u:ident, $prop:ident, $deriv:expr, $range:expr, $arg:ident, $ex:literal) => {
+        #[doc = concat!("Like [`", stringify!($plain), "`], with a standard deviation for `", stringify!($arg), "`.")]
+        ///
+        /// The value has the same bits as the plain result. A warning `near_limit` names the
+        /// input when it is within 2 standard deviations of its range.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`](crate::uncertain::UncertainError) for a bad standard deviation, for an error of the plain call, or when
+        /// the slope is not finite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::{uncertain::Measured, ", stringify!($u), "};")]
+        #[doc = concat!("let x = Measured::new(", $ex, "_f64, ", $ex, " * 0.01).unwrap();")]
+        #[doc = concat!("let r = ", stringify!($u), "(x).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: $crate::Float>(
+            $arg: $crate::uncertain::Measured<T>,
+        ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
+            $crate::uncertain::run_one(
+                $plain::<T>,
+                $deriv,
+                $range,
+                [$arg.value()],
+                [$arg.std_dev()],
+                None,
+                false,
+            )
+            .map(|p| p.output)
+        }
+
+        #[doc = concat!("Like [`", stringify!($plain), "`], with arrays of one value and one standard deviation, an optional correlation matrix, and the gradient.")]
+        ///
+        /// The gradient holds the partial derivative of the input, also when it is exact.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`](crate::uncertain::UncertainError), also for a matrix that is not valid.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::", stringify!($prop), ";")]
+        #[doc = concat!("let p = ", stringify!($prop), "([", $ex, "_f64], [", $ex, " * 0.01], None).unwrap();")]
+        /// assert!(p.gradient[0].is_finite());
+        /// ```
+        pub fn $prop<T: $crate::Float>(
+            x: [T; 1],
+            std_dev: [T; 1],
+            correlation: Option<&[[T; 1]; 1]>,
+        ) -> Result<$crate::uncertain::Propagated<T, 1>, $crate::uncertain::UncertainError> {
+            $crate::uncertain::run_one($plain::<T>, $deriv, $range, x, std_dev, correlation, true)
+        }
+    };
+}
+pub(crate) use one_input_uncertain;
+
 #[cfg(test)]
 mod tests {
     use super::*;

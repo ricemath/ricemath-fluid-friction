@@ -14,6 +14,11 @@ use ricemath_fluid_friction::{
     zigrang_sylvester_2,
 };
 
+// The uncertain forms are on docs/pages/functions.md; the README keeps the plain calls.
+fn is_uncertain_form(name: &str) -> bool {
+    name.ends_with("_u") || name.ends_with("_propagate")
+}
+
 // Given the root re-exports, when reading the README index, then every function has a list item.
 // Given README.md, when its tables are read, then none has four or more columns.
 #[test]
@@ -29,7 +34,7 @@ fn readme_indexes_every_root_function() {
             |(_, items)| items.trim_end().trim_end_matches('}'),
         );
         for name in items.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !is_uncertain_form(name) {
                 let start = format!("\n- [`{name}`](#{name}): returns ");
                 let item = readme
                     .split_once(&start)
@@ -248,7 +253,7 @@ fn readme_examples_print_the_shown_result() {
         for name in export.rsplit('{').next().unwrap_or_default().split(',') {
             let name = name.trim().trim_end_matches('}');
             let name = name.rsplit("::").next().unwrap_or_default();
-            if name.starts_with(char::is_lowercase) {
+            if name.starts_with(char::is_lowercase) && !is_uncertain_form(name) {
                 assert!(
                     examples.iter().any(|(sec, _, _)| sec == name),
                     "no example for {name}"

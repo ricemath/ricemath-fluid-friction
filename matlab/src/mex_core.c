@@ -93,6 +93,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         plhs[0] = mxCreateString(rm_friction_version());
         return;
     }
+    if (strcmp(name, "laminar_transition_pipe") == 0 && nrhs == 1) {
+        plhs[0] = mxCreateDoubleScalar(rm_friction_laminar_transition_pipe());
+        return;
+    }
     if (strcmp(name, "functions") == 0 && nrhs == 1) {
         plhs[0] = mxCreateCellMatrix(1, sizeof(bindings) / sizeof(bindings[0]));
         for (mwIndex i = 0; i < (mwIndex)(sizeof(bindings) / sizeof(bindings[0])); ++i) {

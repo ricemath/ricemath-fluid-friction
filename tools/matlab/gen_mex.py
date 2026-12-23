@@ -63,6 +63,13 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "%   Inputs: none. Output: version text or cell array of function names.\n"
             "%   Errors: gateway loading errors.\n" + COPYRIGHT
             + f"    err = [];\n    result = ricemath_fluidfriction_mex('{name}');\nend\n")
+    files["+ricemath/+fluidfriction/laminar_transition_pipe.m"] = (
+        "function [result, err] = laminar_transition_pipe()\n"
+        "% LAMINAR_TRANSITION_PIPE Return the Reynolds number below which pipe flow is laminar.\n"
+        "%   result = ricemath.fluidfriction.laminar_transition_pipe()\n"
+        "%   Inputs: none. Output: Reynolds number (unitless), the double 2040.\n"
+        "%   Errors: gateway loading errors.\n" + COPYRIGHT
+        + "    err = [];\n    result = ricemath_fluidfriction_mex('laminar_transition_pipe');\nend\n")
     files["ricemath_fluidfriction_mex_table.h"] = "".join(table) + (
         "static const Binding bindings[] = {\n" + "".join(entries) + "};\n")
     return files, [name for name, _ in matches]

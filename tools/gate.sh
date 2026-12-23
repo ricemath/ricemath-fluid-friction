@@ -194,7 +194,7 @@ ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 PREFIXES = ("src/", "tests/", "examples/")
 # Paths outside the default list that a test reads; Cargo.toml `include` and docs/RELEASE.md name them.
-EXTRA = ("PLAN.md", "benches/batch.rs", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
+EXTRA = ("PLAN.md", "benches/batch.rs", "benches/plain_calls.rs", "docs/uncertainty-scope.md", "docs/benchmarks.md", "docs/c-api.md", "docs/excel-xll.md",
          "docs/excel.md", "docs/go.md", "docs/guide/", "docs/matlab.md", "docs/metadata.toml",
          "docs/perl.md", "docs/python.md", "docs/validation/", "docs/validation-report.json",
          "docs/expansion/validation/",

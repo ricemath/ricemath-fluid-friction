@@ -114,3 +114,288 @@ pub fn one_phase_dp<T: Float>(m: T, rho: T, mu: T, d: T, roughness: T, l: T) -> 
     let fd = crate::dispatch::friction_factor(re, roughness / d)?;
     darcy_weisbach(fd, l, d, rho, v)
 }
+
+use crate::uncertain::{
+    Dual, Measured, Propagated, Range, Spec, Unavailable, Uncertain, UncertainError, check_corr,
+    check_sd, finish, std_of,
+};
+
+fn run_darcy<T: Float>(
+    x: [T; 5],
+    sd: [T; 5],
+    corr: Option<&[[T; 5]; 5]>,
+    strict: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let names = ["fd", "l", "d", "rho", "v"];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = darcy_weisbach(x[0], x[1], x[2], x[3], x[4])?;
+    let v: [Dual<5>; 5] =
+        core::array::from_fn(|i| Dual::var(x.get(i).map_or(0.0, |a| a.to_f64()), i));
+    let dp = v[0] * v[1] / v[2] * v[3] * v[4] * v[4] / Dual::c(2.0);
+    let ranges = [
+        Range::new("fd", 0.0, true, f64::INFINITY, true),
+        Range::new("l", 0.0, true, f64::INFINITY, true),
+        Range::new("d", 0.0, true, f64::INFINITY, true),
+        Range::new("rho", 0.0, true, f64::INFINITY, true),
+        Range::new("v", 0.0, false, f64::INFINITY, true),
+    ];
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam: None,
+        strict,
+    };
+    finish(value, &x, &sd, corr, dp.g, &spec)
+}
+
+/// Like [`darcy_weisbach`], with a standard deviation for each input.
+///
+/// The value has the same bits as the plain result. A warning `near_limit` names the input
+/// that is within 2 standard deviations of its range.
+///
+/// # Usage
+///
+/// You have measured `fd`, `l`, `d`, `rho` and `v`, and you want the pressure drop with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation or an error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{darcy_weisbach_u, uncertain::Measured};
+/// let m = |a: f64| Measured::new(a, a * 0.01).unwrap();
+/// let r = darcy_weisbach_u(m(0.02), m(100.0), m(0.1), m(1000.0), m(2.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`darcy_weisbach`]: the plain call.
+/// - [`Measured`]: one measured number.
+pub fn darcy_weisbach_u<T: Float>(
+    fd: Measured<T>,
+    l: Measured<T>,
+    d: Measured<T>,
+    rho: Measured<T>,
+    v: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_darcy(
+        [fd.value(), l.value(), d.value(), rho.value(), v.value()],
+        [
+            fd.std_dev(),
+            l.std_dev(),
+            d.std_dev(),
+            rho.std_dev(),
+            v.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Like [`darcy_weisbach`], with arrays of values and standard deviations, an optional
+/// correlation matrix, and the gradient. The inputs are in the order `fd, l, d, rho, v`.
+///
+/// # Usage
+///
+/// You want the gradient, or a correlation between the inputs. The value is the same as the plain call; every `std_dev` is at least 0.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::darcy_weisbach_propagate;
+/// let p = darcy_weisbach_propagate([0.02_f64, 100.0, 0.1, 1000.0, 2.0], [0.0; 5], None).unwrap();
+/// assert!(p.gradient[0] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`darcy_weisbach`]: the plain call.
+/// - [`Measured`]: one measured number.
+pub fn darcy_weisbach_propagate<T: Float>(
+    x: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    run_darcy(x, std_dev, correlation, true)
+}
+
+type D6 = Dual<6>;
+
+/// The pressure drop as a function of the friction factor, with its slopes.
+fn dp_dual(fd: D6, l: D6, d: D6, rho: D6, v: D6) -> D6 {
+    fd * l / d * rho * v * v / D6::c(2.0)
+}
+
+fn run_one_phase<T: Float>(
+    x: [T; 6],
+    sd: [T; 6],
+    corr: Option<&[[T; 6]; 6]>,
+    strict: bool,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    let names = ["m", "rho", "mu", "d", "roughness", "l"];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = one_phase_dp(x[0], x[1], x[2], x[3], x[4], x[5])?;
+    let v: [D6; 6] = core::array::from_fn(|i| Dual::var(x.get(i).map_or(0.0, |a| a.to_f64()), i));
+    let [m, rho, mu, d, rough, l] = v;
+    let pi = core::f64::consts::PI;
+    let vel = m / (pi / 4.0 * d * d * rho);
+    let re = rho * vel * d / mu;
+    let ed = rough / d;
+    let lam = dp_dual(D6::c(64.0) / re, l, d, rho, vel);
+    // The turbulent side: the friction factor of the default method, with its slopes by the
+    // chain rule from the slopes with respect to `re` and `ed`.
+    let turb = crate::limits::clamond::<f64>(re.v, ed.v).ok().map(|fd_v| {
+        let [d_re, d_ed] = crate::colebrook::colebrook_gradient(&[re.v, ed.v]);
+        let g = core::array::from_fn(|i| {
+            d_re * re.g.get(i).copied().unwrap_or(0.0) + d_ed * ed.g.get(i).copied().unwrap_or(0.0)
+        });
+        dp_dual(Dual { v: fd_v, g }, l, d, rho, vel)
+    });
+    let u: [f64; 6] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));
+    let r: [[f64; 6]; 6] = core::array::from_fn(|i| {
+        core::array::from_fn(|j| match corr {
+            Some(c) => c
+                .get(i)
+                .and_then(|row| row.get(j))
+                .map_or(0.0, |a| a.to_f64()),
+            None => f64::from(u8::from(i == j)),
+        })
+    });
+    let near =
+        (re.v - crate::dispatch::LAMINAR_TRANSITION_PIPE).abs() <= 2.0 * std_of(&re.g, &u, &r);
+    let laminar_side = re.v < crate::dispatch::LAMINAR_TRANSITION_PIPE;
+    let ranges = [
+        Range::new("m", 0.0, true, f64::INFINITY, true),
+        Range::new("rho", 0.0, true, f64::INFINITY, true),
+        Range::new("mu", 0.0, true, f64::INFINITY, true),
+        Range::new("d", 0.0, true, f64::INFINITY, true),
+        Range::new("roughness", 0.0, false, f64::INFINITY, true),
+        Range::new("l", 0.0, true, f64::INFINITY, true),
+    ];
+    let jump = || {
+        UncertainError::Unavailable(Unavailable {
+            reason: "the method has no value on the other side of Re = 2040",
+        })
+    };
+    let active = if laminar_side { Some(lam) } else { turb };
+    let Some(active) = active else {
+        return Err(jump());
+    };
+    let sides;
+    let seam = if near {
+        let Some(t) = turb else { return Err(jump()) };
+        sides = [(t.v, t.g), (lam.v, lam.g)];
+        Some(("m", &sides[..]))
+    } else {
+        None
+    };
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam,
+        strict,
+    };
+    finish(value, &x, &sd, corr, active.g, &spec)
+}
+
+/// Like [`one_phase_dp`], with a standard deviation for each input.
+///
+/// The value has the same bits as the plain result. Where the derived Reynolds number is
+/// within 2 standard deviations of 2040 the formula changes: at a corner the result has the
+/// warning `near_limit` (naming `m`), at a jump the output is unavailable and the function
+/// gives an error.
+///
+/// # Usage
+///
+/// You have measured flow data and you want the pressure drop with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation, an error of the plain call, or a jump.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{one_phase_dp_u, uncertain::Measured};
+/// let m = |a: f64| Measured::new(a, a * 0.01).unwrap();
+/// let r = one_phase_dp_u(m(5.0), m(1000.0), m(0.001), m(0.1), m(1e-5), m(10.0)).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`one_phase_dp`]: the plain call.
+/// - [`Measured`]: one measured number.
+pub fn one_phase_dp_u<T: Float>(
+    m: Measured<T>,
+    rho: Measured<T>,
+    mu: Measured<T>,
+    d: Measured<T>,
+    roughness: Measured<T>,
+    l: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_one_phase(
+        [
+            m.value(),
+            rho.value(),
+            mu.value(),
+            d.value(),
+            roughness.value(),
+            l.value(),
+        ],
+        [
+            m.std_dev(),
+            rho.std_dev(),
+            mu.std_dev(),
+            d.std_dev(),
+            roughness.std_dev(),
+            l.std_dev(),
+        ],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Like [`one_phase_dp`], with arrays of values and standard deviations, an optional
+/// correlation matrix, and the gradient. The inputs are in the order
+/// `m, rho, mu, d, roughness, l`.
+///
+/// # Usage
+///
+/// You want the gradient, or a correlation between the inputs. The value is the same as the plain call; every `std_dev` is at least 0.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::one_phase_dp_propagate;
+/// let x = [5.0_f64, 1000.0, 0.001, 0.1, 1e-5, 10.0];
+/// let p = one_phase_dp_propagate(x, [0.0; 6], None).unwrap();
+/// assert!(p.gradient[5] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`one_phase_dp`]: the plain call.
+/// - [`Measured`]: one measured number.
+pub fn one_phase_dp_propagate<T: Float>(
+    x: [T; 6],
+    std_dev: [T; 6],
+    correlation: Option<&[[T; 6]; 6]>,
+) -> Result<Propagated<T, 6>, UncertainError> {
+    run_one_phase(x, std_dev, correlation, true)
+}

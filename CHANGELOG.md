@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust now has a `_u` form (measured numbers with a standard deviation) and a `_propagate` form (arrays, an optional correlation matrix and the gradient) for the correlations of 2006 to 2011, laminar, clamond, blasius, prandtl_von_karman_nikuradse, von_karman, friction_factor, friction_factor_with, darcy_weisbach and one_phase_dp. The plain calls do not change.
+
 - The WebAssembly module and the Excel add-in now have rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter and laminar_transition_pipe.
 - Go and Ada now have the four laminar duct functions (rectangular and annular products and hydraulic diameters), tested against the reference table.
 - The Excel XLL now has the five duct functions: RECTANGULAR_LAMINAR_PRODUCT, ANNULAR_LAMINAR_PRODUCT, RECTANGULAR_HYDRAULIC_DIAMETER, ANNULAR_HYDRAULIC_DIAMETER and LAMINAR_TRANSITION_PIPE.

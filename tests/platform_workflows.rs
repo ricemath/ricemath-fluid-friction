@@ -66,6 +66,10 @@ fn maven_publishes_only_on_v_tags_with_pinned_actions() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("environment: maven-central"));
     assert!(text.contains("startsWith(github.ref, 'refs/tags/v')"));
+    let (_, publish) = text.split_once("\n  publish:\n").expect("publish job");
+    assert!(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(text.contains("java/src/test/java/example/*.java"));
+    assert!(text.contains("ReadmeTest LoaderTest; do"));
     for line in text.lines() {
         if let Some((_, rest)) = line.split_once("uses: ") {
             let id = rest.split('@').nth(1).expect("pinned action");

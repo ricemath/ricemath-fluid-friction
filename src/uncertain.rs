@@ -277,6 +277,13 @@ impl<const N: usize> core::ops::Div for Dual<N> {
     }
 }
 
+impl<const N: usize> core::ops::Mul<Dual<N>> for f64 {
+    type Output = Dual<N>;
+    fn mul(self, rhs: Dual<N>) -> Dual<N> {
+        Dual::c(self) * rhs
+    }
+}
+
 /// Checks the standard deviations.
 pub(crate) fn check_sd<T: Float, const N: usize>(
     sd: &[T; N],

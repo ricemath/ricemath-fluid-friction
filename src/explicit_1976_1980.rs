@@ -247,3 +247,38 @@ pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let term = T::from_f64(-3.6) * (re / (T::from_f64(0.135) * re * ed + T::from_f64(6.5))).log10();
     value(T::from_f64(4.0) / (term * term))
 }
+use crate::uncertain::{Dual, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn dual_jain(re: D, ed: D) -> D {
+    let term = D::c(2.28) - 4.0 * (ed + (D::c(29.843) / re).powf(0.9)).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn dual_swamee_jain(re: D, ed: D) -> D {
+    let term = -4.0 * ((D::c(6.97) / re).powf(0.9) + ed / D::c(3.7)).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn dual_churchill_1977(re: D, ed: D) -> D {
+    let a2 = (2.457 * ((D::c(7.0) / re).powf(0.9) + 0.27 * ed).ln()).powf(16.0);
+    let a3 = (D::c(37530.0) / re).powf(16.0);
+    8.0 * ((D::c(8.0) / re).powf(12.0) + (a2 + a3).powf(-1.5)).powf(1.0 / 12.0)
+}
+
+fn dual_chen(re: D, ed: D) -> D {
+    let a4 = ed.powf(1.1098) / D::c(2.8257) + (D::c(7.149) / re).powf(0.8981);
+    let term = -4.0 * (ed / D::c(3.7065) - D::c(5.0452) / re * a4.log10()).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+re_ed_uncertain!(jain_1976, jain_1976_u, jain_1976_propagate, |x| grad_of(dual_jain, x), f64::INFINITY, "jain_1976");
+re_ed_uncertain!(swamee_jain_1976, swamee_jain_1976_u, swamee_jain_1976_propagate, |x| grad_of(dual_swamee_jain, x), f64::INFINITY, "swamee_jain_1976");
+re_ed_uncertain!(churchill_1977, churchill_1977_u, churchill_1977_propagate, |x| grad_of(dual_churchill_1977, x), f64::INFINITY, "churchill_1977");
+re_ed_uncertain!(chen_1979, chen_1979_u, chen_1979_propagate, |x| grad_of(dual_chen, x), f64::INFINITY, "chen_1979");
+

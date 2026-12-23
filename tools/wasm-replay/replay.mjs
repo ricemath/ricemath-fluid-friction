@@ -82,7 +82,7 @@ try {
   if (end === null || end !== calls) differences.push(`END count ${end}, calls ${calls}`);
   for (const precision of ["f64", "f32"]) {
     const names = Object.keys(ff[precision]);
-    if (names.length !== 38) differences.push(`${precision}: expected 38 members`);
+    if (names.length !== 42) differences.push(`${precision}: expected 42 members`);
     for (const name of names) {
       if (!seen[precision].has(name)) differences.push(`${precision}.${name}: no call`);
     }

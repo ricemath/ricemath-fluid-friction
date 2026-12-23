@@ -46,7 +46,7 @@ await test("the document names every function id and the namespace", (): void =>
   const json = JSON.parse(readFileSync("excel/generated/functions.json", "utf8")) as {
     functions: { id: string }[];
   };
-  assert.equal(json.functions.length, 38);
+  assert.equal(json.functions.length, 43);
   for (const f of json.functions) {
     assert.ok(doc.includes(`\`${f.id}\``), `docs/excel.md does not name ${f.id}`);
   }

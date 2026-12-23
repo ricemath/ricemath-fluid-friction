@@ -71,6 +71,11 @@ await test("every method has a custom function", (): void => {
     "FRICTION_FACTOR_WITH",
     "DARCY_WEISBACH",
     "ONE_PHASE_DP",
+    "RECTANGULAR_LAMINAR_PRODUCT",
+    "ANNULAR_LAMINAR_PRODUCT",
+    "RECTANGULAR_HYDRAULIC_DIAMETER",
+    "ANNULAR_HYDRAULIC_DIAMETER",
+    "LAMINAR_TRANSITION_PIPE",
   ];
   const missing = want.filter((id) => !ids.includes(id));
   assert.deepEqual(missing, [], `methods without a custom function: ${missing.join(" ")}`);
@@ -125,4 +130,45 @@ await test("routes: pressure.tsv through route O", (): void => {
   }
   assert.equal(rows.length, 129);
   report("pressure.tsv", rows.length, diffs);
+});
+
+await test("laminar duct functions match tests/data/duct_laminar.tsv at the Rust tolerance", (): void => {
+  const text = readFileSync(new URL("../../tests/data/duct_laminar.tsv", import.meta.url), "utf8");
+  const rule = text.split("\n").find((l) => l.startsWith("# O: "));
+  assert.ok(rule, "no tolerance rule");
+  const tolerance = Number.parseFloat(rule.slice(5)) * Number.EPSILON;
+  let count = 0;
+  const diffs: string[] = [];
+  for (const line of text.split("\n")) {
+    if (line === "" || line.startsWith("#") || line.startsWith("function")) continue;
+    const [name = "", a = "", b = "", o = ""] = line.split("\t");
+    const args = name.endsWith("_product") ? [Number(a)] : [Number(a), Number(b)];
+    const y = run(name, args);
+    const want = Number(o);
+    if (!(Math.abs(y - want) <= tolerance * want))
+      diffs.push(`${name}(${a}, ${b}): ${str(y)} != ${o}`);
+    count++;
+  }
+  assert.ok(count > 50, "reference table must hold all four functions");
+  report("duct_laminar.tsv", count, diffs);
+});
+
+await test("laminar duct functions reject one invalid input with the Excel error", (): void => {
+  assert.throws(() => fns.rectangularLaminarProduct(-1), {
+    code: "#NUM!",
+    message: "invalid input aspect_ratio",
+  });
+  assert.throws(() => fns.annularLaminarProduct(Number.NaN), {
+    code: "#NUM!",
+    message: "invalid input radius_ratio",
+  });
+  assert.throws(() => fns.rectangularHydraulicDiameter(1, -1), {
+    code: "#NUM!",
+    message: "invalid input height",
+  });
+  assert.throws(() => fns.annularHydraulicDiameter(0.5, Infinity), {
+    code: "#NUM!",
+    message: "invalid input outer_radius",
+  });
+  assert.equal(fns.laminarTransitionPipe(), 2040);
 });

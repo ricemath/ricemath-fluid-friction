@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.FluidFriction</AssemblyName>
+    <RootNamespace>RiceMath.FluidFriction</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Friction factors and pressure drop of pipe flow, over the C library of ricemath-fluid-friction.</Description>
+    <Version>0.1.2</Version>
+  </PropertyGroup>
+</Project>

@@ -327,6 +327,17 @@ impl<const N: usize> Dual<N> {
         let r = Float::cbrt(self.v);
         self.map(r, 1.0 / (3.0 * r * r))
     }
+    pub(crate) fn sqrt(self) -> Self {
+        let r = Float::sqrt(self.v);
+        let d = 0.5 / r;
+        let mut g = self.g;
+        for x in &mut g {
+            if *x != 0.0 {
+                *x *= d;
+            }
+        }
+        Self { v: r, g }
+    }
     pub(crate) fn powf(self, p: f64) -> Self {
         let r = Float::powf(self.v, p);
         self.map(r, p * Float::powf(self.v, p - 1.0))
@@ -618,30 +629,52 @@ pub(crate) fn finish<T: Float, const N: usize>(
     })
 }
 
+/// A seam of a `(re, ed)` formula: the quantity that decides the branch, its threshold and its
+/// gradient, and the value and full gradient of each side at the nominal point.
+pub(crate) struct Seam2 {
+    pub decision: f64,
+    pub threshold: f64,
+    pub grad: [f64; 2],
+    pub sides: [Side<2>; 2],
+}
+
+/// The gradient of a `(re, ed)` formula and its seam, if it has one.
+pub(crate) type Deriv2 = fn(&[f64; 2]) -> ([f64; 2], Option<Seam2>);
+
 /// The shared body of the `_propagate` functions of a `(re, ed)` correlation.
 /// `deriv` gives the gradient from the inputs in f64.
 pub(crate) fn run_re_ed<T: Float>(
     plain: fn(T, T) -> Result<T, Error>,
-    deriv: fn(&[f64; 2]) -> [f64; 2],
-    ed_hi: f64,
+    deriv: Deriv2,
+    ed_range: (f64, bool),
     x: [T; 2],
     sd: [T; 2],
     corr: Option<&[[T; 2]; 2]>,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
+    let (ed_hi, ed_lo_open) = ed_range;
     let names = ["re", "ed"];
     check_sd(&sd, &names)?;
     check_corr(corr)?;
     let value = plain(x[0], x[1])?;
-    let g = deriv(&[x[0].to_f64(), x[1].to_f64()]);
+    let (g, seam) = deriv(&[x[0].to_f64(), x[1].to_f64()]);
     let ranges = [
         Range::new("re", 0.0, true, f64::INFINITY, true),
-        Range::new("ed", 0.0, false, ed_hi, true),
+        Range::new("ed", 0.0, ed_lo_open, ed_hi, true),
     ];
+    let u: [f64; 2] = [sd[0].to_f64(), sd[1].to_f64()];
+    let r = corr_f64(corr);
+    let near = seam
+        .as_ref()
+        .is_some_and(|s| (s.decision - s.threshold).abs() <= 2.0 * std_of(&s.grad, &u, &r));
+    let sides = seam.as_ref().map(|s| s.sides);
     let spec = Spec {
         names: &names,
         ranges: &ranges,
-        seam: None,
+        seam: match (&sides, near) {
+            (Some(sd), true) => Some(("re", &sd[..])),
+            _ => None,
+        },
         strict,
     };
     finish(value, &x, &sd, corr, g, &spec)
@@ -652,6 +685,17 @@ pub(crate) fn run_re_ed<T: Float>(
 /// function), or, with `implicit`, a function from the f64 inputs to the gradient.
 macro_rules! re_ed_uncertain {
     ($plain:ident, $u:ident, $prop:ident, $deriv:expr, $hi:expr, $what:literal) => {
+        $crate::uncertain::re_ed_uncertain!(
+            $plain,
+            $u,
+            $prop,
+            |x: &[f64; 2]| (($deriv)(x), None),
+            $hi,
+            $what,
+            false
+        );
+    };
+    ($plain:ident, $u:ident, $prop:ident, $deriv:expr, $hi:expr, $what:literal, $lo_open:expr) => {
         #[doc = concat!("Like [`", stringify!($plain), "`], with a standard deviation for `re` and `ed`.")]
         ///
         /// The value has the same bits as the plain result. A warning `near_limit` names the
@@ -678,7 +722,7 @@ macro_rules! re_ed_uncertain {
             $crate::uncertain::run_re_ed(
                 $plain::<T>,
                 $deriv,
-                $hi,
+                ($hi, $lo_open),
                 [re.value(), ed.value()],
                 [re.std_dev(), ed.std_dev()],
                 None,
@@ -708,7 +752,7 @@ macro_rules! re_ed_uncertain {
             std_dev: [T; 2],
             correlation: Option<&[[T; 2]; 2]>,
         ) -> Result<$crate::uncertain::Propagated<T, 2>, $crate::uncertain::UncertainError> {
-            $crate::uncertain::run_re_ed($plain::<T>, $deriv, $hi, x, std_dev, correlation, true)
+            $crate::uncertain::run_re_ed($plain::<T>, $deriv, ($hi, $lo_open), x, std_dev, correlation, true)
         }
     };
 }

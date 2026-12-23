@@ -152,7 +152,18 @@ fn every_public_function_has_a_page() {
     }
     assert!(!names.is_empty(), "no public function exports found");
     for name in names {
-        let spec = read(format!("spec/{name}.yaml"));
+        // A `_u`, `_u_f32` or `_propagate` function without a spec of its own has the page of
+        // its plain function, as in tools/check_specs.py.
+        let own = format!("spec/{name}.yaml");
+        let plain = ["_u_f32", "_u", "_propagate"]
+            .iter()
+            .find_map(|s| name.strip_suffix(s))
+            .map_or_else(|| own.clone(), |p| format!("spec/{p}.yaml"));
+        let spec = read(if root().join(&own).is_file() {
+            own
+        } else {
+            plain
+        });
         let path = page_path(&spec);
         assert!(root().join(&path).is_file(), "missing {}", path.display());
     }

@@ -215,3 +215,66 @@ pub fn avci_karagoz_2009<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let fd = T::from_f64(6.4) / (re.ln() - roughness.ln()).powf(T::from_f64(2.4));
     value(fd)
 }
+
+use crate::uncertain::{Dual, Seam2, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+fn dual_sonnad(re: D, ed: D) -> D {
+    let scaled = 0.4587 * re;
+    let s = 0.1240 * ed * re + scaled.ln();
+    let power = (s / (s + D::c(1.0)) * s.ln()).exp();
+    let inv = 0.8686 * (scaled / power).ln();
+    D::c(1.0) / (inv * inv)
+}
+
+fn dual_rao_kumar(re: D, ed: D) -> D {
+    let log_re = (re / D::c(6.5)).ln();
+    let beta = D::c(1.0) - 0.55 * (-0.33 * log_re * log_re).exp();
+    let denominator = (D::c(0.444) + 0.135 * re) / re * beta;
+    let inv = 2.0 * ((D::c(1.0) / (2.0 * ed)) / denominator).log10();
+    D::c(1.0) / (inv * inv)
+}
+
+fn dual_buzzelli(re: D, ed: D) -> D {
+    let b1 = (0.774 * re.ln() - D::c(1.41)) / (D::c(1.0) + 1.32 * ed.sqrt());
+    let b2 = ed / D::c(3.7) * re + 2.51 * b1;
+    let inv = b1 - (b1 + 2.0 * (b2 / re).log10()) / (D::c(1.0) + D::c(2.18) / b2);
+    D::c(1.0) / (inv * inv)
+}
+
+fn deriv_rao_kumar(x: &[f64; 2]) -> ([f64; 2], Option<Seam2>) {
+    (grad_of(dual_rao_kumar, x), None)
+}
+
+re_ed_uncertain!(
+    sonnad_goudar_2006,
+    sonnad_goudar_2006_u,
+    sonnad_goudar_2006_propagate,
+    |x| grad_of(dual_sonnad, x),
+    f64::INFINITY,
+    "sonnad_goudar_2006"
+);
+
+re_ed_uncertain!(
+    rao_kumar_2007,
+    rao_kumar_2007_u,
+    rao_kumar_2007_propagate,
+    deriv_rao_kumar,
+    f64::INFINITY,
+    "rao_kumar_2007",
+    true
+);
+
+re_ed_uncertain!(
+    buzzelli_2008,
+    buzzelli_2008_u,
+    buzzelli_2008_propagate,
+    |x| grad_of(dual_buzzelli, x),
+    f64::INFINITY,
+    "buzzelli_2008"
+);

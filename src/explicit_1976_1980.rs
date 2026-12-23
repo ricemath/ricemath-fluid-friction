@@ -309,3 +309,16 @@ re_ed_uncertain!(
     f64::INFINITY,
     "chen_1979"
 );
+fn dual_round(re: D, ed: D) -> D {
+    let term = -3.6 * (re / (0.135 * re * ed + D::c(6.5))).log10();
+    D::c(4.0) / (term * term)
+}
+
+re_ed_uncertain!(
+    round_1980,
+    round_1980_u,
+    round_1980_propagate,
+    |x| grad_of(dual_round, x),
+    f64::INFINITY,
+    "round_1980"
+);

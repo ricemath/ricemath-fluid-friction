@@ -192,7 +192,7 @@ Every function gives one Perl number, or throws an error object. All friction fu
 
 `friction_factor` uses the laminar formula below the Reynolds number 2040, and Clamond above it. `friction_factor_with` uses the laminar formula below 2040, and the method that you pick above it. The method is an integer from 0 to 33, such as 0 for laminar, 1 for Colebrook, 2 for Clamond and 33 for Fang. The full list is in the [C method table](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md#methods). The Perl module has no function that gives the name of a method.
 
-Not in this language: name
+Not in this language: barr_1981_propagate, barr_1981_u, buzzelli_2008_propagate, buzzelli_2008_u, haaland_propagate, haaland_u, manadilli_1997_propagate, manadilli_1997_u, name, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, tsal_1989_propagate, tsal_1989_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 ### `laminar`
 

@@ -753,7 +753,7 @@ Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction
 
 The source of this module is in the folder [fortran](https://github.com/ricemath/ricemath-fluid-friction/tree/main/fortran).
 
-Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
+Not in this language: alshul_1952_propagate, alshul_1952_u, barr_1981_propagate, barr_1981_u, buzzelli_2008_propagate, buzzelli_2008_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, haaland_propagate, haaland_u, jain_1976_propagate, jain_1976_u, manadilli_1997_propagate, manadilli_1997_u, moody_propagate, moody_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, swamee_jain_1976_propagate, swamee_jain_1976_u, tsal_1989_propagate, tsal_1989_u, wood_1966_propagate, wood_1966_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

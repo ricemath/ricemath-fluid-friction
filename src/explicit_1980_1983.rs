@@ -265,3 +265,92 @@ pub fn haaland<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let term = -T::from_f64(3.6) * a.log10();
     value(T::from_f64(4.0) / (term * term))
 }
+
+use crate::uncertain::{Dual, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+fn dual_shacham(re: D, ed: D) -> D {
+    let a = ed / D::c(3.7);
+    let inner = a + D::c(14.5) / re;
+    let term = -4.0 * (a - D::c(5.02) / re * inner.log10()).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn dual_barr(re: D, ed: D) -> D {
+    let correction = D::c(1.0) + re.powf(0.52) / D::c(29.0) * ed.powf(0.7);
+    let a = ed / D::c(3.7) + 4.518 * (re / D::c(7.0)).log10() / (re * correction);
+    let term = -2.0 * a.log10();
+    D::c(1.0) / (term * term)
+}
+
+fn dual_zs1(re: D, ed: D) -> D {
+    let a = ed / D::c(3.7);
+    let a5 = a + D::c(13.0) / re;
+    let term = -4.0 * (a - D::c(5.02) / re * a5.log10()).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn dual_zs2(re: D, ed: D) -> D {
+    let a = ed / D::c(3.7);
+    let b = D::c(5.02) / re;
+    let a5 = a + D::c(13.0) / re;
+    let a6 = a - b * a5.log10();
+    let term = -4.0 * (a - b * a6.log10()).log10();
+    D::c(4.0) / (term * term)
+}
+
+fn dual_haaland(re: D, ed: D) -> D {
+    let a = (ed / D::c(3.7)).powf(1.11) + D::c(6.9) / re;
+    let term = -3.6 * a.log10();
+    D::c(4.0) / (term * term)
+}
+
+re_ed_uncertain!(
+    shacham_1980,
+    shacham_1980_u,
+    shacham_1980_propagate,
+    |x| grad_of(dual_shacham, x),
+    f64::INFINITY,
+    "shacham_1980"
+);
+
+re_ed_uncertain!(
+    barr_1981,
+    barr_1981_u,
+    barr_1981_propagate,
+    |x| grad_of(dual_barr, x),
+    f64::INFINITY,
+    "barr_1981"
+);
+
+re_ed_uncertain!(
+    zigrang_sylvester_1,
+    zigrang_sylvester_1_u,
+    zigrang_sylvester_1_propagate,
+    |x| grad_of(dual_zs1, x),
+    f64::INFINITY,
+    "zigrang_sylvester_1"
+);
+
+re_ed_uncertain!(
+    zigrang_sylvester_2,
+    zigrang_sylvester_2_u,
+    zigrang_sylvester_2_propagate,
+    |x| grad_of(dual_zs2, x),
+    f64::INFINITY,
+    "zigrang_sylvester_2"
+);
+
+re_ed_uncertain!(
+    haaland,
+    haaland_u,
+    haaland_propagate,
+    |x| grad_of(dual_haaland, x),
+    f64::INFINITY,
+    "haaland"
+);

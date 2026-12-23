@@ -113,7 +113,7 @@ ricemath:fluidfriction:invalid_input
 
 All functions are in `ricemath.fluidfriction`. Click a name to go to its section. `ricemath.fluidfriction.version()` gives the version text. `ricemath.fluidfriction.functions()` gives a cell row of the 38 function names.
 
-Not in this language: name.
+Not in this language: barr_1981_propagate, barr_1981_u, buzzelli_2008_propagate, buzzelli_2008_u, haaland_propagate, haaland_u, manadilli_1997_propagate, manadilli_1997_u, name, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, tsal_1989_propagate, tsal_1989_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 | Function | Group | What it gives |
 |---|---|---|

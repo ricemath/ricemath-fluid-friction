@@ -277,3 +277,109 @@ pub fn romeo_2002<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let inverse_sqrt = -T::from_f64(2.0) * outer.log10();
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
+
+use crate::uncertain::{Dual, Seam2, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+fn dual_serghides_1(re: D, ed: D) -> D {
+    let roughness = ed / D::c(3.7);
+    let a = -2.0 * (roughness + D::c(12.0) / re).log10();
+    let b = -2.0 * (roughness + 2.51 * a / re).log10();
+    let c = -2.0 * (roughness + 2.51 * b / re).log10();
+    let difference = b - a;
+    let inv = a - difference * difference / (c - 2.0 * b + a);
+    D::c(1.0) / (inv * inv)
+}
+
+fn dual_serghides_2(re: D, ed: D) -> D {
+    let roughness = ed / D::c(3.7);
+    let a = -2.0 * (roughness + D::c(12.0) / re).log10();
+    let b = -2.0 * (roughness + 2.51 * a / re).log10();
+    let initial = D::c(4.781);
+    let difference = a - initial;
+    let inv = initial - difference * difference / (b - 2.0 * a + initial);
+    D::c(1.0) / (inv * inv)
+}
+
+fn dual_manadilli(re: D, ed: D) -> D {
+    let argument = ed / D::c(3.7) + D::c(95.0) / re.powf(0.983) - D::c(96.82) / re;
+    let inv = -2.0 * argument.log10();
+    D::c(1.0) / (inv * inv)
+}
+
+fn dual_romeo(re: D, ed: D) -> D {
+    let inner =
+        (ed / D::c(7.7918)).powf(0.9924) + (D::c(5.3326) / (D::c(208.815) + re)).powf(0.9345);
+    let middle = ed / D::c(3.827) - D::c(4.567) / re * inner.log10();
+    let outer = ed / D::c(3.7065) - D::c(5.0272) / re * middle.log10();
+    let inv = -2.0 * outer.log10();
+    D::c(1.0) / (inv * inv)
+}
+
+/// The gradient of `tsal_1989` and its seam at `A = 0.018`, where the formula changes.
+fn deriv_tsal(x: &[f64; 2]) -> ([f64; 2], Option<Seam2>) {
+    let (re, ed) = (D::var(x[0], 0), D::var(x[1], 1));
+    let a = 0.11 * (D::c(68.0) / re + ed).powf(0.25);
+    let low = D::c(0.0028) + 0.85 * a;
+    let g = if a.v >= 0.018 { a.g } else { low.g };
+    (
+        g,
+        Some(Seam2 {
+            decision: a.v,
+            threshold: 0.018,
+            grad: a.g,
+            sides: [(a.v, a.g), (low.v, low.g)],
+        }),
+    )
+}
+
+re_ed_uncertain!(
+    serghides_1,
+    serghides_1_u,
+    serghides_1_propagate,
+    |x| grad_of(dual_serghides_1, x),
+    f64::INFINITY,
+    "serghides_1"
+);
+
+re_ed_uncertain!(
+    serghides_2,
+    serghides_2_u,
+    serghides_2_propagate,
+    |x| grad_of(dual_serghides_2, x),
+    f64::INFINITY,
+    "serghides_2"
+);
+
+re_ed_uncertain!(
+    manadilli_1997,
+    manadilli_1997_u,
+    manadilli_1997_propagate,
+    |x| grad_of(dual_manadilli, x),
+    f64::INFINITY,
+    "manadilli_1997"
+);
+
+re_ed_uncertain!(
+    romeo_2002,
+    romeo_2002_u,
+    romeo_2002_propagate,
+    |x| grad_of(dual_romeo, x),
+    f64::INFINITY,
+    "romeo_2002"
+);
+
+re_ed_uncertain!(
+    tsal_1989,
+    tsal_1989_u,
+    tsal_1989_propagate,
+    deriv_tsal,
+    f64::INFINITY,
+    "tsal_1989",
+    false
+);

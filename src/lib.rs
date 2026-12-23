@@ -80,6 +80,22 @@ pub use pressure::{darcy_weisbach, one_phase_dp};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+pub use explicit_1976_1980::{round_1980_propagate, round_1980_u};
+pub use explicit_1980_1983::{
+    barr_1981_propagate, barr_1981_u, haaland_propagate, haaland_u, shacham_1980_propagate,
+    shacham_1980_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u,
+    zigrang_sylvester_2_propagate, zigrang_sylvester_2_u,
+};
+pub use explicit_1984_2002::{
+    manadilli_1997_propagate, manadilli_1997_u, romeo_2002_propagate, romeo_2002_u,
+    serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u,
+    tsal_1989_propagate, tsal_1989_u,
+};
+pub use explicit_2006_2009::{
+    buzzelli_2008_propagate, buzzelli_2008_u, rao_kumar_2007_propagate, rao_kumar_2007_u,
+    sonnad_goudar_2006_propagate, sonnad_goudar_2006_u,
+};
+
 #[cfg(test)]
 mod tests {
     #[test]

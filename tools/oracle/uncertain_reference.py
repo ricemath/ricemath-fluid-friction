@@ -170,11 +170,9 @@ def von_karman_f(ed: Mpf) -> Mpf:
 
 
 def pkn_f(re: Mpf) -> Mpf:
-    """Return the Prandtl, von Karman, Nikuradse value: 1/sqrt(f) = 2 log10(Re sqrt(f)) - 0.8 form."""
-    # 1/sqrt(f) = (2/ln 10) ln(Re sqrt(f) / 2.51)... solved for x = 1/sqrt(f).
-    c = log(10) / 2
+    """Return the smooth-pipe value from 1/sqrt(f) = (2/ln 10) ln(Re / (2.51 sqrt(f)))."""
     x = findroot(lambda t: t - 2 / log(10) * log(re / t / mpf("2.51")), mpf(6), tol=mpf(10) ** -45)
-    return 1 / x**2 if c > 0 else x
+    return 1 / x**2
 
 
 def fmt(x: Mpf) -> str:
@@ -277,7 +275,16 @@ def main() -> None:
                 ]
             )
         )
+    part_3_rows()
 
+
+def row(name: str, x1: str, x2: str, value: Mpf, d1_: str, d2_: str) -> None:
+    """Print one row of the table."""
+    print("\t".join([name, x1, x2, fmt(value), d1_, d2_]))
+
+
+def part_3_rows() -> None:
+    """Print the rows of the functions of part 3."""
     extra = [
         ("papaevangelo_2010", papaevangelo),
         ("brkic_2011_1", brkic_1),
@@ -299,14 +306,33 @@ def main() -> None:
             print("\t".join([name, repr(re_f), repr(ed_f), fmt(v), fmt(g1), fmt(g2)]))
     for re_f in (1000.0, 100.0):
         re = mpf(re_f)
-        print("\t".join(["friction_factor", repr(re_f), "1e-4", fmt(64 / re), fmt(diff(laminar_f, re)), "0"]))
+        print(
+            "\t".join(
+                ["friction_factor", repr(re_f), "1e-4", fmt(64 / re), fmt(diff(laminar_f, re)), "0"]
+            )
+        )
     for re_f in (1000.0, 1e5, 2e6):
         re = mpf(re_f)
-        for name, fn in (("laminar", laminar_f), ("blasius", blasius_f), ("prandtl_von_karman_nikuradse", pkn_f)):
+        for name, fn in (
+            ("laminar", laminar_f),
+            ("blasius", blasius_f),
+            ("prandtl_von_karman_nikuradse", pkn_f),
+        ):
             print("\t".join([name, repr(re_f), "-", fmt(fn(re)), fmt(diff(fn, re)), "-"]))
     for ed_f in (1e-4, 1e-2, 0.05):
         ed = mpf(ed_f)
-        print("\t".join(["von_karman", "-", repr(ed_f), fmt(von_karman_f(ed)), "-", fmt(diff(von_karman_f, ed))]))
+        print(
+            "\t".join(
+                [
+                    "von_karman",
+                    "-",
+                    repr(ed_f),
+                    fmt(von_karman_f(ed)),
+                    "-",
+                    fmt(diff(von_karman_f, ed)),
+                ]
+            )
+        )
 
 
 if __name__ == "__main__":

@@ -317,16 +317,10 @@ mod tests {
     }
 
     #[test]
-    #[expect(
-        clippy::cognitive_complexity,
-        clippy::too_many_lines,
-        clippy::cast_possible_truncation,
-        reason = "one parity test over every duct export; f32 inputs are exact test values"
-    )]
     fn duct_exports_equal_the_c_api_bit_for_bit() {
         let _guard = LOCK.lock().unwrap();
         for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {
-            assert_eq!(
+            let statuses = [
                 duct_parity!(
                     f64,
                     f64_out,
@@ -334,9 +328,6 @@ mod tests {
                     rm_friction_rectangular_laminar_product,
                     [a]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f64,
                     f64_out,
@@ -344,9 +335,6 @@ mod tests {
                     rm_friction_annular_laminar_product,
                     [a]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f64,
                     f64_out,
@@ -354,9 +342,6 @@ mod tests {
                     rm_friction_rectangular_hydraulic_diameter,
                     [a, b]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f64,
                     f64_out,
@@ -364,10 +349,16 @@ mod tests {
                     rm_friction_annular_hydraulic_diameter,
                     [a, b]
                 ),
-                0
-            );
-            let (a, b) = (a as f32, b as f32);
-            assert_eq!(
+            ];
+            assert_eq!(statuses, [0; 4]);
+        }
+    }
+
+    #[test]
+    fn duct_f32_exports_equal_the_c_api_bit_for_bit() {
+        let _guard = LOCK.lock().unwrap();
+        for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {
+            let statuses = [
                 duct_parity!(
                     f32,
                     f32_out,
@@ -375,9 +366,6 @@ mod tests {
                     rm_friction_rectangular_laminar_product_f32,
                     [a]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f32,
                     f32_out,
@@ -385,9 +373,6 @@ mod tests {
                     rm_friction_annular_laminar_product_f32,
                     [a]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f32,
                     f32_out,
@@ -395,9 +380,6 @@ mod tests {
                     rm_friction_rectangular_hydraulic_diameter_f32,
                     [a, b]
                 ),
-                0
-            );
-            assert_eq!(
                 duct_parity!(
                     f32,
                     f32_out,
@@ -405,8 +387,8 @@ mod tests {
                     rm_friction_annular_hydraulic_diameter_f32,
                     [a, b]
                 ),
-                0
-            );
+            ];
+            assert_eq!(statuses, [0; 4]);
         }
     }
 

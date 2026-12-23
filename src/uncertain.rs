@@ -496,7 +496,10 @@ fn range_warning<T: Float, const N: usize>(
 
 /// The common end of every `_propagate` function. `plain` is the plain result; `x` the nominal
 /// values; `g` the gradient.
-#[allow(clippy::too_many_lines)] // one linear pipeline: checks, seam handling, variance
+#[expect(
+    clippy::too_many_lines,
+    reason = "one linear pipeline: checks, seams, variance"
+)]
 pub(crate) fn finish<T: Float, const N: usize>(
     plain: T,
     x: &[T; N],

@@ -80,14 +80,6 @@ pub use pressure::{darcy_weisbach, one_phase_dp};
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_ne!(super::VERSION, "");
-    }
-}
-
 pub use explicit_1976_1980::{round_1980_propagate, round_1980_u};
 pub use explicit_1980_1983::{
     barr_1981_propagate, barr_1981_u, haaland_propagate, haaland_u, shacham_1980_propagate,
@@ -103,3 +95,11 @@ pub use explicit_2006_2009::{
     buzzelli_2008_propagate, buzzelli_2008_u, rao_kumar_2007_propagate, rao_kumar_2007_u,
     sonnad_goudar_2006_propagate, sonnad_goudar_2006_u,
 };
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

@@ -90,7 +90,8 @@ func TestUncertainSeams(t *testing.T) {
 
 func TestUncertainDiscontinuousOutputs(t *testing.T) {
 	jump := Spec{Names: []string{"a"}, Seams: []Seam{{Name: "a", Sides: []Side{
-		{Value: 1, Gradient: []float64{1}}, {Value: 2, Gradient: []float64{1}}}}}}
+		{Value: 1, Gradient: []float64{1}}, {Value: 2, Gradient: []float64{1}},
+	}}}}
 	bad := FinishField(1, []float64{1}, []float64{0.1}, nil, []float64{1}, jump)
 	good := FinishField(3, []float64{1}, []float64{0.1}, nil, []float64{1}, Spec{Names: []string{"a"}})
 	if !math.IsNaN(bad.Output.StdDev) || !errors.Is(bad.Output.Err, ErrUnavailable) || good.Output.Err != nil {

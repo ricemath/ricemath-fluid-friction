@@ -76,6 +76,11 @@ A number below 0 or from 34 up gives `#VALUE!`; a fraction is cut to its whole p
 | `BRKIC_2011_1` | `re`, `ed` | `ff_brkic_2011_1` | `rm_friction_brkic_2011_1` |
 | `BRKIC_2011_2` | `re`, `ed` | `ff_brkic_2011_2` | `rm_friction_brkic_2011_2` |
 | `FANG_2011` | `re` 3e3 to 1e8, `ed` 0 to 5e-2 | `ff_fang_2011` | `rm_friction_fang_2011` |
+| `RECTANGULAR_LAMINAR_PRODUCT` | `aspect_ratio` (-), 0 to 1; result f·Re (-) | `ff_rectangular_laminar_product` | `rm_friction_rectangular_laminar_product` |
+| `ANNULAR_LAMINAR_PRODUCT` | `radius_ratio` (-), 0 up to below 1; result f·Re (-) | `ff_annular_laminar_product` | `rm_friction_annular_laminar_product` |
+| `RECTANGULAR_HYDRAULIC_DIAMETER` | `width` (m), `height` (m), both above 0; result in m | `ff_rectangular_hydraulic_diameter` | `rm_friction_rectangular_hydraulic_diameter` |
+| `ANNULAR_HYDRAULIC_DIAMETER` | `inner_radius` (m), `outer_radius` (m), inner below outer; result in m | `ff_annular_hydraulic_diameter` | `rm_friction_annular_hydraulic_diameter` |
+| `LAMINAR_TRANSITION_PIPE` | no argument; result 2040 (-) | `ff_laminar_transition_pipe` | `rm_friction_laminar_transition_pipe` |
 
 A row that names only `re` and `ed` has no stated range: any finite `re` above zero and any finite `ed` of zero or more is accepted.
 

@@ -190,3 +190,32 @@ static XLOPER12 *call2(int32_t (*fn)(double, double, double *), double re, doubl
   XLL_EXPORT xll_result __stdcall ff_##n(double re, double ed) { return call2(rm_friction_##n, re, ed); }
 #define DEF_X(n, s, id, help, rh, eh) DEF_##s(n)
 UDF_METHODS(DEF_X)
+
+/* Laminar flow in ducts. */
+XLL_EXPORT xll_result __stdcall ff_rectangular_laminar_product(double aspect_ratio);
+XLL_EXPORT xll_result __stdcall ff_annular_laminar_product(double radius_ratio);
+XLL_EXPORT xll_result __stdcall ff_rectangular_hydraulic_diameter(double width, double height);
+XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter(double inner_radius,
+                                                              double outer_radius);
+XLL_EXPORT xll_result __stdcall ff_laminar_transition_pipe(void);
+
+XLL_EXPORT xll_result __stdcall ff_rectangular_laminar_product(double aspect_ratio) {
+  return call1(rm_friction_rectangular_laminar_product, aspect_ratio);
+}
+
+XLL_EXPORT xll_result __stdcall ff_annular_laminar_product(double radius_ratio) {
+  return call1(rm_friction_annular_laminar_product, radius_ratio);
+}
+
+XLL_EXPORT xll_result __stdcall ff_rectangular_hydraulic_diameter(double width, double height) {
+  return call2(rm_friction_rectangular_hydraulic_diameter, width, height);
+}
+
+XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter(double inner_radius,
+                                                              double outer_radius) {
+  return call2(rm_friction_annular_hydraulic_diameter, inner_radius, outer_radius);
+}
+
+XLL_EXPORT xll_result __stdcall ff_laminar_transition_pipe(void) {
+  return finish(RM_FRICTION_OK, rm_friction_laminar_transition_pipe());
+}

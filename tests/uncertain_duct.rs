@@ -16,7 +16,7 @@ fn central(f: impl Fn(f64) -> f64, x: f64) -> f64 {
 
 #[test]
 fn one_input_gradients_and_bits() {
-    for a in [0.1, 0.5, 0.9] {
+    for a in [0.1_f64, 0.5, 0.9] {
         let p = rectangular_laminar_product_propagate([a], [0.0], None).unwrap();
         let d = central(|x| rectangular_laminar_product(x).unwrap(), a);
         assert!((p.gradient[0] - d).abs() <= 1e-6 * d.abs().max(1.0), "rect {a}");
@@ -24,7 +24,7 @@ fn one_input_gradients_and_bits() {
         assert_eq!(u.value.to_bits(), rectangular_laminar_product(a).unwrap().to_bits());
         assert!((u.std_dev - 0.01 * d.abs()).abs() <= 1e-6 * u.std_dev);
     }
-    for k in [0.1, 0.2, 0.5, 0.8] {
+    for k in [0.1_f64, 0.2, 0.5, 0.8] {
         let p = annular_laminar_product_propagate([k], [0.0], None).unwrap();
         let d = central(|x| annular_laminar_product(x).unwrap(), k);
         assert!((p.gradient[0] - d).abs() <= 1e-5 * d.abs().max(1.0), "ann {k}");
@@ -60,7 +60,7 @@ fn edges_and_limits() {
 
 #[test]
 fn annular_seam_is_a_corner() {
-    let k = 1.0 / 3.0;
+    let k = 1.0_f64 / 3.0;
     let r = annular_laminar_product_u(Measured::new(k, 0.01).unwrap()).unwrap();
     assert_eq!(r.warning.map(|w| w.input), Some("radius_ratio"));
     let d = central(|x| annular_laminar_product(x).unwrap(), k);
@@ -72,7 +72,7 @@ fn annular_seam_is_a_corner() {
 
 #[test]
 fn hydraulic_diameters() {
-    let (w, h) = (0.2, 0.1);
+    let (w, h) = (0.2_f64, 0.1_f64);
     let p = rectangular_hydraulic_diameter_propagate([w, h], [0.0; 2], None).unwrap();
     assert!((p.gradient[0] - 2.0 * h * h / ((w + h) * (w + h))).abs() < 1e-12);
     assert!((p.gradient[1] - 2.0 * w * w / ((w + h) * (w + h))).abs() < 1e-12);
@@ -89,9 +89,9 @@ fn hydraulic_diameters() {
 
     let a = annular_hydraulic_diameter_propagate([0.05, 0.1], [0.0; 2], None).unwrap();
     assert_eq!(a.gradient, [-2.0, 2.0]);
-    let u = annular_hydraulic_diameter_u(Measured::new(0.05, 0.001).unwrap(), Measured::new(0.1, 0.001).unwrap())
+    let u = annular_hydraulic_diameter_u(Measured::new(0.05_f64, 0.001).unwrap(), Measured::new(0.1, 0.001).unwrap())
         .unwrap();
-    assert_eq!(u.value.to_bits(), annular_hydraulic_diameter(0.05, 0.1).unwrap().to_bits());
+    assert_eq!(u.value.to_bits(), annular_hydraulic_diameter(0.05_f64, 0.1).unwrap().to_bits());
     assert!((u.std_dev - 2.0 * (2.0_f64).sqrt() * 0.001).abs() < 1e-12);
     assert!(u.warning.is_none());
     let near = annular_hydraulic_diameter_u(Measured::new(0.099, 0.001).unwrap(), Measured::new(0.1, 0.0).unwrap())

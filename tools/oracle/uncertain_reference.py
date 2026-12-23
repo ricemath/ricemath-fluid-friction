@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Reference derivatives for the uncertain forms (part 1), at 50 digits with mpmath.
+
+The formulas are written here from the spec files and the plain formulas, not from the Rust
+derivatives. mpmath differentiates each formula (mp.diff, a numerical differentiation at 50
+digits with a step that leaves 30 or more correct digits); the Colebrook equation is solved
+with findroot and differentiated by the implicit derivative with mp.diff of the residual.
+
+Usage: python3 tools/oracle/uncertain_reference.py > tests/data/uncertain_reference.tsv
+Columns: function, x1, x2, value, d_x1, d_x2 (x2, d_x2 are `-` for a function of one input).
+"""
+from mpmath import mp, mpf, cbrt, exp, findroot, log, log10, nsum, inf, pi, tanh, diff
+
+mp.dps = 50
+
+RE_ED_POINTS = [(1e5, 1e-4), (4e3, 1e-2), (1e7, 1e-6), (3e4, 0.05), (2e6, 0.0)]
+
+
+def moody(re, ed):
+    return mpf("0.0055") * (1 + cbrt(20000 * ed + mpf(10) ** 6 / re))
+
+
+def alshul(re, ed):
+    return mpf("0.11") * (68 / re + ed) ** mpf("0.25")
+
+
+def wood(re, ed):
+    a = mpf("1.62") * ed ** mpf("0.134")
+    return mpf("0.094") * ed ** mpf("0.225") + mpf("0.53") * ed + 88 * ed ** mpf("0.4") * re ** (-a)
+
+
+def churchill_1973(re, ed):
+    lg = log10(ed / mpf("3.7") + (7 / re) ** mpf("0.9"))
+    return mpf("0.25") / lg**2
+
+
+def eck(re, ed):
+    lg = log10(ed / mpf("3.715") + 15 / re)
+    return mpf("0.25") / lg**2
+
+
+def jain(re, ed):
+    t = mpf("2.28") - 4 * log10(ed + (mpf("29.843") / re) ** mpf("0.9"))
+    return 4 / t**2
+
+
+def swamee_jain(re, ed):
+    t = -4 * log10((mpf("6.97") / re) ** mpf("0.9") + ed / mpf("3.7"))
+    return 4 / t**2
+
+
+def churchill_1977(re, ed):
+    a2 = (mpf("2.457") * log((7 / re) ** mpf("0.9") + mpf("0.27") * ed)) ** 16
+    a3 = (mpf(37530) / re) ** 16
+    return 8 * ((8 / re) ** 12 + (a2 + a3) ** mpf("-1.5")) ** (mpf(1) / 12)
+
+
+def chen(re, ed):
+    a4 = ed ** mpf("1.1098") / mpf("2.8257") + (mpf("7.149") / re) ** mpf("0.8981")
+    t = -4 * log10(ed / mpf("3.7065") - mpf("5.0452") / re * log10(a4))
+    return 4 / t**2
+
+
+def colebrook(re, ed):
+    # 1/sqrt(f) = -2 log10(ed/3.7 + 2.51/(re sqrt(f))); solve for x = 1/sqrt(f).
+    def residual(x, re_, ed_):
+        return x + 2 * log10(ed_ / mpf("3.7") + mpf("2.51") * x / re_)
+
+    x0 = findroot(lambda x: residual(x, re, ed), mpf(6))
+    f = 1 / x0**2
+    fx = diff(lambda x: residual(x, re, ed), x0)
+    fre = diff(lambda r: residual(x0, r, ed), re)
+    fed = diff(lambda e: residual(x0, re, e), ed)
+    dfdx = -2 / x0**3
+    return f, dfdx * (-fre / fx), dfdx * (-fed / fx)
+
+
+def rectangular_hydraulic_diameter(w, h):
+    return 2 * w * h / (w + h)
+
+
+def annular_hydraulic_diameter(ri, ro):
+    return 2 * (ro - ri)
+
+
+def rectangular_laminar_product(a):
+    s = nsum(lambda j: tanh((2 * j + 1) * pi / (2 * a)) / (2 * j + 1) ** 5, [0, inf])
+    return 96 / ((1 + a) ** 2 * (1 - 192 * a * s / pi**5))
+
+
+def annular_laminar_product(k):
+    return 64 * (1 - k) ** 2 / (1 + k**2 + (1 - k**2) / log(k))
+
+
+def fmt(x):
+    return mp.nstr(x, 25)
+
+
+def main():
+    print("# generator: tools/oracle/uncertain_reference.py; mpmath %s at %d digits" % (mp.__version__, mp.dps))
+    print("function\tx1\tx2\tvalue\td_x1\td_x2")
+    two = [
+        ("moody", moody),
+        ("alshul_1952", alshul),
+        ("wood_1966", wood),
+        ("churchill_1973", churchill_1973),
+        ("eck_1973", eck),
+        ("jain_1976", jain),
+        ("swamee_jain_1976", swamee_jain),
+        ("churchill_1977", churchill_1977),
+        ("chen_1979", chen),
+    ]
+    for re_f, ed_f in RE_ED_POINTS:
+        re, ed = mpf(re_f), mpf(ed_f)
+        f, d_re, d_ed = colebrook(re, ed)
+        print("\t".join(["colebrook", repr(re_f), repr(ed_f), fmt(f), fmt(d_re), fmt(d_ed)]))
+        for name, fn in two:
+            if name == "wood_1966" and ed_f == 0.0:
+                continue
+            v = fn(re, ed)
+            d1 = diff(lambda r: fn(r, ed), re)
+            d2 = diff(lambda e: fn(re, e), ed) if ed_f != 0.0 else diff(lambda e: fn(re, e), ed, direction=1)
+            print("\t".join([name, repr(re_f), repr(ed_f), fmt(v), fmt(d1), fmt(d2)]))
+    for w, h in [(0.2, 0.1), (0.05, 0.3)]:
+        a, b = mpf(w), mpf(h)
+        print("\t".join(["rectangular_hydraulic_diameter", repr(w), repr(h), fmt(rectangular_hydraulic_diameter(a, b)),
+                         fmt(diff(lambda x: rectangular_hydraulic_diameter(x, b), a)),
+                         fmt(diff(lambda y: rectangular_hydraulic_diameter(a, y), b))]))
+        print("\t".join(["annular_hydraulic_diameter", repr(min(w, h)), repr(max(w, h)),
+                         fmt(annular_hydraulic_diameter(mpf(min(w, h)), mpf(max(w, h)))), fmt(mpf(-2)), fmt(mpf(2))]))
+    for a_f in [0.1, 0.5, 0.9]:
+        a = mpf(a_f)
+        print("\t".join(["rectangular_laminar_product", repr(a_f), "-", fmt(rectangular_laminar_product(a)),
+                         fmt(diff(rectangular_laminar_product, a)), "-"]))
+    for k_f in [0.1, 0.2, 0.5, 0.8]:
+        k = mpf(k_f)
+        print("\t".join(["annular_laminar_product", repr(k_f), "-", fmt(annular_laminar_product(k)),
+                         fmt(diff(annular_laminar_product, k)), "-"]))
+
+
+if __name__ == "__main__":
+    main()

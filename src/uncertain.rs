@@ -512,7 +512,7 @@ fn corr_f64<T: Float, const N: usize>(corr: Option<&[[T; N]; N]>) -> [[f64; N]; 
     r
 }
 
-/// Corner or jump at a seam: the std_dev `u + s` and the scaled gradient, or the jump error.
+/// Corner or jump at a seam: the `std_dev` of `u + s` and the scaled gradient, or the jump error.
 fn seam_result<const N: usize>(
     std: f64,
     gz: [f64; N],

@@ -19,6 +19,9 @@ fn declarations(text: &str, prefix: &str, ending: char, rows: &mut Rows, path: &
                 .next()
                 .unwrap_or_default()
                 .trim();
+            if name.starts_with('$') {
+                continue;
+            }
             rows.insert(
                 format!("rust:{path}::{name}"),
                 format!("{prefix}{signature}"),

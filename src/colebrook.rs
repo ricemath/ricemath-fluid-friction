@@ -118,6 +118,36 @@ pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(C_SQUARED) / (den * den))
 }
 
+use crate::uncertain::re_ed_uncertain;
+
+/// The gradient of the Colebrook equation by the implicit derivative. With `x = 1 / sqrt(fd)`
+/// the equation is `F = x + 2 log10(u) = 0`, `u = ed / 3.7 + 2.51 x / re`; `dx/dp = -F_p / F_x`.
+/// The two branches of the plain function (`ed = 3.3`, `a = W / 2`, the Lambert start) solve the
+/// same equation, so they share this derivative.
+fn colebrook_gradient(x: &[f64; 2]) -> [f64; 2] {
+    let (re, ed) = (x[0], x[1]);
+    let Ok(fd) = colebrook::<f64>(re, ed) else {
+        return [f64::NAN; 2];
+    };
+    let root = 1.0 / Float::sqrt(fd);
+    let u = ed / 3.7 + 2.51 * root / re;
+    let k = 2.0 / core::f64::consts::LN_10 / u;
+    let f_x = 1.0 + k * 2.51 / re;
+    let f_re = -k * 2.51 * root / (re * re);
+    let f_ed = k / 3.7;
+    let df = |f_p: f64| -2.0 / (root * root * root) * (-f_p / f_x);
+    [df(f_re), df(f_ed)]
+}
+
+re_ed_uncertain!(
+    colebrook,
+    colebrook_u,
+    colebrook_propagate,
+    colebrook_gradient,
+    3.7,
+    "colebrook"
+);
+
 #[cfg(test)]
 mod tests {
     use super::colebrook;

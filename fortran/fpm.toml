@@ -23,3 +23,8 @@ main = "replay.f90"
 name = "pipe_example"
 source-dir = "example"
 main = "pipe_example.f90"
+
+[[test]]
+name = "duct"
+source-dir = "test"
+main = "duct.f90"

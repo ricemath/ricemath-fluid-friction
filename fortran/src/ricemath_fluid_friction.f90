@@ -125,7 +125,15 @@ module ricemath_fluid_friction
     & darcy_weisbach, &
     & darcy_weisbach_f32, &
     & one_phase_dp, &
-    & one_phase_dp_f32
+    & one_phase_dp_f32, &
+    & rectangular_laminar_product, &
+    & rectangular_laminar_product_f32, &
+    & annular_laminar_product, &
+    & annular_laminar_product_f32, &
+    & rectangular_hydraulic_diameter, &
+    & rectangular_hydraulic_diameter_f32, &
+    & annular_hydraulic_diameter, &
+    & annular_hydraulic_diameter_f32
   public :: status_kind, status_input, status_name, version, method_count, &
     & method_name, laminar_transition_pipe
 
@@ -714,6 +722,54 @@ contains
     character(len=:), allocatable :: s
     s = from_c(c_method_name(method))
   end function method_name
+
+  integer function rectangular_laminar_product(aspect_ratio, f) result(status)
+    real(c_double), intent(in) :: aspect_ratio
+    real(c_double), intent(inout) :: f
+    status = int(c_rectangular_laminar_product(aspect_ratio, f))
+  end function rectangular_laminar_product
+
+  integer function rectangular_laminar_product_f32(aspect_ratio, f) result(status)
+    real(c_float), intent(in) :: aspect_ratio
+    real(c_float), intent(inout) :: f
+    status = int(c_rectangular_laminar_product_f32(aspect_ratio, f))
+  end function rectangular_laminar_product_f32
+
+  integer function annular_laminar_product(radius_ratio, f) result(status)
+    real(c_double), intent(in) :: radius_ratio
+    real(c_double), intent(inout) :: f
+    status = int(c_annular_laminar_product(radius_ratio, f))
+  end function annular_laminar_product
+
+  integer function annular_laminar_product_f32(radius_ratio, f) result(status)
+    real(c_float), intent(in) :: radius_ratio
+    real(c_float), intent(inout) :: f
+    status = int(c_annular_laminar_product_f32(radius_ratio, f))
+  end function annular_laminar_product_f32
+
+  integer function rectangular_hydraulic_diameter(width, height, d) result(status)
+    real(c_double), intent(in) :: width, height
+    real(c_double), intent(inout) :: d
+    status = int(c_rectangular_hydraulic_diameter(width, height, d))
+  end function rectangular_hydraulic_diameter
+
+  integer function rectangular_hydraulic_diameter_f32(width, height, d) result(status)
+    real(c_float), intent(in) :: width, height
+    real(c_float), intent(inout) :: d
+    status = int(c_rectangular_hydraulic_diameter_f32(width, height, d))
+  end function rectangular_hydraulic_diameter_f32
+
+  integer function annular_hydraulic_diameter(inner_radius, outer_radius, d) result(status)
+    real(c_double), intent(in) :: inner_radius, outer_radius
+    real(c_double), intent(inout) :: d
+    status = int(c_annular_hydraulic_diameter(inner_radius, outer_radius, d))
+  end function annular_hydraulic_diameter
+
+  integer function annular_hydraulic_diameter_f32(inner_radius, outer_radius, d) result(status)
+    real(c_float), intent(in) :: inner_radius, outer_radius
+    real(c_float), intent(inout) :: d
+    status = int(c_annular_hydraulic_diameter_f32(inner_radius, outer_radius, d))
+  end function annular_hydraulic_diameter_f32
 
   real(c_double) function laminar_transition_pipe()
     laminar_transition_pipe = c_laminar_transition_pipe()

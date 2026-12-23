@@ -319,7 +319,7 @@ mod tests {
     #[test]
     fn duct_exports_equal_the_c_api_bit_for_bit() {
         let _guard = LOCK.lock().unwrap();
-        for (a, b) in [(0.5, 1.0), (1.0, 2.0), (0.25, 0.75), (0.1, 3.0)] {
+        for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {
             assert_eq!(duct_parity!(f64, f64_out, rm_friction_wasm_rectangular_laminar_product, rm_friction_rectangular_laminar_product, [a]), 0);
             assert_eq!(duct_parity!(f64, f64_out, rm_friction_wasm_annular_laminar_product, rm_friction_annular_laminar_product, [a]), 0);
             assert_eq!(duct_parity!(f64, f64_out, rm_friction_wasm_rectangular_hydraulic_diameter, rm_friction_rectangular_hydraulic_diameter, [a, b]), 0);

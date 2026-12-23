@@ -917,6 +917,30 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 
+### barr_1981_propagate
+
+**In plain words:** Tells you the same result as [barr_1981_u](#barr_1981_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### barr_1981_u
+
+**In plain words:** Tells you the same result as [barr_1981](#barr_1981), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### buzzelli_2008_propagate
+
+**In plain words:** Tells you the same result as [buzzelli_2008_u](#buzzelli_2008_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### buzzelli_2008_u
+
+**In plain words:** Tells you the same result as [buzzelli_2008](#buzzelli_2008), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
 ### chen_1979_propagate
 
 **In plain words:** Tells you the same result as [chen_1979_u](#chen_1979_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
@@ -977,6 +1001,18 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 
+### haaland_propagate
+
+**In plain words:** Tells you the same result as [haaland_u](#haaland_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### haaland_u
+
+**In plain words:** Tells you the same result as [haaland](#haaland), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
 ### jain_1976_propagate
 
 **In plain words:** Tells you the same result as [jain_1976_u](#jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
@@ -986,6 +1022,18 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### jain_1976_u
 
 **In plain words:** Tells you the same result as [jain_1976](#jain_1976), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### manadilli_1997_propagate
+
+**In plain words:** Tells you the same result as [manadilli_1997_u](#manadilli_1997_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### manadilli_1997_u
+
+**In plain words:** Tells you the same result as [manadilli_1997](#manadilli_1997), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 
@@ -1001,6 +1049,90 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 
+### rao_kumar_2007_propagate
+
+**In plain words:** Tells you the same result as [rao_kumar_2007_u](#rao_kumar_2007_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### rao_kumar_2007_u
+
+**In plain words:** Tells you the same result as [rao_kumar_2007](#rao_kumar_2007), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### romeo_2002_propagate
+
+**In plain words:** Tells you the same result as [romeo_2002_u](#romeo_2002_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### romeo_2002_u
+
+**In plain words:** Tells you the same result as [romeo_2002](#romeo_2002), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### round_1980_propagate
+
+**In plain words:** Tells you the same result as [round_1980_u](#round_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### round_1980_u
+
+**In plain words:** Tells you the same result as [round_1980](#round_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### serghides_1_propagate
+
+**In plain words:** Tells you the same result as [serghides_1_u](#serghides_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### serghides_1_u
+
+**In plain words:** Tells you the same result as [serghides_1](#serghides_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### serghides_2_propagate
+
+**In plain words:** Tells you the same result as [serghides_2_u](#serghides_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### serghides_2_u
+
+**In plain words:** Tells you the same result as [serghides_2](#serghides_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### shacham_1980_propagate
+
+**In plain words:** Tells you the same result as [shacham_1980_u](#shacham_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### shacham_1980_u
+
+**In plain words:** Tells you the same result as [shacham_1980](#shacham_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### sonnad_goudar_2006_propagate
+
+**In plain words:** Tells you the same result as [sonnad_goudar_2006_u](#sonnad_goudar_2006_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### sonnad_goudar_2006_u
+
+**In plain words:** Tells you the same result as [sonnad_goudar_2006](#sonnad_goudar_2006), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
 ### swamee_jain_1976_propagate
 
 **In plain words:** Tells you the same result as [swamee_jain_1976_u](#swamee_jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
@@ -1013,6 +1145,18 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 
+### tsal_1989_propagate
+
+**In plain words:** Tells you the same result as [tsal_1989_u](#tsal_1989_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### tsal_1989_u
+
+**In plain words:** Tells you the same result as [tsal_1989](#tsal_1989), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
 ### wood_1966_propagate
 
 **In plain words:** Tells you the same result as [wood_1966_u](#wood_1966_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
@@ -1022,6 +1166,30 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### wood_1966_u
 
 **In plain words:** Tells you the same result as [wood_1966](#wood_1966), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### zigrang_sylvester_1_propagate
+
+**In plain words:** Tells you the same result as [zigrang_sylvester_1_u](#zigrang_sylvester_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### zigrang_sylvester_1_u
+
+**In plain words:** Tells you the same result as [zigrang_sylvester_1](#zigrang_sylvester_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
+
+**More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+### zigrang_sylvester_2_propagate
+
+**In plain words:** Tells you the same result as [zigrang_sylvester_2_u](#zigrang_sylvester_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
+
+**More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
+
+### zigrang_sylvester_2_u
+
+**In plain words:** Tells you the same result as [zigrang_sylvester_2](#zigrang_sylvester_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
 

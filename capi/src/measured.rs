@@ -174,7 +174,7 @@ macro_rules! with_u {
                 }
                 let x = [re.value, ed.value];
                 let s = [re.std_dev, ed.std_dev];
-                let (mut v, mut d, mut n) = (0.0 as $t, 0.0 as $t, 0_i32);
+                let (mut v, mut d, mut n) = (<$t>::default(), <$t>::default(), 0_i32);
                 // SAFETY: the arrays and locals are valid; the optional pointers are NULL.
                 let st = unsafe {
                     $p(method, x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v,

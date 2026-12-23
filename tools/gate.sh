@@ -344,6 +344,8 @@ step "C library: measured calls (_u, _f32_u), generated files current, C99 harne
 python3 tools/capi/gen_measured.py --check
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/measured.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/measured
 target/capi/measured tests/data/uncertain_reference.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/measured-example
+target/capi/measured-example
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/example

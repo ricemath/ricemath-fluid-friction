@@ -70,9 +70,9 @@ def routes(spec: str) -> list[str]:
 
 def replace_section(page: str, heading: str, lines: list[str]) -> str:
     """Replace the body of the section `heading`."""
-    pat = re.compile(rf"(## {re.escape(heading)}\n\n).*?(\n\n## )", re.DOTALL)
-    # chained return keeps the replacement on one line
-    return pat.sub(lambda m: m.group(1) + "\n".join(lines) + m.group(2), page, count=1)
+    return re.compile(rf"(## {re.escape(heading)}\n\n).*?(\n\n## )", re.DOTALL).sub(
+        lambda m: m.group(1) + "\n".join(lines) + m.group(2), page, count=1
+    )
 
 
 def main() -> None:

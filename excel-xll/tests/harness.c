@@ -13,7 +13,9 @@
 #include "xll_abi.h"
 
 #define MAX_CALLS 64
-#define EXPECTED_ROWS 38
+#define EXPECTED_ROWS 43
+#define JSON_IDS 38
+#define EXTRA_ROWS 5 /* duct rows: not in excel/generated/functions.json */
 #define JSON_CAP 65536
 #define TEXT_CAP 256
 
@@ -129,8 +131,8 @@ static void check_ids(const char *dir) {
     ids++;
     p += 7;
   }
-  check(ids == EXPECTED_ROWS, "functions.json has 38 ids");
-  check(reg_total == ids, "registered functions equal the ids of functions.json");
+  check(ids == JSON_IDS, "functions.json has 38 ids");
+  check(reg_total == ids + EXTRA_ROWS, "registered functions are the ids of functions.json and the duct rows");
 }
 
 static void *find_proc(HMODULE xll, const char *name) {
@@ -199,7 +201,7 @@ int main(int argc, char **argv) {
     check_registration();
     check_udfs(xll);
     doc_run(xll, DOC_PATH);
-    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 38 rows");
+    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 43 rows");
     if (argc < 4) {
       check(0, "results file and fixtures directory given");
     } else {

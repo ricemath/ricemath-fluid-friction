@@ -262,6 +262,67 @@ static long rp_table(HMODULE xll, const char *dir, const char *file, int pressur
   return rows;
 }
 
+/* Duct functions against tests/data/duct_laminar.tsv, route O at 64 eps; returns the data rows. */
+static long rp_duct(HMODULE xll, const char *dir) {
+  FILE *fp = rp_open(dir, "../data/duct_laminar.tsv");
+  char line[RP_LINE];
+  long rows = 0;
+  if (fp == NULL) {
+    return 0;
+  }
+  rp_lines = 0;
+  while (fgets(line, sizeof line, fp) != NULL) {
+    char *f[RP_FIELDS];
+    rp_lines++;
+    if (line[0] == '#' || strncmp(line, "function", 8) == 0) {
+      continue;
+    }
+    if (rp_split(line, f) >= 5) {
+      double a[2] = {strtod(f[1], NULL), strtod(f[2], NULL)};
+      int n = strstr(f[0], "laminar_product") != NULL ? 1 : 2;
+      const XLOPER12 *r = rp_call(xll, f[0], n, a);
+      if (r == NULL) {
+        rp_diff(rp_lines, f[0], "no such exported UDF");
+      } else {
+        rp_route_o(r, f[3], "64", f[0]);
+      }
+      rows++;
+    }
+  }
+  (void)fclose(fp);
+  return rows;
+}
+
+static int rp_is_num_error(const XLOPER12 *r) {
+  return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum;
+}
+
+/* One invalid input per function gives #NUM!; the transition constant equals the C library. */
+static void rp_duct_edges(HMODULE xll) {
+  typedef XLOPER12 *(__stdcall * udf0_fn)(void);
+  const double bad1[2] = {-1.0, 0.0};
+  const double bad2[2] = {-1.0, 1.0};
+  const double ann[2] = {2.0, 1.0};
+  const void *fn = rp_proc(xll, "ff_laminar_transition_pipe");
+  udf0_fn g = NULL;
+  check(rp_is_num_error(rp_call(xll, "rectangular_laminar_product", 1, bad1)),
+        "rectangular_laminar_product -1 gives #NUM!");
+  check(rp_is_num_error(rp_call(xll, "annular_laminar_product", 1, bad2)),
+        "annular_laminar_product -1 gives #NUM!");
+  check(rp_is_num_error(rp_call(xll, "rectangular_hydraulic_diameter", 2, bad2)),
+        "rectangular_hydraulic_diameter -1 gives #NUM!");
+  check(rp_is_num_error(rp_call(xll, "annular_hydraulic_diameter", 2, ann)),
+        "annular_hydraulic_diameter inner above outer gives #NUM!");
+  check(fn != NULL, "ff_laminar_transition_pipe exported");
+  if (fn != NULL) {
+    const XLOPER12 *r;
+    memcpy((void *)&g, (const void *)&fn, sizeof g);
+    r = g();
+    check(r->xltype == xltypeNum && r->val.num == rm_friction_laminar_transition_pipe(),
+          "transition Reynolds number equals the C library");
+  }
+}
+
 static void rp_run(HMODULE xll, const char *results, const char *dir) {
   FILE *fp = fopen(results, "r");
   char line[RP_LINE];
@@ -287,5 +348,7 @@ static void rp_run(HMODULE xll, const char *results, const char *dir) {
   prows = rp_table(xll, dir, "pressure.tsv", 1);
   (void)printf("replay: %ld friction rows, %ld pressure rows\n", frows, prows);
   check(frows == 4472, "friction.tsv has 4472 rows");
+  check(rp_duct(xll, dir) == 57, "duct_laminar.tsv has 57 rows");
+  rp_duct_edges(xll);
   check(prows == 129, "pressure.tsv has 129 rows");
 }

@@ -1,3 +1,4 @@
 Start: fix gate failures (E501 in tools/matlab/gen_mex.py, cognitive complexity in matlab/src/mex_core.c mexFunction).
 - 2026-12-23T12:29:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.
 - 2026-12-23T12:30:58Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.
+- 2026-12-23T12:31:59Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.

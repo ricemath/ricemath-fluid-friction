@@ -230,3 +230,379 @@ fn check_ratio<T: Float>(name: &'static str, ratio: T, closed: bool) -> Result<(
     }
     Ok(())
 }
+use crate::uncertain::{
+    Dual, Measured, Propagated, Range, Side, Spec, Uncertain, UncertainError, check_corr, check_sd,
+    finish,
+};
+
+fn dual_rectangular(a: Dual<1>) -> Dual<1> {
+    let pi = core::f64::consts::PI;
+    let mut sum = Dual::<1>::c(0.0);
+    for j in 0..128 {
+        let n = f64::from(2 * j + 1);
+        // exp(-n pi / a) is flat at a = 0: the series has the limit 1.
+        let e = if a.v == 0.0 {
+            Dual::c(0.0)
+        } else {
+            (Dual::c(-n * pi) / a).exp()
+        };
+        sum = sum + (Dual::c(1.0) - e) / ((Dual::c(1.0) + e) * Dual::c(n * n * n * n * n));
+    }
+    let x = 256.0_f64;
+    let tail = (1.0 / 8.0 - 5.0 / (12.0 * x * x)) / (x * x * x * x);
+    let bracket =
+        Dual::c(1.0) - 192.0 * a * (sum + Dual::c(tail)) / Dual::c(pi * pi * pi * pi * pi);
+    let one_a = Dual::c(1.0) + a;
+    Dual::c(96.0) / (one_a * one_a * bracket)
+}
+
+/// The annulus product on the side of the series (`q <= 1/2`).
+fn dual_annular_series(k: Dual<1>) -> Dual<1> {
+    let q = (Dual::c(1.0) - k) / (Dual::c(1.0) + k);
+    let (mut a, mut b) = (Dual::<1>::c(0.0), Dual::<1>::c(0.0));
+    let mut power = Dual::<1>::c(1.0);
+    for j in 0..40 {
+        let n = f64::from(2 * j + 1);
+        a = a + power / Dual::c(n);
+        b = b + power * Dual::c(1.0 / n + 1.0 / (n + 2.0));
+        power = power * q * q;
+    }
+    128.0 * a / b
+}
+
+/// The annulus product on the side of the closed form (`q > 1/2`).
+fn dual_annular_closed(k: Dual<1>) -> Dual<1> {
+    let one = Dual::<1>::c(1.0);
+    64.0 * (one - k) * (one - k) / (one + k * k + (one - k * k) / k.ln())
+}
+
+fn one_input<T: Float>(
+    plain: fn(T) -> Result<T, Error>,
+    (name, range): (&'static str, Range),
+    sides: fn(f64) -> ([Side<1>; 2], f64),
+    x: [T; 1],
+    sd: [T; 1],
+    corr: Option<&[[T; 1]; 1]>,
+    strict: bool,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let names = [name];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = plain(x[0])?;
+    let (pair, half_width) = sides(x[0].to_f64());
+    let near = half_width >= 0.0 && half_width <= 2.0 * sd[0].to_f64();
+    let ranges = [range];
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam: if near { Some((name, &pair[..])) } else { None },
+        strict,
+    };
+    finish(value, &x, &sd, corr, pair[0].1, &spec)
+}
+
+fn rectangular_sides(a: f64) -> ([Side<1>; 2], f64) {
+    let d = dual_rectangular(Dual::var(a, 0));
+    ([(d.v, d.g), (d.v, d.g)], -1.0)
+}
+
+fn annular_sides(k: f64) -> ([Side<1>; 2], f64) {
+    let v = Dual::var(k, 0);
+    let (s, c) = (dual_annular_series(v), dual_annular_closed(v));
+    let primary = if (1.0 - k) / (1.0 + k) <= 0.5 { s } else { c };
+    let other = if (1.0 - k) / (1.0 + k) <= 0.5 { c } else { s };
+    // The seam is at q = 1/2, that is k = 1/3; dq/dk = -2/(1+k)^2 turns a width of q into one of k.
+    let dq = 2.0 / ((1.0 + k) * (1.0 + k));
+    (
+        [(primary.v, primary.g), (other.v, other.g)],
+        (k - 1.0 / 3.0).abs() * dq,
+    )
+}
+
+macro_rules! one_real_uncertain {
+    ($plain:ident, $u:ident, $prop:ident, $name:literal, $range:expr, $sides:ident, $arg:ident) => {
+        #[doc = concat!("Like [`", stringify!($plain), "`], with a standard deviation for `", $name, "`.")]
+        ///
+        /// The value has the same bits as the plain result. A warning `near_limit` names the
+        /// input when it is within 2 standard deviations of its range or of a corner. A jump
+        /// within 2 standard deviations gives an error: the only output is unavailable.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`] for a bad standard deviation, for an error of the plain call, or when
+        /// the slope is not finite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::{uncertain::Measured, duct_laminar::", stringify!($u), "};")]
+        /// let x = Measured::new(0.5_f64, 0.01).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(x).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>($arg: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+            one_input($plain::<T>, ($name, $range), $sides, [$arg.value()], [$arg.std_dev()], None, false)
+                .map(|p| p.output)
+        }
+
+        #[doc = concat!("Like [`", stringify!($plain), "`], with arrays of one value and one standard deviation, an optional correlation matrix, and the gradient.")]
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`], also for a matrix that is not valid.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::duct_laminar::", stringify!($prop), ";")]
+        #[doc = concat!("let p = ", stringify!($prop), "([0.5_f64], [0.01], None).unwrap();")]
+        /// assert!(p.gradient[0].is_finite());
+        /// ```
+        pub fn $prop<T: Float>(
+            x: [T; 1],
+            std_dev: [T; 1],
+            correlation: Option<&[[T; 1]; 1]>,
+        ) -> Result<Propagated<T, 1>, UncertainError> {
+            one_input($plain::<T>, ($name, $range), $sides, x, std_dev, correlation, true)
+        }
+    };
+}
+
+one_real_uncertain!(
+    rectangular_laminar_product,
+    rectangular_laminar_product_u,
+    rectangular_laminar_product_propagate,
+    "aspect_ratio",
+    Range::new("aspect_ratio", 0.0, false, 1.0, false),
+    rectangular_sides,
+    aspect_ratio
+);
+one_real_uncertain!(
+    annular_laminar_product,
+    annular_laminar_product_u,
+    annular_laminar_product_propagate,
+    "radius_ratio",
+    Range::new("radius_ratio", 0.0, false, 1.0, true),
+    annular_sides,
+    radius_ratio
+);
+
+type Grad2 = fn(f64, f64) -> [f64; 2];
+
+fn two_inputs<T: Float>(
+    plain: fn(T, T) -> Result<T, Error>,
+    (names, ranges): ([&'static str; 2], &[Range; 2]),
+    (grad, seam): (Grad2, bool),
+    x: [T; 2],
+    sd: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = plain(x[0], x[1])?;
+    let (a, b) = (x[0].to_f64(), x[1].to_f64());
+    let g = grad(a, b);
+    // Width = height: both orders of the min/max branch have the same value and slope.
+    let swapped = grad(b, a);
+    let sides = [
+        (value.to_f64(), g),
+        (value.to_f64(), [swapped[1], swapped[0]]),
+    ];
+    let (s0, s1) = (sd[0].to_f64(), sd[1].to_f64());
+    let r01 = corr.map_or(0.0, |c| c[0][1].to_f64());
+    let var_diff = s0 * s0 + s1 * s1 - 2.0 * r01 * s0 * s1;
+    let near = seam && (a - b).abs() <= 2.0 * if var_diff > 0.0 { var_diff.sqrt() } else { 0.0 };
+    let spec = Spec {
+        names: &names,
+        ranges,
+        seam: if near {
+            Some((names[0], &sides[..]))
+        } else {
+            None
+        },
+        strict,
+    };
+    finish(value, &x, &sd, corr, g, &spec)
+}
+
+fn grad_rectangular(w: f64, h: f64) -> [f64; 2] {
+    let (small, large) = if w <= h { (w, h) } else { (h, w) };
+    let s = Dual::<2>::var(small, 0);
+    let l = Dual::<2>::var(large, 1);
+    let d = s * (Dual::c(2.0) / (Dual::c(1.0) + s / l));
+    if w <= h { d.g } else { [d.g[1], d.g[0]] }
+}
+
+fn grad_annular(inner: f64, outer: f64) -> [f64; 2] {
+    let _ = (inner, outer);
+    [-2.0, 2.0]
+}
+
+/// Like [`rectangular_hydraulic_diameter`], with a standard deviation for `width` and `height`.
+///
+/// The value has the same bits as the plain result. Near `width = height` (the min/max branch) the result has the warning `near_limit`; both sides have the same slope.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation or an error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{duct_laminar::rectangular_hydraulic_diameter_u, uncertain::Measured};
+/// let w = Measured::new(0.2_f64, 0.01).unwrap();
+/// let h = Measured::new(0.1_f64, 0.01).unwrap();
+/// assert!(rectangular_hydraulic_diameter_u(w, h).unwrap().std_dev > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
+pub fn rectangular_hydraulic_diameter_u<T: Float>(
+    width: Measured<T>,
+    height: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    rectangular_hydraulic_diameter_propagate(
+        [width.value(), height.value()],
+        [width.std_dev(), height.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Like [`rectangular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::duct_laminar::rectangular_hydraulic_diameter_propagate;
+/// let p = rectangular_hydraulic_diameter_propagate([0.2_f64, 0.1], [0.0, 0.0], None).unwrap();
+/// assert!(p.gradient[0] > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
+pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
+    x: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    two_inputs(
+        rectangular_hydraulic_diameter::<T>,
+        (
+            ["width", "height"],
+            &[
+                Range::new("width", 0.0, true, f64::INFINITY, true),
+                Range::new("height", 0.0, true, f64::INFINITY, true),
+            ],
+        ),
+        (grad_rectangular, true),
+        x,
+        std_dev,
+        correlation,
+        true,
+    )
+}
+
+/// Like [`annular_hydraulic_diameter`], with a standard deviation for `inner_radius` and `outer_radius`.
+///
+/// The value has the same bits as the plain result. The warning `near_limit` names an input within 2 standard deviations of its range, or `inner_radius` when it may reach `outer_radius`.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation or an error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{duct_laminar::annular_hydraulic_diameter_u, uncertain::Measured};
+/// let i = Measured::new(0.05_f64, 0.001).unwrap();
+/// let o = Measured::new(0.1_f64, 0.001).unwrap();
+/// assert!(annular_hydraulic_diameter_u(i, o).unwrap().std_dev > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
+pub fn annular_hydraulic_diameter_u<T: Float>(
+    inner_radius: Measured<T>,
+    outer_radius: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    annular_hydraulic_diameter_propagate(
+        [inner_radius.value(), outer_radius.value()],
+        [inner_radius.std_dev(), outer_radius.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// Like [`annular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::duct_laminar::annular_hydraulic_diameter_propagate;
+/// let p = annular_hydraulic_diameter_propagate([0.05_f64, 0.1], [0.0, 0.0], None).unwrap();
+/// assert_eq!(p.gradient, [-2.0, 2.0]);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
+pub fn annular_hydraulic_diameter_propagate<T: Float>(
+    x: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    // The inner radius must stay below the outer one: that is a limit of the difference.
+    let mut r = two_inputs(
+        annular_hydraulic_diameter::<T>,
+        (
+            ["inner_radius", "outer_radius"],
+            &[
+                Range::new("inner_radius", 0.0, false, f64::INFINITY, true),
+                Range::new("outer_radius", 0.0, true, f64::INFINITY, true),
+            ],
+        ),
+        (grad_annular, false),
+        x,
+        std_dev,
+        correlation,
+        true,
+    )?;
+    if r.output.warning.is_none() {
+        let (s0, s1) = (std_dev[0].to_f64(), std_dev[1].to_f64());
+        let r01 = correlation.map_or(0.0, |c| c[0][1].to_f64());
+        let var = s0 * s0 + s1 * s1 - 2.0 * r01 * s0 * s1;
+        let gap = x[1].to_f64() - x[0].to_f64();
+        if var > 0.0 && gap - 2.0 * var.sqrt() <= 0.0 {
+            r.output.warning = Some(crate::uncertain::Warning {
+                kind: crate::uncertain::WarningKind::NearLimit,
+                input: "inner_radius",
+            });
+        }
+    }
+    Ok(r)
+}

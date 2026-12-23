@@ -235,3 +235,74 @@ pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     let fd = T::from_f64(0.25) / (log * log);
     value(fd)
 }
+use crate::uncertain::{Dual, re_ed_uncertain};
+
+type D = Dual<2>;
+
+fn dual_moody(re: D, ed: D) -> D {
+    0.0055 * (D::c(1.0) + (20000.0 * ed + D::c(1e6) / re).cbrt())
+}
+
+fn dual_alshul(re: D, ed: D) -> D {
+    0.11 * (D::c(68.0) / re + ed).powf(0.25)
+}
+
+fn dual_wood(re: D, ed: D) -> D {
+    let a = 1.62 * ed.powf(0.134);
+    0.094 * ed.powf(0.225) + 0.53 * ed + 88.0 * ed.powf(0.4) * (D::c(0.0) - a * re.ln()).exp()
+}
+
+fn dual_churchill(re: D, ed: D) -> D {
+    let log = (ed / D::c(3.7) + (D::c(7.0) / re).powf(0.9)).log10();
+    D::c(0.25) / (log * log)
+}
+
+fn dual_eck(re: D, ed: D) -> D {
+    let log = (ed / D::c(3.715) + D::c(15.0) / re).log10();
+    D::c(0.25) / (log * log)
+}
+
+fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
+    f(D::var(x[0], 0), D::var(x[1], 1)).g
+}
+
+re_ed_uncertain!(
+    moody,
+    moody_u,
+    moody_propagate,
+    |x| grad_of(dual_moody, x),
+    f64::INFINITY,
+    "moody"
+);
+re_ed_uncertain!(
+    alshul_1952,
+    alshul_1952_u,
+    alshul_1952_propagate,
+    |x| grad_of(dual_alshul, x),
+    f64::INFINITY,
+    "alshul_1952"
+);
+re_ed_uncertain!(
+    wood_1966,
+    wood_1966_u,
+    wood_1966_propagate,
+    |x| grad_of(dual_wood, x),
+    f64::INFINITY,
+    "wood_1966"
+);
+re_ed_uncertain!(
+    churchill_1973,
+    churchill_1973_u,
+    churchill_1973_propagate,
+    |x| grad_of(dual_churchill, x),
+    f64::INFINITY,
+    "churchill_1973"
+);
+re_ed_uncertain!(
+    eck_1973,
+    eck_1973_u,
+    eck_1973_propagate,
+    |x| grad_of(dual_eck, x),
+    f64::INFINITY,
+    "eck_1973"
+);

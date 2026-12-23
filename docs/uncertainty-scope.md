@@ -101,6 +101,10 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `c:rm_friction_zigrang_sylvester_1_f32` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `c:rm_friction_zigrang_sylvester_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `c:rm_friction_zigrang_sylvester_2_f32` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:uncertain::exact` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::new` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::std_dev` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::value` | out: trait, integer or text helper | — | — |
 | `rust:Float::abs` | out: trait, integer or text helper | — | — |
 | `rust:Float::cbrt` | out: trait, integer or text helper | — | — |
 | `rust:Float::exp` | out: trait, integer or text helper | — | — |
@@ -123,8 +127,12 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `rust:dispatch::friction_factor_with` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
 | `rust:dispatch::name` | out: trait, integer or text helper | — | — |
 | `rust:duct_laminar::annular_hydraulic_diameter` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
+| `rust:duct_laminar::annular_hydraulic_diameter_u` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
+| `rust:duct_laminar::annular_hydraulic_diameter_propagate` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
 | `rust:duct_laminar::annular_laminar_product` | in scope | finite radius_ratio in [0,1) | A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3) |
 | `rust:duct_laminar::rectangular_hydraulic_diameter` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
+| `rust:duct_laminar::rectangular_hydraulic_diameter_u` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
+| `rust:duct_laminar::rectangular_hydraulic_diameter_propagate` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
 | `rust:duct_laminar::rectangular_laminar_product` | in scope | finite aspect_ratio in [0,1] | R1 aspect_ratio=0 endpoint |
 | `rust:explicit_1947_1973::alshul_1952` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1947_1973::churchill_1973` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
@@ -409,6 +417,8 @@ This inventory prepares uncertainty support; plain scalar behavior is unchanged.
 ## Technical notes
 
 Source locators: src/dispatch.rs (Re=2040), src/explicit_1984_2002.rs (Tsal), src/colebrook.rs (ed=3.3 and denominator selection), src/lambert.rs (start and iteration stopping), src/duct_laminar.rs (duct branches), src/pressure.rs (derived flow). Read: direct. Exact equations and decimal constants come from these sources and tools/oracle/formulas.py. Rebuild the report rather than editing numeric cells.
+
+Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

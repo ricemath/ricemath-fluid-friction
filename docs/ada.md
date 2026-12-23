@@ -204,6 +204,8 @@ Text functions have no units.
 **Call:** `V.Checked_Value (X : V.Number) return V.Result`. It checks a factor with no unit. A finite positive value succeeds; otherwise `No_Value`. **Example:** `V.Checked_Value (0.02)` succeeds.
 ## Release notes
 Version 0.1.1 provides the native Ada 2022 port, all 34 friction methods, method selection and both pressure functions. It includes this checked example.
+Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

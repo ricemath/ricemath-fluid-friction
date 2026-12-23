@@ -1,0 +1,40 @@
+# jain_1976_u
+
+Signature: pub fn jain_1976_u<T: Float>(re: Measured<T>, ed: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+
+First-order uncertainty for jain_1976.
+
+```math
+\frac{1}{\sqrt{f_f}} = 2.28 - 4\log_{10}\left[ \frac{\epsilon}{D} + \left(\frac{29.843}{Re}\right)^{0.9}\right]
+```
+
+Stated range: Range is 5E3 <= Re <= 1E7; 4E-5 <= eD <= 5E-2.
+
+## Sources
+
+- source: Winning, H. and T. Coole. 'Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes.' Flow, Turbulence and Combustion 90, no. 1 (January 1, 2013): 1-27. doi:10.1007/s10494-012-9419-7; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Jain_1976; the source was not read
+- source: Jain, Akalank K. 'Accurate Explicit Equation for Friction Factor.' Journal of the Hydraulics Division 102, no. 5 (May 1976): 674-77.; locator: not read: no locator; read: via; via: fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Jain_1976; the source was not read
+- source: fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103; locator: function Jain_1976 (docstring and code); read: direct
+
+## Validation routes
+
+- Route O: mpmath at 60 digits from the formula text, tests/fixtures/friction.tsv and the _f32 file, rows jain_1976; |y - o| <= k eps |o| (test: tests/explicit_1976_1980.rs)
+- Route X: fluids Jain_1976 (float64) at the same inputs; |y - x| <= k eps |x| + |x - o| (test: tests/explicit_1976_1980.rs)
+- Route P: the replay properties of tests/common/mod.rs (band of Colebrook where the row has one, fall with re where mono = yes, InvalidInput for bad inputs) (test: tests/explicit_1976_1980.rs)
+
+## Fixture rows
+
+| type | fixture file | fixture rows | in-range rows | report values |
+| --- | --- | --- | --- | --- |
+| f64 | tests/fixtures/friction.tsv | 140 | 48 | no report entry |
+| f32 | tests/fixtures/friction_f32.tsv | 140 | 32 | no report entry |
+
+Report values are copied verbatim from `docs/validation-report.json`.
+The report measures `max_o_err` in units of `eps * |o|` and `max_x_err` as relative error `|y - x| / |x|`.
+Route O allows `k * eps * |o|`; route X allows `k * eps * |x| + |x - o|`.
+`max_k` is the largest fixture tolerance factor; `rows`, `no_value` and `band_rows` count report observations, missing oracle values and band checks.
+Report rows can differ from fixture rows: the report dispatches each method only at Re >= 2040 (using a turbulent Reynolds number for the rough-pipe limit).
+
+## Limits
+
+None stated in the spec.

@@ -1,0 +1,25 @@
+name: annular_laminar_product_propagate
+module: duct_laminar
+status: implemented
+row: FLUIDFRICTION-UNCERTAIN-02-RUST-U-FUNCTIONS
+signature: "pub fn annular_laminar_product_propagate<T: Float>(x: [T; 1], std_dev: [T; 1], correlation: Option<&[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError>"
+summary: "First-order uncertainty for annular_laminar_product; includes the full gradient."
+fluids_function: none
+fixture: annular_laminar_product
+formula_tex: "64(1-k)^2/(1+k^2+(1-k^2)/ln(k)); k=0 gives 64"
+range_note: "Dimensionless Darcy factor times Reynolds number for an annulus; radius ratio in [0, 1). Fully developed Newtonian laminar flow for the friction products."
+citations:
+  - source: "Radial integration of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "90-digit independent generator, tests/data/duct_laminar.tsv; 64 eps relative f64, 8 eps f32"
+    test: tests/duct_laminar.rs
+  - route: X
+    what: "Independent velocity quadrature for flow, exact arithmetic for geometry; 1e-7 relative"
+    test: tests/duct_laminar.rs
+  - route: P
+    what: "Parallel-plate and circular limits; geometry symmetry and scaling; invalid arguments"
+    test: tests/duct_laminar.rs
+types: [f32, f64]

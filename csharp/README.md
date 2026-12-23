@@ -90,6 +90,24 @@ Also in `FluidFriction`:
 
 **Not in C#:** `rm_friction_status_kind`, `rm_friction_status_input` and `rm_friction_status_name` of the C library have no C# method. The assembly reads a status code and turns it into a `FluidFrictionException`, so that a status code never reaches your code. Read the error kind and the input position from the exception.
 
+### Version
+
+**In plain words:** Tells you the version text of the C library inside the package.
+
+**C#:** `FluidFriction.Version()` returns a `string`.
+
+### MethodCount
+
+**In plain words:** Tells you how many methods the library has.
+
+**C#:** `FluidFriction.MethodCount()` returns an `int`, 34.
+
+### LaminarTransitionPipe
+
+**In plain words:** Tells you the Reynolds number below which flow in a round pipe counts as laminar.
+
+**C#:** `FluidFriction.LaminarTransitionPipe()` returns a `double`, 2040.
+
 ### Laminar
 
 

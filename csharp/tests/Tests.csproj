@@ -4,7 +4,11 @@
     <AssemblyName>FluidFrictionTests</AssemblyName>
     <RootNamespace>RiceMath.FluidFriction.Tests</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <!-- Default: the sources. With -p:UsePackage=true and -p:PackageVersion=x the tests run against the package. -->
+  <ItemGroup Condition="'$(UsePackage)' != 'true'">
     <ProjectReference Include="../src/RiceMath.FluidFriction.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' == 'true'">
+    <PackageReference Include="RiceMath.FluidFriction" Version="$(PackageVersion)" />
   </ItemGroup>
 </Project>

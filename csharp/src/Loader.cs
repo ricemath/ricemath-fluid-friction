@@ -51,6 +51,19 @@ internal static class Loader
         return new FluidFrictionException(k, input, name);
     }
 
+    /// <summary>The platform name of the folder <c>runtimes/&lt;name&gt;/native</c>, for example <c>linux-x64</c>.</summary>
+    internal static string PlatformId()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "arm64",
+            Architecture.X86 => "x86",
+            _ => "x64",
+        };
+        return os + "-" + arch;
+    }
+
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
         if (name != Native.Lib)
@@ -65,7 +78,7 @@ internal static class Loader
             return fromEnv;
         }
 
-        string rid = RuntimeInformation.RuntimeIdentifier;
+        string rid = PlatformId();
         string[] packaged =
         [
             Path.Combine(AppContext.BaseDirectory, "runtimes", rid, "native", file),

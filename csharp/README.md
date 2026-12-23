@@ -9,6 +9,8 @@ The assembly `RiceMath.FluidFriction` calls the C library of this project. It us
 ## Install
 
 - **.NET version:** .NET 10 or newer.
+- **Install:** run `dotnet add package RiceMath.FluidFriction`. The package holds the C library, so you install nothing else.
+- **Platforms in the package:** linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not in the package, because no workflow of this project builds the C library for it. On win-arm64, build the library yourself and set `RICEMATH_FLUID_FRICTION_LIB`.
 - **The C library:** the assembly calls the library `ricemath_fluid_friction_capi`. Build it with `cargo build --release -p ricemath-fluid-friction-capi`. The file is `libricemath_fluid_friction_capi.so` on Linux, `libricemath_fluid_friction_capi.dylib` on macOS and `ricemath_fluid_friction_capi.dll` on Windows.
 - **How the assembly finds the library:** it uses the first of these that works. (1) The file named by the environment variable `RICEMATH_FLUID_FRICTION_LIB`. (2) A library of the package, in `runtimes/<platform>/native/` or next to the assembly. (3) The system library search. When none works, the error message names the variable and the file name to look for.
 - **Build the assembly from the sources:** run `dotnet build csharp/src/RiceMath.FluidFriction.csproj`. Then add a reference to the file `RiceMath.FluidFriction.dll`.
@@ -87,6 +89,24 @@ Also in `FluidFriction`:
 **C#:** `FluidFriction.MethodName(Method method)`. `Method` is an enum of the 34 methods. `FluidFriction.MethodCount()` returns 34, `FluidFriction.Version()` returns the version text of the C library and `FluidFriction.LaminarTransitionPipe()` returns 2040, the Reynolds number below which flow in a round pipe counts as laminar.
 
 **Not in C#:** `rm_friction_status_kind`, `rm_friction_status_input` and `rm_friction_status_name` of the C library have no C# method. The assembly reads a status code and turns it into a `FluidFrictionException`, so that a status code never reaches your code. Read the error kind and the input position from the exception.
+
+### Version
+
+**In plain words:** Tells you the version text of the C library inside the package.
+
+**C#:** `FluidFriction.Version()` returns a `string`.
+
+### MethodCount
+
+**In plain words:** Tells you how many methods the library has.
+
+**C#:** `FluidFriction.MethodCount()` returns an `int`, 34.
+
+### LaminarTransitionPipe
+
+**In plain words:** Tells you the Reynolds number below which flow in a round pipe counts as laminar.
+
+**C#:** `FluidFriction.LaminarTransitionPipe()` returns a `double`, 2040.
 
 ### Laminar
 
@@ -642,7 +662,7 @@ Also in `FluidFriction`:
 
 **Method:** It uses the formula of Papaevangelo (2010), written as one expression.
 
-### Brkic20111
+### Brkic2011_1
 
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -660,7 +680,7 @@ Also in `FluidFriction`:
 
 **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
 
-### Brkic20112
+### Brkic2011_2
 
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.

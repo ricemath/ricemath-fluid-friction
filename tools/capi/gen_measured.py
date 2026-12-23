@@ -79,7 +79,7 @@ def c_table(es: list) -> str:
             out.append(
                 f"static int32_t p_{name}{suf}(const double *x, const double *s, "
                 f"{T} *v, {T} *d, int32_t *n) "
-                f"{{ {T} xx[{n}], ss[{n}]; int i; for (i = 0; i < {n}; i++) "
+                f"{{ {T} xx[{n}]; {T} ss[{n}]; int32_t i; for (i = 0; i < {n}; i++) "
                 f"{{ xx[i] = ({T})x[i]; ss[i] = ({T})s[i]; }} "
                 f"return rm_friction_{name}_propagate{suf}(xx, ss, NULL, v, d, n, NULL, NULL); }}")
     out.append("typedef struct { const char *name; int n; double x[6]; "

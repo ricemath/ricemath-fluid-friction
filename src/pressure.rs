@@ -154,6 +154,10 @@ fn run_darcy<T: Float>(
 /// The value has the same bits as the plain result. A warning `near_limit` names the input
 /// that is within 2 standard deviations of its range.
 ///
+/// # Usage
+///
+/// You have measured `fd`, `l`, `d`, `rho` and `v`, and you want the pressure drop with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`] for a bad standard deviation or an error of the plain call.
@@ -166,6 +170,11 @@ fn run_darcy<T: Float>(
 /// let r = darcy_weisbach_u(m(0.02), m(100.0), m(0.1), m(1000.0), m(2.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`darcy_weisbach`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn darcy_weisbach_u<T: Float>(
     fd: Measured<T>,
     l: Measured<T>,
@@ -191,6 +200,10 @@ pub fn darcy_weisbach_u<T: Float>(
 /// Like [`darcy_weisbach`], with arrays of values and standard deviations, an optional
 /// correlation matrix, and the gradient. The inputs are in the order `fd, l, d, rho, v`.
 ///
+/// # Usage
+///
+/// You want the gradient, or a correlation between the inputs. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`], also for a matrix that is not valid.
@@ -202,6 +215,11 @@ pub fn darcy_weisbach_u<T: Float>(
 /// let p = darcy_weisbach_propagate([0.02_f64, 100.0, 0.1, 1000.0, 2.0], [0.0; 5], None).unwrap();
 /// assert!(p.gradient[0] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`darcy_weisbach`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn darcy_weisbach_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -297,6 +315,10 @@ fn run_one_phase<T: Float>(
 /// warning `near_limit` (naming `m`), at a jump the output is unavailable and the function
 /// gives an error.
 ///
+/// # Usage
+///
+/// You have measured flow data and you want the pressure drop with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`] for a bad standard deviation, an error of the plain call, or a jump.
@@ -309,6 +331,11 @@ fn run_one_phase<T: Float>(
 /// let r = one_phase_dp_u(m(5.0), m(1000.0), m(0.001), m(0.1), m(1e-5), m(10.0)).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`one_phase_dp`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn one_phase_dp_u<T: Float>(
     m: Measured<T>,
     rho: Measured<T>,
@@ -344,6 +371,10 @@ pub fn one_phase_dp_u<T: Float>(
 /// correlation matrix, and the gradient. The inputs are in the order
 /// `m, rho, mu, d, roughness, l`.
 ///
+/// # Usage
+///
+/// You want the gradient, or a correlation between the inputs. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`], also for a matrix that is not valid.
@@ -356,6 +387,11 @@ pub fn one_phase_dp_u<T: Float>(
 /// let p = one_phase_dp_propagate(x, [0.0; 6], None).unwrap();
 /// assert!(p.gradient[5] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`one_phase_dp`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn one_phase_dp_propagate<T: Float>(
     x: [T; 6],
     std_dev: [T; 6],

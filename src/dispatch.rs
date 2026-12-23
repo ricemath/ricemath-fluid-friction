@@ -521,6 +521,10 @@ fn run_dispatch<T: Float>(
 /// deviation) the result has the warning `near_limit` naming `re`; at a jump the output is
 /// unavailable and the function gives an error. The seams of the chosen method also apply.
 ///
+/// # Usage
+///
+/// You have a method and measured `re` and `ed`, and you want the friction factor with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`] for a bad standard deviation, for an error of the plain call, or when
@@ -535,6 +539,11 @@ fn run_dispatch<T: Float>(
 /// let r = friction_factor_with_u(Method::Colebrook, re, ed).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`friction_factor_with`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn friction_factor_with_u<T: Float>(
     method: Method,
     re: Measured<T>,
@@ -556,6 +565,10 @@ pub fn friction_factor_with_u<T: Float>(
 /// The gradient holds the partial derivative of each input, also of an exact input. The
 /// matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
 ///
+/// # Usage
+///
+/// You want the gradient, or a correlation between `re` and `ed`. The value is the same as the plain call; every `std_dev` is at least 0.
+///
 /// # Errors
 ///
 /// [`UncertainError`], also for a matrix that is not valid.
@@ -568,6 +581,11 @@ pub fn friction_factor_with_u<T: Float>(
 ///     .unwrap();
 /// assert!(p.gradient[0] < 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`friction_factor_with`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn friction_factor_with_propagate<T: Float>(
     method: Method,
     x: [T; 2],
@@ -579,6 +597,10 @@ pub fn friction_factor_with_propagate<T: Float>(
 
 /// Like [`friction_factor`], with a standard deviation for `re` and `ed`; the method is
 /// Clamond. See [`friction_factor_with_u`].
+///
+/// # Usage
+///
+/// You want the friction factor of the default method with its uncertainty. The value is the same as the plain call; every `std_dev` is at least 0.
 ///
 /// # Errors
 ///
@@ -592,6 +614,11 @@ pub fn friction_factor_with_propagate<T: Float>(
 /// let ed = Measured::new(1e-4_f64, 1e-5).unwrap();
 /// assert!(friction_factor_u(re, ed).unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`friction_factor`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn friction_factor_u<T: Float>(
     re: Measured<T>,
     ed: Measured<T>,
@@ -601,6 +628,10 @@ pub fn friction_factor_u<T: Float>(
 
 /// Like [`friction_factor`], with arrays of values and standard deviations, an optional
 /// correlation matrix, and the gradient. See [`friction_factor_with_propagate`].
+///
+/// # Usage
+///
+/// You want the gradient of the default method, or a correlation between `re` and `ed`. The value is the same as the plain call; every `std_dev` is at least 0.
 ///
 /// # Errors
 ///
@@ -613,6 +644,11 @@ pub fn friction_factor_u<T: Float>(
 /// let p = friction_factor_propagate([1e5_f64, 1e-4], [1e3, 1e-5], None).unwrap();
 /// assert!(p.gradient[1] > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`friction_factor`]: the plain call.
+/// - [`Measured`]: one measured number.
 pub fn friction_factor_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

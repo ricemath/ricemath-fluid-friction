@@ -278,11 +278,6 @@ def main() -> None:
     part_3_rows()
 
 
-def row(name: str, x1: str, x2: str, value: Mpf, d1_: str, d2_: str) -> None:
-    """Print one row of the table."""
-    print("\t".join([name, x1, x2, fmt(value), d1_, d2_]))
-
-
 def part_3_rows() -> None:
     """Print the rows of the functions of part 3."""
     extra = [

@@ -57,6 +57,27 @@ fn assert_no_foreign_workflow(text: &str) {
     );
 }
 
+// Given maven.yml, when it is read, then only a v* tag publishes, each action has a full commit id,
+// and no uses line names a workflow of another repository.
+#[test]
+fn maven_publishes_only_on_v_tags_with_pinned_actions() {
+    let text = read_repo(".github/workflows/maven.yml");
+    assert_no_foreign_workflow(&text);
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("environment: maven-central"));
+    assert!(text.contains("startsWith(github.ref, 'refs/tags/v')"));
+    for line in text.lines() {
+        if let Some((_, rest)) = line.split_once("uses: ") {
+            let id = rest.split('@').nth(1).expect("pinned action");
+            let id = id.split_whitespace().next().unwrap();
+            assert!(
+                id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{line}"
+            );
+        }
+    }
+}
+
 // Given release-ci.yml, when it is read, then it holds its own jobs and this library's names.
 #[test]
 fn release_ci_holds_its_own_jobs() {

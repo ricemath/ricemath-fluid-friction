@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes the measured (_u, _f32_u) C declarations and Rust export list from the propagate list.
 
 Reads the propagate_exports! table of capi/src/uncertain.rs and rewrites the blocks between the

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go and Ada now have the four laminar duct functions (rectangular and annular products and hydraulic diameters), tested against the reference table.
 - Python duct calls now have checked examples, full native replay and concurrent-call coverage; MATLAB duct wrappers are generated from the C header.
 
 - Rust now has laminar Darcy factor times Reynolds number and hydraulic diameter for rectangular ducts and concentric annuli.

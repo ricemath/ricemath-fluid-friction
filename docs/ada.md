@@ -174,6 +174,18 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 ### One_Phase_Dp
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 **Call:** `Pressure.One_Phase_Dp (M, Rho, Mu, D, Roughness, L : V.Number) return V.Result`. **Inputs and units:** All numeric inputs are `V.Number`. `m`: the mass flow in kg/s. It must be finite and greater than 0. `rho`: the fluid density in kg/m3. It must be finite and greater than 0. `mu`: the dynamic viscosity in Pa s. It must be finite and greater than 0. `d`: the inside diameter in m. It must be finite and greater than 0. `roughness`: the wall roughness in m (not divided by the diameter). It must be finite and 0 or more. Use 0 for a smooth pipe. `l`: the pipe length in m. It must be finite and greater than 0. **Result:** `V.Result`. Positive pressure drop in Pa. **Errors:** `Invalid_Input` or `No_Value`, as defined above. Derived-input errors can also propagate. **Example:** `R := Pressure.One_Phase_Dp (0.6, 1000.0, 1.0E-3, 0.05, 1.0E-5, 10.0);`
+### Rectangular_Laminar_Product
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+**Call:** `Duct.Rectangular_Laminar_Product (Aspect_Ratio : V.Number) return V.Result`, where `Duct` is an instance of `Ricemath_Fluid_Friction.Generic_Duct_Laminar`. **Inputs and units:** `Aspect_Ratio`: height divided by width, no unit, finite, from 0 to 1. Zero gives the parallel-plate limit, 96. **Result:** `V.Result`: the product, no unit. Divide it by the Reynolds number (based on the hydraulic diameter) to get the Darcy factor. **Errors:** `Invalid_Input` named `aspect_ratio` for a nonfinite ratio or one outside 0 to 1. **Example:** `R := Duct.Rectangular_Laminar_Product (0.0);` gives `96.0`.
+### Annular_Laminar_Product
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+**Call:** `Duct.Annular_Laminar_Product (Radius_Ratio : V.Number) return V.Result`. **Inputs and units:** `Radius_Ratio`: inner radius divided by outer radius, no unit, finite, from 0 up to but not including 1. Zero gives a round pipe. **Result:** `V.Result`: the product, no unit. **Errors:** `Invalid_Input` named `radius_ratio` for a nonfinite ratio or one outside 0 up to 1. **Example:** `R := Duct.Annular_Laminar_Product (0.0);` gives `64.0`.
+### Rectangular_Hydraulic_Diameter
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+**Call:** `Duct.Rectangular_Hydraulic_Diameter (Width, Height : V.Number) return V.Result`. **Inputs and units:** both sides in one length unit (m in SI), finite and greater than 0, in any order. **Result:** `V.Result`: the diameter in that unit. **Errors:** `Invalid_Input` named `width` or `height`; `No_Value` if the result cannot be represented. **Example:** `R := Duct.Rectangular_Hydraulic_Diameter (2.0, 2.0);` gives `2.0`.
+### Annular_Hydraulic_Diameter
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+**Call:** `Duct.Annular_Hydraulic_Diameter (Inner_Radius, Outer_Radius : V.Number) return V.Result`. **Inputs and units:** radii in one length unit (m in SI); finite, `Inner_Radius` at least 0, `Outer_Radius` greater than `Inner_Radius`. **Result:** `V.Result`: 2 times (outer minus inner) in that unit. **Errors:** `Invalid_Input` named `inner_radius` or `outer_radius`; `No_Value` if the result cannot be represented. **Example:** `R := Duct.Annular_Hydraulic_Diameter (1.0, 2.0);` gives `2.0`.
 ## Support functions
 Text functions have no units.
 ### Name

@@ -7,6 +7,7 @@ Run with --check to fail when a file is out of date.
 """
 import re
 import sys
+from pathlib import Path
 
 ROOT = __file__.rsplit("/tools/", 1)[0]
 SRC = ROOT + "/capi/src/uncertain.rs"
@@ -18,7 +19,7 @@ ENTRY = re.compile(r"rm_friction_(\w+?)_propagate,\s*\w+,\s*\[([^\]]*)\],")
 
 
 def entries():
-    text = open(SRC).read()
+    text = Path(SRC).read_text()
     out = []
     for m in ENTRY.finditer(text):
         args = re.findall(r'"(\w+)"', m.group(2))
@@ -66,18 +67,17 @@ def c_table(es):
         mp = "1, " if name == "friction_factor_with" else ""
         for suf, T, M, O in (("", "double", "rm_measured", "rm_measured_out"),
                              ("_f32", "float", "rm_measured_f32", "rm_measured_out_f32")):
-            ms = ", ".join("(%s){(%s)x[%d], (%s)s[%d]}" % (M, T, i, T, i) for i in range(n))
+            ms = ", ".join(f"({M}){{({T})x[{i}], ({T})s[{i}]}}" for i in range(n))
             out.append(
-                "static int32_t m_%s%s(const double *x, const double *s, %s *o, const char **e) "
-                "{ return rm_friction_%s%s_u(%s%s, o, e); }" % (name, suf, O, name, suf, mp, ms))
+                f"static int32_t m_{name}{suf}(const double *x, const double *s, {O} *o, const char **e) "
+                f"{{ return rm_friction_{name}{suf}_u({mp}{ms}, o, e); }}")
             if name == "friction_factor_with":
                 continue
             out.append(
-                "static int32_t p_%s%s(const double *x, const double *s, %s *v, %s *d, int32_t *n) "
-                "{ %s xx[%d], ss[%d]; int i; for (i = 0; i < %d; i++) "
-                "{ xx[i] = (%s)x[i]; ss[i] = (%s)s[i]; } "
-                "return rm_friction_%s_propagate%s(xx, ss, NULL, v, d, n, NULL, NULL); }"
-                % (name, suf, T, T, T, n, n, n, T, T, name, suf))
+                f"static int32_t p_{name}{suf}(const double *x, const double *s, {T} *v, {T} *d, int32_t *n) "
+                f"{{ {T} xx[{n}], ss[{n}]; int i; for (i = 0; i < {n}; i++) "
+                f"{{ xx[i] = ({T})x[i]; ss[i] = ({T})s[i]; }} "
+                f"return rm_friction_{name}_propagate{suf}(xx, ss, NULL, v, d, n, NULL, NULL); }}")
     out.append("typedef struct { const char *name; int n; double x[6]; "
                "int32_t (*m64)(const double *, const double *, rm_measured_out *, const char **); "
                "int32_t (*m32)(const double *, const double *, rm_measured_out_f32 *, const char **); "
@@ -86,17 +86,17 @@ def c_table(es):
     out.append("static const Entry TABLE[] = {")
     for name, args in es:
         xs = ", ".join(DEFAULTS[a] for a in args)
-        p = "0, 0" if name == "friction_factor_with" else "p_%s, p_%s_f32" % (name, name)
-        out.append('    {"%s", %d, {%s}, m_%s, m_%s_f32, %s},' % (name, len(args), xs, name, name, p))
+        p = "0, 0" if name == "friction_factor_with" else f"p_{name}, p_{name}_f32"
+        out.append(f'    {{"{name}", {len(args)}, {{{xs}}}, m_{name}, m_{name}_f32, {p}}},')
     out.append("};")
     return "\n".join(out) + "\n"
 
 
 def splice(path, block, comment):
-    text = open(path).read()
+    text = Path(path).read_text()
     b = comment[0] + BEGIN + comment[1]
     e = comment[0] + END + comment[1]
-    pat = re.compile(re.escape(b) + r".*?" + re.escape(e), re.S)
+    pat = re.compile(re.escape(b) + r".*?" + re.escape(e), re.DOTALL)
     if not pat.search(text):
         sys.exit(f"markers missing in {path}")
     return pat.sub(lambda _m: b + "\n" + block + "\n" + e, text)
@@ -112,13 +112,13 @@ def main():
     for path, text in outs.items():
         if "--check" in sys.argv:
             try:
-                cur = open(path).read()
+                cur = Path(path).read_text()
             except OSError:
                 cur = None
             if cur != text:
                 sys.exit(f"{path} is out of date; run tools/capi/gen_measured.py")
         else:
-            open(path, "w").write(text)
+            Path(path).write_text(text)
 
 
 main()

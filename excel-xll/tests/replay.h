@@ -278,7 +278,7 @@ static long rp_duct(HMODULE xll, const char *dir) {
       continue;
     }
     if (rp_split(line, f) >= 5) {
-      double a[2] = {strtod(f[1], NULL), strtod(f[2], NULL)};
+      const double a[2] = {strtod(f[1], NULL), strtod(f[2], NULL)};
       int n = strstr(f[0], "laminar_product") != NULL ? 1 : 2;
       const XLOPER12 *r = rp_call(xll, f[0], n, a);
       if (r == NULL) {

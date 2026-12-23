@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>FluidFrictionTests</AssemblyName>
+    <RootNamespace>RiceMath.FluidFriction.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.FluidFriction.csproj" />
+  </ItemGroup>
+</Project>

@@ -24,7 +24,10 @@ fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::
     let mut pinned = Rows::new();
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let (key, value) = line.split_once('\t').ok_or("malformed pin")?;
-        assert!(pinned.insert(key.to_owned(), value.to_owned()).is_none(), "duplicate {key}");
+        assert!(
+            pinned.insert(key.to_owned(), value.to_owned()).is_none(),
+            "duplicate {key}"
+        );
     }
     assert!(!pinned.is_empty(), "missing plain API pins");
     require_pins(&pinned, &snapshot(root)?)?;
@@ -36,7 +39,9 @@ fn changed_or_missing_pins_name_the_function_and_additions_are_allowed() -> Resu
     let pinned = Rows::from([("bits:laminar:f64:0".into(), "1234".into())]);
     let changed = Rows::from([("bits:laminar:f64:0".into(), "1235".into())]);
     for actual in [changed, Rows::new()] {
-        let error = require_pins(&pinned, &actual).err().ok_or("accepted mutation")?;
+        let error = require_pins(&pinned, &actual)
+            .err()
+            .ok_or("accepted mutation")?;
         assert!(error.contains("laminar"));
     }
     let signatures = Rows::from([("rust:laminar".into(), "pub fn laminar(re: T)".into())]);
@@ -52,8 +57,14 @@ fn uncertainty_table_covers_every_public_function() -> Result<(), Box<dyn core::
     let doc = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     for key in signatures(root)?.keys() {
         let row = format!("| `{key}` |");
-        let line = doc.lines().find(|line| line.starts_with(&row)).ok_or_else(|| format!("missing scope row {key}"))?;
-        assert!(line.contains("| in scope |") || line.contains("| out: "), "missing scope decision: {key}");
+        let line = doc
+            .lines()
+            .find(|line| line.starts_with(&row))
+            .ok_or_else(|| format!("missing scope row {key}"))?;
+        assert!(
+            line.contains("| in scope |") || line.contains("| out: "),
+            "missing scope decision: {key}"
+        );
     }
     Ok(())
 }

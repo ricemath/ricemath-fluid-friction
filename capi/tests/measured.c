@@ -253,14 +253,22 @@ static void *worker(void *arg) {
         const char *detail = NULL;
         double ed = 1e-4 * (1 + j->id);
         int32_t st = rm_friction_colebrook_u((rm_measured){1e5, 1e3}, (rm_measured){ed, 1e-6}, &o, &detail);
-        if (st != 0 || o.note != 0 || !(o.value > 0) || strcmp(rm_friction_note_text(o.note), "none") != 0) j->bad = 1;
+        if (st != 0 || o.note != 0 || !(o.value > 0) || strcmp(rm_friction_note_text(o.note), "none") != 0) {
+            j->bad = 1;
+        }
         st = rm_friction_colebrook_u((rm_measured){1e5, 1e3}, (rm_measured){1e-5, 1e-5}, &o, &detail);
-        if (st != 0 || o.note != RM_FRICTION_NOTE_NEAR_LIMIT + 512 || strcmp(rm_friction_note_text(o.note), "near_limit") != 0) j->bad = 1;
+        if (st != 0 || o.note != RM_FRICTION_NOTE_NEAR_LIMIT + 512 || strcmp(rm_friction_note_text(o.note), "near_limit") != 0) {
+            j->bad = 1;
+        }
         st = rm_friction_colebrook_f32_u((rm_measured_f32){1e5f, -1.0f}, (rm_measured_f32){1e-4f, 0.0f}, &of, &detail);
-        if (st != RM_FRICTION_BAD_STD_DEV + 256 || strcmp(detail, "std_dev") != 0 || of.note != -1) j->bad = 1;
+        if (st != RM_FRICTION_BAD_STD_DEV + 256 || strcmp(detail, "std_dev") != 0 || of.note != -1) {
+            j->bad = 1;
+        }
         st = rm_friction_darcy_weisbach_f32_u((rm_measured_f32){0.02f, 0.0f}, (rm_measured_f32){100.0f, 0.0f},
             (rm_measured_f32){0.1f, 0.0f}, (rm_measured_f32){1000.0f, 0.0f}, (rm_measured_f32){2.0f + (float)j->id, 0.0f}, &of, &detail);
-        if (st != 0 || of.std_dev != 0 || !(of.value > 0)) j->bad = 1;
+        if (st != 0 || of.std_dev != 0 || !(of.value > 0)) {
+            j->bad = 1;
+        }
     }
     return NULL;
 }

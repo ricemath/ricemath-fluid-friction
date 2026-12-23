@@ -9,6 +9,7 @@ with findroot and differentiated by the implicit derivative with mp.diff of the 
 Usage: python3 tools/oracle/uncertain_reference.py > tests/data/uncertain_reference.tsv
 Columns: function, x1, x2, value, d_x1, d_x2 (x2, d_x2 are `-` for a function of one input).
 """
+import mpmath
 from mpmath import mp, mpf, cbrt, exp, findroot, log, log10, nsum, inf, pi, tanh, diff
 
 mp.dps = 50
@@ -97,7 +98,7 @@ def fmt(x):
 
 
 def main():
-    print("# generator: tools/oracle/uncertain_reference.py; mpmath %s at %d digits" % (mp.__version__, mp.dps))
+    print("# generator: tools/oracle/uncertain_reference.py; mpmath %s at %d digits" % (mpmath.__version__, mp.dps))
     print("function\tx1\tx2\tvalue\td_x1\td_x2")
     two = [
         ("moody", moody),

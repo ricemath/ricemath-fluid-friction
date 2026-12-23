@@ -897,6 +897,96 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "RECTANGULAR_LAMINAR_PRODUCT",
+      "name": "RECTANGULAR_LAMINAR_PRODUCT",
+      "description": "Calculates the product of the Darcy friction factor and the Reynolds number for laminar flow in a rectangular duct.",
+      "parameters": [
+        {
+          "name": "aspectRatio",
+          "description": "Short side divided by long side (-), finite, above 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULAR_LAMINAR_PRODUCT",
+      "name": "ANNULAR_LAMINAR_PRODUCT",
+      "description": "Calculates the product of the Darcy friction factor and the Reynolds number for laminar flow in a concentric annulus.",
+      "parameters": [
+        {
+          "name": "radiusRatio",
+          "description": "Inner radius divided by outer radius (-), finite, at least 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECTANGULAR_HYDRAULIC_DIAMETER",
+      "name": "RECTANGULAR_HYDRAULIC_DIAMETER",
+      "description": "Calculates the hydraulic diameter of a rectangular duct.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Duct width (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Duct height (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANNULAR_HYDRAULIC_DIAMETER",
+      "name": "ANNULAR_HYDRAULIC_DIAMETER",
+      "description": "Calculates the hydraulic diameter of a concentric annulus.",
+      "parameters": [
+        {
+          "name": "innerRadius",
+          "description": "Inner radius (m), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outerRadius",
+          "description": "Outer radius (m), finite and above the inner radius.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LAMINAR_TRANSITION_PIPE",
+      "name": "LAMINAR_TRANSITION_PIPE",
+      "description": "Returns the Reynolds number below which the default friction factor uses laminar flow.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

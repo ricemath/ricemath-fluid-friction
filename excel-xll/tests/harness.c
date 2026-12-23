@@ -14,8 +14,8 @@
 
 #define MAX_CALLS 64
 #define EXPECTED_ROWS 43
-#define JSON_IDS 38
-#define EXTRA_ROWS 5 /* duct rows: not in excel/generated/functions.json */
+#define JSON_IDS 43
+#define EXTRA_ROWS 0
 #define JSON_CAP 65536
 #define TEXT_CAP 256
 
@@ -131,7 +131,7 @@ static void check_ids(const char *dir) {
     ids++;
     p += 7;
   }
-  check(ids == JSON_IDS, "functions.json has 38 ids");
+  check(ids == JSON_IDS, "functions.json has 43 ids");
   check(reg_total == ids + EXTRA_ROWS, "registered functions are the ids of functions.json and the duct rows");
 }
 

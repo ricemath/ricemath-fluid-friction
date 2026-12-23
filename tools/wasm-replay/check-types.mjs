@@ -37,7 +37,7 @@ try {
   const functions = members(dts, "Functions");
   equalNames(functions, Object.keys(ff.f64), "Functions / f64");
   equalNames(functions, Object.keys(ff.f32), "Functions / f32");
-  assert.equal(functions.length, 38, "Functions must declare 38 members");
+  assert.equal(functions.length, 42, "Functions must declare 42 members");
   equalNames(members(dts, "FluidFriction"), Object.keys(ff), "FluidFriction");
   const methodBody = block(dts, /^export type MethodName\s*=([^;]+);/m, "MethodName");
   const methods = [...methodBody.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

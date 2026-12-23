@@ -69,7 +69,8 @@ def generate() -> tuple[dict[str, str], list[str]]:
         "%   result = ricemath.fluidfriction.laminar_transition_pipe()\n"
         "%   Inputs: none. Output: Reynolds number (unitless), the double 2040.\n"
         "%   Errors: gateway loading errors.\n" + COPYRIGHT
-        + "    err = [];\n    result = ricemath_fluidfriction_mex('laminar_transition_pipe');\nend\n")
+        + "    err = [];\n"
+        + "    result = ricemath_fluidfriction_mex('laminar_transition_pipe');\nend\n")
     files["ricemath_fluidfriction_mex_table.h"] = "".join(table) + (
         "static const Binding bindings[] = {\n" + "".join(entries) + "};\n")
     return files, [name for name, _ in matches]

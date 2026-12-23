@@ -54,7 +54,10 @@ pub use float::Float;
 pub use input::Error;
 
 pub use colebrook::{colebrook, colebrook_propagate, colebrook_u};
-pub use dispatch::{LAMINAR_TRANSITION_PIPE, Method, friction_factor, friction_factor_with};
+pub use dispatch::{
+    LAMINAR_TRANSITION_PIPE, Method, friction_factor, friction_factor_propagate, friction_factor_u,
+    friction_factor_with, friction_factor_with_propagate, friction_factor_with_u,
+};
 pub use explicit_1947_1973::{
     alshul_1952, alshul_1952_propagate, alshul_1952_u, churchill_1973, churchill_1973_propagate,
     churchill_1973_u, eck_1973, eck_1973_propagate, eck_1973_u, moody, moody_propagate, moody_u,
@@ -70,12 +73,24 @@ pub use explicit_1980_1983::{
 };
 pub use explicit_1984_2002::{manadilli_1997, romeo_2002, serghides_1, serghides_2, tsal_1989};
 pub use explicit_2006_2009::{
-    avci_karagoz_2009, buzzelli_2008, rao_kumar_2007, sonnad_goudar_2006,
+    avci_karagoz_2009, avci_karagoz_2009_propagate, avci_karagoz_2009_u, buzzelli_2008,
+    rao_kumar_2007, sonnad_goudar_2006,
 };
-pub use explicit_2010_2011::{brkic_2011_1, brkic_2011_2, fang_2011, papaevangelo_2010};
-pub use laminar::laminar;
-pub use limits::{blasius, clamond, prandtl_von_karman_nikuradse, von_karman};
-pub use pressure::{darcy_weisbach, one_phase_dp};
+pub use explicit_2010_2011::{
+    brkic_2011_1, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2, brkic_2011_2_propagate,
+    brkic_2011_2_u, fang_2011, fang_2011_propagate, fang_2011_u, papaevangelo_2010,
+    papaevangelo_2010_propagate, papaevangelo_2010_u,
+};
+pub use laminar::{laminar, laminar_propagate, laminar_u};
+pub use limits::{
+    blasius, blasius_propagate, blasius_u, clamond, clamond_propagate, clamond_u,
+    prandtl_von_karman_nikuradse, prandtl_von_karman_nikuradse_propagate,
+    prandtl_von_karman_nikuradse_u, von_karman, von_karman_propagate, von_karman_u,
+};
+pub use pressure::{
+    darcy_weisbach, darcy_weisbach_propagate, darcy_weisbach_u, one_phase_dp,
+    one_phase_dp_propagate, one_phase_dp_u,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

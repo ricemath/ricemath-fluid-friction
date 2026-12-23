@@ -1,19 +1,12 @@
 with Ada.Numerics;
+with Ricemath_Fluid_Friction.Duct_Texts;
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Ricemath_Fluid_Friction.Generic_Duct_Laminar is
+   package Duct_Texts renames Ricemath_Fluid_Friction.Duct_Texts;
    use type Values.Number;
    package Fn renames Ada.Numerics.Long_Elementary_Functions;
-
-   Aspect_Name : aliased constant String := "aspect_ratio";
-   Radius_Name : aliased constant String := "radius_ratio";
-   Width_Name  : aliased constant String := "width";
-   Height_Name : aliased constant String := "height";
-   Inner_Name  : aliased constant String := "inner_radius";
-   Outer_Name  : aliased constant String := "outer_radius";
-   Ratio_Text  : aliased constant String :=
-     "must be at most 1 for a rectangle, and less than 1 for an annulus";
-   Less_Text   : aliased constant String := "must be less than outer_radius";
+   use Duct_Texts;
 
    function Bad (Name, Reason : Errors.Text) return Values.Result
    is (Values.Invalid (Name, Reason));

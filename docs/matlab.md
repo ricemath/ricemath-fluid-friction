@@ -1636,6 +1636,8 @@ RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave 
 
 A MATLAB lint exception must use `% mh:ignore_style -- <reason>` or `%| pragma Justify(mh_metric, "<metric>", "<reason>");`. The gateway C lint exceptions use the repository's configured C lint rules.
 
+Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

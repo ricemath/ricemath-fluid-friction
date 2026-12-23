@@ -410,6 +410,8 @@ This inventory prepares uncertainty support; plain scalar behavior is unchanged.
 
 Source locators: src/dispatch.rs (Re=2040), src/explicit_1984_2002.rs (Tsal), src/colebrook.rs (ed=3.3 and denominator selection), src/lambert.rs (start and iteration stopping), src/duct_laminar.rs (duct branches), src/pressure.rs (derived flow). Read: direct. Exact equations and decimal constants come from these sources and tools/oracle/formulas.py. Rebuild the report rather than editing numeric cells.
 
+Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

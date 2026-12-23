@@ -1080,6 +1080,8 @@ A lint exception is written as `// eslint-disable-next-line <rule> -- <reason>`.
 
 The test `excel/tests/docs.test.ts` also reads every example line of the function sections above. It calls the same function through the binding code and compares the printed value with the page.
 
+Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, colebrook_propagate, colebrook_u, eck_1973_propagate, eck_1973_u, jain_1976_propagate, jain_1976_u, moody_propagate, moody_u, swamee_jain_1976_propagate, swamee_jain_1976_u, wood_1966_propagate, wood_1966_u
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

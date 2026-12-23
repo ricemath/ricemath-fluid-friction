@@ -124,7 +124,11 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `rust:batch::friction_factor_with_batch` | out: batch/array or kernel helper | — | — |
 | `rust:colebrook::colebrook` | in scope | finite re > 0, 0 <= ed < 3.7; ed*re must not overflow | C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations |
 | `rust:dispatch::friction_factor` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
+| `rust:dispatch::friction_factor_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
+| `rust:dispatch::friction_factor_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
 | `rust:dispatch::friction_factor_with` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
+| `rust:dispatch::friction_factor_with_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
+| `rust:dispatch::friction_factor_with_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
 | `rust:dispatch::name` | out: trait, integer or text helper | — | — |
 | `rust:duct_laminar::annular_hydraulic_diameter` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
 | `rust:duct_laminar::annular_hydraulic_diameter_u` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
@@ -155,20 +159,44 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `rust:explicit_1984_2002::serghides_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::tsal_1989` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | T1 A=0.018; Re or roughness can cross the same surface |
 | `rust:explicit_2006_2009::avci_karagoz_2009` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2006_2009::avci_karagoz_2009_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2006_2009::avci_karagoz_2009_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::buzzelli_2008` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::rao_kumar_2007` | in scope | finite re > 0, ed > 0; inverse log denominator nonzero | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::sonnad_goudar_2006` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::brkic_2011_1` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_1_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_1_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::brkic_2011_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_2_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_2_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::fang_2011` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::fang_2011_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::fang_2011_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::papaevangelo_2010` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::papaevangelo_2010_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::papaevangelo_2010_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:laminar::laminar` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
+| `rust:laminar::laminar_u` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
+| `rust:laminar::laminar_propagate` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
 | `rust:limits::blasius` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
+| `rust:limits::blasius_u` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
+| `rust:limits::blasius_propagate` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
 | `rust:limits::clamond` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:limits::clamond_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:limits::clamond_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:limits::prandtl_von_karman_nikuradse` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
+| `rust:limits::prandtl_von_karman_nikuradse_u` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
+| `rust:limits::prandtl_von_karman_nikuradse_propagate` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
 | `rust:limits::von_karman` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
+| `rust:limits::von_karman_u` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
+| `rust:limits::von_karman_propagate` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
 | `rust:pressure::darcy_weisbach` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
+| `rust:pressure::darcy_weisbach_u` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
+| `rust:pressure::darcy_weisbach_propagate` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
 | `rust:pressure::one_phase_dp` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
+| `rust:pressure::one_phase_dp_u` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
+| `rust:pressure::one_phase_dp_propagate` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
 
 ## How to read seams
 

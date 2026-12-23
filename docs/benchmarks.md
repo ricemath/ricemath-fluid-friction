@@ -49,6 +49,8 @@ Numbers vary per machine; the gate does not compare them. Every batch result equ
 
 ## Plain scalar calls
 
+Recorded for baseline commit `63aada89` (before this row), with rustc 1.100.1.
+
 Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
 
 Median of seven runs of 100000 calls, release profile, black-box inputs and results, no timing threshold.

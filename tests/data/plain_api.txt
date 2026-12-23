@@ -541,6 +541,48 @@ c:rm_friction_zigrang_sylvester_1	int32_t rm_friction_zigrang_sylvester_1(double
 c:rm_friction_zigrang_sylvester_1_f32	int32_t rm_friction_zigrang_sylvester_1_f32(float re, float ed, float *out);
 c:rm_friction_zigrang_sylvester_2	int32_t rm_friction_zigrang_sylvester_2(double re, double ed, double *out);
 c:rm_friction_zigrang_sylvester_2_f32	int32_t rm_friction_zigrang_sylvester_2_f32(float re, float ed, float *out);
+export:Error	input
+export:Float	float
+export:LAMINAR_TRANSITION_PIPE	dispatch
+export:Method	dispatch
+export:alshul_1952	explicit_1947_1973
+export:avci_karagoz_2009	explicit_2006_2009
+export:barr_1981	explicit_1980_1983
+export:blasius	limits
+export:brkic_2011_1	explicit_2010_2011
+export:brkic_2011_2	explicit_2010_2011
+export:buzzelli_2008	explicit_2006_2009
+export:chen_1979	explicit_1976_1980
+export:churchill_1973	explicit_1947_1973
+export:churchill_1977	explicit_1976_1980
+export:clamond	limits
+export:colebrook	colebrook
+export:darcy_weisbach	pressure
+export:eck_1973	explicit_1947_1973
+export:fang_2011	explicit_2010_2011
+export:friction_factor	dispatch
+export:friction_factor_with	dispatch
+export:haaland	explicit_1980_1983
+export:jain_1976	explicit_1976_1980
+export:laminar	laminar
+export:manadilli_1997	explicit_1984_2002
+export:moody	explicit_1947_1973
+export:one_phase_dp	pressure
+export:papaevangelo_2010	explicit_2010_2011
+export:prandtl_von_karman_nikuradse	limits
+export:rao_kumar_2007	explicit_2006_2009
+export:romeo_2002	explicit_1984_2002
+export:round_1980	explicit_1976_1980
+export:serghides_1	explicit_1984_2002
+export:serghides_2	explicit_1984_2002
+export:shacham_1980	explicit_1980_1983
+export:sonnad_goudar_2006	explicit_2006_2009
+export:swamee_jain_1976	explicit_1976_1980
+export:tsal_1989	explicit_1984_2002
+export:von_karman	limits
+export:wood_1966	explicit_1947_1973
+export:zigrang_sylvester_1	explicit_1980_1983
+export:zigrang_sylvester_2	explicit_1980_1983
 rust:Float::abs	fn abs(self) -> Self
 rust:Float::cbrt	fn cbrt(self) -> Self
 rust:Float::exp	fn exp(self) -> Self

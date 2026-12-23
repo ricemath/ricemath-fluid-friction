@@ -31,6 +31,7 @@ pub(crate) fn signatures(root: &Path) -> Result<Rows, Box<dyn core::error::Error
     let mut rows = Rows::new();
     // Follow the public modules declared by the crate, including new modules.
     let lib = fs::read_to_string(root.join("src/lib.rs"))?;
+    declarations(&lib, "pub fn ", '{', &mut rows, "root");
     for line in lib.lines().filter_map(|line| line.strip_prefix("pub mod ")) {
         let module = line.trim_end_matches(';');
         let text = fs::read_to_string(root.join(format!("src/{module}.rs")))?;
@@ -144,6 +145,19 @@ fn samples<T: Float>() -> Result<Vec<(String, T)>, Error> {
 
 pub(crate) fn snapshot(root: &Path) -> Result<Rows, Box<dyn core::error::Error>> {
     let mut rows = signatures(root)?;
+    let lib = fs::read_to_string(root.join("src/lib.rs"))?;
+    for export in lib.split("\npub use ").skip(1) {
+        let (export, _) = export.split_once(';').ok_or("unfinished export")?;
+        let (module, names) = export.split_once("::").ok_or("export path")?;
+        for name in names
+            .trim_matches(['{', '}'])
+            .split(',')
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        {
+            rows.insert(format!("export:{name}"), module.to_owned());
+        }
+    }
     for (key, value) in samples::<f64>()? {
         rows.insert(
             format!("bits:f64:{key}"),

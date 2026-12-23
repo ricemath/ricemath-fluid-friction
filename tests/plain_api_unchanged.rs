@@ -46,6 +46,11 @@ fn changed_or_missing_pins_name_the_function_and_additions_are_allowed() -> Resu
     }
     let signatures = Rows::from([("rust:laminar".into(), "pub fn laminar(re: T)".into())]);
     assert!(require_pins(&signatures, &Rows::new()).is_err());
+    let changed_signature = Rows::from([("rust:laminar".into(), "pub fn laminar(re: f64)".into())]);
+    let error = require_pins(&signatures, &changed_signature)
+        .err()
+        .ok_or("accepted signature mutation")?;
+    assert!(error.contains("laminar"));
     let mut extended = pinned.clone();
     extended.insert("new_function".into(), "new signature".into());
     require_pins(&pinned, &extended)

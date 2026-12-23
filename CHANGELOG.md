@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go and Ada now have the four laminar duct functions (rectangular and annular products and hydraulic diameters), tested against the reference table.
 - The Excel XLL now has the five duct functions: RECTANGULAR_LAMINAR_PRODUCT, ANNULAR_LAMINAR_PRODUCT, RECTANGULAR_HYDRAULIC_DIAMETER, ANNULAR_HYDRAULIC_DIAMETER and LAMINAR_TRANSITION_PIPE.
 
 - Python duct calls now have checked examples, full native replay and concurrent-call coverage; MATLAB duct wrappers are generated from the C header.

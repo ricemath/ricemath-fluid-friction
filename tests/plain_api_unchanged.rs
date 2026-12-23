@@ -19,6 +19,7 @@ fn require_pins(pinned: &Rows, actual: &Rows) -> Result<(), String> {
 
 #[test]
 fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
+    // Given recorded pins, when plain calls and declarations are read, then each pin is unchanged.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let text = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
     let mut pinned = Rows::new();
@@ -36,6 +37,7 @@ fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::
 
 #[test]
 fn changed_or_missing_pins_name_the_function_and_additions_are_allowed() -> Result<(), String> {
+    // Given changed or missing pins, when checked, then the error names the function.
     let pinned = Rows::from([("bits:laminar:f64:0".into(), "1234".into())]);
     let changed = Rows::from([("bits:laminar:f64:0".into(), "1235".into())]);
     for actual in [changed, Rows::new()] {
@@ -59,6 +61,7 @@ fn changed_or_missing_pins_name_the_function_and_additions_are_allowed() -> Resu
 #[test]
 fn uncertainty_table_covers_every_public_function() -> Result<(), Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    // Given the scope page, when compared with public declarations, then every function has a decision.
     let doc = fs::read_to_string(root.join("docs/uncertainty-scope.md"))?;
     for key in signatures(root)?.keys() {
         let row = format!("| `{key}` |");
@@ -70,6 +73,41 @@ fn uncertainty_table_covers_every_public_function() -> Result<(), Box<dyn core::
             line.contains("| in scope |") || line.contains("| out: "),
             "missing scope decision: {key}"
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn baseline_samples_every_scalar_in_both_precisions() -> Result<(), Box<dyn core::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let current = snapshot(root)?;
+    let pinned = fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
+    for (key, signature) in signatures(root)? {
+        if key.starts_with("rust:") && signature.contains("-> Result<T, Error>") {
+            let name = key.rsplit("::").next().ok_or("missing function name")?;
+            for ty in ["f64", "f32"] {
+                let prefix = format!("bits:{ty}:{name}:");
+                let count = current
+                    .keys()
+                    .filter(|key| key.starts_with(&prefix))
+                    .count();
+                // New functions need no bit pin yet; every baseline scalar has three samples.
+                if pinned
+                    .lines()
+                    .any(|line| line.starts_with(&format!("{key}\t")))
+                {
+                    assert!(count >= 3, "{name}: missing {ty} scalar samples");
+                    assert!(
+                        pinned
+                            .lines()
+                            .filter(|line| line.starts_with(&prefix))
+                            .count()
+                            >= 3,
+                        "{name}: incomplete {ty} baseline"
+                    );
+                }
+            }
+        }
     }
     Ok(())
 }

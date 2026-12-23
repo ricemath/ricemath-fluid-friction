@@ -95,3 +95,18 @@ end
 %! [names, err] = ricemath.fluidfriction.functions();
 %! assert(iscell(names));
 %! assert(isempty(err));
+
+%!test
+%! % Given no inputs, when the transition is read, then it is the C constant 2040 as a double.
+%! [value, err] = ricemath.fluidfriction.laminar_transition_pipe();
+%! assert(value, 2040);
+%! assert(isa(value, 'double'));
+%! assert(isempty(err));
+%! % Given an input, when the function is called, then Octave rejects the call.
+%! assert(ricemath.fluidfriction.laminar_transition_pipe(), 2040);
+%! try
+%!     ricemath.fluidfriction.laminar_transition_pipe(1);
+%!     error('test:missing', 'Expected an error');
+%! catch exception
+%!     assert(~strcmp(exception.identifier, 'test:missing'));
+%! end

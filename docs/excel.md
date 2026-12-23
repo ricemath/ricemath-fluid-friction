@@ -4,7 +4,7 @@
 
 Water, oil and air rub against the wall of a pipe when they flow. This rubbing wastes some of the push that moves the fluid. This library tells you how strong the rubbing is. It gives you one number, the *friction factor*. It can also turn that number into a *pressure drop*, which is the pressure that the fluid loses along the pipe. An engineer who sizes a pump, a plumber who picks a pipe size, and a student who does homework can all use it. For example, you can ask: "Water flows at 10 kg every second in a smooth pipe that is 0.1 m wide and 1 m long. How much pressure does it lose?" The answer is about 63.4 Pa.
 
-This page is for the `FLUIDFRICTION` functions in Excel. There are 38 functions. You type each one in a cell, for example `=FLUIDFRICTION.COLEBROOK(A2,B2)`. All of them use double precision. There is no single-precision function.
+This page is for the `FLUIDFRICTION` functions in Excel. There are 43 functions. You type each one in a cell, for example `=FLUIDFRICTION.COLEBROOK(A2,B2)`. All of them use double precision. There is no single-precision function.
 
 ## Install
 
@@ -156,6 +156,11 @@ Not in this language: name.
 | [`FRICTION_FACTOR_WITH`](#friction_factor_with) | Choosing a method | Tells you the friction factor with the method that you pick. |
 | [`DARCY_WEISBACH`](#darcy_weisbach) | Pressure drop | Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed. |
 | [`ONE_PHASE_DP`](#one_phase_dp) | Pressure drop | Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is. |
+| [`RECTANGULAR_LAMINAR_PRODUCT`](#rectangular_laminar_product) | Non-round ducts | Tells you the laminar friction factor times Reynolds number, rectangular duct. |
+| [`ANNULAR_LAMINAR_PRODUCT`](#annular_laminar_product) | Non-round ducts | Tells you the laminar friction factor times Reynolds number, ring gap. |
+| [`RECTANGULAR_HYDRAULIC_DIAMETER`](#rectangular_hydraulic_diameter) | Non-round ducts | Tells you the hydraulic diameter of a rectangular duct. |
+| [`ANNULAR_HYDRAULIC_DIAMETER`](#annular_hydraulic_diameter) | Non-round ducts | Tells you the hydraulic diameter of a ring gap. |
+| [`LAMINAR_TRANSITION_PIPE`](#laminar_transition_pipe) | Non-round ducts | Tells you the Reynolds number of the laminar change in a pipe. |
 
 ### `LAMINAR`
 
@@ -1088,3 +1093,96 @@ Not in this language: alshul_1952_propagate, alshul_1952_u, chen_1979_propagate,
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### `RECTANGULAR_LAMINAR_PRODUCT`
+
+- **In plain words:** Gives the laminar friction factor times the Reynolds number for a rectangular duct.
+- **Call:** `=FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT(aspect_ratio)`
+- **Inputs:** Each input is one cell or one typed value. A range of many cells is not an input here.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `aspect_ratio` | number | 1 | the short side divided by the long side | It must be finite and 0 to 1. |
+- **Result:** A number without unit. The Reynolds number uses the hydraulic diameter.
+- **Errors:**
+  - `#NUM!` with the hover text `invalid input aspect_ratio`: An input is outside its range. Correct the input that the text names.
+  - Single precision: not available. Every Excel function uses double precision.
+- **Example:** Type the formula in a cell. The cell shows the number after the arrow.
+
+  ```text
+  =FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT(0.5) -> 62.1922246
+  ```
+
+### `ANNULAR_LAMINAR_PRODUCT`
+
+- **In plain words:** Gives the laminar friction factor times the Reynolds number for a ring-shaped gap between two round pipes.
+- **Call:** `=FLUIDFRICTION.ANNULAR_LAMINAR_PRODUCT(radius_ratio)`
+- **Inputs:** Each input is one cell or one typed value. A range of many cells is not an input here.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius_ratio` | number | 1 | the inner radius divided by the outer radius | It must be finite and 0 or more and less than 1. |
+- **Result:** A number without unit. The Reynolds number uses the hydraulic diameter.
+- **Errors:**
+  - `#NUM!` with the hover text `invalid input radius_ratio`: An input is outside its range. Correct the input that the text names.
+  - Single precision: not available. Every Excel function uses double precision.
+- **Example:** Type the formula in a cell. The cell shows the number after the arrow.
+
+  ```text
+  =FLUIDFRICTION.ANNULAR_LAMINAR_PRODUCT(0.5) -> 95.2501606
+  ```
+
+### `RECTANGULAR_HYDRAULIC_DIAMETER`
+
+- **In plain words:** Gives the hydraulic diameter of a rectangular duct.
+- **Call:** `=FLUIDFRICTION.RECTANGULAR_HYDRAULIC_DIAMETER(width, height)`
+- **Inputs:** Each input is one cell or one typed value. A range of many cells is not an input here.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `width` | number | m | the width of the duct | It must be finite and greater than 0. |
+  | `height` | number | m | the height of the duct | It must be finite and greater than 0. |
+- **Result:** The diameter in m (same unit as the inputs).
+- **Errors:**
+  - `#NUM!` with the hover text `invalid input <name>`: An input is outside its range. Correct the input that the text names.
+  - Single precision: not available. Every Excel function uses double precision.
+- **Example:** Type the formula in a cell. The cell shows the number after the arrow.
+
+  ```text
+  =FLUIDFRICTION.RECTANGULAR_HYDRAULIC_DIAMETER(0.2,0.1) -> 0.1333333
+  ```
+
+### `ANNULAR_HYDRAULIC_DIAMETER`
+
+- **In plain words:** Gives the hydraulic diameter of a ring-shaped gap between two round pipes.
+- **Call:** `=FLUIDFRICTION.ANNULAR_HYDRAULIC_DIAMETER(inner_radius, outer_radius)`
+- **Inputs:** Each input is one cell or one typed value. A range of many cells is not an input here.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `inner_radius` | number | m | the inner radius | It must be finite and 0 or more and less than outer_radius. |
+  | `outer_radius` | number | m | the outer radius | It must be finite and greater than inner_radius. |
+- **Result:** The diameter in m (same unit as the inputs).
+- **Errors:**
+  - `#NUM!` with the hover text `invalid input <name>`: An input is outside its range. Correct the input that the text names.
+  - Single precision: not available. Every Excel function uses double precision.
+- **Example:** Type the formula in a cell. The cell shows the number after the arrow.
+
+  ```text
+  =FLUIDFRICTION.ANNULAR_HYDRAULIC_DIAMETER(0.02,0.05) -> 0.0600000
+  ```
+
+### `LAMINAR_TRANSITION_PIPE`
+
+- **In plain words:** Gives the Reynolds number where the library changes from the laminar to the turbulent formula in a round pipe.
+- **Call:** `=FLUIDFRICTION.LAMINAR_TRANSITION_PIPE()`
+- **Inputs:** none.
+- **Result:** The number 2040. It has no unit.
+- **Errors:**
+  - `#NUM!` with the hover text `none`: none: this function has no input.
+  - Single precision: not available. Every Excel function uses double precision.
+- **Example:** Type the formula in a cell. The cell shows the number after the arrow.
+
+  ```text
+  =FLUIDFRICTION.LAMINAR_TRANSITION_PIPE() -> 2040
+  ```

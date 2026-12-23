@@ -23,6 +23,10 @@ zero denotes a round pipe. Radii and sides use one common length unit, also used
 Rectangular sides are finite and positive. Annular radii satisfy finite 0 <= inner < outer.
 Errors use the existing `InvalidInput` and `NoValue` types.
 
+## Languages
+
+Rust, the C library, Python, MATLAB, WebAssembly (`wasm/`, four duct exports and the transition getter) and the Excel add-in (`excel/`, five functions that call the wasm library) have these functions. The Excel XLL waits for the row FLUIDFRICTION-LANG-REST-XLL.
+
 ## Left out
 
 - Curved pipes, helical coils and their transitions: separate scope; they need their own derivations
@@ -45,4 +49,5 @@ through ctypes and pyo3. MATLAB and Octave expose the four generated wrappers
 through the MEX gateway, with native replay and checked examples.
 Python tests replay native results and the independent
 reference table and exercise concurrent calls and documented examples.
+Go (native port, `go/duct_laminar.go`) and Ada (`Generic_Duct_Laminar`) have the four functions as of 2026-12-23.
 The remaining language bindings are pending.

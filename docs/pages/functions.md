@@ -79,13 +79,13 @@ The roughness is 0 here, so the wall is smooth. The function [one_phase_dp](#one
 - **Pressure drop:** [darcy_weisbach](#darcy_weisbach) turns a friction factor and a speed into a pressure drop. [one_phase_dp](#one_phase_dp) does the whole chain from the mass flow and the fluid.
 - **Usual order of calls:** work out the Reynolds number and the relative roughness, call [friction_factor](#friction_factor), then call [darcy_weisbach](#darcy_weisbach). Or call [one_phase_dp](#one_phase_dp) once.
 - **Use instead of:** use [friction_factor](#friction_factor) instead of [colebrook](#colebrook) when the flow may be slow. Use [friction_factor_with](#friction_factor_with) instead of a single formula when you want to compare.
-- **Ducts that are not round (Rust only):** [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) and [annular_hydraulic_diameter](#annular_hydraulic_diameter) give the diameter for the Reynolds number. [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product) give the friction factor times the Reynolds number in slow flow.
+- **Ducts that are not round (Rust, Go and Ada):** [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) and [annular_hydraulic_diameter](#annular_hydraulic_diameter) give the diameter for the Reynolds number. [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product) give the friction factor times the Reynolds number in slow flow.
 
-## Laminar ducts (Rust)
+## Laminar ducts (Rust, Go, Ada)
 
 Import these functions from `ricemath_fluid_friction::duct_laminar`.
 
-Rust only: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter.
+Rust, Go and Ada have these functions: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter. In Go use `RectangularLaminarProduct` and the like; in Ada use `Generic_Duct_Laminar`.
 
 ![The cross-section of a rectangular duct with width w and height h, and the cross-section of the ring-shaped gap between two round walls with inner radius ri and outer radius ro.](../images/duct-shapes.svg)
 

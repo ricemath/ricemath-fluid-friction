@@ -360,7 +360,8 @@ node tools/wasm-replay/smoke.mjs target/wasm/ricemath_fluid_friction_wasm.wasm
 
 step "WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)"
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node tools/wasm-replay/replay.mjs target/wasm/ricemath_fluid_friction_wasm.wasm < target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts > target/wasm/fixture_results_ducts.tsv
+node tools/wasm-replay/replay.mjs target/wasm/ricemath_fluid_friction_wasm.wasm < target/wasm/fixture_results_ducts.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_friction_wasm.wasm > target/wasm/example.actual
@@ -690,10 +691,11 @@ cobc_version=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
 [ "${cobc_version:-0}" -ge 3 ] || fail "required cobc is GnuCOBOL 3 or later"
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/cobol
-for prog in test/replay example/pipe_example; do
+for prog in test/replay test/duct example/pipe_example; do
   cobc -x -free -Wall -I cobol/copy -o "target/cobol/${prog##*/}" "cobol/$prog.cob" -L"$PWD/target/release" -lricemath_fluid_friction_capi 2>target/cobol/cobc.log || { cat target/cobol/cobc.log; fail "cobc failed on cobol/$prog.cob"; }
 done
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/replay
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/duct
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/pipe_example
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac

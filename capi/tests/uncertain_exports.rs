@@ -1,6 +1,6 @@
 //! The `_propagate` C exports: replay of the reference table, error numbers, notes and output safety.
+use core::ffi::{CStr, c_char};
 use ricemath_fluid_friction_capi::*;
-use std::ffi::{CStr, c_char};
 
 type Prop2 = unsafe extern "C" fn(
     *const f64,
@@ -50,18 +50,22 @@ fn replay_reference_rows_through_the_c_exports() {
     let mut rows = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
-        let Some((_, call)) = table.iter().find(|(n, _)| *n == f[0]) else {
+        let [name, x1, x2, value, d1, d2] = f[..] else {
+            continue;
+        };
+        let Some((_, call)) = table.iter().find(|(n, _)| *n == name) else {
             continue;
         };
         let num = |s: &str| s.parse::<f64>().unwrap_or(f64::NAN);
-        let (st, v, s, note, g) = call2(*call, [num(f[1]), num(f[2])], [0.0, 0.0], None);
+        let (st, v, s, note, g) = call2(*call, [num(x1), num(x2)], [0.0, 0.0], None);
         let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs() + 1e-30;
-        assert_eq!(st, 0, "{}", f[0]);
+        let [g1, g2] = g;
+        assert_eq!(st, 0, "{name}");
         assert!(
-            close(v, num(f[3])) && close(g[0], num(f[4])) && close(g[1], num(f[5])),
+            close(v, num(value)) && close(g1, num(d1)) && close(g2, num(d2)),
             "{line}"
         );
-        assert_eq!((s, note), (0.0, 0), "exact inputs");
+        assert!(s.abs() < f64::MIN_POSITIVE && note == 0, "exact inputs");
         rows += 1;
     }
     assert!(rows >= 10, "{rows}");
@@ -72,13 +76,13 @@ fn correlation_gradient_and_errors() {
     let f: Prop2 = rm_friction_colebrook_propagate;
     let x = [1e5, 1e-4];
     let sd = [1e3, 1e-5];
-    let (st, _, s0, _, g) = call2(f, x, sd, None);
+    let (st, _, s0, _, [ga, gb]) = call2(f, x, sd, None);
     assert_eq!(st, 0);
     let (st, _, s1, _, _) = call2(f, x, sd, Some([1.0, 0.5, 0.5, 1.0]));
     assert_eq!(st, 0);
-    let var =
-        g[0] * g[0] * sd[0] * sd[0] + g[1] * g[1] * sd[1] * sd[1] + g[0] * g[1] * sd[0] * sd[1];
-    assert!((s1 * s1 - var).abs() <= 1e-9 * var && s1 != s0);
+    let [ua, ub] = sd;
+    let var = ga * ga * ua * ua + gb * gb * ub * ub + ga * gb * ua * ub;
+    assert!((s1 * s1 - var).abs() <= 1e-9 * var && (s1 - s0).abs() > 0.0);
     // A bad std_dev, a bad matrix and a bad input leave the sentinels alone.
     assert_eq!(call2(f, x, [-1.0, 0.0], None).0, 7 + 256);
     assert_eq!(call2(f, x, [0.0, f64::NAN], None).0, 7 + 512);
@@ -111,7 +115,9 @@ fn note_text_and_near_limit_note() {
     );
     assert_eq!((st, note), (0, 1 + 256 * 2));
     // SAFETY: the returned text is static and nul-terminated.
+    // SAFETY: the returned text is static and nul-terminated.
     let t = |n: i32| {
+        // SAFETY: the text is static and nul-terminated.
         unsafe { CStr::from_ptr(rm_friction_note_text(n)) }
             .to_str()
             .map(str::to_owned)

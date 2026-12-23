@@ -2,13 +2,12 @@ package fluidfriction
 
 import (
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
-
-	"ricemath.com/fluid-friction/internal/fixture"
 )
+
+const ductPath = "tests/data/duct_laminar.tsv"
 
 func ductEvaluate[T Float](t *testing.T, name string, a, b T) (T, error) {
 	t.Helper()
@@ -28,11 +27,7 @@ func ductEvaluate[T Float](t *testing.T, name string, a, b T) (T, error) {
 
 func ductRule(t *testing.T, prefix string) string {
 	t.Helper()
-	data, err := os.ReadFile("../tests/data/duct_laminar.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, line := range strings.Split(string(data), "\n") {
+	for _, line := range strings.Split(string(repoFile(t, ductPath)), "\n") {
 		if rest, ok := strings.CutPrefix(line, prefix); ok {
 			return rest
 		}
@@ -54,14 +49,17 @@ func TestDuctLaminarReference(t *testing.T) {
 	rules := strings.SplitN(ductRule(t, "# O: "), "; ", 2)
 	tol64 := ductCoefficient(t, rules[0]) * 0x1p-52
 	tol32 := ductCoefficient(t, rules[1]) * 0x1p-23
-	table, err := fixture.Read("../tests/data/duct_laminar.tsv")
-	if err != nil {
-		t.Fatal(err)
+	var rows [][]string
+	for _, line := range strings.Split(string(repoFile(t, ductPath)), "\n") {
+		if line == "" || line[0] == '#' || strings.HasPrefix(line, "function\t") {
+			continue
+		}
+		rows = append(rows, strings.Split(line, "\t"))
 	}
-	if len(table.Rows) < 50 {
-		t.Fatalf("rows=%d, want all four functions", len(table.Rows))
+	if len(rows) < 50 {
+		t.Fatalf("rows=%d, want all four functions", len(rows))
 	}
-	for _, row := range table.Rows {
+	for _, row := range rows {
 		a, _ := strconv.ParseFloat(row[1], 64)
 		b, _ := strconv.ParseFloat(row[2], 64)
 		want, _ := strconv.ParseFloat(row[3], 64)

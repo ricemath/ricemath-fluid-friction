@@ -4,6 +4,8 @@ use crate::input::{check_ed, check_re, value};
 use crate::lambert::w0_exp;
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow. It is almost as exact as [`crate::colebrook()`] and it is faster. It is the best choice for most work.
+///
 /// The Darcy friction factor from Clamond's two-step solution of Colebrook.
 ///
 /// Solves `1/sqrt(fd) = -2 log10(ed/3.7 + 2.51/(re sqrt(fd)))` using
@@ -38,6 +40,11 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::colebrook()`] gives the same answer with the Lambert W function. [`crate::friction_factor()`] calls this function above Reynolds number 2040. [`crate::prandtl_von_karman_nikuradse()`] is the smooth-pipe law.
+/// Background: [Colebrook-White equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation).
+///
 /// # See also
 ///
 /// - [`crate::colebrook()`]: solves the same equation using Lambert W.
@@ -65,6 +72,8 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(1.325_474_527_619_599_6) * (inverse * inverse))
 }
 
+/// This function tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
+///
 /// The Darcy friction factor from Blasius: `fd = 0.3164 / re^0.25`.
 ///
 /// Developed for `3000 < re < 200000`.
@@ -100,6 +109,11 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::prandtl_von_karman_nikuradse()`] is a more exact smooth-pipe law. [`crate::clamond()`] also works for rough pipes. [`crate::laminar()`] is the formula for slow flow.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`prandtl_von_karman_nikuradse`]: the implicit smooth-pipe law.
@@ -110,6 +124,8 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
     value(T::from_f64(0.3164) / re.sqrt().sqrt())
 }
 
+/// This function tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than [`crate::blasius()`].
+///
 /// The smooth-pipe Darcy friction factor from Prandtl-von Karman-Nikuradse.
 ///
 /// Solves `1/sqrt(fd) = -2 log10(2.51/(re sqrt(fd)))` as
@@ -144,6 +160,11 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::blasius()`] is a simpler smooth-pipe formula. [`crate::clamond()`] also takes roughness. [`crate::von_karman()`] is the opposite limit, for a very rough pipe.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`blasius`]: a simple smooth-pipe approximation with a stated range.
@@ -156,6 +177,8 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
     value((c * c) / (w * w))
 }
 
+/// This function tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
+///
 /// The rough-pipe Darcy friction factor from von Karman.
 ///
 /// `fd = 1 / (-2 log10(ed/3.7))^2`. This is the limit at infinite Reynolds
@@ -191,6 +214,11 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 /// assert!((fd - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::clamond()`] and [`crate::colebrook()`] give the value at a finite Reynolds number, which is always a little higher than this limit for the same roughness. [`crate::prandtl_von_karman_nikuradse()`] is the smooth-pipe law.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

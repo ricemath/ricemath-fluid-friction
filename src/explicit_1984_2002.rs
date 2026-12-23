@@ -6,6 +6,8 @@
 use crate::Float;
 use crate::input::{Error, check_ed, check_re, value};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Serghides' first correlation: `f = [A - (B-A)^2/(C-2B+A)]^-2`, where
 /// `A = -2 log10(ed/3.7 + 12/re)`, `B = -2 log10(ed/3.7 + 2.51 A/re)`,
 /// and `C = -2 log10(ed/3.7 + 2.51 B/re)`.
@@ -37,6 +39,11 @@ use crate::input::{Error, check_ed, check_re, value};
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::serghides_2()`] is the shorter form with a fixed number. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`serghides_2`]: the shorter form with a fixed constant.
@@ -55,6 +62,8 @@ pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Serghides' second correlation: `f = [4.781 - (A-4.781)^2/(B-2A+4.781)]^-2`,
 /// where `A = -2 log10(ed/3.7 + 12/re)` and
 /// `B = -2 log10(ed/3.7 + 2.51 A/re)`.
@@ -86,6 +95,11 @@ pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::serghides_1()`] is the full three-step form and is closer to [`crate::colebrook()`]. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`serghides_1`]: the full three-step form.
@@ -104,6 +118,8 @@ pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Tsal's correlation: `A = 0.11 (68/re + ed)^0.25`; `f = A` for `A >= 0.018`,
 /// otherwise `f = 0.0028 + 0.85 A`.
 ///
@@ -134,6 +150,11 @@ pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::alshul_1952()`] has the same first step A. [`crate::moody()`] is another estimate without a logarithm. [`crate::colebrook()`] is the exact turbulent solution.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`alshul_1952`](crate::alshul_1952): another power-law formula.
@@ -151,6 +172,8 @@ pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Manadilli's correlation: `1/sqrt(f) = -2 log10(ed/3.7 + 95/re^0.983 - 96.82/re)`.
 ///
 /// Stated range: `5.245e3 <= re <= 1e8`, `0 <= ed <= 0.05` (not enforced).
@@ -181,6 +204,11 @@ pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::haaland()`] is another single-logarithm formula. [`crate::romeo_2002()`] is a nested formula with a smaller error. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// - [`haaland`](crate::haaland): another single-logarithm formula.
@@ -195,6 +223,8 @@ pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::ONE / (inverse_sqrt * inverse_sqrt))
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Romeo's correlation: `I = (ed/7.7918)^0.9924 + (5.3326/(208.815+re))^0.9345`,
 /// `M = ed/3.827 - (4.567/re) log10(I)`, and
 /// `1/sqrt(f) = -2 log10(ed/3.7065 - (5.0272/re) log10(M))`.
@@ -226,6 +256,11 @@ pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!((fd - exact).abs() <= 0.0017 * exact);
 /// # Ok::<(), ricemath_fluid_friction::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::serghides_1()`] is a multi-step formula with an even smaller error. [`crate::manadilli_1997()`] is a single-logarithm formula. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

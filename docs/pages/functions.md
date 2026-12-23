@@ -4,24 +4,82 @@
 
 ## In plain words
 
-Water, oil and air rub against the wall of a pipe when they flow. This rubbing wastes some of the push that moves the fluid. This library tells you how strong the rubbing is. It gives you one number, the *friction factor*. It can also turn that number into a *pressure drop*, which is the pressure that the fluid loses along the pipe. An engineer who sizes a pump, a plumber who picks a pipe size, and a student who does homework can all use it. For example, you can ask: "Water flows at 10 kg every second in a smooth pipe that is 0.1 m wide and 1 m long. How much pressure does it lose?" The answer is about 63.4 Pa.
+This library tells you how strongly a pipe wall slows the water, oil or air that flows in it. It gives you one number, the [Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae), and it turns that number into the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop): the pressure that the fluid loses along the pipe.
+
+![A side view of a round pipe. Fluid flows from left to right. Pressure p1 at the inlet is higher than pressure p2 at the outlet. The drawing marks the diameter d, the length l, the mean speed v and the bumps on the wall that make the roughness.](../images/pipe-pressure-drop.svg)
+
+**What you can do with it:**
+
+- Get the friction factor for slow, smooth flow: [laminar](#laminar).
+- Get the exact friction factor for fast, swirling flow in a rough pipe: [colebrook](#colebrook), or the faster [clamond](#clamond).
+- Let the library choose for you: [friction_factor](#friction_factor) uses the slow-flow formula below Reynolds number 2040 and [clamond](#clamond) above.
+- Compare 34 published formulas, or repeat a published result: [friction_factor_with](#friction_factor_with), with [name](#name) for the label of each method.
+- Find the pressure drop when you know the friction factor and the speed: [darcy_weisbach](#darcy_weisbach).
+- Find the pressure drop from the flow and the fluid in one call: [one_phase_dp](#one_phase_dp).
+- Rust only: find the friction in slow flow through a rectangular duct or a ring-shaped gap: [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product).
+
+**Who uses it:**
+
+- A process engineer who sizes a pump and needs the pressure that the pump must overcome in a pipe.
+- A water-supply or building-services designer who picks a pipe diameter so that the water arrives with enough pressure.
+- A student or teacher who checks homework, or who compares a simple formula with the exact Colebrook solution.
+- A researcher who repeats a published friction-factor study with one of the 34 formulas.
+- A software developer who wants one tested pipe-flow calculation in a program, a web page or a spreadsheet (see the list of languages above).
+
+**Main topics:**
+
+- [Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae): one number with no unit that says how strongly the wall rubs the fluid.
+- [Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number) and the two kinds of flow, [laminar](https://en.wikipedia.org/wiki/Laminar_flow) (smooth layers) and [turbulent](https://en.wikipedia.org/wiki/Turbulence) (swirling): the Reynolds number tells you which kind you have.
+- [Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation) and the [Lambert W function](https://en.wikipedia.org/wiki/Lambert_W_function): the standard equation for fast flow, and the special function that this library uses to solve it exactly.
+- [Explicit formulas](https://en.wikipedia.org/wiki/Explicit_and_implicit_methods) for the friction factor: 28 formulas from 1947 to 2011 that estimate the Colebrook answer in one step.
+- [Darcy-Weisbach equation](https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation): the rule that turns the friction factor into a pressure drop.
+- [Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter): the trick that lets a duct that is not round be treated like a round pipe.
+
+**A worked example.** A fluid with density 1000 kg/m3 and <abbr title="how much the fluid resists flowing, in pascal seconds (Pa s)">dynamic viscosity</abbr> 0.00001 Pa s flows at 10 kg every second through a smooth pipe. The pipe is 0.1 m wide and 1 m long. The speed is about 1.27 m/s and the Reynolds number is about 12.7 million. The friction factor is about 0.0078, so the fluid loses 63.43 <abbr title="pascal, the SI unit of pressure: one newton on one square metre">Pa</abbr>:
+
+```rust
+one_phase_dp(10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0)  // 63.43447321097365 Pa
+```
+
+The roughness is 0 here, so the wall is smooth. The function [one_phase_dp](#one_phase_dp) does the steps for you.
 
 ## Words to know
 
-- **Fluid**: A liquid or a gas that flows.
-- **Friction factor (Darcy)**: A number with no unit that says how strongly the pipe wall slows the fluid. A bigger number means more rubbing.
-- **Reynolds number**: A number with no unit that says how the fluid moves. A small number means slow, smooth layers. A big number means mixed, swirling flow.
-- **Laminar flow**: Smooth flow in straight layers. It happens at a small Reynolds number, below 2040 in a round pipe.
-- **Turbulent flow**: Swirling, mixed flow. It happens at a big Reynolds number.
-- **Roughness**: The height of the small bumps on the inside wall of the pipe, in metres.
-- **Relative roughness**: The roughness divided by the pipe diameter. It has no unit.
+- **[Fluid](https://en.wikipedia.org/wiki/Fluid)**: A liquid or a gas that flows.
+- **[Friction factor (Darcy)](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae)**: A number with no unit that says how strongly the pipe wall slows the fluid. A bigger number means more rubbing. The Darcy factor is 4 times the [Fanning friction factor](https://en.wikipedia.org/wiki/Fanning_friction_factor), which some books use.
+- **[Reynolds number](https://en.wikipedia.org/wiki/Reynolds_number)**: A number with no unit that says how the fluid moves. A small number means slow, smooth layers. A big number means mixed, swirling flow.
+- **[Laminar flow](https://en.wikipedia.org/wiki/Laminar_flow)**: Smooth flow in straight layers. It happens at a small Reynolds number, below 2040 in a round pipe.
+- **[Turbulent flow](https://en.wikipedia.org/wiki/Turbulence)**: Swirling, mixed flow. It happens at a big Reynolds number.
+- **[Roughness](https://en.wikipedia.org/wiki/Surface_roughness)**: The height of the small bumps on the inside wall of the pipe, in metres.
+- **<abbr title="the roughness divided by the pipe diameter; it has no unit">Relative roughness</abbr>**: The roughness divided by the pipe diameter. It has no unit. The functions call it `ed`.
 - **Diameter**: The width of the inside of the pipe, in metres.
-- **Pressure drop**: The pressure that the fluid loses as it flows along the pipe, in pascals (Pa).
-- **Density**: The mass of the fluid in one cubic metre, in kg/m3.
-- **Dynamic viscosity**: How much the fluid resists flowing, in Pa s. Honey has a high value. Water has a low value.
-- **Correlation**: A formula that was fitted to measured data. It gives a good estimate, but not the exact value.
-- **Colebrook equation**: The standard equation for the friction factor in turbulent flow. It has no simple closed form, so some functions solve it and others estimate it.
+- **[Hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter)**: The diameter of a round pipe that rubs the fluid like a duct that is not round. It is 4 times the cross-section area divided by the [wetted perimeter](https://en.wikipedia.org/wiki/Wetted_perimeter).
+- **[Pressure drop](https://en.wikipedia.org/wiki/Pressure_drop)**: The pressure that the fluid loses as it flows along the pipe, in pascals ([Pa](https://en.wikipedia.org/wiki/Pascal_%28unit%29)).
+- **[Density](https://en.wikipedia.org/wiki/Density)**: The mass of the fluid in one cubic metre, in kg/m3.
+- **[Dynamic viscosity](https://en.wikipedia.org/wiki/Viscosity)**: How much the fluid resists flowing, in Pa s. Honey has a high value. Water has a low value.
+- **[Mass flow](https://en.wikipedia.org/wiki/Mass_flow_rate)**: The mass of fluid that passes a point each second, in kg/s.
+- **<abbr title="a formula that was fitted to measured data or built to match a more exact equation; it gives a good estimate, not the exact value">Correlation</abbr>**: A formula that was fitted to measured data. It gives a good estimate, but not the exact value.
+- **[Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation)**: The standard equation for the friction factor in turbulent flow. It has no simple closed form, so some functions solve it and others estimate it.
+- **[Lambert W function](https://en.wikipedia.org/wiki/Lambert_W_function)**: A special function that solves equations of the form x e^x = y. The function [colebrook](#colebrook) uses it to solve the Colebrook equation exactly.
+- **[Explicit formula](https://en.wikipedia.org/wiki/Explicit_and_implicit_methods)**: A formula that gives the answer in one step. The Colebrook equation is the opposite: it is implicit, because the unknown stands on both sides.
+- **[Aspect ratio](https://en.wikipedia.org/wiki/Aspect_ratio)**: For a rectangle, the smaller side divided by the larger side.
+- **[Annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29)**: The ring-shaped gap between two round walls with the same centre.
 - **Method**: One way to find the friction factor. This library has 34 methods.
+
+![A graph on logarithmic axes. The friction factor falls along a straight line, 64 divided by the Reynolds number, for slow laminar flow up to Reynolds number 2040. For fast turbulent flow, two curves from the Colebrook equation start at Reynolds number 4000. The curve for a smooth pipe keeps falling. The curve for a rough pipe levels off at a value that depends only on the roughness.](../images/friction-factor-curves.svg)
+
+## How the parts fit together
+
+![A map of calls. The Reynolds number and the relative roughness go to friction_factor, to friction_factor_with, or to a method by its own name. Each of them gives the friction factor, which goes to darcy_weisbach together with length, diameter, density and speed. one_phase_dp does the whole chain from mass flow and fluid properties.](../images/how-parts-fit.svg)
+
+- **Slow flow:** [laminar](#laminar) gives the friction factor as 64 divided by the Reynolds number. Every method of [friction_factor_with](#friction_factor_with) uses it below Reynolds number 2040.
+- **Exact fast flow:** [colebrook](#colebrook) solves the Colebrook equation exactly. [clamond](#clamond) solves it with a few fast steps. For smooth or very rough pipes there are the limit laws [blasius](#blasius), [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse) and [von_karman](#von_karman).
+- **Explicit formulas:** 28 published formulas, from [moody](#moody) (1947) to [fang_2011](#fang_2011). Each gives the friction factor in one step. They are grouped by year below. Use them to repeat published work or to compare. For the best accuracy, use [serghides_1](#serghides_1) or [buzzelli_2008](#buzzelli_2008).
+- **Choosing a method:** [friction_factor](#friction_factor) picks laminar or [clamond](#clamond) for you. [friction_factor_with](#friction_factor_with) lets you pick any of the 34 methods. [name](#name) gives the text label of a method.
+- **Pressure drop:** [darcy_weisbach](#darcy_weisbach) turns a friction factor and a speed into a pressure drop. [one_phase_dp](#one_phase_dp) does the whole chain from the mass flow and the fluid.
+- **Usual order of calls:** work out the Reynolds number and the relative roughness, call [friction_factor](#friction_factor), then call [darcy_weisbach](#darcy_weisbach). Or call [one_phase_dp](#one_phase_dp) once.
+- **Use instead of:** use [friction_factor](#friction_factor) instead of [colebrook](#colebrook) when the flow may be slow. Use [friction_factor_with](#friction_factor_with) instead of a single formula when you want to compare.
+- **Ducts that are not round (Rust only):** [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) and [annular_hydraulic_diameter](#annular_hydraulic_diameter) give the diameter for the Reynolds number. [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product) give the friction factor times the Reynolds number in slow flow.
 
 ## Laminar ducts (Rust)
 
@@ -29,9 +87,15 @@ Import these functions from `ricemath_fluid_friction::duct_laminar`.
 
 Rust only: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter.
 
+![The cross-section of a rectangular duct with width w and height h, and the cross-section of the ring-shaped gap between two round walls with inner radius ri and outer radius ro.](../images/duct-shapes.svg)
+
 ### rectangular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+**More detail:** In slow, smooth flow, the friction factor times the Reynolds number depends only on the shape of the duct. For a rectangle, the shape is set by the [aspect ratio](https://en.wikipedia.org/wiki/Aspect_ratio): height divided by width. The value comes from the equations of fully developed [laminar flow](https://en.wikipedia.org/wiki/Laminar_flow) of a [Newtonian fluid](https://en.wikipedia.org/wiki/Newtonian_fluid) with zero speed at the walls. The library adds up a series of terms to get the number. An aspect ratio of 0 gives the limit of two parallel plates, 96. The Reynolds number in this product uses the [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) of the duct.
+
+**How it fits:** Get that diameter with [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter). For a round pipe, use [laminar](#laminar) instead.
 
 Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
@@ -39,17 +103,29 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 
+**More detail:** In slow, smooth flow, the friction factor times the Reynolds number depends only on the shape of the flow space. Here the space is the ring between two round walls with the same centre, an [annulus](https://en.wikipedia.org/wiki/Annulus_%28mathematics%29). The shape is set by the radius ratio: inner radius divided by outer radius. A ratio of 0 gives a round pipe and the value 64. When the ratio tends to 1, the value tends to 96. The Reynolds number in this product uses the [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) 2 times (outer radius minus inner radius).
+
+**How it fits:** Get that diameter with [annular_hydraulic_diameter](#annular_hydraulic_diameter). For a round pipe, use [laminar](#laminar) instead.
+
 Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
 ### rectangular_hydraulic_diameter
 
 **In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
 
+**More detail:** The [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) lets you treat a duct that is not round like a round pipe. It is 4 times the cross-section area divided by the [wetted perimeter](https://en.wikipedia.org/wiki/Wetted_perimeter). For a rectangle with sides w and h, this is 2 w h / (w + h). A square duct gives a diameter equal to its side.
+
+**How it fits:** Use the result as the diameter when you work out the Reynolds number for [rectangular_laminar_product](#rectangular_laminar_product).
+
 Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
 ### annular_hydraulic_diameter
 
 **In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+**More detail:** The [hydraulic diameter](https://en.wikipedia.org/wiki/Hydraulic_diameter) lets you treat a duct that is not round like a round pipe. For the ring between two round walls, it is 2 times the gap: 2 (outer radius minus inner radius). The gap is the only length that matters here.
+
+**How it fits:** Use the result as the diameter when you work out the Reynolds number for [annular_laminar_product](#annular_laminar_product).
 
 Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
@@ -58,6 +134,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 ### laminar
 
 **In plain words:** Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
+
+**More detail:** In slow flow, the fluid moves in smooth layers, and the friction factor is 64 divided by the Reynolds number. This is the exact result for fully developed [laminar flow](https://en.wikipedia.org/wiki/Laminar_flow) in a round pipe (the [Hagen-Poiseuille equation](https://en.wikipedia.org/wiki/Hagen%E2%80%93Poiseuille_equation)). The library gives it for any finite Reynolds number above 0 and does not check the flow regime; the formula is meant for Reynolds numbers below 2040. A very small positive Reynolds number can overflow, and then the result is `NoValue`. The result is the Darcy factor, not the Fanning factor.
+
+**How it fits:** [friction_factor](#friction_factor) uses this formula below Reynolds number 2040 and switches to [clamond](#clamond) above. For fast flow, see [blasius](#blasius) or [colebrook](#colebrook). To get a pressure drop next, pass the result to [darcy_weisbach](#darcy_weisbach).
 
 **Inputs:**
 
@@ -72,6 +152,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 ### colebrook
 
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
+
+**More detail:** The [Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation) says that 1/sqrt(fd) = -2 log10(ed/3.7 + 2.51 / (re sqrt(fd))). The unknown fd stands on both sides, so you cannot just read it off. The library solves the equation exactly with the [Lambert W function](https://en.wikipedia.org/wiki/Lambert_W_function). It has a solution for every Reynolds number above 0 and every relative roughness from 0 up to but not including 3.7. The equation describes turbulent flow, so use it for Reynolds numbers above about 4000. For `re = 1e5` and `ed = 1e-4`, the result is 0.018513866077471648.
+
+**How it fits:** [clamond](#clamond) solves the same equation with another method. [friction_factor](#friction_factor) also handles slow flow. The explicit formulas, for example [haaland](#haaland) and [swamee_jain_1976](#swamee_jain_1976), approximate this result in one step.
 
 **Inputs:**
 
@@ -88,6 +172,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **In plain words:** Tells you the friction factor for swirling flow. It is almost as exact as `colebrook` and it is faster. It is the best choice for most work.
 
+**More detail:** This function solves the [Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation) 1/sqrt(fd) = -2 log10(ed/3.7 + 2.51 / (re sqrt(fd))). It builds a first value from the inputs and then makes two correction steps, so it takes a fixed number of steps. The method is from Clamond (2009). It is a turbulent-flow formula; use it for Reynolds numbers above about 4000. A relative roughness of 0 means a smooth pipe.
+
+**How it fits:** [colebrook](#colebrook) gives the same answer with the Lambert W function. [friction_factor](#friction_factor) calls this function above Reynolds number 2040. [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse) is the smooth-pipe law.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0.
@@ -103,6 +191,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
 
+**More detail:** The Blasius formula is fd = 0.3164 / re^0.25. That is 0.3164 divided by the fourth root of the Reynolds number. It fits smooth pipes and was made for Reynolds numbers from 3000 to 200000. The library accepts any finite Reynolds number above 0 and does not check this range, so a good result outside the range is not guaranteed. In `f32`, expect a relative error of a few times `f32::EPSILON`. A very large Reynolds number can make the result underflow to zero, and then the result is `NoValue`.
+
+**How it fits:** [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse) is a more exact smooth-pipe law. [clamond](#clamond) also works for rough pipes. [laminar](#laminar) is the formula for slow flow.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The formula was made for 3000 to 200000.
@@ -117,6 +209,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **In plain words:** Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than `blasius`.
 
+**More detail:** In a perfectly smooth pipe, the friction factor follows 1/sqrt(fd) = -2 log10(2.51 / (re sqrt(fd))). This is the Colebrook equation with a relative roughness of 0. It is linked to the work of [Prandtl](https://en.wikipedia.org/wiki/Ludwig_Prandtl), [von Karman](https://en.wikipedia.org/wiki/Theodore_von_K%C3%A1rm%C3%A1n) and [Nikuradse](https://en.wikipedia.org/wiki/Johann_Nikuradse). The library solves it with the [Lambert W function](https://en.wikipedia.org/wiki/Lambert_W_function) as fd = c^2 / W(c re / 2.51)^2, with c = ln(10)/2. The Reynolds number can be any finite number above 0; use the law for turbulent flow.
+
+**How it fits:** [blasius](#blasius) is a simpler smooth-pipe formula. [clamond](#clamond) also takes roughness. [von_karman](#von_karman) is the opposite limit, for a very rough pipe.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0.
@@ -130,6 +226,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 ### von_karman
 
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
+
+**More detail:** At a very high Reynolds number, a rough pipe reaches a limit: the friction factor stops depending on the Reynolds number and depends only on the relative roughness. The von Karman equation gives that limit: fd = 1 / (-2 log10(ed/3.7))^2. Use it when the flow is extremely fast and the wall is rough. A relative roughness of 0 gives no value, and so does 3.7, because the denominator is then zero.
+
+**How it fits:** [clamond](#clamond) and [colebrook](#colebrook) give the value at a finite Reynolds number, which is always a little higher than this limit for the same roughness. [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse) is the smooth-pipe law.
 
 **Inputs:**
 
@@ -149,6 +249,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula is fd = 0.0055 (1 + (20000 ed + 1000000 / re)^(1/3)). It takes a cube root and has no logarithm. It comes from Moody (1947); [Lewis Moody](https://en.wikipedia.org/wiki/Lewis_Ferry_Moody) also gave his name to the [Moody chart](https://en.wikipedia.org/wiki/Moody_chart), which plots friction factor against Reynolds number. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0 to below 0.01. The library does not enforce this range. The result is the Darcy factor, 4 times the Fanning factor.
+
+**How it fits:** [alshul_1952](#alshul_1952) is another power-law estimate. [colebrook](#colebrook) is the exact equation that formulas like this approximate. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to below 0.01.
@@ -163,6 +267,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### alshul_1952
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula is fd = 0.11 (68 / re + ed)^0.25: the fourth root of a sum of a Reynolds-number term and the relative roughness. It has no logarithm. The author gave no range, so a successful call does not show that the result is accurate. It is a simple estimate for comparison or for repeating published work.
+
+**How it fits:** [moody](#moody) is another estimate without a logarithm. [tsal_1989](#tsal_1989) uses the same first step and then corrects it. [colebrook](#colebrook) is the exact equation.
 
 **Inputs:**
 
@@ -179,6 +287,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula is fd = 0.094 ed^0.225 + 0.53 ed + 88 ed^0.4 re^(-a), where a = 1.62 ed^0.134. It was made for rough pipes: a Reynolds number from 4000 to 50 million and a relative roughness from 0.00001 to 0.04. The library does not enforce this range. With `ed = 0` every term is 0, so there is no result (`NoValue`).
+
+**How it fits:** [moody](#moody) accepts a relative roughness of 0. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 50 million; roughness 0.00001 to 0.04.
@@ -194,6 +306,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula is 1/sqrt(fd) = -2 log10(ed/3.7 + (7/re)^0.9). It has the shape of the [Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation), but it has no fd on the right side, so it gives the answer in one step. Churchill published it in 1973. The author gave no range, so a successful call does not show that the result is accurate.
+
+**How it fits:** [churchill_1977](#churchill_1977) is the later formula that also covers slow flow. [colebrook](#colebrook) solves the implicit equation. [eck_1973](#eck_1973) uses a different Reynolds-number term.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range.
@@ -208,6 +324,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### eck_1973
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula is 1/sqrt(fd) = -2 log10(ed/3.715 + 15/re). It has the shape of the [Colebrook equation](https://en.wikipedia.org/wiki/Colebrook%E2%80%93White_equation), with fixed numbers instead of the term that holds fd. The author gave no range, so a successful call does not show that the result is accurate.
+
+**How it fits:** [churchill_1973](#churchill_1973) uses a different Reynolds-number term. [colebrook](#colebrook) is the exact equation. [friction_factor](#friction_factor) picks the flow regime for you.
 
 **Inputs:**
 
@@ -228,6 +348,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula first works out s = 2.28 - 4 log10(ed + (29.843/re)^0.9) and then gives fd = 4 / s^2. It has a single logarithm. The stated range is a Reynolds number from 5000 to 10 million and a relative roughness from 0.00004 to 0.05. The library does not enforce this range. Do not trust a result outside it.
+
+**How it fits:** [swamee_jain_1976](#swamee_jain_1976) is a similar single-logarithm formula from the same year. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5000 to 10 million; roughness 0.00004 to 0.05.
@@ -242,6 +366,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### swamee_jain_1976
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula first works out s = -4 log10((6.97/re)^0.9 + ed/3.7) and then gives fd = 4 / s^2. It has a single logarithm and is often used as an easy first estimate. The stated range is a Reynolds number from 5000 to 100 million and a relative roughness from 0.000001 to 0.05. The library does not enforce this range.
+
+**How it fits:** [haaland](#haaland) is another single-logarithm formula. [jain_1976](#jain_1976) is from the same year. [colebrook](#colebrook) is the exact equation that both approximate.
 
 **Inputs:**
 
@@ -258,6 +386,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** This one formula covers slow flow, the change-over and fast flow. It returns 8 [(8/re)^12 + (A2 + A3)^(-1.5)]^(1/12), where A2 and A3 are terms that depend on the Reynolds number and the relative roughness. The author gave no range. Extreme inputs can overflow in the large powers; then the result is `NoValue`.
+
+**How it fits:** [churchill_1973](#churchill_1973) is the earlier formula for fast flow only. [friction_factor](#friction_factor) also switches between slow and fast flow, but it does so at Reynolds number 2040. [colebrook](#colebrook) is the exact equation for fast flow.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range.
@@ -273,6 +405,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula nests one logarithm inside another. First it works out A4 = ed^1.1098 / 2.8257 + (7.149/re)^0.8981. Then s = -4 log10(ed/3.7065 - (5.0452/re) log10(A4)) and fd = 4 / s^2. The stated range is a Reynolds number from 4000 to 400 million and a relative roughness from 0.0000001 to 0.05. The library does not enforce this range.
+
+**How it fits:** [round_1980](#round_1980) is another formula from the same period. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million; roughness 0.0000001 to 0.05.
@@ -287,6 +423,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### round_1980
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula is s = -3.6 log10(re / (0.135 re ed + 6.5)) and fd = 4 / s^2. It has one logarithm. The stated range is a Reynolds number from 4000 to 400 million and a relative roughness from 0 to 0.05. The library does not enforce this range.
+
+**How it fits:** [chen_1979](#chen_1979) is another formula from the same period. [colebrook](#colebrook) is the exact equation. [friction_factor](#friction_factor) picks the flow regime for you.
 
 **Inputs:**
 
@@ -307,6 +447,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula nests one logarithm in another: with a = ed/3.7, it works out t = -4 log10(a - (5.02/re) log10(a + 14.5/re)) and gives fd = 4 / t^2. The stated range is a Reynolds number from 4000 to 400 million. On the points that the library uses to test it, the result stays within 0.96 % of the exact Colebrook value.
+
+**How it fits:** [zigrang_sylvester_1](#zigrang_sylvester_1) has the same nested form with other numbers. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 400 million.
@@ -321,6 +465,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### barr_1981
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula works out a = ed/3.7 + 4.518 log10(re/7) / (re (1 + re^0.52 ed^0.7 / 29)) and gives fd = 1 / (-2 log10(a))^2. The author gave no range. On the points that the library uses to test it, the result stays within 0.59 % of the exact Colebrook value.
+
+**How it fits:** [haaland](#haaland) is a shorter formula of the same period. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
 
 **Inputs:**
 
@@ -337,6 +485,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** With a = ed/3.7 and A5 = a + 13/re, the formula gives t = -4 log10(a - (5.02/re) log10(A5)) and fd = 4 / t^2. It has two nested logarithms. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0.00004 to 0.05. A smooth pipe (`ed = 0`) is evaluated but lies outside this range. On the points that the library uses to test it, the result stays within 0.95 % of the exact Colebrook value.
+
+**How it fits:** [zigrang_sylvester_2](#zigrang_sylvester_2) adds one more nesting step. [shacham_1980](#shacham_1980) has the same nested form with other numbers. [colebrook](#colebrook) is the exact equation.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05.
@@ -352,6 +504,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** This is the second, more nested, approximation of Zigrang and Sylvester. It works out A5 = a + 13/re, then A6 = a - (5.02/re) log10(A5), then t = -4 log10(a - (5.02/re) log10(A6)), with a = ed/3.7, and gives fd = 4 / t^2. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0.00004 to 0.05. On the points that the library uses to test it, the result stays within 0.12 % of the exact Colebrook value.
+
+**How it fits:** [zigrang_sylvester_1](#zigrang_sylvester_1) is the first, shorter approximation. [serghides_1](#serghides_1) is another multi-step formula. [colebrook](#colebrook) is the exact equation.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.00004 to 0.05.
@@ -366,6 +522,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### haaland
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** With a = (ed/3.7)^1.11 + 6.9/re, the formula gives fd = 1 / (-1.8 log10(a))^2. It needs only one logarithm, so it is short and fast. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0.000001 to 0.05. On the points that the library uses to test it, the result stays within 1.5 % of the exact Colebrook value.
+
+**How it fits:** [swamee_jain_1976](#swamee_jain_1976) is another single-logarithm formula. [colebrook](#colebrook) is the exact equation. For many inputs at once, the `batch` module has `friction_factor_with_batch`.
 
 **Inputs:**
 
@@ -386,6 +546,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** Serghides (1984) improves a first guess in three steps A, B and C, each with one logarithm, and then combines them: fd = [A - (B-A)^2 / (C - 2B + A)]^(-2). The author gave no range. On the points that the library uses to test it, the result stays within 0.0035 % of the exact Colebrook value, so it is a very close explicit estimate.
+
+**How it fits:** [serghides_2](#serghides_2) is the shorter form with a fixed number. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range.
@@ -400,6 +564,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### serghides_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** This is the shorter formula of Serghides (1984). It uses two steps A and B and a fixed number 4.781: fd = [4.781 - (A - 4.781)^2 / (B - 2A + 4.781)]^(-2). The author gave no range. On the points that the library uses to test it, the result stays within 0.5 % of the exact Colebrook value.
+
+**How it fits:** [serghides_1](#serghides_1) is the full three-step form and is closer to [colebrook](#colebrook). [friction_factor_with](#friction_factor_with) can call this formula by name.
 
 **Inputs:**
 
@@ -416,6 +584,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** With A = 0.11 (68/re + ed)^0.25, the result is A when A is 0.018 or more. Otherwise the result is 0.0028 + 0.85 A. There is no logarithm. This is a rough estimate: on the points that the library uses to test it, the difference from Colebrook can reach 31 %. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0 to 0.05.
+
+**How it fits:** [alshul_1952](#alshul_1952) has the same first step A. [moody](#moody) is another estimate without a logarithm. [colebrook](#colebrook) is the exact turbulent solution.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0 to 0.05.
@@ -431,6 +603,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula is 1/sqrt(fd) = -2 log10(ed/3.7 + 95/re^0.983 - 96.82/re). It has a single logarithm. The stated range is a Reynolds number from 5245 to 100 million and a relative roughness from 0 to 0.05. The lower limit is not 4000. On the points that the library uses to test it, the result stays within 2.3 % of the exact Colebrook value.
+
+**How it fits:** [haaland](#haaland) is another single-logarithm formula. [romeo_2002](#romeo_2002) is a nested formula with a smaller error. [colebrook](#colebrook) is the exact equation.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 5245 to 100 million; roughness 0 to 0.05.
@@ -445,6 +621,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### romeo_2002
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** Romeo (2002) nests two logarithms. First comes I = (ed/7.7918)^0.9924 + (5.3326 / (208.815 + re))^0.9345. Then M = ed/3.827 - (4.567/re) log10(I). Last, 1/sqrt(fd) = -2 log10(ed/3.7065 - (5.0272/re) log10(M)). The stated range is a Reynolds number from 3000 to 150 million and a relative roughness from 0 to 0.05. On the points that the library uses to test it, the result stays within 0.17 % of the exact Colebrook value.
+
+**How it fits:** [serghides_1](#serghides_1) is a multi-step formula with an even smaller error. [manadilli_1997](#manadilli_1997) is a single-logarithm formula. [colebrook](#colebrook) is the exact equation.
 
 **Inputs:**
 
@@ -465,6 +645,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** With S = 0.1240 ed Re + ln(0.4587 Re), the formula is 1/sqrt(fd) = 0.8686 ln(0.4587 Re / S^(S/(S+1))). It uses natural logarithms. It is an explicit formula that approximates the Colebrook equation. The stated range is a Reynolds number from 4000 to 100 million and a relative roughness from 0.000001 to 0.05. On the points that the library uses to test it, the result stays within 1.1 % of the exact Colebrook value.
+
+**How it fits:** [buzzelli_2008](#buzzelli_2008) is a formula with a smaller error. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 4000 to 100 million; roughness 0.000001 to 0.05.
@@ -479,6 +663,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### rao_kumar_2007
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula first works out beta = 1 - 0.55 exp(-0.33 ln(Re/6.5)^2) and then 1/sqrt(fd) = 2 log10((2 ed)^(-1) / (((0.444 + 0.135 Re) / Re) beta)). It is a fit to experimental data, so it does not follow the Colebrook equation closely: on the points that the library uses to test it, the difference can reach 98 %. Use it only to repeat that fit. A relative roughness of 0 gives no value (`NoValue`).
+
+**How it fits:** For design values, use [colebrook](#colebrook) or [buzzelli_2008](#buzzelli_2008). [friction_factor_with](#friction_factor_with) can call this formula by name.
 
 **Inputs:**
 
@@ -495,6 +683,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** The formula works out B1 = (0.774 ln(Re) - 1.41) / (1 + 1.32 sqrt(ed)) and B2 = ed Re / 3.7 + 2.51 B1. Then 1/sqrt(fd) = B1 - (B1 + 2 log10(B2/Re)) / (1 + 2.18/B2). The author gave no range. On the points that the library uses to test it, the result stays within 0.011 % of the exact Colebrook value.
+
+**How it fits:** [serghides_1](#serghides_1) is another close multi-step formula. [sonnad_goudar_2006](#sonnad_goudar_2006) uses natural logarithms and has a larger error. [colebrook](#colebrook) is the exact equation.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range.
@@ -509,6 +701,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### avci_karagoz_2009
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula is fd = 6.4 / (ln(Re) - ln(1 + 0.01 Re ed (1 + 10 sqrt(ed))))^2.4. It uses natural logarithms and a power of 2.4. The author gave no range. On the points that the library uses to test it, the result stays within 3.3 % of the exact Colebrook value. A very small Reynolds number with a relative roughness of 0 (for example `re <= 1`) gives no value.
+
+**How it fits:** [buzzelli_2008](#buzzelli_2008) is a formula with a smaller error. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
 
 **Inputs:**
 
@@ -529,6 +725,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** With q = 7 - log10(re) and a = log10(ed/3.615 + 7.366 / re^0.9142), the formula is fd = (0.2479 - 0.0000947 q^4) / a^2. Its stated range is narrow: a Reynolds number from 10000 to 10 million and a relative roughness from 0.00001 to 0.001. On the points that the library uses to test it inside that range, the result stays within 0.64 % of the exact Colebrook value. Outside the range, a smooth pipe or a very rough pipe is still evaluated, but it is not covered.
+
+**How it fits:** Outside the range, use [fang_2011](#fang_2011) or [colebrook](#colebrook). [friction_factor_with](#friction_factor_with) can call this formula by name.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. Best range: 10000 to 10 million; roughness 0.00001 to 0.001.
@@ -543,6 +743,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### brkic_2011_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** Brkic (2011) uses a helper value beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re)))). The first formula is fd = [-2 log10(10^(-0.4343 beta) + ed/3.71)]^(-2). The author gave no range. On the points that the library uses to test it, the result stays within 3.8 % of the exact Colebrook value.
+
+**How it fits:** [brkic_2011_2](#brkic_2011_2) uses the same beta in a different argument of the logarithm. [clamond](#clamond) is an iterative solution of the Colebrook equation. [colebrook](#colebrook) is the exact equation.
 
 **Inputs:**
 
@@ -559,6 +763,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
+**More detail:** Brkic (2011) uses a helper value beta = ln(re / (1.816 ln(1.1 re / ln(1 + 1.1 re)))). The second formula is fd = [-2 log10(2.18 beta/re + ed/3.71)]^(-2). The author gave no range. On the points that the library uses to test it, the result stays within 3.1 % of the exact Colebrook value.
+
+**How it fits:** [brkic_2011_1](#brkic_2011_1) uses the same beta in a different argument of the logarithm. [clamond](#clamond) is an iterative solution of the Colebrook equation. [colebrook](#colebrook) is the exact equation.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0. The author gave no range.
@@ -573,6 +781,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### fang_2011
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
+
+**More detail:** The formula is fd = 1.613 / ln(a)^2, with a = 0.234 ed^1.1007 - 60.525 / re^1.1105 + 56.291 / re^1.0712. The stated range is a Reynolds number from 3000 to 100 million and a relative roughness from 0 to 0.05. On the points that the library uses to test it, the result stays within 0.6 % of the exact Colebrook value.
+
+**How it fits:** [papaevangelo_2010](#papaevangelo_2010) has a narrower stated range. [colebrook](#colebrook) is the exact equation. [friction_factor_with](#friction_factor_with) can call this formula by name.
 
 **Inputs:**
 
@@ -591,6 +803,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
 
+**More detail:** This is the function to start with. It checks both inputs. Below Reynolds number 2040 it gives the laminar result, 64 / re. From 2040 up it gives the result of [clamond](#clamond). For `re = 128` and `ed = 0` the result is exactly 0.5. The check of `ed` also happens in slow flow, where the roughness has no effect.
+
+**How it fits:** It is the same as [friction_factor_with](#friction_factor_with) with the method `Clamond`. [one_phase_dp](#one_phase_dp) calls it for you. After it, you can call [darcy_weisbach](#darcy_weisbach) to get a pressure drop.
+
 **Inputs:**
 
 - `re`: the Reynolds number. No unit. It must be a finite number greater than 0.
@@ -605,6 +821,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### friction_factor_with
 
 **In plain words:** Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
+
+**More detail:** This function works like [friction_factor](#friction_factor), but you choose the method from the 34 values of `Method`. Below Reynolds number 2040 every method gives the laminar result, 64 / re, so you compare methods only in faster flow. The function checks both inputs even when the method does not use `ed`. Use it to compare formulas or to repeat a published calculation.
+
+**How it fits:** [friction_factor](#friction_factor) is the same with the default method. [name](#name) gives the text name of a method. Each method is also a function of its own: for example [colebrook](#colebrook), [haaland](#haaland) or [moody](#moody).
 
 **Inputs:**
 
@@ -621,6 +841,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### name
 
 **In plain words:** Tells you the short text name of a method, for example for a menu or a report. You call it as `Method::name`.
+
+**More detail:** Each of the 34 methods has a fixed name, which is the name of its function, for example `colebrook` or `swamee_jain_1976`. Use it for a menu, a table header or a report. The name is the same when the method falls back to laminar flow below Reynolds number 2040. `Method::Colebrook.name()` returns `"colebrook"`.
+
+**How it fits:** Pass the same `Method` to [friction_factor_with](#friction_factor_with) to compute the value. [friction_factor](#friction_factor) uses the default method, `Clamond`.
 
 **Inputs:**
 
@@ -640,6 +864,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **In plain words:** Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
 
+**More detail:** The [Darcy-Weisbach equation](https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation) says that the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop) is the friction factor times (length / diameter) times (density times speed squared / 2). In words: a longer or narrower pipe costs more pressure, and a faster or denser fluid costs more pressure. The result is in pascals ([Pa](https://en.wikipedia.org/wiki/Pascal_%28unit%29)). A speed of 0 gives no positive result, so it is an error (`NoValue`). Example: `darcy_weisbach(0.02, 1.0, 0.1, 1000.0, 1.0)` gives about 100 Pa, the value 0.02 x (1 / 0.1) x 1000 / 2.
+
+**How it fits:** Get the friction factor first with [friction_factor](#friction_factor) or [friction_factor_with](#friction_factor_with). If you only know the mass flow and the fluid, use [one_phase_dp](#one_phase_dp), which does all the steps.
+
 **Inputs:**
 
 - `fd`: the Darcy friction factor. No unit. It must be finite and greater than 0.
@@ -657,6 +885,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 ### one_phase_dp
 
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
+
+**More detail:** This function does the whole job for a round pipe with one liquid or gas in it. First it works out the mean speed, v = m / (pi/4 d^2 rho). Then it works out the Reynolds number, re = rho v d / mu, and the relative roughness, roughness / d. Next it gets the friction factor with [friction_factor](#friction_factor). Last it uses [darcy_weisbach](#darcy_weisbach). Example: `one_phase_dp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0)` gives about 63.43 Pa (63.43447321097365 in the library's test).
+
+**How it fits:** It calls [friction_factor](#friction_factor) and [darcy_weisbach](#darcy_weisbach) for you. Call those two yourself when you already know the friction factor or the speed. Note that `roughness` is in metres here, not divided by the diameter.
 
 **Inputs:**
 

@@ -6,6 +6,8 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Moody's Darcy friction factor:
 /// `fd = 0.0055 * (1 + (20000 * ed + 1000000 / re)^(1/3))`.
 /// This is four times the Fanning factor in the spec.
@@ -34,6 +36,11 @@ use crate::{Error, Float};
 /// assert!(moody(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::alshul_1952()`] is another power-law estimate. [`crate::colebrook()`] is the exact equation that formulas like this approximate. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::alshul_1952()`] is another power-law estimate.
@@ -46,6 +53,8 @@ pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Alshul's Darcy friction factor: `fd = 0.11 * (68 / re + ed)^0.25`.
 ///
 /// No range of validity is specified.
@@ -71,6 +80,11 @@ pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!(alshul_1952(1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::moody()`] is another estimate without a logarithm. [`crate::tsal_1989()`] uses the same first step and then corrects it. [`crate::colebrook()`] is the exact equation.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::moody()`] is another power-law estimate.
@@ -82,6 +96,8 @@ pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Wood's Darcy friction factor:
 /// `fd = 0.094 * ed^0.225 + 0.53 * ed + 88 * ed^0.4 * re^(-a)`,
 /// where `a = 1.62 * ed^0.134`.
@@ -111,6 +127,11 @@ pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!(wood_1966(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::moody()`] accepts a relative roughness of 0. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor_with()`] can call this formula by name.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::moody()`] permits zero roughness.
@@ -125,6 +146,8 @@ pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Churchill's 1973 Darcy friction factor:
 /// `1 / sqrt(fd) = -2 * log10(ed / 3.7 + (7 / re)^0.9)`.
 ///
@@ -151,6 +174,11 @@ pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// assert!(churchill_1973(1e5_f32, 1e-4).unwrap() > 0.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::churchill_1977()`] is the later formula that also covers slow flow. [`crate::colebrook()`] solves the implicit equation. [`crate::eck_1973()`] uses a different Reynolds-number term.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
+///
 /// # See also
 ///
 /// [`crate::churchill_1977()`] includes terms for multiple flow regimes.
@@ -163,6 +191,8 @@ pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
+///
 /// Eck's Darcy friction factor:
 /// `1 / sqrt(fd) = -2 * log10(ed / 3.715 + 15 / re)`.
 ///
@@ -188,6 +218,11 @@ pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// use ricemath_fluid_friction::eck_1973;
 /// assert!(eck_1973(1e5_f64, 1e-4).unwrap() > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::churchill_1973()`] uses a different Reynolds-number term. [`crate::colebrook()`] is the exact equation. [`crate::friction_factor()`] picks the flow regime for you.
+/// Background: [Darcy friction factor formulae](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae).
 ///
 /// # See also
 ///

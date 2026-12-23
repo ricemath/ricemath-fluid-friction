@@ -646,13 +646,13 @@ pub(crate) type Deriv2 = fn(&[f64; 2]) -> ([f64; 2], Option<Seam2>);
 pub(crate) fn run_re_ed<T: Float>(
     plain: fn(T, T) -> Result<T, Error>,
     deriv: Deriv2,
-    ed_hi: f64,
-    ed_lo_open: bool,
+    ed_range: (f64, bool),
     x: [T; 2],
     sd: [T; 2],
     corr: Option<&[[T; 2]; 2]>,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
+    let (ed_hi, ed_lo_open) = ed_range;
     let names = ["re", "ed"];
     check_sd(&sd, &names)?;
     check_corr(corr)?;
@@ -722,8 +722,7 @@ macro_rules! re_ed_uncertain {
             $crate::uncertain::run_re_ed(
                 $plain::<T>,
                 $deriv,
-                $hi,
-                $lo_open,
+                ($hi, $lo_open),
                 [re.value(), ed.value()],
                 [re.std_dev(), ed.std_dev()],
                 None,
@@ -753,7 +752,7 @@ macro_rules! re_ed_uncertain {
             std_dev: [T; 2],
             correlation: Option<&[[T; 2]; 2]>,
         ) -> Result<$crate::uncertain::Propagated<T, 2>, $crate::uncertain::UncertainError> {
-            $crate::uncertain::run_re_ed($plain::<T>, $deriv, $hi, $lo_open, x, std_dev, correlation, true)
+            $crate::uncertain::run_re_ed($plain::<T>, $deriv, ($hi, $lo_open), x, std_dev, correlation, true)
         }
     };
 }

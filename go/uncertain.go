@@ -29,8 +29,6 @@ func Exact(value float64) Measured { return Measured{Value: value} }
 
 func validStdDev(s float64) bool { return !math.IsNaN(s) && !math.IsInf(s, 0) && s >= 0 }
 
-func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
-
 // WarningKindNearLimit is the kind of a warning for an input near a limit or a seam.
 const WarningKindNearLimit = "near_limit"
 

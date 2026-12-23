@@ -1,1 +1,2 @@
 Plan: read src/uncertain.rs and docs/uncertainty-scope.md, then add the capi uncertain header and _propagate exports, and C tests as a Rust test under tests/.
+- 2026-12-23T20:32:34Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/nuget.yml, csharp/Directory.Build.props, csharp/README.md, csharp/src/Loader.cs, csharp/src/RiceMath.FluidFriction.csproj, csharp/tests/Program.cs, csharp/tests/Tests.csproj, docs/worker-notes/demand-4af93b5c4ccc45259d52eafbce97153c.md, tests/platform_workflows.rs, tools/gate.sh.

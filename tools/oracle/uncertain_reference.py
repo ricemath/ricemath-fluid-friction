@@ -291,6 +291,8 @@ def main() -> None:
         for name in ("clamond", "friction_factor"):
             print("\t".join([name, repr(re_f), repr(ed_f), fmt(f), fmt(d_re), fmt(d_ed)]))
         for name, fn in extra:
+            if name == "fang_2011" and ed_f == 0.0:
+                continue  # ed**1.1007 is not smooth at 0: the numerical derivative is not reliable
             v = fn(re, ed)
             g1 = d1(fn, re, ed)
             g2 = d2(fn, re, ed, one_sided=ed_f == 0.0)

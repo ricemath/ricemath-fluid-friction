@@ -83,12 +83,15 @@ fn near_limit_names_the_input() {
         .unwrap();
         let w = r.warning.unwrap_or_else(|| panic!("{name}: no warning"));
         assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "ed"), "{name}");
-        let r = u(
-            Measured::new(1e5, 6e4).unwrap(),
-            Measured::new(1e-4, 1e-6).unwrap(),
-        )
-        .unwrap();
-        assert_eq!(r.warning.map(|w| w.input), Some("re"), "{name}");
+        // The dispatcher has its own seam at Re = 2040, tested apart.
+        if name != "friction_factor" {
+            let r = u(
+                Measured::new(1e5, 6e4).unwrap(),
+                Measured::new(1e-4, 1e-6).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(r.warning.map(|w| w.input), Some("re"), "{name}");
+        }
         let r = u(
             Measured::new(1e5, 1e3).unwrap(),
             Measured::new(1e-4, 1e-6).unwrap(),

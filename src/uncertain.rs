@@ -485,6 +485,102 @@ pub(crate) fn finish<T: Float, const N: usize>(
     })
 }
 
+/// The shared body of the `_propagate` functions of a `(re, ed)` correlation.
+/// `deriv` gives the gradient from the inputs in f64.
+pub(crate) fn run_re_ed<T: Float>(
+    plain: fn(T, T) -> Result<T, Error>,
+    deriv: fn(&[f64; 2]) -> [f64; 2],
+    ed_hi: f64,
+    x: [T; 2],
+    sd: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let names = ["re", "ed"];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = plain(x[0], x[1])?;
+    let g = deriv(&[x[0].to_f64(), x[1].to_f64()]);
+    let ranges = [
+        Range::new("re", 0.0, true, f64::INFINITY, true),
+        Range::new("ed", 0.0, false, ed_hi, true),
+    ];
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam: None,
+        strict,
+    };
+    finish(value, &x, &sd, corr, g, &spec)
+}
+
+/// Writes `NAME_u` and `NAME_propagate` for a plain function of `(re, ed)`.
+/// `$d` is a function from `Dual<2>` inputs to the `Dual<2>` result (the formula of the plain
+/// function), or, with `implicit`, a function from the f64 inputs to the gradient.
+macro_rules! re_ed_uncertain {
+    ($plain:ident, $u:ident, $prop:ident, $deriv:expr, $hi:expr, $what:literal) => {
+        #[doc = concat!("Like [`", stringify!($plain), "`], with a standard deviation for `re` and `ed`.")]
+        ///
+        /// The value has the same bits as the plain result. A warning `near_limit` names the
+        /// input that is within 2 standard deviations of its range.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`] for a bad standard deviation, for an error of the plain call, or when
+        /// the slope is not finite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::{uncertain::Measured, ", stringify!($u), "};")]
+        /// let re = Measured::new(1e5_f64, 1e3).unwrap();
+        /// let ed = Measured::new(1e-4_f64, 1e-5).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(re, ed).unwrap();")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: $crate::Float>(
+            re: $crate::uncertain::Measured<T>,
+            ed: $crate::uncertain::Measured<T>,
+        ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
+            $crate::uncertain::run_re_ed(
+                $plain::<T>,
+                $deriv,
+                $hi,
+                [re.value(), ed.value()],
+                [re.std_dev(), ed.std_dev()],
+                None,
+                false,
+            )
+            .map(|p| p.output)
+        }
+
+        #[doc = concat!("Like [`", $what, "`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.")]
+        ///
+        /// The gradient holds the partial derivative of each input, also of an exact input.
+        /// The matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError`], also for a matrix that is not valid.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_friction::", stringify!($prop), ";")]
+        #[doc = concat!("let p = ", stringify!($prop), "([1e5_f64, 1e-4], [1e3, 1e-5], None).unwrap();")]
+        /// assert!(p.gradient[0] < 0.0);
+        /// ```
+        pub fn $prop<T: $crate::Float>(
+            x: [T; 2],
+            std_dev: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<$crate::uncertain::Propagated<T, 2>, $crate::uncertain::UncertainError> {
+            $crate::uncertain::run_re_ed($plain::<T>, $deriv, $hi, x, std_dev, correlation, true)
+        }
+    };
+}
+pub(crate) use re_ed_uncertain;
+
 #[cfg(test)]
 mod tests {
     use super::*;

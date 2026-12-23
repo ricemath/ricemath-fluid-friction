@@ -1,11 +1,9 @@
 //! Optional measured C calls: `rm_friction_<name>_u` and `_f32_u`. Each call takes the plain
-//! arguments with every real replaced by a measured struct (value, std_dev), gives one measured
+//! arguments with every real replaced by a measured struct (`value`, `std_dev`), gives one measured
 //! output with a note, and ends with `error_detail`. The work is the independent-input
 //! `_propagate` export; this file only converts arguments and keeps outputs unchanged on failure.
-//! Check `note` after every call: 1 is near_limit, 2 is unavailable; see the header.
+//! Check `note` after every call: 1 is `near_limit`, 2 is `unavailable`; see the header.
 use core::ffi::c_char;
-
-use crate::uncertain::*;
 
 /// A measured f64 input.
 #[repr(C)]
@@ -76,7 +74,7 @@ macro_rules! measured_exports {
                 let (mut v, mut d, mut n) = (0.0_f64, 0.0_f64, 0_i32);
                 // SAFETY: the arrays and locals are valid; the optional pointers are NULL.
                 let st = unsafe {
-                    $p(x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v, &mut d,
+                    crate::uncertain::$p(x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v, &mut d,
                         &mut n, core::ptr::null_mut(), error_detail)
                 };
                 if st == 0 {
@@ -101,7 +99,7 @@ macro_rules! measured_exports {
                 let (mut v, mut d, mut n) = (0.0_f32, 0.0_f32, 0_i32);
                 // SAFETY: the arrays and locals are valid; the optional pointers are NULL.
                 let st = unsafe {
-                    $p32(x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v, &mut d,
+                    crate::uncertain::$p32(x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v, &mut d,
                         &mut n, core::ptr::null_mut(), error_detail)
                 };
                 if st == 0 {
@@ -177,7 +175,7 @@ macro_rules! with_u {
                 let (mut v, mut d, mut n) = (<$t>::default(), <$t>::default(), 0_i32);
                 // SAFETY: the arrays and locals are valid; the optional pointers are NULL.
                 let st = unsafe {
-                    $p(method, x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v,
+                    crate::uncertain::$p(method, x.as_ptr(), s.as_ptr(), core::ptr::null(), &mut v,
                         &mut d, &mut n, core::ptr::null_mut(), error_detail)
                 };
                 if st == 0 {

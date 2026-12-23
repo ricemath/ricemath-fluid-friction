@@ -15,9 +15,15 @@ fn target_dir() -> PathBuf {
 fn c99_measured_harness_passes() {
     let lib = ["release", "debug"]
         .iter()
-        .map(|p| target_dir().join(p).join("libricemath_fluid_friction_capi.a"))
+        .map(|p| {
+            target_dir()
+                .join(p)
+                .join("libricemath_fluid_friction_capi.a")
+        })
         .find(|p| p.exists());
-    let lib = lib.expect("build the static library first: cargo build --release -p ricemath-fluid-friction-capi");
+    let lib = lib.expect(
+        "build the static library first: cargo build --release -p ricemath-fluid-friction-capi",
+    );
     let out = target_dir().join("capi-test-measured");
     let cc = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -30,12 +36,20 @@ fn c99_measured_harness_passes() {
         .arg(&out)
         .output()
         .expect("cc runs");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&out)
         .arg(root().join("tests/data/uncertain_reference.tsv"))
         .output()
         .expect("harness runs");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stdout));
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stdout)
+    );
 }
 
 #[test]

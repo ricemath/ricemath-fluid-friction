@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The C library has an optional header `ricemath_fluid_friction_uncertain.h` with the `rm_measured` types and a `_propagate` function (f64 and `_f32`) for each Rust `_propagate` function, plus `rm_friction_note_text`. New status numbers: 7 bad std_dev, 8 bad correlation, 9 unavailable. The plain header does not change.
+
 - Rust now has a `_u` form (measured numbers with a standard deviation) and a `_propagate` form (arrays, an optional correlation matrix and the gradient) for the correlations of 2006 to 2011, laminar, clamond, blasius, prandtl_von_karman_nikuradse, von_karman, friction_factor, friction_factor_with, darcy_weisbach and one_phase_dp. The plain calls do not change.
 
 - The WebAssembly module and the Excel add-in now have rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter and laminar_transition_pipe.

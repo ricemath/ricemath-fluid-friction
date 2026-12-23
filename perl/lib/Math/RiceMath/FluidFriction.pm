@@ -49,9 +49,13 @@ my @TABLE = (
     [ friction_factor_with         => 'friction_factor_with',         [qw(method re ed)] ],
     [ darcy_weisbach               => 'darcy_weisbach',               [qw(fd l d rho v)] ],
     [ one_phase_dp                 => 'one_phase_dp', [qw(m rho mu d roughness l)] ],
+    [ rectangular_laminar_product  => 'rectangular_laminar_product',  [qw(aspect_ratio)] ],
+    [ annular_laminar_product      => 'annular_laminar_product',      [qw(radius_ratio)] ],
+    [ rectangular_hydraulic_diameter => 'rectangular_hydraulic_diameter', [qw(width height)] ],
+    [ annular_hydraulic_diameter   => 'annular_hydraulic_diameter',   [qw(inner_radius outer_radius)] ],
 );
 
-our @EXPORT_OK   = map { ( $_->[0], "$_->[0]_f32" ) } @TABLE;
+our @EXPORT_OK   = ( ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ), 'laminar_transition_pipe' );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 # The C function is bound at the first call, so loading the module needs no library.
@@ -83,6 +87,18 @@ for my $row (@TABLE) {
         *{ __PACKAGE__ . "::$name$suffix" }
             = _make_function( $name, $c_name, $args, $type, $suffix );
     }
+}
+
+# The Reynolds number where friction_factor leaves laminar flow. It takes no input and has no status.
+my $TRANSITION;
+
+sub laminar_transition_pipe {
+    if ( @_ != 0 ) {
+        croak 'laminar_transition_pipe expects 0 arguments ()';
+    }
+    $TRANSITION //= Math::RiceMath::FluidFriction::FFI::platypus()
+        ->function( rm_friction_laminar_transition_pipe => [] => 'double' );
+    return $TRANSITION->call();
 }
 
 1;
@@ -440,6 +456,42 @@ C<one_phase_dp> returns how much pressure a single liquid or gas loses along a r
 =head2 one_phase_dp_f32
 
 C<one_phase_dp_f32> is the single-precision form of L</one_phase_dp>. Example and call: C<my $result = one_phase_dp_f32(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);>. Returns pressure loss in Pa as a Perl number. Inputs, limits and errors are those of L</one_phase_dp>.
+
+=head2 rectangular_laminar_product
+
+C<rectangular_laminar_product> returns the product of the friction factor and the Reynolds number for slow flow in a rectangular duct. Example and call: C<my $result = rectangular_laminar_product(0.5);>. Returns a dimensionless number as a double-precision Perl number. C<aspect_ratio> is the short side divided by the long side; it must be finite and in the range 0 to 1. Zero gives 96, the value for parallel plates. Other values throw C<InvalidInput>.
+
+=head2 rectangular_laminar_product_f32
+
+C<rectangular_laminar_product_f32> is the single-precision form of L</rectangular_laminar_product>. Example and call: C<my $result = rectangular_laminar_product_f32(0.5);>. Inputs, limits and errors are those of L</rectangular_laminar_product>.
+
+=head2 annular_laminar_product
+
+C<annular_laminar_product> returns the product of the friction factor and the Reynolds number for slow flow in a ring-shaped gap. Example and call: C<my $result = annular_laminar_product(0.5);>. Returns a dimensionless number as a double-precision Perl number. C<radius_ratio> is the inner radius divided by the outer radius; it must be finite, at least 0 and less than 1. Zero gives 64, the value for a circular pipe. Other values throw C<InvalidInput>.
+
+=head2 annular_laminar_product_f32
+
+C<annular_laminar_product_f32> is the single-precision form of L</annular_laminar_product>. Example and call: C<my $result = annular_laminar_product_f32(0.5);>. Inputs, limits and errors are those of L</annular_laminar_product>.
+
+=head2 rectangular_hydraulic_diameter
+
+C<rectangular_hydraulic_diameter> returns the hydraulic diameter of a rectangular duct, 2 * width * height / (width + height). Example and call: C<my $result = rectangular_hydraulic_diameter(0.2, 0.1);>. Returns a length in m as a double-precision Perl number. C<width> and C<height> are in m, finite and greater than zero. Other values throw C<InvalidInput>.
+
+=head2 rectangular_hydraulic_diameter_f32
+
+C<rectangular_hydraulic_diameter_f32> is the single-precision form of L</rectangular_hydraulic_diameter>. Example and call: C<my $result = rectangular_hydraulic_diameter_f32(0.2, 0.1);>. Inputs, limits and errors are those of L</rectangular_hydraulic_diameter>.
+
+=head2 annular_hydraulic_diameter
+
+C<annular_hydraulic_diameter> returns the hydraulic diameter of a ring-shaped gap, which is the outer diameter minus the inner diameter. Example and call: C<my $result = annular_hydraulic_diameter(0.05, 0.1);>. Returns a length in m as a double-precision Perl number. C<inner_radius> and C<outer_radius> are in m and finite. The inner radius is at least 0 and less than the outer radius. Other values throw C<InvalidInput>.
+
+=head2 annular_hydraulic_diameter_f32
+
+C<annular_hydraulic_diameter_f32> is the single-precision form of L</annular_hydraulic_diameter>. Example and call: C<my $result = annular_hydraulic_diameter_f32(0.05, 0.1);>. Inputs, limits and errors are those of L</annular_hydraulic_diameter>.
+
+=head2 laminar_transition_pipe
+
+C<laminar_transition_pipe> returns the Reynolds number 2040 where C<friction_factor> changes from laminar flow to Clamond. Example and call: C<my $result = laminar_transition_pipe();>. It takes no input, returns a dimensionless double-precision Perl number and throws no native error. It has no C<_f32> form.
 
 =head1 ERRORS
 

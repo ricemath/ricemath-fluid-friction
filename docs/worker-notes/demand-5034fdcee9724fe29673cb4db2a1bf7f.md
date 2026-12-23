@@ -11,3 +11,4 @@ Start: fix gate failures (E501 in tools/matlab/gen_mex.py, cognitive complexity 
 Split mexFunction, committed; gate running in background.
 - 2026-12-23T12:40:05Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.
 - 2026-12-23T12:41:05Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.
+- 2026-12-23T12:42:06Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: docs/worker-notes/demand-5034fdcee9724fe29673cb4db2a1bf7f.md, matlab/src/mex_core.c.

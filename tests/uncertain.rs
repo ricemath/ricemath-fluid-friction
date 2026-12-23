@@ -176,7 +176,9 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        #[expect(clippy::cast_precision_loss, reason = "53-bit value is exact in f64")]
+        let u = ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+        u
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
@@ -207,7 +209,10 @@ fn monte_carlo_with_correlated_inputs() {
         assert!((0.97..1.03).contains(&ratio), "{name}: {ratio}");
         // The linked run is not the same as the run without the link.
         let q = prop([re, ed], [sre, sed], None).unwrap();
-        assert!(q.output.std_dev != p.output.std_dev, "{name}");
+        assert!(
+            q.output.std_dev.to_bits() != p.output.std_dev.to_bits(),
+            "{name}"
+        );
     }
 }
 

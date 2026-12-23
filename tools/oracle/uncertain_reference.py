@@ -114,6 +114,69 @@ def annular_laminar_product(k: Mpf) -> Mpf:
     return 64 * (1 - k) ** 2 / (1 + k**2 + (1 - k**2) / log(k))
 
 
+def brkic_beta(re: Mpf) -> Mpf:
+    """Return the shared term beta of the two formulas of Brkic (2011)."""
+    return log(re / (mpf("1.816") * log(mpf("1.1") * re / log(1 + mpf("1.1") * re))))
+
+
+def papaevangelo(re: Mpf, ed: Mpf) -> Mpf:
+    """Return the formula of papaevangelo_2010 from the spec."""
+    q = 7 - log10(re)
+    a = log10(ed / mpf("3.615") + mpf("7.366") / re ** mpf("0.9142"))
+    return (mpf("0.2479") - mpf("0.0000947") * q**4) / a**2
+
+
+def brkic_1(re: Mpf, ed: Mpf) -> Mpf:
+    """Return the formula of brkic_2011_1 from the spec."""
+    a = -2 * log10(mpf(10) ** (-mpf("0.4343") * brkic_beta(re)) + ed / mpf("3.71"))
+    return 1 / a**2
+
+
+def brkic_2(re: Mpf, ed: Mpf) -> Mpf:
+    """Return the formula of brkic_2011_2 from the spec."""
+    a = -2 * log10(mpf("2.18") * brkic_beta(re) / re + ed / mpf("3.71"))
+    return 1 / a**2
+
+
+def fang(re: Mpf, ed: Mpf) -> Mpf:
+    """Return the formula of fang_2011 from the spec."""
+    a = log(
+        mpf("0.234") * ed ** mpf("1.1007")
+        - mpf("60.525") / re ** mpf("1.1105")
+        + mpf("56.291") / re ** mpf("1.0712")
+    )
+    return mpf("1.613") / a**2
+
+
+def avci(re: Mpf, ed: Mpf) -> Mpf:
+    """Return the formula of avci_karagoz_2009 from the spec."""
+    rough = 1 + mpf("0.01") * re * ed * (1 + 10 * mp.sqrt(ed))
+    return mpf("6.4") / (log(re) - log(rough)) ** mpf("2.4")
+
+
+def laminar_f(re: Mpf) -> Mpf:
+    """Return the laminar friction factor."""
+    return 64 / re
+
+
+def blasius_f(re: Mpf) -> Mpf:
+    """Return the formula of blasius from the spec."""
+    return mpf("0.3164") * re ** mpf("-0.25")
+
+
+def von_karman_f(ed: Mpf) -> Mpf:
+    """Return the formula of von_karman from the spec."""
+    return 1 / (-2 * log10(ed / mpf("3.7"))) ** 2
+
+
+def pkn_f(re: Mpf) -> Mpf:
+    """Return the Prandtl, von Karman, Nikuradse value: 1/sqrt(f) = 2 log10(Re sqrt(f)) - 0.8 form."""
+    # 1/sqrt(f) = (2/ln 10) ln(Re sqrt(f) / 2.51)... solved for x = 1/sqrt(f).
+    c = log(10) / 2
+    x = findroot(lambda t: t - 2 / log(10) * log(re / t / mpf("2.51")), mpf(6), tol=mpf(10) ** -45)
+    return 1 / x**2 if c > 0 else x
+
+
 def fmt(x: Mpf) -> str:
     """Format a number with 25 digits."""
     return str(mp.nstr(x, 25))
@@ -214,6 +277,34 @@ def main() -> None:
                 ]
             )
         )
+
+    extra = [
+        ("papaevangelo_2010", papaevangelo),
+        ("brkic_2011_1", brkic_1),
+        ("brkic_2011_2", brkic_2),
+        ("fang_2011", fang),
+        ("avci_karagoz_2009", avci),
+    ]
+    for re_f, ed_f in RE_ED_POINTS:
+        re, ed = mpf(re_f), mpf(ed_f)
+        f, d_re, d_ed = colebrook(re, ed)
+        for name in ("clamond", "friction_factor"):
+            print("\t".join([name, repr(re_f), repr(ed_f), fmt(f), fmt(d_re), fmt(d_ed)]))
+        for name, fn in extra:
+            v = fn(re, ed)
+            g1 = d1(fn, re, ed)
+            g2 = d2(fn, re, ed, one_sided=ed_f == 0.0)
+            print("\t".join([name, repr(re_f), repr(ed_f), fmt(v), fmt(g1), fmt(g2)]))
+    for re_f in (1000.0, 100.0):
+        re = mpf(re_f)
+        print("\t".join(["friction_factor", repr(re_f), "1e-4", fmt(64 / re), fmt(diff(laminar_f, re)), "0"]))
+    for re_f in (1000.0, 1e5, 2e6):
+        re = mpf(re_f)
+        for name, fn in (("laminar", laminar_f), ("blasius", blasius_f), ("prandtl_von_karman_nikuradse", pkn_f)):
+            print("\t".join([name, repr(re_f), "-", fmt(fn(re)), fmt(diff(fn, re)), "-"]))
+    for ed_f in (1e-4, 1e-2, 0.05):
+        ed = mpf(ed_f)
+        print("\t".join(["von_karman", "-", repr(ed_f), fmt(von_karman_f(ed)), "-", fmt(diff(von_karman_f, ed))]))
 
 
 if __name__ == "__main__":

@@ -71,20 +71,24 @@ def c_table(es: list) -> str:
                              ("_f32", "float", "rm_measured_f32", "rm_measured_out_f32")):
             ms = ", ".join(f"({M}){{({T})x[{i}], ({T})s[{i}]}}" for i in range(n))
             out.append(
-                f"static int32_t m_{name}{suf}(const double *x, const double *s, {OT} *o, const char **e) "
+                f"static int32_t m_{name}{suf}(const double *x, const double *s, "
+                f"{OT} *o, const char **e) "
                 f"{{ return rm_friction_{name}{suf}_u({mp}{ms}, o, e); }}")
             if name == "friction_factor_with":
                 continue
             out.append(
-                f"static int32_t p_{name}{suf}(const double *x, const double *s, {T} *v, {T} *d, int32_t *n) "
+                f"static int32_t p_{name}{suf}(const double *x, const double *s, "
+                f"{T} *v, {T} *d, int32_t *n) "
                 f"{{ {T} xx[{n}], ss[{n}]; int i; for (i = 0; i < {n}; i++) "
                 f"{{ xx[i] = ({T})x[i]; ss[i] = ({T})s[i]; }} "
                 f"return rm_friction_{name}_propagate{suf}(xx, ss, NULL, v, d, n, NULL, NULL); }}")
     out.append("typedef struct { const char *name; int n; double x[6]; "
                "int32_t (*m64)(const double *, const double *, rm_measured_out *, const char **); "
-               "int32_t (*m32)(const double *, const double *, rm_measured_out_f32 *, const char **); "
+               "int32_t (*m32)(const double *, "
+               "const double *, rm_measured_out_f32 *, const char **); "
                "int32_t (*p64)(const double *, const double *, double *, double *, int32_t *); "
-               "int32_t (*p32)(const double *, const double *, float *, float *, int32_t *); } Entry;")
+               "int32_t (*p32)(const double *, const double *, "
+               "float *, float *, int32_t *); } Entry;")
     out.append("static const Entry TABLE[] = {")
     for name, args in es:
         xs = ", ".join(DEFAULTS[a] for a in args)

@@ -494,21 +494,8 @@ fn range_warning<T: Float, const N: usize>(
     None
 }
 
-/// The common end of every `_propagate` function. `plain` is the plain result; `x` the nominal
-/// values; `g` the gradient.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one linear pipeline: checks, seams, variance"
-)]
-pub(crate) fn finish<T: Float, const N: usize>(
-    plain: T,
-    x: &[T; N],
-    sd: &[T; N],
-    corr: Option<&[[T; N]; N]>,
-    g: [f64; N],
-    spec: &Spec<'_, N>,
-) -> Result<Propagated<T, N>, UncertainError> {
-    let u: [f64; N] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));
+/// The correlation matrix as f64 (the identity when none is given).
+fn corr_f64<T: Float, const N: usize>(corr: Option<&[[T; N]; N]>) -> [[f64; N]; N] {
     let mut r = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..N {
@@ -522,6 +509,57 @@ pub(crate) fn finish<T: Float, const N: usize>(
             set2(&mut r, i, j, v);
         }
     }
+    r
+}
+
+/// Corner or jump at a seam: the std_dev `u + s` and the scaled gradient, or the jump error.
+fn seam_result<const N: usize>(
+    std: f64,
+    gz: [f64; N],
+    sides: &[(f64, [f64; N])],
+    u: &[f64; N],
+    r: &[[f64; N]; N],
+) -> Result<(f64, [f64; N]), UncertainError> {
+    let mut best = std;
+    let mut best_g = gz;
+    let (mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY);
+    for (v, sg) in sides {
+        let s = std_of(sg, u, r);
+        if s > best {
+            best = s;
+            best_g = *sg;
+        }
+        vmin = vmin.min(*v);
+        vmax = vmax.max(*v);
+    }
+    let step = vmax - vmin;
+    if step > 0.01 * best {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the formula has a jump within 2 standard deviations",
+        }));
+    }
+    let mut grad = gz;
+    if best > 0.0 {
+        let k = (best + step) / best;
+        for (o, b) in grad.iter_mut().zip(best_g) {
+            *o = b * k;
+        }
+    }
+    Ok((best + step, grad))
+}
+
+/// The common end of every `_propagate` function. `plain` is the plain result; `x` the nominal
+/// values; `g` the gradient.
+pub(crate) fn finish<T: Float, const N: usize>(
+    plain: T,
+    x: &[T; N],
+    sd: &[T; N],
+    corr: Option<&[[T; N]; N]>,
+    g: [f64; N],
+    spec: &Spec<'_, N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let u: [f64; N] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));
+    let r = corr_f64(corr);
     let all_exact = u.iter().all(|&s| s == 0.0);
     let unavailable = |i: usize| {
         UncertainError::Unavailable(Unavailable {
@@ -556,36 +594,13 @@ pub(crate) fn finish<T: Float, const N: usize>(
         }
         std = std_of(&gz, &u, &r);
         if let Some((name, sides)) = spec.seam {
-            let mut best = std;
-            let mut best_g = gz;
-            let (mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY);
-            for (v, sg) in sides {
-                let s = std_of(sg, &u, &r);
-                if s > best {
-                    best = s;
-                    best_g = *sg;
-                }
-                vmin = vmin.min(*v);
-                vmax = vmax.max(*v);
-            }
-            let step = vmax - vmin;
-            if step <= 0.01 * best {
-                if best > 0.0 {
-                    let k = (best + step) / best;
-                    for (o, b) in grad.iter_mut().zip(best_g) {
-                        *o = b * k;
-                    }
-                }
-                std = best + step;
-                warning = Some(Warning {
-                    kind: WarningKind::NearLimit,
-                    input: name,
-                });
-            } else {
-                return Err(UncertainError::Unavailable(Unavailable {
-                    reason: "the formula has a jump within 2 standard deviations",
-                }));
-            }
+            let (s2, g2) = seam_result(std, gz, sides, &u, &r)?;
+            std = s2;
+            grad = g2;
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
     if !std.is_finite() {

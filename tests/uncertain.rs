@@ -176,9 +176,8 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        #[expect(clippy::cast_precision_loss, reason = "53-bit value is exact in f64")]
-        let u = ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
-        u
+        let high = u32::try_from(self.0 >> 32).expect("32 bits");
+        (f64::from(high) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());

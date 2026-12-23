@@ -59,7 +59,7 @@ package body Ricemath_Fluid_Friction.Generic_Duct_Laminar is
          Sum := Next;
       end loop;
       Tail := (1.0 / 8.0 - 5.0 / (12.0 * X * X)) / (X * X * X * X);
-      Bracket := 1.0 - 192.0 * A * (Sum + Tail) / (Pi ** 5);
+      Bracket := 1.0 - 192.0 * A * (Sum + Tail) / (Pi**5);
       return
         Values.Checked_Value
           (Values.Number (96.0 / ((1.0 + A) * (1.0 + A) * Bracket)));
@@ -97,7 +97,9 @@ package body Ricemath_Fluid_Friction.Generic_Duct_Laminar is
          Product := 128.0 * A / B;
       else
          Product :=
-           64.0 * (1.0 - K) * (1.0 - K)
+           64.0
+           * (1.0 - K)
+           * (1.0 - K)
            / (1.0 + K * K + (1.0 - K * K) / Fn.Log (K));
       end if;
       return Values.Checked_Value (Values.Number (Product));

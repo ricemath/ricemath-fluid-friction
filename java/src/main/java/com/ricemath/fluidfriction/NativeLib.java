@@ -47,6 +47,19 @@ final class NativeLib {
         return "lib" + BASE + ".so";
     }
 
+    /** Returns the platform name of this system, for example linux-x86_64. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        String name = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os.contains("linux") ? "linux" : os.replace(' ', '-');
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        String cpu = switch (arch) {
+            case "amd64", "x86_64", "x64" -> "x86_64";
+            case "aarch64", "arm64" -> "aarch64";
+            default -> arch;
+        };
+        return name + "-" + cpu;
+    }
+
     private static SymbolLookup load() {
         Arena arena = Arena.global();
         String path = System.getProperty(PROPERTY);
@@ -60,24 +73,24 @@ final class NativeLib {
                 throw failure("cannot load the file " + path, e);
             }
         }
-        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).replace(' ', '-');
-        String arch = System.getProperty("os.arch", "");
-        String resource = "/native/" + os + "-" + arch + "/" + fileName();
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + fileName();
         try (InputStream in = NativeLib.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path file = Files.createTempDirectory("ricemath-fluid-friction").resolve(fileName());
+                Path dir = Files.createTempDirectory("ricemath-fluid-friction");
+                Path file = dir.resolve(fileName());
                 Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
                 file.toFile().deleteOnExit();
-                file.getParent().toFile().deleteOnExit();
+                dir.toFile().deleteOnExit();
                 return SymbolLookup.libraryLookup(file, arena);
             }
         } catch (IOException | RuntimeException e) {
-            throw failure("cannot load the library packed in the jar", e);
+            throw failure("cannot load the library packed in the jar for the platform " + platform, e);
         }
         try {
             return SymbolLookup.libraryLookup(fileName(), arena);
         } catch (RuntimeException e) {
-            throw failure("no library found", e);
+            throw failure("the jar holds no library for the platform " + platform, e);
         }
     }
 

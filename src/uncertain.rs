@@ -392,7 +392,10 @@ pub(crate) fn check_corr<T: Float, const N: usize>(
     let mut a = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..N {
-            let x = r.get(i).and_then(|row| row.get(j)).map_or(0.0, |v| v.to_f64());
+            let x = r
+                .get(i)
+                .and_then(|row| row.get(j))
+                .map_or(0.0, |v| v.to_f64());
             if !x.is_finite() {
                 return bad("has a value that is not finite");
             }
@@ -506,7 +509,10 @@ pub(crate) fn finish<T: Float, const N: usize>(
     for i in 0..N {
         for j in 0..N {
             let v = match corr {
-                Some(c) => c.get(i).and_then(|row| row.get(j)).map_or(0.0, |v| v.to_f64()),
+                Some(c) => c
+                    .get(i)
+                    .and_then(|row| row.get(j))
+                    .map_or(0.0, |v| v.to_f64()),
                 None => f64::from(u8::from(i == j)),
             };
             set2(&mut r, i, j, v);

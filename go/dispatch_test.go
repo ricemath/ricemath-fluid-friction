@@ -121,6 +121,59 @@ func TestFrictionFactorUnknownMethod(t *testing.T) {
 	}
 }
 
+// pendingGo lists the Rust uncertain forms (_u, _propagate) that Go does not have yet.
+// The Go row for uncertain numbers empties it.
+var pendingGo = map[string]bool{
+	"alshul_1952_propagate": true,
+	"alshul_1952_u": true,
+	"barr_1981_propagate": true,
+	"barr_1981_u": true,
+	"buzzelli_2008_propagate": true,
+	"buzzelli_2008_u": true,
+	"chen_1979_propagate": true,
+	"chen_1979_u": true,
+	"churchill_1973_propagate": true,
+	"churchill_1973_u": true,
+	"churchill_1977_propagate": true,
+	"churchill_1977_u": true,
+	"colebrook_propagate": true,
+	"colebrook_u": true,
+	"eck_1973_propagate": true,
+	"eck_1973_u": true,
+	"haaland_propagate": true,
+	"haaland_u": true,
+	"jain_1976_propagate": true,
+	"jain_1976_u": true,
+	"manadilli_1997_propagate": true,
+	"manadilli_1997_u": true,
+	"moody_propagate": true,
+	"moody_u": true,
+	"rao_kumar_2007_propagate": true,
+	"rao_kumar_2007_u": true,
+	"romeo_2002_propagate": true,
+	"romeo_2002_u": true,
+	"round_1980_propagate": true,
+	"round_1980_u": true,
+	"serghides_1_propagate": true,
+	"serghides_1_u": true,
+	"serghides_2_propagate": true,
+	"serghides_2_u": true,
+	"shacham_1980_propagate": true,
+	"shacham_1980_u": true,
+	"sonnad_goudar_2006_propagate": true,
+	"sonnad_goudar_2006_u": true,
+	"swamee_jain_1976_propagate": true,
+	"swamee_jain_1976_u": true,
+	"tsal_1989_propagate": true,
+	"tsal_1989_u": true,
+	"wood_1966_propagate": true,
+	"wood_1966_u": true,
+	"zigrang_sylvester_1_propagate": true,
+	"zigrang_sylvester_1_u": true,
+	"zigrang_sylvester_2_propagate": true,
+	"zigrang_sylvester_2_u": true,
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"laminar": Laminar[float64], "colebrook": Colebrook[float64],
@@ -154,14 +207,21 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			if name == "" || name == "Float" || name == "Error" || name == "Method" || name == "LAMINAR_TRANSITION_PIPE" {
 				continue
 			}
-			// The uncertain forms (_u, _propagate) get their Go ports in the later row of this language.
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_propagate") {
+			seen[name] = true
+			if pendingGo[name] {
 				continue
 			}
-			seen[name] = true
 			if ports[name] == nil {
 				t.Errorf("Rust function %s has no Go port", name)
 			}
+		}
+	}
+	for name := range pendingGo {
+		if !seen[name] {
+			t.Errorf("pendingGo name %s is no longer in Rust", name)
+		}
+		if ports[name] != nil {
+			t.Errorf("pendingGo name %s has a Go function", name)
 		}
 	}
 	for name := range ports {

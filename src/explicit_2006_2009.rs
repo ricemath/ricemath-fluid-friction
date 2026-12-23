@@ -216,7 +216,7 @@ pub fn avci_karagoz_2009<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
-use crate::uncertain::{Dual, re_ed_uncertain};
+use crate::uncertain::{Dual, Seam2, re_ed_uncertain};
 
 type D = Dual<2>;
 
@@ -247,6 +247,10 @@ fn dual_buzzelli(re: D, ed: D) -> D {
     D::c(1.0) / (inv * inv)
 }
 
+fn deriv_rao_kumar(x: &[f64; 2]) -> ([f64; 2], Option<Seam2>) {
+    (grad_of(dual_rao_kumar, x), None)
+}
+
 re_ed_uncertain!(
     sonnad_goudar_2006,
     sonnad_goudar_2006_u,
@@ -260,7 +264,7 @@ re_ed_uncertain!(
     rao_kumar_2007,
     rao_kumar_2007_u,
     rao_kumar_2007_propagate,
-    |x| grad_of(dual_rao_kumar, x),
+    deriv_rao_kumar,
     f64::INFINITY,
     "rao_kumar_2007", true
 );

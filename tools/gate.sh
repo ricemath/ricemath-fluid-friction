@@ -699,6 +699,7 @@ step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac
 require_tool java
 require_tool javadoc
+require_tool jar
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
@@ -707,4 +708,43 @@ for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes "com.ricemath.fluidfriction.$t"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes example.Example >/dev/null
+step "Java jar: build with the jar tool, run the replay from the jar with no library property, check pom.xml"
+mkdir -p target/java/jar/native/linux-x86_64 target/java/jar-tests
+cp target/release/libricemath_fluid_friction_capi.so target/java/jar/native/linux-x86_64/
+jar_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+jar_file="target/java/ricemath-fluid-friction-$jar_version.jar"
+jar --create --file "$jar_file" -C target/java/classes . -C target/java/jar native
+javac --release 22 -Xlint:all -Werror -cp "$jar_file" -d target/java/jar-tests java/src/test/java/com/ricemath/fluidfriction/*.java
+(
+  unset RICEMATH_FLUID_FRICTION_LIB LD_LIBRARY_PATH
+  for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest LoaderTest; do
+    java --enable-native-access=ALL-UNNAMED -cp "$jar_file:target/java/jar-tests" "com.ricemath.fluidfriction.$t"
+  done
+)
+python3 -I - "$jar_version" <<'PY' || fail "java/pom.xml check failed"
+import sys
+import xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def get(path):
+    node = root.find(path, ns)
+    return (node.text or "").strip() if node is not None else ""
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url", "m:scm/m:url", "m:scm/m:connection", "m:scm/m:developerConnection", "m:developers/m:developer/m:name"):
+    if not get(path):
+        sys.exit("pom.xml lacks " + path)
+if get("m:groupId") != "com.ricemath" or get("m:artifactId") != "ricemath-fluid-friction":
+    sys.exit("pom.xml coordinates are wrong")
+if get("m:version") != sys.argv[1]:
+    sys.exit("pom.xml version differs from Cargo.toml")
+names = [n.text for n in root.findall("m:licenses/m:license/m:name", ns)]
+if names != ["MIT", "Apache-2.0"]:
+    sys.exit("pom.xml licences are wrong")
+if root.findall("m:dependencies", ns):
+    sys.exit("pom.xml has a dependency")
+plugins = {n.text for n in root.findall("m:build/m:plugins/m:plugin/m:artifactId", ns)}
+if not {"maven-compiler-plugin", "maven-source-plugin", "maven-javadoc-plugin"} <= plugins:
+    sys.exit("pom.xml lacks a compiler, source or javadoc plugin")
+if get("m:properties/m:maven.compiler.release") != "22":
+    sys.exit("pom.xml must target Java 22")
+PY
 printf '\nGATE GREEN\n'

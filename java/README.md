@@ -13,6 +13,24 @@ The Java package `com.ricemath.fluidfriction` calls the C library of this projec
 - **How the package finds the library:** it uses the first of these that works. (1) The file named by the system property `ricemath.fluid-friction.lib`. (2) The file named by the environment variable `RICEMATH_FLUID_FRICTION_LIB`. (3) A library packed in the jar. (4) The system library path. When none works, the error message names the property, the variable and the file name to look for.
 - **Run with** `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
 
+**Maven.** The jar from Maven Central holds the C library for each platform, so no C library is needed on the system.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-friction</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+**Gradle.**
+
+```groovy
+implementation 'com.ricemath:ricemath-fluid-friction:0.1.2'
+```
+
+**Platforms in the jar:** linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.fluid-friction.lib`.
+
 To build the package from the sources, run `javac --release 22 -d out java/src/main/java/com/ricemath/fluidfriction/*.java`.
 
 ## Example

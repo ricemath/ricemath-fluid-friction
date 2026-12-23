@@ -137,23 +137,7 @@ fn samples<T: Float>() -> Result<Vec<(String, T)>, Error> {
             T::from_f64(1e-5),
             scale
         );
-        let ratio = scale / T::from_f64(4.0);
-        rows.push((
-            format!("rectangular_laminar_product:{point}"),
-            duct::rectangular_laminar_product(ratio)?,
-        ));
-        rows.push((
-            format!("annular_laminar_product:{point}"),
-            duct::annular_laminar_product(ratio)?,
-        ));
-        rows.push((
-            format!("rectangular_hydraulic_diameter:{point}"),
-            duct::rectangular_hydraulic_diameter(scale, T::from_f64(4.0))?,
-        ));
-        rows.push((
-            format!("annular_hydraulic_diameter:{point}"),
-            duct::annular_hydraulic_diameter(scale, T::from_f64(4.0))?,
-        ));
+        rows.extend(duct_samples(point, scale)?);
     }
     Ok(rows)
 }
@@ -172,5 +156,27 @@ pub(crate) fn snapshot(root: &Path) -> Result<Rows, Box<dyn core::error::Error>>
             format!("{:08x}", value.to_bits()),
         );
     }
+    Ok(rows)
+}
+
+fn duct_samples<T: Float>(point: usize, scale: T) -> Result<Vec<(String, T)>, Error> {
+    let mut rows = Vec::new();
+    let ratio = scale / T::from_f64(4.0);
+    rows.push((
+        format!("rectangular_laminar_product:{point}"),
+        duct::rectangular_laminar_product(ratio)?,
+    ));
+    rows.push((
+        format!("annular_laminar_product:{point}"),
+        duct::annular_laminar_product(ratio)?,
+    ));
+    rows.push((
+        format!("rectangular_hydraulic_diameter:{point}"),
+        duct::rectangular_hydraulic_diameter(scale, T::from_f64(4.0))?,
+    ));
+    rows.push((
+        format!("annular_hydraulic_diameter:{point}"),
+        duct::annular_hydraulic_diameter(scale, T::from_f64(4.0))?,
+    ));
     Ok(rows)
 }

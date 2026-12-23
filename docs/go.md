@@ -86,6 +86,25 @@ return the pressure drop in Pa. `fd` is a Darcy friction factor.
 | `friction_factor_with` | `FrictionFactorWith` | `m, re, ed` (`m` is a `Method`) | | |
 | `darcy_weisbach` | `DarcyWeisbach` | `fd, l, d, rho, v` | | |
 | `one_phase_dp` | `OnePhaseDp` | `m, rho, mu, d, roughness, l` | | |
+| `rectangular_laminar_product` | `RectangularLaminarProduct` | `aspectRatio` | | |
+| `annular_laminar_product` | `AnnularLaminarProduct` | `radiusRatio` | | |
+| `rectangular_hydraulic_diameter` | `RectangularHydraulicDiameter` | `width, height` | | |
+| `annular_hydraulic_diameter` | `AnnularHydraulicDiameter` | `innerRadius, outerRadius` | | |
+
+Laminar ducts that are not round. The product is the Darcy friction factor times the Reynolds
+number; it has no unit. `aspectRatio` is height over width, from 0 to 1. `radiusRatio` is inner
+over outer radius, from 0 up to but not including 1. The diameters use one length unit (metres
+in SI) for both inputs and for the result. A bad input gives an `InvalidInputError` that names
+it (`aspect_ratio`, `radius_ratio`, `width`, `height`, `inner_radius` or `outer_radius`).
+An unrepresentable diameter gives `ErrNoValue`.
+
+```go
+d, _ := ff.AnnularHydraulicDiameter(1.0, 2.0)
+p, _ := ff.AnnularLaminarProduct(0.0)
+fmt.Println(d, p)
+```
+
+Printed: `2 64`.
 
 `FrictionFactor` gives laminar flow below `re = 2040`, otherwise Clamond.
 `FrictionFactorWith` gives laminar flow below `re = 2040`, otherwise the named method. A

@@ -13,6 +13,7 @@ with Explicit_Tests;
 with Docs_Tests;
 with Laminar_Limits_Tests;
 with Pressure_Tests;
+with Duct_Laminar_Tests;
 with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
@@ -111,6 +112,9 @@ procedure Test_Runner is
    package Pressure_32 is new Pressure_Tests (Float);
    package Pressure_64 is new Pressure_Tests (Long_Float);
 
+   package Duct_32 is new Duct_Laminar_Tests (Float);
+   package Duct_64 is new Duct_Laminar_Tests (Long_Float);
+
    overriding
    procedure Run_Test (T : in out Fixture_Test) is
       pragma Unreferenced (T);
@@ -126,6 +130,8 @@ procedure Test_Runner is
       Limits_64.Run;
       Pressure_32.Run;
       Pressure_64.Run;
+      Duct_32.Run;
+      Duct_64.Run;
       Check_Rows ("friction.tsv", 4472);
       Check_Rows ("friction_f32.tsv", 4470);
       Check_Rows ("pressure.tsv", 129);

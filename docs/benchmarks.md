@@ -46,3 +46,23 @@ Forced scalar child kernel: scalar. SIMD speed-up is batch scalar kernel / batch
 The SIMD kernel is slower than the scalar kernel for: blasius f64 (100000 lanes), laminar f64 (1000 lanes), laminar f64 (100000 lanes), clamond f64 (100000 lanes), clamond f32 (1000 lanes), clamond f32 (100000 lanes).
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.
+
+
+Measured head: `4e58e2fc73e76c547d139b9208588eb101977821`. Crate version: 0.1.2.
+
+## Plain scalar calls
+
+Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
+
+Median of seven runs of 100000 calls, release profile, black-box inputs and results, no timing threshold.
+The default dispatcher, Clamond solver and Darcy-Weisbach pressure calculation represent the three common entry points; no usage telemetry is available.
+Inputs: re=100000, ed=0.0001; pressure fd=0.02, l=10 m, d=0.1 m, rho=1000 kg/m³, v=2 m/s.
+
+| function | type | ns/call |
+| --- | --- | ---: |
+| `friction_factor` | f64 | 199.806 |
+| `clamond` | f64 | 157.164 |
+| `darcy_weisbach` | f64 | 20.388 |
+| `friction_factor` | f32 | 124.458 |
+| `clamond` | f32 | 114.418 |
+| `darcy_weisbach` | f32 | 30.903 |

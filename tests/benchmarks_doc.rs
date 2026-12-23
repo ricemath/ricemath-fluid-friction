@@ -59,3 +59,27 @@ fn harness_uses_batch_entry_points_and_kernel_override() -> Result<(), Box<dyn c
     }
     Ok(())
 }
+
+#[test]
+fn plain_scalar_timings_cover_both_precisions() -> Result<(), Box<dyn core::error::Error>> {
+    let doc = fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/benchmarks.md"),
+    )?;
+    for function in ["friction_factor", "clamond", "darcy_weisbach"] {
+        for ty in ["f64", "f32"] {
+            let prefix = format!("| `{function}` | {ty} |");
+            let row = doc
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .ok_or("missing plain timing")?;
+            let timing: f64 = row
+                .trim_start_matches(&prefix)
+                .trim()
+                .trim_end_matches('|')
+                .trim()
+                .parse()?;
+            assert!(timing.is_finite() && timing > 0.0);
+        }
+    }
+    Ok(())
+}

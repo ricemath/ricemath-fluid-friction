@@ -135,7 +135,7 @@ fn colebrook_gradient(x: &[f64; 2]) -> [f64; 2] {
     let f_x = 1.0 + k * 2.51 / re;
     let f_re = -k * 2.51 * root / (re * re);
     let f_ed = k / 3.7;
-    let df = |f_p: f64| -2.0 * root.powi(-3) * (-f_p / f_x);
+    let df = |f_p: f64| -2.0 / (root * root * root) * (-f_p / f_x);
     [df(f_re), df(f_ed)]
 }
 

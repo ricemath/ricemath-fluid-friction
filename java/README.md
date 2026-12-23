@@ -747,6 +747,72 @@ Also in `FluidFriction`:
 
 **Method:** It works out the speed and the Reynolds number, finds the friction factor with `frictionFactor`, and then uses `darcyWeisbach`.
 
+### rectangularLaminarProduct
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
+
+**Java:** `FluidFriction.rectangularLaminarProduct(double aspectRatio)` and `FluidFriction.rectangularLaminarProduct(float aspectRatio)`. Both return a primitive of the same type as the inputs.
+
+**Inputs:**
+
+- `aspectRatio`: the smaller side divided by the larger side, from 0 to 1.
+
+**Result:** The friction factor times Reynolds number, no unit.
+
+**Errors:** A bad input throws `FluidFrictionException` with kind `INVALID_INPUT`.
+
+**Example:** `FluidFriction.rectangularLaminarProduct(0.5)` returns `62.192224586431784`.
+
+### annularLaminarProduct
+
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
+
+**Java:** `FluidFriction.annularLaminarProduct(double radiusRatio)` and `FluidFriction.annularLaminarProduct(float radiusRatio)`. Both return a primitive of the same type as the inputs.
+
+**Inputs:**
+
+- `radiusRatio`: the inner radius divided by the outer radius, from 0 up to but excluding 1.
+
+**Result:** The friction factor times Reynolds number, no unit.
+
+**Errors:** A bad input throws `FluidFrictionException` with kind `INVALID_INPUT`.
+
+**Example:** `FluidFriction.annularLaminarProduct(0.5)` returns `95.25016063645108`.
+
+### rectangularHydraulicDiameter
+
+**In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
+
+**Java:** `FluidFriction.rectangularHydraulicDiameter(double width, double height)` and `FluidFriction.rectangularHydraulicDiameter(float width, float height)`. Both return a primitive of the same type as the inputs.
+
+**Inputs:**
+
+- `width`: the width in m.
+- `height`: the height in m.
+
+**Result:** The hydraulic diameter in m.
+
+**Errors:** A bad input throws `FluidFrictionException` with kind `INVALID_INPUT`.
+
+**Example:** `FluidFriction.rectangularHydraulicDiameter(2.0, 1.0)` returns `1.3333333333333333`.
+
+### annularHydraulicDiameter
+
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
+
+**Java:** `FluidFriction.annularHydraulicDiameter(double innerRadius, double outerRadius)` and `FluidFriction.annularHydraulicDiameter(float innerRadius, float outerRadius)`. Both return a primitive of the same type as the inputs.
+
+**Inputs:**
+
+- `innerRadius`: the inner radius in m.
+- `outerRadius`: the outer radius in m.
+
+**Result:** The hydraulic diameter in m.
+
+**Errors:** A bad input throws `FluidFrictionException` with kind `INVALID_INPUT`.
+
+**Example:** `FluidFriction.annularHydraulicDiameter(1.0, 2.0)` returns `2.0`.
+
 ## Errors
 
 When the C library rejects an input or has no value, the method throws `FluidFrictionException`. It is an unchecked exception. It has these fields:

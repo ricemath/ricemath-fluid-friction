@@ -1455,6 +1455,37 @@ Not in this language: name.
   ```
 - **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
 
+### Laminar ducts
+
+Use these plain calls for fully developed laminar flow. Use `single` inputs
+when you need f32 arithmetic, or request `[value, err]` to receive error details.
+
+| MATLAB call | C function | Inputs and result |
+|---|---|---|
+| `ricemath.fluidfriction.rectangular_laminar_product(aspect_ratio)` | `rm_friction_rectangular_laminar_product` | Finite shorter/longer side ratio in [0, 1]; dimensionless Darcy factor times Reynolds number. Zero means parallel plates. |
+| `ricemath.fluidfriction.annular_laminar_product(radius_ratio)` | `rm_friction_annular_laminar_product` | Finite inner/outer radius ratio in [0, 1); dimensionless Darcy factor times Reynolds number. Zero means a round pipe. |
+| `ricemath.fluidfriction.rectangular_hydraulic_diameter(width, height)` | `rm_friction_rectangular_hydraulic_diameter` | Positive finite sides in one length unit; hydraulic diameter in that unit. |
+| `ricemath.fluidfriction.annular_hydraulic_diameter(inner_radius, outer_radius)` | `rm_friction_annular_hydraulic_diameter` | Finite radii with 0 <= inner < outer in one length unit; hydraulic diameter in that unit. |
+
+Divide a product by Reynolds number based on hydraulic diameter for the Darcy
+factor. Invalid geometry raises `invalid_input`. An unrepresentable positive
+diameter raises `no_value`.
+
+```matlab
+fprintf('%.6f\n', ricemath.fluidfriction.rectangular_laminar_product(0.5));
+fprintf('%.6f\n', ricemath.fluidfriction.annular_laminar_product(0.5));
+fprintf('%.6f m\n', ricemath.fluidfriction.rectangular_hydraulic_diameter(0.1, 0.2));
+fprintf('%.6f m\n', ricemath.fluidfriction.annular_hydraulic_diameter(0.05, 0.1));
+```
+
+<!-- expected output of MATLAB duct example -->
+```text
+62.192225
+95.250161
+0.133333 m
+0.100000 m
+```
+
 ## Errors
 
 Each function has two forms:

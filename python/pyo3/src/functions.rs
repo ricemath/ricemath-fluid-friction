@@ -90,12 +90,49 @@ macro_rules! all_scalars {
             one_phase_dp(m, rho, mu, d, roughness, l));
     };
 }
+macro_rules! duct_scalars {
+    ($module:ident; $($name:ident($($arg:ident),+));+ $(;)?) => {
+        pub(crate) mod $module {
+            use crate::errors;
+            use pyo3::prelude::*;
+            use ricemath_fluid_friction as core_api;
+            $(
+                /// Laminar duct function; see the Rust crate `duct_laminar` module.
+                #[pyfunction]
+                pub(super) fn $name($($arg: $module),+) -> PyResult<f64> {
+                    core_api::duct_laminar::$name($($arg),+)
+                        .map(f64::from).map_err(|e| errors::map(e, &[$(stringify!($arg)),+]))
+                }
+            )+
+            pub(crate) fn register(m: &Bound<'_, PyModule>, suffix: &str) -> PyResult<()> {
+                $(m.add(stringify!($name).to_owned() + suffix, wrap_pyfunction!($name, m)?)?;)+
+                Ok(())
+            }
+        }
+    };
+}
+macro_rules! all_ducts {
+    ($ty:ident) => {
+        duct_scalars!($ty; rectangular_laminar_product(aspect_ratio);
+            annular_laminar_product(radius_ratio);
+            rectangular_hydraulic_diameter(width, height);
+            annular_hydraulic_diameter(inner_radius, outer_radius));
+    };
+}
 all_scalars!(f64);
 all_scalars!(f32);
+pub(crate) mod ducts_f64 {
+    all_ducts!(f64);
+}
+pub(crate) mod ducts_f32 {
+    all_ducts!(f32);
+}
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Method>()?;
     m.add("LAMINAR_TRANSITION_PIPE", core_api::LAMINAR_TRANSITION_PIPE)?;
     m.add("VERSION", core_api::VERSION)?;
     f64::register(m, "")?;
+    ducts_f64::f64::register(m, "")?;
+    ducts_f32::f32::register(m, "_f32")?;
     f32::register(m, "_f32")
 }

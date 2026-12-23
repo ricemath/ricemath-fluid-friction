@@ -227,6 +227,30 @@ static int32_t call_one_phase_dp(const double *a, void *out) {
 static int32_t call_one_phase_dp_f32(const double *a, void *out) {
     return rm_friction_one_phase_dp_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], out);
 }
+static int32_t call_rectangular_laminar_product(const double *a, void *out) {
+    return rm_friction_rectangular_laminar_product((double)a[0], out);
+}
+static int32_t call_rectangular_laminar_product_f32(const double *a, void *out) {
+    return rm_friction_rectangular_laminar_product_f32((float)a[0], out);
+}
+static int32_t call_annular_laminar_product(const double *a, void *out) {
+    return rm_friction_annular_laminar_product((double)a[0], out);
+}
+static int32_t call_annular_laminar_product_f32(const double *a, void *out) {
+    return rm_friction_annular_laminar_product_f32((float)a[0], out);
+}
+static int32_t call_rectangular_hydraulic_diameter(const double *a, void *out) {
+    return rm_friction_rectangular_hydraulic_diameter((double)a[0], (double)a[1], out);
+}
+static int32_t call_rectangular_hydraulic_diameter_f32(const double *a, void *out) {
+    return rm_friction_rectangular_hydraulic_diameter_f32((float)a[0], (float)a[1], out);
+}
+static int32_t call_annular_hydraulic_diameter(const double *a, void *out) {
+    return rm_friction_annular_hydraulic_diameter((double)a[0], (double)a[1], out);
+}
+static int32_t call_annular_hydraulic_diameter_f32(const double *a, void *out) {
+    return rm_friction_annular_hydraulic_diameter_f32((float)a[0], (float)a[1], out);
+}
 static const Binding bindings[] = {
     {"colebrook", 2, {"re", "ed"}, call_colebrook, call_colebrook_f32},
     {"clamond", 2, {"re", "ed"}, call_clamond, call_clamond_f32},
@@ -266,4 +290,8 @@ static const Binding bindings[] = {
     {"friction_factor_with", 3, {"method", "re", "ed"}, call_friction_factor_with, call_friction_factor_with_f32},
     {"darcy_weisbach", 5, {"fd", "l", "d", "rho", "v"}, call_darcy_weisbach, call_darcy_weisbach_f32},
     {"one_phase_dp", 6, {"m", "rho", "mu", "d", "roughness", "l"}, call_one_phase_dp, call_one_phase_dp_f32},
+    {"rectangular_laminar_product", 1, {"aspect_ratio"}, call_rectangular_laminar_product, call_rectangular_laminar_product_f32},
+    {"annular_laminar_product", 1, {"radius_ratio"}, call_annular_laminar_product, call_annular_laminar_product_f32},
+    {"rectangular_hydraulic_diameter", 2, {"width", "height"}, call_rectangular_hydraulic_diameter, call_rectangular_hydraulic_diameter_f32},
+    {"annular_hydraulic_diameter", 2, {"inner_radius", "outer_radius"}, call_annular_hydraulic_diameter, call_annular_hydraulic_diameter_f32},
 };

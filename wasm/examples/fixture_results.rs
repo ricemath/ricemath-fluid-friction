@@ -227,9 +227,74 @@ fn replay_pressure<T: Bits>(pressure: &str) -> Fallible<usize> {
     }
     Ok(calls)
 }
+// Python opts in so existing consumers retain their replay protocol and call count.
+fn replay_ducts<T: Bits>() -> Fallible<usize> {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../tests/data/duct_laminar.tsv"
+    ))?;
+    let mut calls = 0;
+    for line in text.lines().filter(|line| !line.starts_with('#')).skip(1) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let [name, first, second, _, _] = fields.as_slice() else {
+            return Err("duct fixture requires five fields".into());
+        };
+        duct::<T>(name, num(first, 0.0)?, num(second, 0.0)?)?;
+        calls += 1;
+    }
+    for (name, names) in [
+        ("rectangular_laminar_product", &["aspect_ratio"][..]),
+        ("annular_laminar_product", &["radius_ratio"][..]),
+        ("rectangular_hydraulic_diameter", &["width", "height"][..]),
+        (
+            "annular_hydraulic_diameter",
+            &["inner_radius", "outer_radius"][..],
+        ),
+    ] {
+        for position in 0..names.len() {
+            for bad in [-1.0, f64::NAN, f64::INFINITY] {
+                let first = T::from_f64(if position == 0 { bad } else { 0.5 });
+                let second = T::from_f64(if position == 1 { bad } else { 1.0 });
+                duct::<T>(name, first, second)?;
+                calls += 1;
+            }
+        }
+    }
+    Ok(calls)
+}
+fn duct<T: Bits>(name: &str, a: T, b: T) -> Fallible<()> {
+    use core::duct_laminar as ducts;
+    let (result, names): (_, &[&str]) = match name {
+        "rectangular_laminar_product" => (ducts::rectangular_laminar_product(a), &["aspect_ratio"]),
+        "annular_laminar_product" => (ducts::annular_laminar_product(a), &["radius_ratio"]),
+        "rectangular_hydraulic_diameter" => (
+            ducts::rectangular_hydraulic_diameter(a, b),
+            &["width", "height"],
+        ),
+        "annular_hydraulic_diameter" => (
+            ducts::annular_hydraulic_diameter(a, b),
+            &["inner_radius", "outer_radius"],
+        ),
+        _ => return Err(format!("unknown duct function: {name}").into()),
+    };
+    let second = if names.len() == 1 {
+        "-".to_owned()
+    } else {
+        b.hex()
+    };
+    emit(
+        "F",
+        &format!("{name}\t{}\t{second}", a.hex()),
+        result,
+        names,
+    )
+}
 fn main() -> Fallible<()> {
-    let count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)?
+    let mut count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)?
         + replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470)?;
+    if std::env::args().any(|arg| arg == "--ducts") {
+        count += replay_ducts::<f64>()? + replay_ducts::<f32>()?;
+    }
     writeln!(io::stdout().lock(), "END\t{count}")?;
     Ok(())
 }

@@ -30,6 +30,14 @@ else:
     __version__ = _impl.__version__
     _BACKEND = "pyo3"
 
+rectangular_laminar_product = _impl.rectangular_laminar_product
+rectangular_laminar_product_f32 = _impl.rectangular_laminar_product_f32
+annular_laminar_product = _impl.annular_laminar_product
+annular_laminar_product_f32 = _impl.annular_laminar_product_f32
+rectangular_hydraulic_diameter = _impl.rectangular_hydraulic_diameter
+rectangular_hydraulic_diameter_f32 = _impl.rectangular_hydraulic_diameter_f32
+annular_hydraulic_diameter = _impl.annular_hydraulic_diameter
+annular_hydraulic_diameter_f32 = _impl.annular_hydraulic_diameter_f32
 LAMINAR_TRANSITION_PIPE: float = _impl.LAMINAR_TRANSITION_PIPE
 alshul_1952 = _impl.alshul_1952
 alshul_1952_f32 = _impl.alshul_1952_f32
@@ -118,6 +126,10 @@ __all__ = [
     "__version__",
     "alshul_1952",
     "alshul_1952_f32",
+    "annular_hydraulic_diameter",
+    "annular_hydraulic_diameter_f32",
+    "annular_laminar_product",
+    "annular_laminar_product_f32",
     "avci_karagoz_2009",
     "avci_karagoz_2009_f32",
     "barr_1981",
@@ -168,6 +180,10 @@ __all__ = [
     "prandtl_von_karman_nikuradse_f32",
     "rao_kumar_2007",
     "rao_kumar_2007_f32",
+    "rectangular_hydraulic_diameter",
+    "rectangular_hydraulic_diameter_f32",
+    "rectangular_laminar_product",
+    "rectangular_laminar_product_f32",
     "romeo_2002",
     "romeo_2002_f32",
     "round_1980",

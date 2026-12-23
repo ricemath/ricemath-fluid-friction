@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python duct calls now have checked examples, full native replay and concurrent-call coverage; MATLAB duct wrappers are generated from the C header.
+
 - Rust now has laminar Darcy factor times Reynolds number and hydraulic diameter for rectangular ducts and concentric annuli.
 
 - The SIMD kernels now need the `simd` feature. A default build uses the plain scalar code and forbids unsafe code.

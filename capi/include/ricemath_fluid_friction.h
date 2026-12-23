@@ -151,6 +151,16 @@ int32_t rm_friction_darcy_weisbach_f32(float fd, float l, float d, float rho, fl
 int32_t rm_friction_one_phase_dp(double m, double rho, double mu, double d, double roughness, double l, double *out);
 int32_t rm_friction_one_phase_dp_f32(float m, float rho, float mu, float d, float roughness, float l, float *out);
 
+/* Laminar flow in ducts: friction factor times Reynolds number, and hydraulic diameter (m). */
+int32_t rm_friction_rectangular_laminar_product(double aspect_ratio, double *out);
+int32_t rm_friction_rectangular_laminar_product_f32(float aspect_ratio, float *out);
+int32_t rm_friction_annular_laminar_product(double radius_ratio, double *out);
+int32_t rm_friction_annular_laminar_product_f32(float radius_ratio, float *out);
+int32_t rm_friction_rectangular_hydraulic_diameter(double width, double height, double *out);
+int32_t rm_friction_rectangular_hydraulic_diameter_f32(float width, float height, float *out);
+int32_t rm_friction_annular_hydraulic_diameter(double inner_radius, double outer_radius, double *out);
+int32_t rm_friction_annular_hydraulic_diameter_f32(float inner_radius, float outer_radius, float *out);
+
 /* Status and library information helpers. */
 int32_t rm_friction_status_kind(int32_t status);
 int32_t rm_friction_status_input(int32_t status);

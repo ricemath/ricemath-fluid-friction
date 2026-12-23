@@ -129,10 +129,10 @@ jobs:
         run: |
           mkdir -p target/java/tests
           jar_file=$(ls dist/*.jar)
-          javac --release 22 -cp "$jar_file" -d target/java/tests java/src/test/java/com/ricemath/fluidfriction/*.java
+          javac --release 22 -cp "$jar_file" -d target/java/tests java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
           unset RICEMATH_FLUID_FRICTION_LIB
           if [[ "$RUNNER_OS" == Windows ]]; then sep=';'; else sep=':'; fi
-          for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest; do
+          for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest LoaderTest; do
             java --enable-native-access=ALL-UNNAMED -cp "${jar_file}${sep}target/java/tests" "com.ricemath.fluidfriction.$t"
           done
 

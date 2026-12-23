@@ -699,6 +699,7 @@ step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac
 require_tool java
 require_tool javadoc
+require_tool jar
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
@@ -716,7 +717,7 @@ jar --create --file "$jar_file" -C target/java/classes . -C target/java/jar nati
 javac --release 22 -Xlint:all -Werror -cp "$jar_file" -d target/java/jar-tests java/src/test/java/com/ricemath/fluidfriction/*.java
 (
   unset RICEMATH_FLUID_FRICTION_LIB LD_LIBRARY_PATH
-  for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest; do
+  for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest LoaderTest; do
     java --enable-native-access=ALL-UNNAMED -cp "$jar_file:target/java/jar-tests" "com.ricemath.fluidfriction.$t"
   done
 )

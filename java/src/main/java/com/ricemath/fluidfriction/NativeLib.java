@@ -79,10 +79,19 @@ final class NativeLib {
             if (in != null) {
                 Path dir = Files.createTempDirectory("ricemath-fluid-friction");
                 Path file = dir.resolve(fileName());
+                Arena bundled = Arena.ofShared();
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    // Unload first so Windows permits removal of the DLL.
+                    bundled.close();
+                    try {
+                        Files.deleteIfExists(file);
+                        Files.deleteIfExists(dir);
+                    } catch (IOException e) {
+                        System.err.println("Cannot remove the temporary library " + file + ": " + e.getMessage());
+                    }
+                }, "ricemath-library-cleanup"));
                 Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                return SymbolLookup.libraryLookup(file, arena);
+                return SymbolLookup.libraryLookup(file, bundled);
             }
         } catch (IOException | RuntimeException e) {
             throw failure("cannot load the library packed in the jar for the platform " + platform, e);

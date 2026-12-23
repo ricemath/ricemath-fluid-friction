@@ -32,7 +32,7 @@ public final class LoaderTest {
             }
             return;
         }
-        Path temporary = Files.createTempDirectory("ricemath-loader-test");
+        Path temporary = Files.createTempDirectory(Path.of("target").toAbsolutePath(), "java-loader-test");
         try {
             for (String mode : List.of("bundled", "missing")) {
                 List<String> command = new ArrayList<>(List.of(
@@ -58,7 +58,11 @@ public final class LoaderTest {
                 }
             }
         } finally {
-            Files.delete(temporary);
+            try (var files = Files.walk(temporary)) {
+                for (Path file : files.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.delete(file);
+                }
+            }
         }
         System.out.println("LoaderTest ok");
     }

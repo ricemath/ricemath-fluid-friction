@@ -317,7 +317,12 @@ mod tests {
     }
 
     #[test]
-    #[allow(clippy::cognitive_complexity, clippy::too_many_lines, clippy::cast_possible_truncation)]
+    #[allow(
+        clippy::cognitive_complexity,
+        clippy::too_many_lines,
+        clippy::cast_possible_truncation,
+        reason = "one parity test over every duct export; f32 inputs are exact test values"
+    )]
     fn duct_exports_equal_the_c_api_bit_for_bit() {
         let _guard = LOCK.lock().unwrap();
         for (a, b) in [(0.5, 1.0), (0.9, 2.0), (0.25, 0.75), (0.1, 3.0)] {

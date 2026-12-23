@@ -1564,7 +1564,7 @@ Printed:
 
 ### `rectangular_laminar_product`
 
-**In plain words:** Gives the friction factor times the Reynolds number for slow, smooth flow in a rectangular duct.
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
 
 **Call:** `my $result = rectangular_laminar_product(0.5);` for double precision and `my $result = rectangular_laminar_product_f32(0.5);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
 
@@ -1600,7 +1600,7 @@ Printed:
 
 ### `annular_laminar_product`
 
-**In plain words:** Gives the friction factor times the Reynolds number for slow, smooth flow in a ring-shaped gap.
+**In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 
 **Call:** `my $result = annular_laminar_product(0.5);` for double precision and `my $result = annular_laminar_product_f32(0.5);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
 
@@ -1673,7 +1673,7 @@ Printed:
 
 ### `annular_hydraulic_diameter`
 
-**In plain words:** Gives the hydraulic diameter of the gap between two round walls.
+**In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
 
 **Call:** `my $result = annular_hydraulic_diameter(0.05, 0.1);` for double precision and `my $result = annular_hydraulic_diameter_f32(0.05, 0.1);` for single precision. Both names are in `Math::RiceMath::FluidFriction`. The `_f32` call rounds the inputs and the result to single precision and gives the result as a Perl number.
 

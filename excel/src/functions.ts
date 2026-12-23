@@ -433,3 +433,58 @@ export function brkic20112(re: number, ed: number): number {
 export function fang2011(re: number, ed: number): number {
   return call(() => engine().f64.fang_2011(re, ed));
 }
+
+/**
+ * Calculates the product of the Darcy friction factor and the Reynolds number for laminar flow in a rectangular duct.
+ * @customfunction RECTANGULAR_LAMINAR_PRODUCT
+ * @param aspectRatio Short side divided by long side (-), finite, above 0 and at most 1.
+ * @returns Friction factor times Reynolds number (-), based on the hydraulic diameter.
+ */
+export function rectangularLaminarProduct(aspectRatio: number): number {
+  return call(() => engine().f64.rectangular_laminar_product(aspectRatio));
+}
+
+/**
+ * Calculates the product of the Darcy friction factor and the Reynolds number for laminar flow in a concentric annulus.
+ * @customfunction ANNULAR_LAMINAR_PRODUCT
+ * @param radiusRatio Inner radius divided by outer radius (-), finite, at least 0 and below 1.
+ * @returns Friction factor times Reynolds number (-), based on the hydraulic diameter.
+ */
+export function annularLaminarProduct(radiusRatio: number): number {
+  return call(() => engine().f64.annular_laminar_product(radiusRatio));
+}
+
+/**
+ * Calculates the hydraulic diameter of a rectangular duct.
+ * @customfunction RECTANGULAR_HYDRAULIC_DIAMETER
+ * @param width Duct width (m), finite and positive.
+ * @param height Duct height (m), finite and positive.
+ * @returns Hydraulic diameter (m).
+ */
+export function rectangularHydraulicDiameter(width: number, height: number): number {
+  return call(() => engine().f64.rectangular_hydraulic_diameter(width, height));
+}
+
+/**
+ * Calculates the hydraulic diameter of a concentric annulus.
+ * @customfunction ANNULAR_HYDRAULIC_DIAMETER
+ * @param innerRadius Inner radius (m), finite and at least 0.
+ * @param outerRadius Outer radius (m), finite and above the inner radius.
+ * @returns Hydraulic diameter (m).
+ */
+export function annularHydraulicDiameter(innerRadius: number, outerRadius: number): number {
+  return call(() => engine().f64.annular_hydraulic_diameter(innerRadius, outerRadius));
+}
+
+/**
+ * Returns the Reynolds number below which the default friction factor uses laminar flow.
+ * @customfunction LAMINAR_TRANSITION_PIPE
+ * @returns Reynolds number (-), 2040.
+ */
+export function laminarTransitionPipe(): number {
+  return call(() => {
+    const getter = engine().exports["rm_friction_wasm_laminar_transition_pipe"];
+    if (typeof getter !== "function") throw new Error("wasm getter missing");
+    return (getter as () => number)();
+  });
+}

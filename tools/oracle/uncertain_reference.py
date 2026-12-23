@@ -116,7 +116,7 @@ def annular_laminar_product(k: Mpf) -> Mpf:
 
 def fmt(x: Mpf) -> str:
     """Format a number with 25 digits."""
-    return mp.nstr(x, 25)
+    return str(mp.nstr(x, 25))
 
 
 def d1(fn: Fn2, a: Mpf, b: Mpf) -> Mpf:

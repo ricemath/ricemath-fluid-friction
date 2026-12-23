@@ -13,4 +13,3 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
-docs/logs/gate-out.log

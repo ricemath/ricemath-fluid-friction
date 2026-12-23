@@ -729,7 +729,7 @@ root = ET.parse("java/pom.xml").getroot()
 def get(path):
     node = root.find(path, ns)
     return (node.text or "").strip() if node is not None else ""
-for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url", "m:scm/m:url", "m:developers/m:developer/m:name"):
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url", "m:scm/m:url", "m:scm/m:connection", "m:scm/m:developerConnection", "m:developers/m:developer/m:name"):
     if not get(path):
         sys.exit("pom.xml lacks " + path)
 if get("m:groupId") != "com.ricemath" or get("m:artifactId") != "ricemath-fluid-friction":
@@ -741,5 +741,10 @@ if names != ["MIT", "Apache-2.0"]:
     sys.exit("pom.xml licences are wrong")
 if root.findall("m:dependencies", ns):
     sys.exit("pom.xml has a dependency")
+plugins = {n.text for n in root.findall("m:build/m:plugins/m:plugin/m:artifactId", ns)}
+if not {"maven-compiler-plugin", "maven-source-plugin", "maven-javadoc-plugin"} <= plugins:
+    sys.exit("pom.xml lacks a compiler, source or javadoc plugin")
+if get("m:properties/m:maven.compiler.release") != "22":
+    sys.exit("pom.xml must target Java 22")
 PY
 printf '\nGATE GREEN\n'

@@ -159,7 +159,11 @@ fn every_public_function_has_a_page() {
             .iter()
             .find_map(|s| name.strip_suffix(s))
             .map_or_else(|| own.clone(), |p| format!("spec/{p}.yaml"));
-        let spec = read(if root().join(&own).is_file() { own } else { plain });
+        let spec = read(if root().join(&own).is_file() {
+            own
+        } else {
+            plain
+        });
         let path = page_path(&spec);
         assert!(root().join(&path).is_file(), "missing {}", path.display());
     }

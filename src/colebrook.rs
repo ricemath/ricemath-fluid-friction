@@ -139,7 +139,14 @@ fn colebrook_gradient(x: &[f64; 2]) -> [f64; 2] {
     [df(f_re), df(f_ed)]
 }
 
-re_ed_uncertain!(colebrook, colebrook_u, colebrook_propagate, colebrook_gradient, 3.7, "colebrook");
+re_ed_uncertain!(
+    colebrook,
+    colebrook_u,
+    colebrook_propagate,
+    colebrook_gradient,
+    3.7,
+    "colebrook"
+);
 
 #[cfg(test)]
 mod tests {

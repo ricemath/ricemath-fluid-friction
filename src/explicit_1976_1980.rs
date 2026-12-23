@@ -277,8 +277,35 @@ fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
     f(D::var(x[0], 0), D::var(x[1], 1)).g
 }
 
-re_ed_uncertain!(jain_1976, jain_1976_u, jain_1976_propagate, |x| grad_of(dual_jain, x), f64::INFINITY, "jain_1976");
-re_ed_uncertain!(swamee_jain_1976, swamee_jain_1976_u, swamee_jain_1976_propagate, |x| grad_of(dual_swamee_jain, x), f64::INFINITY, "swamee_jain_1976");
-re_ed_uncertain!(churchill_1977, churchill_1977_u, churchill_1977_propagate, |x| grad_of(dual_churchill_1977, x), f64::INFINITY, "churchill_1977");
-re_ed_uncertain!(chen_1979, chen_1979_u, chen_1979_propagate, |x| grad_of(dual_chen, x), f64::INFINITY, "chen_1979");
-
+re_ed_uncertain!(
+    jain_1976,
+    jain_1976_u,
+    jain_1976_propagate,
+    |x| grad_of(dual_jain, x),
+    f64::INFINITY,
+    "jain_1976"
+);
+re_ed_uncertain!(
+    swamee_jain_1976,
+    swamee_jain_1976_u,
+    swamee_jain_1976_propagate,
+    |x| grad_of(dual_swamee_jain, x),
+    f64::INFINITY,
+    "swamee_jain_1976"
+);
+re_ed_uncertain!(
+    churchill_1977,
+    churchill_1977_u,
+    churchill_1977_propagate,
+    |x| grad_of(dual_churchill_1977, x),
+    f64::INFINITY,
+    "churchill_1977"
+);
+re_ed_uncertain!(
+    chen_1979,
+    chen_1979_u,
+    chen_1979_propagate,
+    |x| grad_of(dual_chen, x),
+    f64::INFINITY,
+    "chen_1979"
+);

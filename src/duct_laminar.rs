@@ -250,7 +250,8 @@ fn dual_rectangular(a: Dual<1>) -> Dual<1> {
     }
     let x = 256.0_f64;
     let tail = (1.0 / 8.0 - 5.0 / (12.0 * x * x)) / (x * x * x * x);
-    let bracket = Dual::c(1.0) - 192.0 * a * (sum + Dual::c(tail)) / Dual::c(pi * pi * pi * pi * pi);
+    let bracket =
+        Dual::c(1.0) - 192.0 * a * (sum + Dual::c(tail)) / Dual::c(pi * pi * pi * pi * pi);
     let one_a = Dual::c(1.0) + a;
     Dual::c(96.0) / (one_a * one_a * bracket)
 }
@@ -405,7 +406,10 @@ fn two_inputs<T: Float>(
     let g = grad(a, b);
     // Width = height: both orders of the min/max branch have the same value and slope.
     let swapped = grad(b, a);
-    let sides = [(value.to_f64(), g), (value.to_f64(), [swapped[1], swapped[0]])];
+    let sides = [
+        (value.to_f64(), g),
+        (value.to_f64(), [swapped[1], swapped[0]]),
+    ];
     let (s0, s1) = (sd[0].to_f64(), sd[1].to_f64());
     let r01 = corr.map_or(0.0, |c| c[0][1].to_f64());
     let var_diff = s0 * s0 + s1 * s1 - 2.0 * r01 * s0 * s1;
@@ -413,7 +417,11 @@ fn two_inputs<T: Float>(
     let spec = Spec {
         names: &names,
         ranges: &ranges,
-        seam: if near { Some((names[0], &sides[..])) } else { None },
+        seam: if near {
+            Some((names[0], &sides[..]))
+        } else {
+            None
+        },
         strict,
     };
     finish(value, &x, &sd, corr, g, &spec)
@@ -515,4 +523,3 @@ pub fn annular_hydraulic_diameter_propagate<T: Float>(
     }
     Ok(r)
 }
-

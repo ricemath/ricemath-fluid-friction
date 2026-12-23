@@ -3,12 +3,12 @@
 
 use ricemath_fluid_friction::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_fluid_friction::{
-    alshul_1952, alshul_1952_propagate, alshul_1952_u, chen_1979, chen_1979_propagate, chen_1979_u,
-    churchill_1973, churchill_1973_propagate, churchill_1973_u, churchill_1977,
+    Error, alshul_1952, alshul_1952_propagate, alshul_1952_u, chen_1979, chen_1979_propagate,
+    chen_1979_u, churchill_1973, churchill_1973_propagate, churchill_1973_u, churchill_1977,
     churchill_1977_propagate, churchill_1977_u, colebrook, colebrook_propagate, colebrook_u,
     eck_1973, eck_1973_propagate, eck_1973_u, jain_1976, jain_1976_propagate, jain_1976_u, moody,
     moody_propagate, moody_u, swamee_jain_1976, swamee_jain_1976_propagate, swamee_jain_1976_u,
-    wood_1966, wood_1966_propagate, wood_1966_u, Error,
+    wood_1966, wood_1966_propagate, wood_1966_u,
 };
 
 type Plain = fn(f64, f64) -> Result<f64, Error>;
@@ -26,13 +26,33 @@ fn all() -> Vec<(&'static str, Plain, Prop, U)> {
     vec![
         ("colebrook", colebrook, colebrook_propagate, colebrook_u),
         ("moody", moody, moody_propagate, moody_u),
-        ("alshul_1952", alshul_1952, alshul_1952_propagate, alshul_1952_u),
+        (
+            "alshul_1952",
+            alshul_1952,
+            alshul_1952_propagate,
+            alshul_1952_u,
+        ),
         ("wood_1966", wood_1966, wood_1966_propagate, wood_1966_u),
-        ("churchill_1973", churchill_1973, churchill_1973_propagate, churchill_1973_u),
+        (
+            "churchill_1973",
+            churchill_1973,
+            churchill_1973_propagate,
+            churchill_1973_u,
+        ),
         ("eck_1973", eck_1973, eck_1973_propagate, eck_1973_u),
         ("jain_1976", jain_1976, jain_1976_propagate, jain_1976_u),
-        ("swamee_jain_1976", swamee_jain_1976, swamee_jain_1976_propagate, swamee_jain_1976_u),
-        ("churchill_1977", churchill_1977, churchill_1977_propagate, churchill_1977_u),
+        (
+            "swamee_jain_1976",
+            swamee_jain_1976,
+            swamee_jain_1976_propagate,
+            swamee_jain_1976_u,
+        ),
+        (
+            "churchill_1977",
+            churchill_1977,
+            churchill_1977_propagate,
+            churchill_1977_u,
+        ),
         ("chen_1979", chen_1979, chen_1979_propagate, chen_1979_u),
     ]
 }
@@ -43,9 +63,16 @@ const POINTS: [(f64, f64); 4] = [(1e5, 1e-4), (4e3, 1e-2), (1e7, 1e-6), (3e4, 0.
 fn value_bits_equal_plain_and_exact_inputs_give_zero() {
     for (name, plain, _, u) in all() {
         for (re, ed) in POINTS {
-            let r = u(Measured::new(re, re * 1e-3).unwrap(), Measured::new(ed, ed * 1e-2).unwrap())
-                .unwrap();
-            assert_eq!(r.value.to_bits(), plain(re, ed).unwrap().to_bits(), "{name}");
+            let r = u(
+                Measured::new(re, re * 1e-3).unwrap(),
+                Measured::new(ed, ed * 1e-2).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(
+                r.value.to_bits(),
+                plain(re, ed).unwrap().to_bits(),
+                "{name}"
+            );
             assert!(r.std_dev > 0.0, "{name}");
             let z = u(Measured::exact(re), Measured::exact(ed)).unwrap();
             assert_eq!(z.std_dev, 0.0, "{name}");
@@ -61,10 +88,18 @@ fn gradient_matches_central_difference() {
             let p = prop([re, ed], [0.0, 0.0], None).unwrap();
             let h_re = re * 1e-5;
             let h_ed = ed * 1e-5;
-            let d_re = (plain(re + h_re, ed).unwrap() - plain(re - h_re, ed).unwrap()) / (2.0 * h_re);
-            let d_ed = (plain(re, ed + h_ed).unwrap() - plain(re, ed - h_ed).unwrap()) / (2.0 * h_ed);
-            assert!((p.gradient[0] - d_re).abs() <= 1e-5 * d_re.abs(), "{name} re {re} {ed}");
-            assert!((p.gradient[1] - d_ed).abs() <= 1e-5 * d_ed.abs(), "{name} ed {re} {ed}");
+            let d_re =
+                (plain(re + h_re, ed).unwrap() - plain(re - h_re, ed).unwrap()) / (2.0 * h_re);
+            let d_ed =
+                (plain(re, ed + h_ed).unwrap() - plain(re, ed - h_ed).unwrap()) / (2.0 * h_ed);
+            assert!(
+                (p.gradient[0] - d_re).abs() <= 1e-5 * d_re.abs(),
+                "{name} re {re} {ed}"
+            );
+            assert!(
+                (p.gradient[1] - d_ed).abs() <= 1e-5 * d_ed.abs(),
+                "{name} ed {re} {ed}"
+            );
         }
     }
 }
@@ -72,13 +107,25 @@ fn gradient_matches_central_difference() {
 #[test]
 fn near_limit_names_the_input() {
     for (name, _, _, u) in all() {
-        let r = u(Measured::new(1e5, 1e-3).unwrap(), Measured::new(1e-4, 1e-4).unwrap()).unwrap();
+        let r = u(
+            Measured::new(1e5, 1e-3).unwrap(),
+            Measured::new(1e-4, 1e-4).unwrap(),
+        )
+        .unwrap();
         let w = r.warning.unwrap_or_else(|| panic!("{name}: no warning"));
         assert_eq!(w.kind, WarningKind::NearLimit);
         assert_eq!(w.input, "ed");
-        let r = u(Measured::new(1e5, 6e4).unwrap(), Measured::new(1e-4, 1e-6).unwrap()).unwrap();
+        let r = u(
+            Measured::new(1e5, 6e4).unwrap(),
+            Measured::new(1e-4, 1e-6).unwrap(),
+        )
+        .unwrap();
         assert_eq!(r.warning.map(|w| w.input), Some("re"), "{name}");
-        let r = u(Measured::new(1e5, 1e3).unwrap(), Measured::new(1e-4, 1e-6).unwrap()).unwrap();
+        let r = u(
+            Measured::new(1e5, 1e3).unwrap(),
+            Measured::new(1e-4, 1e-6).unwrap(),
+        )
+        .unwrap();
         assert!(r.warning.is_none(), "{name}");
     }
 }
@@ -96,7 +143,11 @@ fn bad_inputs_are_errors() {
             Err(UncertainError::BadStdDev { input: "ed" }),
             "{name}"
         );
-        for bad in [[[1.0, 0.5], [0.4, 1.0]], [[2.0, 0.0], [0.0, 1.0]], [[1.0, 1.5], [1.5, 1.0]]] {
+        for bad in [
+            [[1.0, 0.5], [0.4, 1.0]],
+            [[2.0, 0.0], [0.0, 1.0]],
+            [[1.0, 1.5], [1.5, 1.0]],
+        ] {
             assert!(
                 matches!(
                     prop([1e5, 1e-4], [1.0, 1e-6], Some(&bad)),
@@ -107,7 +158,13 @@ fn bad_inputs_are_errors() {
         }
         // A value outside the range is an error, as in the plain call.
         let r = u(Measured::new(-1.0, 0.1).unwrap(), Measured::exact(1e-4));
-        assert!(matches!(r, Err(UncertainError::Plain(Error::InvalidInput { name: "re", .. }))));
+        assert!(matches!(
+            r,
+            Err(UncertainError::Plain(Error::InvalidInput {
+                name: "re",
+                ..
+            }))
+        ));
     }
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
 }
@@ -156,8 +213,14 @@ fn monte_carlo_with_correlated_inputs() {
 
 #[test]
 fn display_forms() {
-    let r = colebrook_u(Measured::new(1e5, 1e3).unwrap(), Measured::new(1e-4, 1e-4).unwrap())
-        .unwrap();
+    let r = colebrook_u(
+        Measured::new(1e5, 1e3).unwrap(),
+        Measured::new(1e-4, 1e-4).unwrap(),
+    )
+    .unwrap();
     let t = format!("{r}");
-    assert!(t.contains(" +/- ") && t.ends_with("(warning: near_limit: ed)"), "{t}");
+    assert!(
+        t.contains(" +/- ") && t.ends_with("(warning: near_limit: ed)"),
+        "{t}"
+    );
 }

@@ -266,9 +266,43 @@ fn grad_of(f: fn(D, D) -> D, x: &[f64; 2]) -> [f64; 2] {
     f(D::var(x[0], 0), D::var(x[1], 1)).g
 }
 
-re_ed_uncertain!(moody, moody_u, moody_propagate, |x| grad_of(dual_moody, x), f64::INFINITY, "moody");
-re_ed_uncertain!(alshul_1952, alshul_1952_u, alshul_1952_propagate, |x| grad_of(dual_alshul, x), f64::INFINITY, "alshul_1952");
-re_ed_uncertain!(wood_1966, wood_1966_u, wood_1966_propagate, |x| grad_of(dual_wood, x), f64::INFINITY, "wood_1966");
-re_ed_uncertain!(churchill_1973, churchill_1973_u, churchill_1973_propagate, |x| grad_of(dual_churchill, x), f64::INFINITY, "churchill_1973");
-re_ed_uncertain!(eck_1973, eck_1973_u, eck_1973_propagate, |x| grad_of(dual_eck, x), f64::INFINITY, "eck_1973");
-
+re_ed_uncertain!(
+    moody,
+    moody_u,
+    moody_propagate,
+    |x| grad_of(dual_moody, x),
+    f64::INFINITY,
+    "moody"
+);
+re_ed_uncertain!(
+    alshul_1952,
+    alshul_1952_u,
+    alshul_1952_propagate,
+    |x| grad_of(dual_alshul, x),
+    f64::INFINITY,
+    "alshul_1952"
+);
+re_ed_uncertain!(
+    wood_1966,
+    wood_1966_u,
+    wood_1966_propagate,
+    |x| grad_of(dual_wood, x),
+    f64::INFINITY,
+    "wood_1966"
+);
+re_ed_uncertain!(
+    churchill_1973,
+    churchill_1973_u,
+    churchill_1973_propagate,
+    |x| grad_of(dual_churchill, x),
+    f64::INFINITY,
+    "churchill_1973"
+);
+re_ed_uncertain!(
+    eck_1973,
+    eck_1973_u,
+    eck_1973_propagate,
+    |x| grad_of(dual_eck, x),
+    f64::INFINITY,
+    "eck_1973"
+);

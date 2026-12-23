@@ -29,13 +29,15 @@ typedef struct {
   X(shacham_1980) X(barr_1981) X(zigrang_sylvester_1) X(zigrang_sylvester_2) X(haaland) \
   X(serghides_1) X(serghides_2) X(tsal_1989) X(manadilli_1997) X(romeo_2002) \
   X(sonnad_goudar_2006) X(rao_kumar_2007) X(buzzelli_2008) X(avci_karagoz_2009) \
-  X(papaevangelo_2010) X(brkic_2011_1) X(brkic_2011_2) X(fang_2011) X(friction_factor)
+  X(papaevangelo_2010) X(brkic_2011_1) X(brkic_2011_2) X(fang_2011) X(friction_factor) \
+  X(rectangular_hydraulic_diameter) X(annular_hydraulic_diameter)
 #define TWO_E(nm) E(2, nm)
 #define ONE_E(nm) E(1, nm)
 
 static const entry TABLE[] = {
   TWO(TWO_E)
-  ONE_E(laminar) ONE_E(blasius) ONE_E(prandtl_von_karman_nikuradse) ONE_E(von_karman)
+  ONE_E(laminar) ONE_E(blasius) ONE_E(prandtl_von_karman_nikuradse) ONE_E(von_karman) \
+  ONE_E(rectangular_laminar_product) ONE_E(annular_laminar_product)
   E(5, darcy_weisbach) E(6, one_phase_dp)
 };
 #define TABLE_LEN (sizeof TABLE / sizeof TABLE[0])

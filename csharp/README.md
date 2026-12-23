@@ -9,6 +9,8 @@ The assembly `RiceMath.FluidFriction` calls the C library of this project. It us
 ## Install
 
 - **.NET version:** .NET 10 or newer.
+- **Install:** run `dotnet add package RiceMath.FluidFriction`. The package holds the C library, so you install nothing else.
+- **Platforms in the package:** linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The platform win-arm64 is not in the package, because no workflow of this project builds the C library for it. On win-arm64, build the library yourself and set `RICEMATH_FLUID_FRICTION_LIB`.
 - **The C library:** the assembly calls the library `ricemath_fluid_friction_capi`. Build it with `cargo build --release -p ricemath-fluid-friction-capi`. The file is `libricemath_fluid_friction_capi.so` on Linux, `libricemath_fluid_friction_capi.dylib` on macOS and `ricemath_fluid_friction_capi.dll` on Windows.
 - **How the assembly finds the library:** it uses the first of these that works. (1) The file named by the environment variable `RICEMATH_FLUID_FRICTION_LIB`. (2) A library of the package, in `runtimes/<platform>/native/` or next to the assembly. (3) The system library search. When none works, the error message names the variable and the file name to look for.
 - **Build the assembly from the sources:** run `dotnet build csharp/src/RiceMath.FluidFriction.csproj`. Then add a reference to the file `RiceMath.FluidFriction.dll`.

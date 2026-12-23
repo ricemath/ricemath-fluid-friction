@@ -294,6 +294,15 @@ impl<const N: usize> Dual<N> {
     pub(crate) fn c(v: f64) -> Self {
         Self { v, g: [0.0; N] }
     }
+    fn product(self, b: Self) -> Self {
+        let g = zip_with(&self.g, &b.g, |x, y| x * b.v + self.v * y);
+        Self { v: self.v * b.v, g }
+    }
+    fn quotient(self, b: Self) -> Self {
+        let q = self.v / b.v;
+        let g = zip_with(&self.g, &b.g, |x, y| (x - q * y) / b.v);
+        Self { v: q, g }
+    }
     fn map(self, v: f64, d: f64) -> Self {
         let mut g = self.g;
         for x in &mut g {
@@ -343,17 +352,14 @@ impl<const N: usize> core::ops::Sub for Dual<N> {
 impl<const N: usize> core::ops::Mul for Dual<N> {
     type Output = Self;
     fn mul(self, b: Self) -> Self {
-        let g = zip_with(&self.g, &b.g, |x, y| x * b.v + self.v * y);
-        Self { v: self.v * b.v, g }
+        self.product(b)
     }
 }
 
 impl<const N: usize> core::ops::Div for Dual<N> {
     type Output = Self;
     fn div(self, b: Self) -> Self {
-        let q = self.v / b.v;
-        let g = zip_with(&self.g, &b.g, |x, y| (x - q * y) / b.v);
-        Self { v: q, g }
+        self.quotient(b)
     }
 }
 
@@ -455,6 +461,36 @@ pub(crate) struct Spec<'a, const N: usize> {
     pub strict: bool,
 }
 
+/// The `near_limit` warning for the first input whose nominal value is within 2 standard
+/// deviations of its range.
+fn range_warning<T: Float, const N: usize>(
+    x: &[T; N],
+    u: &[f64; N],
+    ranges: &[Range; N],
+) -> Option<Warning> {
+    for (i, (xv, rg)) in x.iter().zip(ranges).enumerate() {
+        let xi = xv.to_f64();
+        let ui = at(u, i);
+        let lo_hit = if rg.lo_open {
+            xi - 2.0 * ui <= rg.lo
+        } else {
+            xi - 2.0 * ui < rg.lo
+        };
+        let hi_hit = if rg.hi_open {
+            xi + 2.0 * ui >= rg.hi
+        } else {
+            xi + 2.0 * ui > rg.hi
+        };
+        if ui > 0.0 && (lo_hit || hi_hit) {
+            return Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: rg.name,
+            });
+        }
+    }
+    None
+}
+
 /// The common end of every `_propagate` function. `plain` is the plain result; `x` the nominal
 /// values; `g` the gradient.
 pub(crate) fn finish<T: Float, const N: usize>(
@@ -486,28 +522,7 @@ pub(crate) fn finish<T: Float, const N: usize>(
             },
         })
     };
-    let mut warning = None;
-    for (i, (xv, rg)) in x.iter().zip(spec.ranges).enumerate() {
-        let xi = xv.to_f64();
-        let ui = at(&u, i);
-        let lo_hit = if rg.lo_open {
-            xi - 2.0 * ui <= rg.lo
-        } else {
-            xi - 2.0 * ui < rg.lo
-        };
-        let hi_hit = if rg.hi_open {
-            xi + 2.0 * ui >= rg.hi
-        } else {
-            xi + 2.0 * ui > rg.hi
-        };
-        if ui > 0.0 && (lo_hit || hi_hit) {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: rg.name,
-            });
-            break;
-        }
-    }
+    let mut warning = range_warning(x, &u, spec.ranges);
     let mut std = 0.0;
     let mut grad = g;
     if spec.strict {

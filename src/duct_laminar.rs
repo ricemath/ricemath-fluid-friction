@@ -278,8 +278,7 @@ fn dual_annular_closed(k: Dual<1>) -> Dual<1> {
 
 fn one_input<T: Float>(
     plain: fn(T) -> Result<T, Error>,
-    name: &'static str,
-    range: Range,
+    (name, range): (&'static str, Range),
     sides: fn(f64) -> ([Side<1>; 2], f64),
     x: [T; 1],
     sd: [T; 1],
@@ -342,7 +341,7 @@ macro_rules! one_real_uncertain {
         /// assert!(r.std_dev > 0.0);
         /// ```
         pub fn $u<T: Float>($arg: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-            one_input($plain::<T>, $name, $range, $sides, [$arg.value()], [$arg.std_dev()], None, false)
+            one_input($plain::<T>, ($name, $range), $sides, [$arg.value()], [$arg.std_dev()], None, false)
                 .map(|p| p.output)
         }
 
@@ -364,7 +363,7 @@ macro_rules! one_real_uncertain {
             std_dev: [T; 1],
             correlation: Option<&[[T; 1]; 1]>,
         ) -> Result<Propagated<T, 1>, UncertainError> {
-            one_input($plain::<T>, $name, $range, $sides, x, std_dev, correlation, true)
+            one_input($plain::<T>, ($name, $range), $sides, x, std_dev, correlation, true)
         }
     };
 }
@@ -390,10 +389,8 @@ one_real_uncertain!(
 
 fn two_inputs<T: Float>(
     plain: fn(T, T) -> Result<T, Error>,
-    names: [&'static str; 2],
-    ranges: [Range; 2],
-    grad: fn(f64, f64) -> [f64; 2],
-    seam: bool,
+    (names, ranges): ([&'static str; 2], &[Range; 2]),
+    (grad, seam): (fn(f64, f64) -> [f64; 2], bool),
     x: [T; 2],
     sd: [T; 2],
     corr: Option<&[[T; 2]; 2]>,
@@ -416,7 +413,7 @@ fn two_inputs<T: Float>(
     let near = seam && (a - b).abs() <= 2.0 * if var_diff > 0.0 { var_diff.sqrt() } else { 0.0 };
     let spec = Spec {
         names: &names,
-        ranges: &ranges,
+        ranges,
         seam: if near {
             Some((names[0], &sides[..]))
         } else {
@@ -502,13 +499,14 @@ pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     two_inputs(
         rectangular_hydraulic_diameter::<T>,
-        ["width", "height"],
-        [
-            Range::new("width", 0.0, true, f64::INFINITY, true),
-            Range::new("height", 0.0, true, f64::INFINITY, true),
-        ],
-        grad_rectangular,
-        true,
+        (
+            ["width", "height"],
+            &[
+                Range::new("width", 0.0, true, f64::INFINITY, true),
+                Range::new("height", 0.0, true, f64::INFINITY, true),
+            ],
+        ),
+        (grad_rectangular, true),
         x,
         std_dev,
         correlation,
@@ -579,13 +577,14 @@ pub fn annular_hydraulic_diameter_propagate<T: Float>(
     // The inner radius must stay below the outer one: that is a limit of the difference.
     let mut r = two_inputs(
         annular_hydraulic_diameter::<T>,
-        ["inner_radius", "outer_radius"],
-        [
-            Range::new("inner_radius", 0.0, false, f64::INFINITY, true),
-            Range::new("outer_radius", 0.0, true, f64::INFINITY, true),
-        ],
-        grad_annular,
-        false,
+        (
+            ["inner_radius", "outer_radius"],
+            &[
+                Range::new("inner_radius", 0.0, false, f64::INFINITY, true),
+                Range::new("outer_radius", 0.0, true, f64::INFINITY, true),
+            ],
+        ),
+        (grad_annular, false),
         x,
         std_dev,
         correlation,

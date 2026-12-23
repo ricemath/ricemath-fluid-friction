@@ -1,2 +1,3 @@
 Plan: add _u/_propagate to part 3 functions following part-2 pattern in src/explicit_2006_2009.rs; then tests, docs, go pendingGo.
 - 2026-12-23T19:51:06Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b0a79f97815b4ebd80dde04a3d0bbd46.md, src/colebrook.rs, src/explicit_2006_2009.rs, src/explicit_2010_2011.rs, src/laminar.rs, src/limits.rs, src/uncertain.rs.
+turn ~17: wrote explicit/limits/laminar/dispatch _u; next pressure, lib exports, build, tests

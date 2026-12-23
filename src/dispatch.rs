@@ -307,3 +307,277 @@ pub fn friction_factor_with<T: Float>(method: Method, re: T, ed: T) -> Result<T,
         Method::Fang2011 => crate::explicit_2010_2011::fang_2011(re, ed),
     }
 }
+
+use crate::uncertain::{
+    Measured, Propagated, Range, Spec, Unavailable, Uncertain, UncertainError, check_corr,
+    check_sd, finish,
+};
+
+type Prop2<T> = Propagated<T, 2>;
+
+/// A result of one input as a result of `(re, ed)`: the slope of the other input is 0.
+fn lift<T: Float>(p: Propagated<T, 1>, index: usize) -> Prop2<T> {
+    let mut gradient = [T::ZERO; 2];
+    if let Some(g) = gradient.get_mut(index) {
+        *g = p.gradient[0];
+    }
+    Propagated {
+        output: p.output,
+        gradient,
+    }
+}
+
+/// The turbulent method with the gradient (the `_propagate` form of the method).
+fn method_propagate<T: Float>(
+    method: Method,
+    x: [T; 2],
+    sd: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+) -> Result<Prop2<T>, UncertainError> {
+    Ok(match method {
+        Method::Laminar => lift(crate::laminar::laminar_propagate([x[0]], [sd[0]], None)?, 0),
+        Method::Colebrook => crate::colebrook::colebrook_propagate(x, sd, corr)?,
+        Method::Clamond => crate::limits::clamond_propagate(x, sd, corr)?,
+        Method::Blasius => lift(crate::limits::blasius_propagate([x[0]], [sd[0]], None)?, 0),
+        Method::PrandtlVonKarmanNikuradse => lift(crate::limits::prandtl_von_karman_nikuradse_propagate([x[0]], [sd[0]], None)?, 0),
+        Method::VonKarman => lift(crate::limits::von_karman_propagate([x[1]], [sd[1]], None)?, 1),
+        Method::Moody => crate::explicit_1947_1973::moody_propagate(x, sd, corr)?,
+        Method::Alshul1952 => crate::explicit_1947_1973::alshul_1952_propagate(x, sd, corr)?,
+        Method::Wood1966 => crate::explicit_1947_1973::wood_1966_propagate(x, sd, corr)?,
+        Method::Churchill1973 => crate::explicit_1947_1973::churchill_1973_propagate(x, sd, corr)?,
+        Method::Eck1973 => crate::explicit_1947_1973::eck_1973_propagate(x, sd, corr)?,
+        Method::Jain1976 => crate::explicit_1976_1980::jain_1976_propagate(x, sd, corr)?,
+        Method::SwameeJain1976 => crate::explicit_1976_1980::swamee_jain_1976_propagate(x, sd, corr)?,
+        Method::Churchill1977 => crate::explicit_1976_1980::churchill_1977_propagate(x, sd, corr)?,
+        Method::Chen1979 => crate::explicit_1976_1980::chen_1979_propagate(x, sd, corr)?,
+        Method::Round1980 => crate::explicit_1976_1980::round_1980_propagate(x, sd, corr)?,
+        Method::Shacham1980 => crate::explicit_1980_1983::shacham_1980_propagate(x, sd, corr)?,
+        Method::Barr1981 => crate::explicit_1980_1983::barr_1981_propagate(x, sd, corr)?,
+        Method::ZigrangSylvester1 => crate::explicit_1980_1983::zigrang_sylvester_1_propagate(x, sd, corr)?,
+        Method::ZigrangSylvester2 => crate::explicit_1980_1983::zigrang_sylvester_2_propagate(x, sd, corr)?,
+        Method::Haaland => crate::explicit_1980_1983::haaland_propagate(x, sd, corr)?,
+        Method::Serghides1 => crate::explicit_1984_2002::serghides_1_propagate(x, sd, corr)?,
+        Method::Serghides2 => crate::explicit_1984_2002::serghides_2_propagate(x, sd, corr)?,
+        Method::Tsal1989 => crate::explicit_1984_2002::tsal_1989_propagate(x, sd, corr)?,
+        Method::Manadilli1997 => crate::explicit_1984_2002::manadilli_1997_propagate(x, sd, corr)?,
+        Method::Romeo2002 => crate::explicit_1984_2002::romeo_2002_propagate(x, sd, corr)?,
+        Method::SonnadGoudar2006 => crate::explicit_2006_2009::sonnad_goudar_2006_propagate(x, sd, corr)?,
+        Method::RaoKumar2007 => crate::explicit_2006_2009::rao_kumar_2007_propagate(x, sd, corr)?,
+        Method::Buzzelli2008 => crate::explicit_2006_2009::buzzelli_2008_propagate(x, sd, corr)?,
+        Method::AvciKaragoz2009 => crate::explicit_2006_2009::avci_karagoz_2009_propagate(x, sd, corr)?,
+        Method::Papaevangelo2010 => crate::explicit_2010_2011::papaevangelo_2010_propagate(x, sd, corr)?,
+        Method::Brkic2011One => crate::explicit_2010_2011::brkic_2011_1_propagate(x, sd, corr)?,
+        Method::Brkic2011Two => crate::explicit_2010_2011::brkic_2011_2_propagate(x, sd, corr)?,
+        Method::Fang2011 => crate::explicit_2010_2011::fang_2011_propagate(x, sd, corr)?,
+    })
+}
+
+/// The turbulent method as a result with a standard deviation (the `_u` form of the method).
+fn method_u<T: Float>(method: Method, x: [T; 2], sd: [T; 2]) -> Result<Uncertain<T>, UncertainError> {
+    match method {
+        Method::Laminar => crate::laminar::laminar_u(Measured::new(x[0], sd[0])?),
+        Method::Colebrook => crate::colebrook::colebrook_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Clamond => crate::limits::clamond_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Blasius => crate::limits::blasius_u(Measured::new(x[0], sd[0])?),
+        Method::PrandtlVonKarmanNikuradse => crate::limits::prandtl_von_karman_nikuradse_u(Measured::new(x[0], sd[0])?),
+        Method::VonKarman => crate::limits::von_karman_u(Measured::new(x[1], sd[1])?),
+        Method::Moody => crate::explicit_1947_1973::moody_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Alshul1952 => crate::explicit_1947_1973::alshul_1952_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Wood1966 => crate::explicit_1947_1973::wood_1966_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Churchill1973 => crate::explicit_1947_1973::churchill_1973_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Eck1973 => crate::explicit_1947_1973::eck_1973_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Jain1976 => crate::explicit_1976_1980::jain_1976_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::SwameeJain1976 => crate::explicit_1976_1980::swamee_jain_1976_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Churchill1977 => crate::explicit_1976_1980::churchill_1977_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Chen1979 => crate::explicit_1976_1980::chen_1979_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Round1980 => crate::explicit_1976_1980::round_1980_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Shacham1980 => crate::explicit_1980_1983::shacham_1980_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Barr1981 => crate::explicit_1980_1983::barr_1981_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::ZigrangSylvester1 => crate::explicit_1980_1983::zigrang_sylvester_1_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::ZigrangSylvester2 => crate::explicit_1980_1983::zigrang_sylvester_2_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Haaland => crate::explicit_1980_1983::haaland_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Serghides1 => crate::explicit_1984_2002::serghides_1_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Serghides2 => crate::explicit_1984_2002::serghides_2_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Tsal1989 => crate::explicit_1984_2002::tsal_1989_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Manadilli1997 => crate::explicit_1984_2002::manadilli_1997_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Romeo2002 => crate::explicit_1984_2002::romeo_2002_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::SonnadGoudar2006 => crate::explicit_2006_2009::sonnad_goudar_2006_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::RaoKumar2007 => crate::explicit_2006_2009::rao_kumar_2007_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Buzzelli2008 => crate::explicit_2006_2009::buzzelli_2008_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::AvciKaragoz2009 => crate::explicit_2006_2009::avci_karagoz_2009_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Papaevangelo2010 => crate::explicit_2010_2011::papaevangelo_2010_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Brkic2011One => crate::explicit_2010_2011::brkic_2011_1_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Brkic2011Two => crate::explicit_2010_2011::brkic_2011_2_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+        Method::Fang2011 => crate::explicit_2010_2011::fang_2011_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?),
+    }
+}
+
+/// Selects the method and the branch as `friction_factor_with` does, with the seam at
+/// `Re = 2040`. `strict` is true for the `_propagate` form.
+fn run_dispatch<T: Float>(
+    method: Method,
+    x: [T; 2],
+    sd: [T; 2],
+    corr: Option<&[[T; 2]; 2]>,
+    strict: bool,
+) -> Result<Prop2<T>, UncertainError> {
+    let names = ["re", "ed"];
+    check_sd(&sd, &names)?;
+    check_corr(corr)?;
+    let value = friction_factor_with(method, x[0], x[1])?;
+    let (re, u_re) = (x[0].to_f64(), sd[0].to_f64());
+    let near = (re - LAMINAR_TRANSITION_PIPE).abs() <= 2.0 * u_re;
+    if re >= LAMINAR_TRANSITION_PIPE && !near && !strict {
+        let output = method_u(method, x, sd)?;
+        return Ok(Propagated {
+            output,
+            gradient: [T::ZERO; 2],
+        });
+    }
+    let ranges = [
+        Range::new("re", 0.0, true, f64::INFINITY, true),
+        Range::new("ed", 0.0, false, f64::INFINITY, true),
+    ];
+    let lam = crate::laminar::laminar_propagate([x[0]], [sd[0]], None)?;
+    let lam_g = [lam.gradient[0].to_f64(), 0.0];
+    if !near {
+        if re < LAMINAR_TRANSITION_PIPE {
+            let spec = Spec {
+                names: &names,
+                ranges: &ranges,
+                seam: None,
+                strict,
+            };
+            return finish(value, &x, &sd, corr, lam_g, &spec);
+        }
+        return method_propagate(method, x, sd, corr);
+    }
+    // Near the seam: both sides need a value and the full gradient. The decision quantity is
+    // `re`, so the test above uses the standard deviation of `re`.
+    let turb = method_propagate(method, x, sd, corr).map_err(|e| match e {
+        UncertainError::Plain(_) => UncertainError::Unavailable(Unavailable {
+            reason: "the method has no value on the other side of Re = 2040",
+        }),
+        other => other,
+    })?;
+    let turb_g = [turb.gradient[0].to_f64(), turb.gradient[1].to_f64()];
+    let sides = [
+        (turb.output.value.to_f64(), turb_g),
+        (lam.output.value.to_f64(), lam_g),
+    ];
+    let g = if re < LAMINAR_TRANSITION_PIPE { lam_g } else { turb_g };
+    let spec = Spec {
+        names: &names,
+        ranges: &ranges,
+        seam: Some(("re", &sides[..])),
+        strict,
+    };
+    finish(value, &x, &sd, corr, g, &spec)
+}
+
+/// Like [`friction_factor_with`], with a standard deviation for `re` and `ed`.
+///
+/// The value has the same bits as the plain result. Within 2 standard deviations of
+/// `Re = 2040` the formula changes: at a corner (a step of at most 1 % of the standard
+/// deviation) the result has the warning `near_limit` naming `re`; at a jump the output is
+/// unavailable and the function gives an error. The seams of the chosen method also apply.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation, for an error of the plain call, or when
+/// the slope is not finite or the formula has a jump.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{Method, friction_factor_with_u, uncertain::Measured};
+/// let re = Measured::new(1e5_f64, 1e3).unwrap();
+/// let ed = Measured::new(1e-4_f64, 1e-5).unwrap();
+/// let r = friction_factor_with_u(Method::Colebrook, re, ed).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+pub fn friction_factor_with_u<T: Float>(
+    method: Method,
+    re: Measured<T>,
+    ed: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    run_dispatch(
+        method,
+        [re.value(), ed.value()],
+        [re.std_dev(), ed.std_dev()],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Like [`friction_factor_with`], with arrays of values and standard deviations, an optional
+/// correlation matrix, and the gradient.
+///
+/// The gradient holds the partial derivative of each input, also of an exact input. The
+/// matrix must be symmetric, have a diagonal of 1 and be positive semidefinite.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{Method, friction_factor_with_propagate};
+/// let p = friction_factor_with_propagate(Method::Colebrook, [1e5_f64, 1e-4], [1e3, 1e-5], None)
+///     .unwrap();
+/// assert!(p.gradient[0] < 0.0);
+/// ```
+pub fn friction_factor_with_propagate<T: Float>(
+    method: Method,
+    x: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    run_dispatch(method, x, std_dev, correlation, true)
+}
+
+/// Like [`friction_factor`], with a standard deviation for `re` and `ed`; the method is
+/// Clamond. See [`friction_factor_with_u`].
+///
+/// # Errors
+///
+/// [`UncertainError`], as for [`friction_factor_with_u`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{friction_factor_u, uncertain::Measured};
+/// let re = Measured::new(1e5_f64, 1e3).unwrap();
+/// let ed = Measured::new(1e-4_f64, 1e-5).unwrap();
+/// assert!(friction_factor_u(re, ed).unwrap().std_dev > 0.0);
+/// ```
+pub fn friction_factor_u<T: Float>(
+    re: Measured<T>,
+    ed: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    friction_factor_with_u(Method::Clamond, re, ed)
+}
+
+/// Like [`friction_factor`], with arrays of values and standard deviations, an optional
+/// correlation matrix, and the gradient. See [`friction_factor_with_propagate`].
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::friction_factor_propagate;
+/// let p = friction_factor_propagate([1e5_f64, 1e-4], [1e3, 1e-5], None).unwrap();
+/// assert!(p.gradient[1] > 0.0);
+/// ```
+pub fn friction_factor_propagate<T: Float>(
+    x: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    friction_factor_with_propagate(Method::Clamond, x, std_dev, correlation)
+}

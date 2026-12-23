@@ -193,7 +193,7 @@ pub enum UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -257,10 +257,38 @@ pub(crate) struct Dual<const N: usize> {
     pub g: [f64; N],
 }
 
+/// Combine two gradients element by element.
+fn zip_with<const N: usize>(a: &[f64; N], b: &[f64; N], f: impl Fn(f64, f64) -> f64) -> [f64; N] {
+    let mut o = [0.0; N];
+    for (o, (x, y)) in o.iter_mut().zip(a.iter().zip(b)) {
+        *o = f(*x, *y);
+    }
+    o
+}
+
+/// The element of a slice, or zero when the index is out of range.
+fn at(a: &[f64], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
+/// The element of a square matrix, or zero when an index is out of range.
+fn at2<const N: usize>(a: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    a.get(i).map_or(0.0, |row| at(row, j))
+}
+
+/// Set the element of a square matrix.
+fn set2<const N: usize>(a: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(x) = a.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *x = v;
+    }
+}
+
 impl<const N: usize> Dual<N> {
     pub(crate) fn var(v: f64, i: usize) -> Self {
         let mut g = [0.0; N];
-        g[i] = 1.0;
+        if let Some(x) = g.get_mut(i) {
+            *x = 1.0;
+        }
         Self { v, g }
     }
     pub(crate) fn c(v: f64) -> Self {
@@ -299,7 +327,7 @@ impl<const N: usize> Dual<N> {
 impl<const N: usize> core::ops::Add for Dual<N> {
     type Output = Self;
     fn add(self, b: Self) -> Self {
-        let g = core::array::from_fn(|i| self.g[i] + b.g[i]);
+        let g = zip_with(&self.g, &b.g, |x, y| x + y);
         Self { v: self.v + b.v, g }
     }
 }
@@ -307,7 +335,7 @@ impl<const N: usize> core::ops::Add for Dual<N> {
 impl<const N: usize> core::ops::Sub for Dual<N> {
     type Output = Self;
     fn sub(self, b: Self) -> Self {
-        let g = core::array::from_fn(|i| self.g[i] - b.g[i]);
+        let g = zip_with(&self.g, &b.g, |x, y| x - y);
         Self { v: self.v - b.v, g }
     }
 }
@@ -315,7 +343,7 @@ impl<const N: usize> core::ops::Sub for Dual<N> {
 impl<const N: usize> core::ops::Mul for Dual<N> {
     type Output = Self;
     fn mul(self, b: Self) -> Self {
-        let g = core::array::from_fn(|i| self.g[i] * b.v + self.v * b.g[i]);
+        let g = zip_with(&self.g, &b.g, |x, y| x * b.v + self.v * y);
         Self { v: self.v * b.v, g }
     }
 }
@@ -324,7 +352,7 @@ impl<const N: usize> core::ops::Div for Dual<N> {
     type Output = Self;
     fn div(self, b: Self) -> Self {
         let q = self.v / b.v;
-        let g = core::array::from_fn(|i| (self.g[i] - q * b.g[i]) / b.v);
+        let g = zip_with(&self.g, &b.g, |x, y| (x - q * y) / b.v);
         Self { v: q, g }
     }
 }
@@ -341,9 +369,9 @@ pub(crate) fn check_sd<T: Float, const N: usize>(
     sd: &[T; N],
     names: &[&'static str; N],
 ) -> Result<(), UncertainError> {
-    for i in 0..N {
-        if !(sd[i].is_finite() && sd[i] >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+    for (s, name) in sd.iter().zip(names) {
+        if !(s.is_finite() && *s >= T::ZERO) {
+            return Err(UncertainError::BadStdDev { input: name });
         }
     }
     Ok(())
@@ -358,19 +386,19 @@ pub(crate) fn check_corr<T: Float, const N: usize>(
     let mut a = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..N {
-            let x = r[i][j].to_f64();
+            let x = r.get(i).and_then(|row| row.get(j)).map_or(0.0, |v| v.to_f64());
             if !x.is_finite() {
                 return bad("has a value that is not finite");
             }
-            a[i][j] = x;
+            set2(&mut a, i, j, x);
         }
     }
     for i in 0..N {
-        if a[i][i] != 1.0 {
+        if at2(&a, i, i).total_cmp(&1.0).is_ne() {
             return bad("has a diagonal value other than 1");
         }
         for j in 0..i {
-            if a[i][j] != a[j][i] {
+            if at2(&a, i, j).total_cmp(&at2(&a, j, i)).is_ne() {
                 return bad("is not symmetric");
             }
         }
@@ -378,26 +406,26 @@ pub(crate) fn check_corr<T: Float, const N: usize>(
     let tol = 1e-12;
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut s = a[j][j];
+        let mut s = at2(&a, j, j);
         for k in 0..j {
-            s -= l[j][k] * l[j][k];
+            s -= at2(&l, j, k) * at2(&l, j, k);
         }
         if s < -tol {
             return bad("is not positive semidefinite");
         }
         let d = if s > 0.0 { s.sqrt() } else { 0.0 };
         for i in (j + 1)..N {
-            let mut t = a[i][j];
+            let mut t = at2(&a, i, j);
             for k in 0..j {
-                t -= l[i][k] * l[j][k];
+                t -= at2(&l, i, k) * at2(&l, j, k);
             }
             if d > tol {
-                l[i][j] = t / d;
+                set2(&mut l, i, j, t / d);
             } else if t.abs() > tol {
                 return bad("is not positive semidefinite");
             }
         }
-        l[j][j] = d;
+        set2(&mut l, j, j, d);
     }
     Ok(())
 }
@@ -407,7 +435,7 @@ pub(crate) fn std_of<const N: usize>(g: &[f64; N], u: &[f64; N], r: &[[f64; N]; 
     let mut var = 0.0;
     for i in 0..N {
         for j in 0..N {
-            var += g[i] * g[j] * u[i] * u[j] * r[i][j];
+            var += at(g, i) * at(g, j) * at(u, i) * at(u, j) * at2(r, i, j);
         }
     }
     if var > 0.0 { var.sqrt() } else { 0.0 }
@@ -437,20 +465,21 @@ pub(crate) fn finish<T: Float, const N: usize>(
     g: [f64; N],
     spec: &Spec<'_, N>,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    let u: [f64; N] = core::array::from_fn(|i| sd[i].to_f64());
+    let u: [f64; N] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));
     let mut r = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..N {
-            r[i][j] = match corr {
-                Some(c) => c[i][j].to_f64(),
+            let v = match corr {
+                Some(c) => c.get(i).and_then(|row| row.get(j)).map_or(0.0, |v| v.to_f64()),
                 None => f64::from(u8::from(i == j)),
             };
+            set2(&mut r, i, j, v);
         }
     }
     let all_exact = u.iter().all(|&s| s == 0.0);
     let unavailable = |i: usize| {
         UncertainError::Unavailable(Unavailable {
-            reason: match spec.names[i] {
+            reason: match spec.names.get(i).copied().unwrap_or("") {
                 "re" => "the slope with respect to re is not finite",
                 "ed" => "the slope with respect to ed is not finite",
                 _ => "the slope with respect to an input is not finite",
@@ -458,20 +487,20 @@ pub(crate) fn finish<T: Float, const N: usize>(
         })
     };
     let mut warning = None;
-    for i in 0..N {
-        let xi = x[i].to_f64();
-        let rg = &spec.ranges[i];
+    for (i, (xv, rg)) in x.iter().zip(spec.ranges).enumerate() {
+        let xi = xv.to_f64();
+        let ui = at(&u, i);
         let lo_hit = if rg.lo_open {
-            xi - 2.0 * u[i] <= rg.lo
+            xi - 2.0 * ui <= rg.lo
         } else {
-            xi - 2.0 * u[i] < rg.lo
+            xi - 2.0 * ui < rg.lo
         };
         let hi_hit = if rg.hi_open {
-            xi + 2.0 * u[i] >= rg.hi
+            xi + 2.0 * ui >= rg.hi
         } else {
-            xi + 2.0 * u[i] > rg.hi
+            xi + 2.0 * ui > rg.hi
         };
-        if u[i] > 0.0 && (lo_hit || hi_hit) {
+        if ui > 0.0 && (lo_hit || hi_hit) {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: rg.name,
@@ -482,19 +511,24 @@ pub(crate) fn finish<T: Float, const N: usize>(
     let mut std = 0.0;
     let mut grad = g;
     if spec.strict {
-        for i in 0..N {
-            if !g[i].is_finite() {
+        for (i, gi) in g.iter().enumerate() {
+            if !gi.is_finite() {
                 return Err(unavailable(i));
             }
         }
     }
     if !all_exact {
-        for i in 0..N {
-            if u[i] > 0.0 && !g[i].is_finite() {
+        for (i, gi) in g.iter().enumerate() {
+            if at(&u, i) > 0.0 && !gi.is_finite() {
                 return Err(unavailable(i));
             }
         }
-        let gz: [f64; N] = core::array::from_fn(|i| if g[i].is_finite() { g[i] } else { 0.0 });
+        let mut gz = g;
+        for gi in &mut gz {
+            if !gi.is_finite() {
+                *gi = 0.0;
+            }
+        }
         std = std_of(&gz, &u, &r);
         if let Some((name, sides)) = spec.seam {
             let mut best = std;
@@ -540,7 +574,7 @@ pub(crate) fn finish<T: Float, const N: usize>(
             std_dev: T::from_f64(std),
             warning,
         },
-        gradient: core::array::from_fn(|i| T::from_f64(grad[i])),
+        gradient: core::array::from_fn(|i| T::from_f64(at(&grad, i))),
     })
 }
 

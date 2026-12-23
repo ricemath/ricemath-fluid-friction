@@ -47,9 +47,10 @@ The SIMD kernel is slower than the scalar kernel for: blasius f64 (100000 lanes)
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.
 
-## Plain scalar calls
 
-Recorded for baseline commit `63aada89` (before this row), with rustc 1.100.1.
+Measured head: `4e58e2fc73e76c547d139b9208588eb101977821`. Crate version: 0.1.2.
+
+## Plain scalar calls
 
 Run `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.
 
@@ -59,9 +60,9 @@ Inputs: re=100000, ed=0.0001; pressure fd=0.02, l=10 m, d=0.1 m, rho=1000 kg/m³
 
 | function | type | ns/call |
 | --- | --- | ---: |
-| `friction_factor` | f64 | 146.721 |
-| `clamond` | f64 | 138.243 |
-| `darcy_weisbach` | f64 | 19.871 |
-| `friction_factor` | f32 | 114.013 |
-| `clamond` | f32 | 108.691 |
-| `darcy_weisbach` | f32 | 13.932 |
+| `friction_factor` | f64 | 199.806 |
+| `clamond` | f64 | 157.164 |
+| `darcy_weisbach` | f64 | 20.388 |
+| `friction_factor` | f32 | 124.458 |
+| `clamond` | f32 | 114.418 |
+| `darcy_weisbach` | f32 | 30.903 |

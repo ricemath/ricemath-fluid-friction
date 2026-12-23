@@ -7,6 +7,7 @@ use ricemath_fluid_friction::{self as api, Error, Float};
 use std::{
     io::{self, Write},
     path::Path,
+    process::Command,
     time::Instant,
 };
 
@@ -47,6 +48,17 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
             writeln!(out, "{key}\t{value}")?;
         }
     } else {
+        let head = Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()?;
+        let head = String::from_utf8(head.stdout)?;
+        writeln!(
+            out,
+            "\nMeasured head: `{}`. Crate version: {}.",
+            head.trim(),
+            env!("CARGO_PKG_VERSION")
+        )?;
         writeln!(
             out,
             "\n## Plain scalar calls\n\nRun `nice -n 10 cargo bench --offline --locked -j 2 --bench plain_calls`.\n\nMedian of seven runs of 100000 calls, release profile, black-box inputs and results, no timing threshold.\nThe default dispatcher, Clamond solver and Darcy-Weisbach pressure calculation represent the three common entry points; no usage telemetry is available.\nInputs: re=100000, ed=0.0001; pressure fd=0.02, l=10 m, d=0.1 m, rho=1000 kg/m³, v=2 m/s.\n\n| function | type | ns/call |\n| --- | --- | ---: |"

@@ -228,3 +228,66 @@ fn display_forms() {
         "{t}"
     );
 }
+
+/// Gradient and value of a row of `tests/data/uncertain_reference.tsv`, from the crate.
+fn crate_row(name: &str, x1: f64, x2: f64) -> Option<(f64, Vec<f64>)> {
+    use ricemath_fluid_friction as r;
+    let two = |p: Result<r::uncertain::Propagated<f64, 2>, UncertainError>| {
+        let p = p.unwrap_or_else(|e| panic!("{name} {x1} {x2}: {e}"));
+        Some((p.output.value, p.gradient.to_vec()))
+    };
+    let one = |p: Result<r::uncertain::Propagated<f64, 1>, UncertainError>| {
+        let p = p.unwrap_or_else(|e| panic!("{name} {x1} {x2}: {e}"));
+        Some((p.output.value, p.gradient.to_vec()))
+    };
+    let x = [x1, x2];
+    let z = [0.0; 2];
+    match name {
+        "papaevangelo_2010" => two(r::papaevangelo_2010_propagate(x, z, None)),
+        "brkic_2011_1" => two(r::brkic_2011_1_propagate(x, z, None)),
+        "brkic_2011_2" => two(r::brkic_2011_2_propagate(x, z, None)),
+        "fang_2011" => two(r::fang_2011_propagate(x, z, None)),
+        "avci_karagoz_2009" => two(r::avci_karagoz_2009_propagate(x, z, None)),
+        "clamond" => two(r::clamond_propagate(x, z, None)),
+        "friction_factor" => two(r::friction_factor_propagate(x, z, None)),
+        "laminar" => one(r::laminar_propagate([x1], [0.0], None)),
+        "blasius" => one(r::blasius_propagate([x1], [0.0], None)),
+        "prandtl_von_karman_nikuradse" => {
+            one(r::prandtl_von_karman_nikuradse_propagate([x1], [0.0], None))
+        }
+        "von_karman" => one(r::von_karman_propagate([x2], [0.0], None)),
+        _ => None,
+    }
+}
+
+#[test]
+fn replay_reference_table_of_part_3() {
+    let text = include_str!("data/uncertain_reference.tsv");
+    let mut replayed = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let num = |s: &str| s.parse::<f64>().unwrap_or(f64::NAN);
+        let (name, x1, x2) = (f[0], num(f[1]), num(f[2]));
+        let Some((value, grad)) = crate_row(name, x1, x2) else {
+            continue;
+        };
+        replayed += 1;
+        let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * b.abs() + 1e-30;
+        assert!(
+            close(value, num(f[3])),
+            "{name} {x1} {x2}: value {value} vs {}",
+            f[3]
+        );
+        let want: Vec<f64> = if name == "von_karman" {
+            vec![num(f[5])]
+        } else if f[2] == "-" {
+            vec![num(f[4])]
+        } else {
+            vec![num(f[4]), num(f[5])]
+        };
+        for (g, w) in grad.iter().zip(&want) {
+            assert!(close(*g, *w), "{name} {x1} {x2}: slope {g} vs {w}");
+        }
+    }
+    assert!(replayed >= 40, "{replayed}");
+}

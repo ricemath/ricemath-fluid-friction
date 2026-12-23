@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The WebAssembly module and the Excel add-in now have rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter and laminar_transition_pipe.
+
 - Python duct calls now have checked examples, full native replay and concurrent-call coverage; MATLAB duct wrappers are generated from the C header.
 
 - Rust now has laminar Darcy factor times Reynolds number and hydraulic diameter for rectangular ducts and concentric annuli.

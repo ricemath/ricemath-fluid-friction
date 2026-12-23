@@ -483,7 +483,7 @@ export function annularHydraulicDiameter(innerRadius: number, outerRadius: numbe
  */
 export function laminarTransitionPipe(): number {
   return call(() => {
-    const getter = engine().exports["rm_friction_wasm_laminar_transition_pipe"];
+    const getter = engine().exports.rm_friction_wasm_laminar_transition_pipe;
     if (typeof getter !== "function") throw new Error("wasm getter missing");
     return (getter as () => number)();
   });

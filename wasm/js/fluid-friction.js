@@ -37,6 +37,10 @@
  * @property {(method: string | number, re: number, ed: number) => number} friction_factor_with
  * @property {(fd: number, l: number, d: number, rho: number, v: number) => number} darcy_weisbach
  * @property {(m: number, rho: number, mu: number, d: number, roughness: number, l: number) => number} one_phase_dp
+ * @property {(aspect_ratio: number) => number} rectangular_laminar_product
+ * @property {(radius_ratio: number) => number} annular_laminar_product
+ * @property {(width: number, height: number) => number} rectangular_hydraulic_diameter
+ * @property {(inner_radius: number, outer_radius: number) => number} annular_hydraulic_diameter
  */
 /** Internal ABI: numeric functions and the shared linear memory.
  * @typedef {WebAssembly.Exports & {memory: WebAssembly.Memory} &
@@ -180,6 +184,14 @@ export async function load(source) {
       call("darcy_weisbach", ["fd", "l", "d", "rho", "v"], [fd, l, d, rho, v]);
     functions.one_phase_dp = (m, rho, mu, d, roughness, l) =>
       call("one_phase_dp", ["m", "rho", "mu", "d", "roughness", "l"], [m, rho, mu, d, roughness, l]);
+    functions.rectangular_laminar_product = (aspect_ratio) =>
+      call("rectangular_laminar_product", ["aspect_ratio"], [aspect_ratio]);
+    functions.annular_laminar_product = (radius_ratio) =>
+      call("annular_laminar_product", ["radius_ratio"], [radius_ratio]);
+    functions.rectangular_hydraulic_diameter = (width, height) =>
+      call("rectangular_hydraulic_diameter", ["width", "height"], [width, height]);
+    functions.annular_hydraulic_diameter = (inner_radius, outer_radius) =>
+      call("annular_hydraulic_diameter", ["inner_radius", "outer_radius"], [inner_radius, outer_radius]);
     return functions;
   };
   return {

@@ -66,7 +66,10 @@ fn nuget_publishes_only_on_v_tags_with_pinned_actions() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("environment: nuget"));
     let (_, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(publish.contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(publish.contains("is not set"));
     assert!(publish.contains("already on NuGet"));
     for line in text.lines() {

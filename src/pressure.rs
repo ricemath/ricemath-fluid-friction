@@ -238,7 +238,9 @@ fn run_one_phase<T: Float>(
     // chain rule from the slopes with respect to `re` and `ed`.
     let turb = crate::limits::clamond::<f64>(re.v, ed.v).ok().map(|fd_v| {
         let [d_re, d_ed] = crate::colebrook::colebrook_gradient(&[re.v, ed.v]);
-        let g = core::array::from_fn(|i| d_re * re.g[i] + d_ed * ed.g[i]);
+        let g = core::array::from_fn(|i| {
+            d_re * re.g.get(i).copied().unwrap_or(0.0) + d_ed * ed.g.get(i).copied().unwrap_or(0.0)
+        });
         dp_dual(Dual { v: fd_v, g }, l, d, rho, vel)
     });
     let u: [f64; 6] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));

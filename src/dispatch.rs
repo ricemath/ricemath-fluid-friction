@@ -391,136 +391,59 @@ fn method_propagate<T: Float>(
 }
 
 /// The turbulent method as a result with a standard deviation (the `_u` form of the method).
+type OneU<T> = fn(Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+type TwoU<T> = fn(Measured<T>, Measured<T>) -> Result<Uncertain<T>, UncertainError>;
+
+fn one<T: Float>(f: OneU<T>, x: T, sd: T) -> Result<Uncertain<T>, UncertainError> {
+    f(Measured::new(x, sd)?)
+}
+
+fn two<T: Float>(f: TwoU<T>, x: [T; 2], sd: [T; 2]) -> Result<Uncertain<T>, UncertainError> {
+    f(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?)
+}
+
 fn method_u<T: Float>(
     method: Method,
     x: [T; 2],
     sd: [T; 2],
 ) -> Result<Uncertain<T>, UncertainError> {
     match method {
-        Method::Laminar => crate::laminar::laminar_u(Measured::new(x[0], sd[0])?),
-        Method::Colebrook => {
-            crate::colebrook::colebrook_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?)
-        }
-        Method::Clamond => {
-            crate::limits::clamond_u(Measured::new(x[0], sd[0])?, Measured::new(x[1], sd[1])?)
-        }
-        Method::Blasius => crate::limits::blasius_u(Measured::new(x[0], sd[0])?),
+        Method::Laminar => one(crate::laminar::laminar_u, x[0], sd[0]),
+        Method::Colebrook => two(crate::colebrook::colebrook_u, x, sd),
+        Method::Clamond => two(crate::limits::clamond_u, x, sd),
+        Method::Blasius => one(crate::limits::blasius_u, x[0], sd[0]),
         Method::PrandtlVonKarmanNikuradse => {
-            crate::limits::prandtl_von_karman_nikuradse_u(Measured::new(x[0], sd[0])?)
+            one(crate::limits::prandtl_von_karman_nikuradse_u, x[0], sd[0])
         }
-        Method::VonKarman => crate::limits::von_karman_u(Measured::new(x[1], sd[1])?),
-        Method::Moody => crate::explicit_1947_1973::moody_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Alshul1952 => crate::explicit_1947_1973::alshul_1952_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Wood1966 => crate::explicit_1947_1973::wood_1966_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Churchill1973 => crate::explicit_1947_1973::churchill_1973_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Eck1973 => crate::explicit_1947_1973::eck_1973_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Jain1976 => crate::explicit_1976_1980::jain_1976_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::SwameeJain1976 => crate::explicit_1976_1980::swamee_jain_1976_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Churchill1977 => crate::explicit_1976_1980::churchill_1977_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Chen1979 => crate::explicit_1976_1980::chen_1979_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Round1980 => crate::explicit_1976_1980::round_1980_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Shacham1980 => crate::explicit_1980_1983::shacham_1980_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Barr1981 => crate::explicit_1980_1983::barr_1981_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::ZigrangSylvester1 => crate::explicit_1980_1983::zigrang_sylvester_1_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::ZigrangSylvester2 => crate::explicit_1980_1983::zigrang_sylvester_2_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Haaland => crate::explicit_1980_1983::haaland_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Serghides1 => crate::explicit_1984_2002::serghides_1_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Serghides2 => crate::explicit_1984_2002::serghides_2_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Tsal1989 => crate::explicit_1984_2002::tsal_1989_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Manadilli1997 => crate::explicit_1984_2002::manadilli_1997_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Romeo2002 => crate::explicit_1984_2002::romeo_2002_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::SonnadGoudar2006 => crate::explicit_2006_2009::sonnad_goudar_2006_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::RaoKumar2007 => crate::explicit_2006_2009::rao_kumar_2007_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Buzzelli2008 => crate::explicit_2006_2009::buzzelli_2008_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::AvciKaragoz2009 => crate::explicit_2006_2009::avci_karagoz_2009_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Papaevangelo2010 => crate::explicit_2010_2011::papaevangelo_2010_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Brkic2011One => crate::explicit_2010_2011::brkic_2011_1_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Brkic2011Two => crate::explicit_2010_2011::brkic_2011_2_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
-        Method::Fang2011 => crate::explicit_2010_2011::fang_2011_u(
-            Measured::new(x[0], sd[0])?,
-            Measured::new(x[1], sd[1])?,
-        ),
+        Method::VonKarman => one(crate::limits::von_karman_u, x[1], sd[1]),
+        Method::Moody => two(crate::explicit_1947_1973::moody_u, x, sd),
+        Method::Alshul1952 => two(crate::explicit_1947_1973::alshul_1952_u, x, sd),
+        Method::Wood1966 => two(crate::explicit_1947_1973::wood_1966_u, x, sd),
+        Method::Churchill1973 => two(crate::explicit_1947_1973::churchill_1973_u, x, sd),
+        Method::Eck1973 => two(crate::explicit_1947_1973::eck_1973_u, x, sd),
+        Method::Jain1976 => two(crate::explicit_1976_1980::jain_1976_u, x, sd),
+        Method::SwameeJain1976 => two(crate::explicit_1976_1980::swamee_jain_1976_u, x, sd),
+        Method::Churchill1977 => two(crate::explicit_1976_1980::churchill_1977_u, x, sd),
+        Method::Chen1979 => two(crate::explicit_1976_1980::chen_1979_u, x, sd),
+        Method::Round1980 => two(crate::explicit_1976_1980::round_1980_u, x, sd),
+        Method::Shacham1980 => two(crate::explicit_1980_1983::shacham_1980_u, x, sd),
+        Method::Barr1981 => two(crate::explicit_1980_1983::barr_1981_u, x, sd),
+        Method::ZigrangSylvester1 => two(crate::explicit_1980_1983::zigrang_sylvester_1_u, x, sd),
+        Method::ZigrangSylvester2 => two(crate::explicit_1980_1983::zigrang_sylvester_2_u, x, sd),
+        Method::Haaland => two(crate::explicit_1980_1983::haaland_u, x, sd),
+        Method::Serghides1 => two(crate::explicit_1984_2002::serghides_1_u, x, sd),
+        Method::Serghides2 => two(crate::explicit_1984_2002::serghides_2_u, x, sd),
+        Method::Tsal1989 => two(crate::explicit_1984_2002::tsal_1989_u, x, sd),
+        Method::Manadilli1997 => two(crate::explicit_1984_2002::manadilli_1997_u, x, sd),
+        Method::Romeo2002 => two(crate::explicit_1984_2002::romeo_2002_u, x, sd),
+        Method::SonnadGoudar2006 => two(crate::explicit_2006_2009::sonnad_goudar_2006_u, x, sd),
+        Method::RaoKumar2007 => two(crate::explicit_2006_2009::rao_kumar_2007_u, x, sd),
+        Method::Buzzelli2008 => two(crate::explicit_2006_2009::buzzelli_2008_u, x, sd),
+        Method::AvciKaragoz2009 => two(crate::explicit_2006_2009::avci_karagoz_2009_u, x, sd),
+        Method::Papaevangelo2010 => two(crate::explicit_2010_2011::papaevangelo_2010_u, x, sd),
+        Method::Brkic2011One => two(crate::explicit_2010_2011::brkic_2011_1_u, x, sd),
+        Method::Brkic2011Two => two(crate::explicit_2010_2011::brkic_2011_2_u, x, sd),
+        Method::Fang2011 => two(crate::explicit_2010_2011::fang_2011_u, x, sd),
     }
 }
 

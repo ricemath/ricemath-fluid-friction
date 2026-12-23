@@ -440,7 +440,29 @@ fn grad_annular(inner: f64, outer: f64) -> [f64; 2] {
     [-2.0, 2.0]
 }
 
-#[doc = "Like [`rectangular_hydraulic_diameter`], with a standard deviation for `width` and `height`.\n\nThe value has the same bits as the plain result. Near `width = height` (the min/max branch) the result has the warning `near_limit`; both sides have the same slope.\n\n# Errors\n\n[`UncertainError`] for a bad standard deviation or an error of the plain call.\n\n# Examples\n\n```\nuse ricemath_fluid_friction::{duct_laminar::rectangular_hydraulic_diameter_u, uncertain::Measured};\nlet w = Measured::new(0.2_f64, 0.01).unwrap();\nlet h = Measured::new(0.1_f64, 0.01).unwrap();\nassert!(rectangular_hydraulic_diameter_u(w, h).unwrap().std_dev > 0.0);\n```"]
+/// Like [`rectangular_hydraulic_diameter`], with a standard deviation for `width` and `height`.
+///
+/// The value has the same bits as the plain result. Near `width = height` (the min/max branch) the result has the warning `near_limit`; both sides have the same slope.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation or an error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{duct_laminar::rectangular_hydraulic_diameter_u, uncertain::Measured};
+/// let w = Measured::new(0.2_f64, 0.01).unwrap();
+/// let h = Measured::new(0.1_f64, 0.01).unwrap();
+/// assert!(rectangular_hydraulic_diameter_u(w, h).unwrap().std_dev > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
 pub fn rectangular_hydraulic_diameter_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -453,7 +475,26 @@ pub fn rectangular_hydraulic_diameter_u<T: Float>(
     .map(|p| p.output)
 }
 
-#[doc = "Like [`rectangular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.\n\n# Errors\n\n[`UncertainError`], also for a matrix that is not valid.\n\n# Examples\n\n```\nuse ricemath_fluid_friction::duct_laminar::rectangular_hydraulic_diameter_propagate;\nlet p = rectangular_hydraulic_diameter_propagate([0.2_f64, 0.1], [0.0, 0.0], None).unwrap();\nassert!(p.gradient[0] > 0.0);\n```"]
+/// Like [`rectangular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::duct_laminar::rectangular_hydraulic_diameter_propagate;
+/// let p = rectangular_hydraulic_diameter_propagate([0.2_f64, 0.1], [0.0, 0.0], None).unwrap();
+/// assert!(p.gradient[0] > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
 pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -475,7 +516,29 @@ pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
     )
 }
 
-#[doc = "Like [`annular_hydraulic_diameter`], with a standard deviation for `inner_radius` and `outer_radius`.\n\nThe value has the same bits as the plain result. The warning `near_limit` names an input within 2 standard deviations of its range, or `inner_radius` when it may reach `outer_radius`.\n\n# Errors\n\n[`UncertainError`] for a bad standard deviation or an error of the plain call.\n\n# Examples\n\n```\nuse ricemath_fluid_friction::{duct_laminar::annular_hydraulic_diameter_u, uncertain::Measured};\nlet i = Measured::new(0.05_f64, 0.001).unwrap();\nlet o = Measured::new(0.1_f64, 0.001).unwrap();\nassert!(annular_hydraulic_diameter_u(i, o).unwrap().std_dev > 0.0);\n```"]
+/// Like [`annular_hydraulic_diameter`], with a standard deviation for `inner_radius` and `outer_radius`.
+///
+/// The value has the same bits as the plain result. The warning `near_limit` names an input within 2 standard deviations of its range, or `inner_radius` when it may reach `outer_radius`.
+///
+/// # Errors
+///
+/// [`UncertainError`] for a bad standard deviation or an error of the plain call.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{duct_laminar::annular_hydraulic_diameter_u, uncertain::Measured};
+/// let i = Measured::new(0.05_f64, 0.001).unwrap();
+/// let o = Measured::new(0.1_f64, 0.001).unwrap();
+/// assert!(annular_hydraulic_diameter_u(i, o).unwrap().std_dev > 0.0);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
 pub fn annular_hydraulic_diameter_u<T: Float>(
     inner_radius: Measured<T>,
     outer_radius: Measured<T>,
@@ -488,7 +551,26 @@ pub fn annular_hydraulic_diameter_u<T: Float>(
     .map(|p| p.output)
 }
 
-#[doc = "Like [`annular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.\n\n# Errors\n\n[`UncertainError`], also for a matrix that is not valid.\n\n# Examples\n\n```\nuse ricemath_fluid_friction::duct_laminar::annular_hydraulic_diameter_propagate;\nlet p = annular_hydraulic_diameter_propagate([0.05_f64, 0.1], [0.0, 0.0], None).unwrap();\nassert_eq!(p.gradient, [-2.0, 2.0]);\n```"]
+/// Like [`annular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
+///
+/// # Errors
+///
+/// [`UncertainError`], also for a matrix that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::duct_laminar::annular_hydraulic_diameter_propagate;
+/// let p = annular_hydraulic_diameter_propagate([0.05_f64, 0.1], [0.0, 0.0], None).unwrap();
+/// assert_eq!(p.gradient, [-2.0, 2.0]);
+/// ```
+///
+/// # Usage
+///
+/// Inputs follow the order and length units of the plain call.
+///
+/// # See also
+/// [`crate::uncertain::Measured`].
 pub fn annular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

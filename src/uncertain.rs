@@ -23,6 +23,19 @@ impl<T: Float> Measured<T> {
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Usage
+    ///
+    /// Use a standard deviation in the same unit as the value.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_fluid_friction::uncertain::Measured;
+    /// let x = Measured::new(1.0_f64, 0.1).unwrap();
+    /// ```
+    ///
+    /// # See also
+    /// [`Measured`].
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -33,6 +46,19 @@ impl<T: Float> Measured<T> {
 
     /// An exact number: `std_dev` is 0.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use a standard deviation in the same unit as the value.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_fluid_friction::uncertain::Measured;
+    /// let x = Measured::exact(1.0_f64);
+    /// ```
+    ///
+    /// # See also
+    /// [`Measured`].
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -44,12 +70,38 @@ impl<T: Float> Measured<T> {
 impl<T: Copy> Measured<T> {
     /// The value.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use a standard deviation in the same unit as the value.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_fluid_friction::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`Measured`].
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Use a standard deviation in the same unit as the value.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_fluid_friction::uncertain::Measured;
+    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`Measured`].
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

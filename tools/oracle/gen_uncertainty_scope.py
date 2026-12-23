@@ -88,6 +88,11 @@ def inventory() -> list[tuple[str, str, str]]:
             (f"rust:{module}::{name}", module, name)
             for name in re.findall(r"^\s*pub (?:const )?fn (\w+)", text, re.MULTILINE)
         )
+        for match in re.finditer(
+            r"(?:re_ed_uncertain|one_real_uncertain)!\(\s*\w+\s*,\s*(\w+)\s*,\s*(\w+)",
+            text,
+        ):
+            rows.extend((f"rust:{module}::{name}", module, name) for name in match.groups())
     text = (ROOT / "src/float.rs").read_text().split("pub trait Float:")[1].split("impl Float")[0]
     rows.extend(
         (f"rust:Float::{name}", "Float", name)
@@ -181,13 +186,16 @@ def build() -> str:
         "laminar_transition_pipe",
     }
     for key, module, name in inventory():
-        if module in {"Float", "batch"} or name in helpers | {"name"}:
+        if module in {"Float", "batch", "uncertain"} or name in helpers | {"name"}:
             reason = (
                 "batch/array or kernel helper"
                 if module == "batch"
                 else "trait, integer or text helper"
             )
             lines.append(f"| `{key}` | out: {reason} | — | — |")
+        elif name.endswith(("_u", "_propagate")):
+            base = name.removesuffix("_u").removesuffix("_propagate")
+            lines.append(f"| `{key}` | out: uncertainty form of {base}, not a plain input | {limits(base)} | {seam_names(base)} |")
         else:
             lines.append(f"| `{key}` | in scope | {limits(name)} | {seam_names(name)} |")
     lines += [

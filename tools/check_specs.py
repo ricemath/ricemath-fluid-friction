@@ -57,6 +57,12 @@ def _find_functions(lib: str, errors: list) -> dict:
         source = path.read_text(encoding="utf-8")
         for name in re.findall(r"^pub fn (\w+)", source, re.MULTILINE):
             fns[name] = mod
+        for match in re.finditer(
+            r"(?:re_ed_uncertain|one_real_uncertain)!\(\s*\w+\s*,\s*(\w+)\s*,\s*(\w+)",
+            source,
+        ):
+            for name in match.groups():
+                fns[name] = mod
     return fns
 
 

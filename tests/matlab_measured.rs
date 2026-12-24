@@ -10,7 +10,9 @@ fn read(path: &str) -> String {
 fn matlab_gateway_checks_structs_only_in_the_measured_path() {
     let core = read("matlab/src/mex_core.c");
     let numeric = core.find("evaluate(&bindings[i]").expect("numeric call");
-    let check = core.find("has_struct(bindings[i].count").expect("struct check");
+    let check = core
+        .find("has_struct(bindings[i].count")
+        .expect("struct check");
     assert!(check < numeric);
     assert!(core.contains("ricemath:fluidfriction:near_limit"));
     assert!(core.contains("std_dev must be finite and at least 0"));

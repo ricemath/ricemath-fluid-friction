@@ -10,7 +10,7 @@ The Perl module `Math::RiceMath::FluidFriction` calls the library through a shar
 
 - **Perl version:** Perl 5.20 or newer, and the module `FFI::Platypus` 2.00 or newer. This is the only module that you need beyond the standard Perl modules.
 - **Platforms:** Linux (the library file ends in `.so`) and macOS (`.dylib`).
-- **Registry:** the distribution is `Math::RiceMath::FluidFriction` on CPAN. Its MetaCPAN page is [https://metacpan.org/pod/Math::RiceMath::FluidFriction](https://metacpan.org/pod/Math::RiceMath::FluidFriction). The `cpanm` command below installs it after the first CPAN release.
+- **Registry:** the distribution is `Math::RiceMath::FluidFriction` on CPAN. Its MetaCPAN page is [https://metacpan.org/pod/Math::RiceMath::FluidFriction](https://metacpan.org/pod/Math::RiceMath::FluidFriction). The `cpanm` command below installs version 0.1.2 from CPAN. You can also build it from a checkout.
 
 ### Install from CPAN
 
@@ -1814,7 +1814,7 @@ Each formula was compared with a reference answer that was worked out with 60 di
 
 ## Release notes
 
-- **Unreleased:** The Perl module is in this repository. Build it from a checkout. It is in no package registry (not on CPAN).
+- **Unreleased:** The Perl module is on CPAN: install it with `cpanm Math::RiceMath::FluidFriction`. You can also build it from a checkout.
 - **0.1.1 (2026-12-08):** The Rust crate 0.1.1 is on crates.io. The Perl module has version 0.1.1 and the same functions. It was not released on its own.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. It has all the functions that this page lists, except `name`.
 

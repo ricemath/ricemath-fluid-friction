@@ -4,12 +4,11 @@ with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Uncertain_Texts;
 
 package body Ricemath_Fluid_Friction.Generic_Uncertain is
+   use type Number;
    package Lam is new Generic_Laminar (Values);
    package Lim is new Generic_Limits (Values);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
 
-   Re_Name : aliased constant String := "re";
-   Ed_Name : aliased constant String := "ed";
 
    function Image (N : Note) return String is
    begin
@@ -80,7 +79,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
       return
         Finish
           (Plain, (if Plain.Success then -64.0 / (Re.Value * Re.Value) else 0.0),
-           Re, Re_Name'Access, True, 0.0, False, 0.0);
+           Re, Uncertain_Texts.Re_Name'Access, True, 0.0, False, 0.0);
    end Laminar;
 
    function Blasius (Re : Measured) return Outcome is
@@ -90,7 +89,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
         Finish
           (Plain,
            (if Plain.Success then -Plain.Value / (4.0 * Re.Value) else 0.0),
-           Re, Re_Name'Access, True, 0.0, False, 0.0);
+           Re, Uncertain_Texts.Re_Name'Access, True, 0.0, False, 0.0);
    end Blasius;
 
    function Von_Karman (Ed : Measured) return Outcome is
@@ -99,12 +98,12 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
       L     : Number;
    begin
       if not Plain.Success or else Bad_Std_Dev (Ed.Std_Dev) then
-         return Finish (Plain, 0.0, Ed, Ed_Name'Access, False, 0.0, True, 3.7);
+         return Finish (Plain, 0.0, Ed, Uncertain_Texts.Ed_Name'Access, False, 0.0, True, 3.7);
       end if;
       L := Fn.Log (Ed.Value / 3.7);
       return
         Finish
           (Plain, -(Ln10 * Ln10) / (2.0 * L * L * L * Ed.Value),
-           Ed, Ed_Name'Access, False, 0.0, True, 3.7);
+           Ed, Uncertain_Texts.Ed_Name'Access, False, 0.0, True, 3.7);
    end Von_Karman;
 end Ricemath_Fluid_Friction.Generic_Uncertain;

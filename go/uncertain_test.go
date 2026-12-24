@@ -45,7 +45,10 @@ func TestUncertainRangeWarning(t *testing.T) {
 	if s := p.Output.String(); !strings.Contains(s, "near_limit") || !strings.Contains(s, "a") {
 		t.Fatal(s)
 	}
-	p, _ = Finish(1, []float64{1}, []float64{0.1}, nil, []float64{1}, spec)
+	p, err = Finish(1, []float64{1}, []float64{0.1}, nil, []float64{1}, spec)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if p.Output.Warning != nil {
 		t.Fatal("unexpected warning")
 	}
@@ -68,8 +71,8 @@ func TestUncertainSeams(t *testing.T) {
 		t.Fatal("gradient not scaled consistently", p.Gradient)
 	}
 	two := Spec{Names: spec.Names, Seams: []Seam{spec.Seams[0], {Name: "b", Sides: sides(1, 1)}}}
-	if _, err := Finish(1, []float64{1, 1}, u, nil, []float64{1, 1}, two); !errors.Is(err, ErrUnavailable) {
-		t.Fatal(err)
+	if _, ferr := Finish(1, []float64{1, 1}, u, nil, []float64{1, 1}, two); !errors.Is(ferr, ErrUnavailable) {
+		t.Fatal(ferr)
 	}
 	n := 0
 	two.Combine = func(c []int) Side {

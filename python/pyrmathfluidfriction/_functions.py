@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: E741, PLR0913, PLR0917
 """Typed friction factors and stable native method identifiers."""
 
 import ctypes as ct

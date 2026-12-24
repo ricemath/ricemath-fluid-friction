@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: ANN401
 """Uncertain inputs for the ctypes layer: duck-typed objects with `nominal` and `std_dev`.
 
 This module is reached only after the numeric call path rejected an argument. It never imports
@@ -82,12 +83,12 @@ def _correlation(items: list[Any]) -> list[float] | None:
             else:
                 getter = getattr(a, "correlation", None)
                 if callable(getter):
-                    r = float(cast(Any, getter(b)))
+                    r = float(cast("Any", getter(b)))
                 else:
                     getter = getattr(a, "covariance", None)
                     if callable(getter):
-                        sa, sb = float(cast(Any, a).std_dev), float(cast(Any, b).std_dev)
-                        r = float(cast(Any, getter(b))) / (sa * sb) if sa > 0 and sb > 0 else 0.0
+                        sa, sb = float(cast("Any", a).std_dev), float(cast("Any", b).std_dev)
+                        r = float(cast("Any", getter(b))) / (sa * sb) if sa > 0 and sb > 0 else 0.0
             if r != 0.0:
                 known = True
             matrix[i * n + j] = matrix[j * n + i] = r

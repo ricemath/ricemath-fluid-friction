@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C#: every method that has a C `_propagate` form has an overload with the same name that takes one `Measured` per real input and returns an `UncertainResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`). `Propagation.<Name>Propagate` takes spans and a correlation matrix. New error kinds: `BadStdDev`, `BadCorrelation`, `Unavailable`. Plain calls do not change. `csharp/README.md` and `docs/guide/numbers-with-an-uncertainty.md` show both calls.
+
 - Java: `java/README.md` has a plain example first and a later section "Measured inputs" with both calls side by side. A new Java test replays `tests/data/uncertain_reference.tsv` through the overloads and the Propagate methods. Plain calls do not change.
 
 - COBOL has `-U` entries (`cobol/copy/RMFFU.cpy`) that call the C `_propagate` functions with arrays by reference, and give the gradient, the note fields and the note text. Plain calls do not change. `tools/cobol/gen_u.py` writes the copybook; `cobol/example/uncertain_example.cob` and `cobol/test/uncertain.cob` use it.

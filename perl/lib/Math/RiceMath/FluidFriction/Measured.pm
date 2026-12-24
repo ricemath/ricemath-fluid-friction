@@ -19,7 +19,8 @@ my ( $NOTE_NEAR_LIMIT, $NOTE_UNAVAILABLE ) = ( 1, 2 );
 my %BOUND;
 
 sub has_reference {
-    for my $arg (@_) {
+    my @list = @_;
+    for my $arg (@list) {
         return 1 if ref $arg;
     }
     return 0;
@@ -94,7 +95,8 @@ sub _bind {
 
 # Evaluates one function whose arguments include records. Returns a hash reference.
 sub evaluate {
-    my ( $label, $c_name, $names, $type, $suffix, @args ) = @_;
+    my ( $meta, @args ) = @_;
+    my ( $label, $c_name, $names, $type, $suffix ) = @{$meta};
     if ( $c_name =~ m{_laminar_product\z}xms ) {
         croak "$label has no measured form; pass plain numbers";
     }

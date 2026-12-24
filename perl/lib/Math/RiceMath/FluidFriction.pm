@@ -70,8 +70,8 @@ sub _make_function {
         }
         # Records are looked at only when an argument is a reference.
         if ( Math::RiceMath::FluidFriction::Measured::has_reference(@_) ) {
-            return Math::RiceMath::FluidFriction::Measured::evaluate( "$name$suffix", $c_name,
-                $args, $type, $suffix, @_ );
+            return Math::RiceMath::FluidFriction::Measured::evaluate(
+                [ "$name$suffix", $c_name, $args, $type, $suffix ], @_ );
         }
         $bound //= Math::RiceMath::FluidFriction::FFI::value_function( "$c_name$suffix", $args,
             $type );

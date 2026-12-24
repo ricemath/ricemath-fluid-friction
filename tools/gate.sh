@@ -723,7 +723,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
 javadoc -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfriction/*.java
-for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest UncertainTypesTest PropagateTest; do
+for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest UncertainTypesTest PropagateTest ReferenceReplayTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes "com.ricemath.fluidfriction.$t"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes example.Example >/dev/null

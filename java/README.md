@@ -63,6 +63,37 @@ colebrook: 0.0185138661
 INVALID_INPUT at input 0 (invalid_input)
 ```
 
+## Measured inputs
+
+Plain calls do not change. A call with `double` or `float` numbers takes the same path and gives the same bits as before. Each of the 40 methods that have a measured form has two more calls: an overload that takes `Measured` values (a value and its standard deviation), and a `Propagate` method that takes arrays and an optional correlation matrix. They return an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The nominal `value()` has the same bits as the plain result.
+
+```java
+import com.ricemath.fluidfriction.FluidFriction;
+import com.ricemath.fluidfriction.Measured;
+import com.ricemath.fluidfriction.UncertainResult;
+
+public final class MeasuredExample {
+    public static void main(String[] args) {
+        double plain = FluidFriction.colebrook(1e5, 1e-4);
+        UncertainResult measured = FluidFriction.colebrook(new Measured(1e5, 1e3), new Measured(1e-4, 1e-5));
+        System.out.printf("plain:    %.10f%n", plain);
+        System.out.printf("measured: %.10f +/- %.10f%n", measured.value(), measured.stdDev());
+        System.out.println("same nominal bits: " + (Double.doubleToRawLongBits(plain)
+            == Double.doubleToRawLongBits(measured.value())));
+    }
+}
+```
+
+Output:
+
+```text
+plain:    0.0185138661
+measured: 0.0185138661 +/- 0.0000613794
+same nominal bits: true
+```
+
+An input interval that leaves the range of a method gives a result with a `near_limit` warning. An input that is out of range, or a correlation matrix that is not valid, throws a `FluidFrictionException` that names the reason and the input or output.
+
 ## Functions
 
 Every function has a `double` form and a `float` form. They are static methods of `FluidFriction`. A method takes plain numbers and returns a plain number. No function takes an array or a callback, and no function returns a structure, so no method needs a record, a slice or a functional interface. The Java methods are named in lowerCamelCase: `alshul1952`, `zigrangSylvester1` and `brkic2011_1`.

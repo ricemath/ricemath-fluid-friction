@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Java: `java/README.md` has a plain example first and a later section "Measured inputs" with both calls side by side. A new Java test replays `tests/data/uncertain_reference.tsv` through the overloads and the Propagate methods. Plain calls do not change.
+
 - Java has, for every function with a C `_propagate` form, a same-name overload that takes one `Measured` per input and a `<name>Propagate` method that takes arrays and a correlation matrix (`double[]` and `float[]`). Both return an `UncertainResult`; an unavailable output raises `FluidFrictionException`. Plain signatures do not change. `tools/capi/gen_java_uncertain.py` generates the code.
 
 - R accepts S3 uncertain inputs (class `errors`: numeric payload plus `attr(x, "errors")`) mixed with plain numbers, through the C `_propagate` functions. Plain calls do not change and the package has no Imports entry. A caller class may define `covariance(x, y)` to supply correlations. Condition classes: `ricemath_near_limit` (warning), `ricemath_bad_std_dev`, `ricemath_unavailable`, `ricemath_type_error`.

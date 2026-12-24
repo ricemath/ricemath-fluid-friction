@@ -37,6 +37,21 @@ public final class ReadmeTest {
         for (String line : mainBody.split("\n")) {
             Check.that(readme.contains(line.strip()), "README misses the example line " + line);
         }
+        int sec = readme.indexOf("## Measured inputs");
+        Check.that(sec > readme.indexOf("## Example"), "README has no later section on measured inputs");
+        String opening = readme.substring(readme.indexOf("## Example"), sec).toLowerCase(java.util.Locale.ROOT);
+        Check.that(!opening.contains("uncertain") && !opening.contains("deviation"),
+            "the opening example uses uncertainty words");
+        Check.that(readme.contains("Plain calls do not change."), "README lacks the statement on plain calls");
+        ByteArrayOutputStream mb = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(mb, true, StandardCharsets.UTF_8));
+        try {
+            example.MeasuredExample.main(new String[0]);
+        } finally {
+            System.setOut(saved);
+        }
+        Check.that(readme.contains("```text\n" + mb.toString(StandardCharsets.UTF_8).replace("\r\n", "\n") + "```"),
+            "README does not show the output of the measured example");
         String header = Files.readString(Path.of("capi/include/ricemath_fluid_friction.h"));
         Matcher m = Pattern.compile("rm_friction_(\\w+)\\(").matcher(header);
         while (m.find()) {

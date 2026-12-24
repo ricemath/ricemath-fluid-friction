@@ -1,6 +1,11 @@
 function [result, err] = ricemath_fluidfriction_call(name, varargin)
     % RICEMATH_FLUIDFRICTION_CALL Broadcast real arrays and call the C gateway.
     % Copyright (c) 2026 Kevin J. Rice
+    if any(cellfun(@isstruct, varargin))
+        % Measured inputs: the gateway checks each struct and calls the shared C routine.
+        [result, err] = ricemath_fluidfriction_mex(name, varargin{:});
+        return
+    end
     shape = 0;
     precision = 'double';
     for index = 1:numel(varargin)

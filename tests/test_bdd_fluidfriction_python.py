@@ -2,14 +2,15 @@
 """Scenarios of tests/features/fluidfriction_python.feature (plain pytest, offline test doubles)."""
 
 import ast
-import ctypes
 import csv
+import ctypes
 import math
 import struct
 import sys
 import time
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -30,7 +31,10 @@ class Meas:
 
     _count = 0
 
-    def __init__(self, nominal, std_dev, atoms=None):
+    def __init__(
+        self, nominal: float, std_dev: float, atoms: dict[int, float] | None = None
+    ) -> None:
+        """Make an independent atom, or a combination of atoms."""
         self.nominal = nominal
         if atoms is None:
             Meas._count += 1
@@ -38,30 +42,35 @@ class Meas:
         self.atoms = atoms
         self.std_dev = math.sqrt(sum(v * v for v in atoms.values()))
 
-    def _combine(self, nominal, other, a, b):
+    def _combine(self, nominal: float, other: Any, a: float, b: float) -> "Meas":  # noqa: ANN401
         atoms = {k: a * v for k, v in self.atoms.items()}
         if isinstance(other, Meas):
             for k, v in other.atoms.items():
                 atoms[k] = atoms.get(k, 0.0) + b * v
         return Meas(nominal, 0.0, atoms)
 
-    def __add__(self, other):
+    def __add__(self, other: Any) -> "Meas":  # noqa: ANN401
+        """Operator used by the library result construction."""
         o = other.nominal if isinstance(other, Meas) else other
         return self._combine(self.nominal + o, other, 1.0, 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: Any) -> "Meas":  # noqa: ANN401
+        """Operator used by the library result construction."""
         o = other.nominal if isinstance(other, Meas) else other
         return self._combine(self.nominal - o, other, 1.0, -1.0)
 
-    def __rsub__(self, other):
+    def __rsub__(self, other: Any) -> "Meas":  # noqa: ANN401
+        """Reflected subtraction."""
         return (self - other).__neg__()
 
-    def __neg__(self):
+    def __neg__(self) -> "Meas":
+        """Negation."""
         return Meas(-self.nominal, 0.0, {k: -v for k, v in self.atoms.items()})
 
-    def __mul__(self, other):
+    def __mul__(self, other: Any) -> "Meas":  # noqa: ANN401
+        """Scale by a plain number."""
         if isinstance(other, Meas):
             message = "product of two measured numbers is not needed"
             raise NotImplementedError(message)
@@ -69,20 +78,28 @@ class Meas:
 
     __rmul__ = __mul__
 
-    def covariance(self, other):
+    def covariance(self, other: "Meas") -> float:
+        """Return the covariance with another double."""
         return sum(v * other.atoms.get(k, 0.0) for k, v in self.atoms.items())
 
 
-def bits(value):
+def bits(value: float) -> bytes:
+    """Return the IEEE bits of a float."""
     return struct.pack("d", value)
 
 
-def rows():
+def rows() -> list[dict[str, str]]:
+    """Read the reference table."""
     with (ROOT / "tests/data/uncertain_reference.tsv").open() as handle:
-        return [r for r in csv.DictReader((l for l in handle if not l.startswith("#")), delimiter="\t")]
+        return [
+            r
+            for r in csv.DictReader(
+                (line for line in handle if not line.startswith("#")), delimiter="\t"
+            )
+        ]
 
 
-def test_plain_python_calls_remain_unchanged():
+def test_plain_python_calls_remain_unchanged() -> None:
     """Scenario: Plain Python calls remain unchanged."""
     value = friction.colebrook(1e5, 1e-4)
     assert type(value) is float
@@ -95,7 +112,7 @@ def test_plain_python_calls_remain_unchanged():
 
 
 @pytest.mark.parametrize("row", rows(), ids=lambda r: r["function"])
-def test_python_propagates_measured_inputs(row):
+def test_python_propagates_measured_inputs(row: dict[str, str]) -> None:
     """Scenario: Python propagates measured inputs."""
     function = getattr(friction, row["function"])
     if row["function"].endswith("_laminar_product"):
@@ -123,7 +140,7 @@ def test_python_propagates_measured_inputs(row):
         assert result.std_dev == pytest.approx(expected, rel=2e-5, abs=1e-300)
 
 
-def test_python_preserves_correlations_across_calls():
+def test_python_preserves_correlations_across_calls() -> None:
     """Scenario: Python preserves correlations across calls."""
     re = Meas(1e5, 1e3)
     ed = Meas(1e-4, 1e-6)
@@ -138,13 +155,15 @@ def test_python_preserves_correlations_across_calls():
     root = Meas(1.0, 1e-3)
     both = friction.colebrook(root * 1e5, root * 1e-4).std_dev
     h = 1e-4
-    slope = (friction.colebrook(1e5 * (1 + h), 1e-4 * (1 + h))
-             - friction.colebrook(1e5 * (1 - h), 1e-4 * (1 - h))) / (2 * h)
+    slope = (
+        friction.colebrook(1e5 * (1 + h), 1e-4 * (1 + h))
+        - friction.colebrook(1e5 * (1 - h), 1e-4 * (1 - h))
+    ) / (2 * h)
     assert both == pytest.approx(abs(slope) * 1e-3, rel=1e-3)
 
 
 @pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf")])
-def test_python_rejects_bad_std_dev(bad):
+def test_python_rejects_bad_std_dev(bad: float) -> None:
     """Scenario: Python rejects invalid inputs (standard deviation)."""
     with pytest.raises(friction.BadStdDevError, match="std_dev") as error:
         measured = Meas(1e5, 1.0)
@@ -153,7 +172,7 @@ def test_python_rejects_bad_std_dev(bad):
     assert error.value.input == "re"
 
 
-def test_python_rejects_bad_nominal_and_batch_elements():
+def test_python_rejects_bad_nominal_and_batch_elements() -> None:
     """Scenario: Python rejects invalid inputs (nominal, C failure, batch)."""
     with pytest.raises(friction.InvalidInputError) as error:
         friction.colebrook(Meas(-5.0, 1.0), 1e-4)
@@ -171,7 +190,7 @@ def test_python_rejects_bad_nominal_and_batch_elements():
         friction.rectangular_laminar_product(Meas(2.0, 0.1))
 
 
-def test_python_reports_limits_and_corners():
+def test_python_reports_limits_and_corners() -> None:
     """Scenario: Python reports limits and corners."""
     with pytest.warns(friction.NearLimitWarning, match="ed") as caught:
         result = friction.colebrook(1e5, Meas(1e-4, 1e-4))
@@ -183,7 +202,7 @@ def test_python_reports_limits_and_corners():
         friction.colebrook(1e5, Meas(1e-2, 1e-6))
 
 
-def test_python_reports_jumps_by_output():
+def test_python_reports_jumps_by_output() -> None:
     """Scenario: Python reports jumps by output (single output raises)."""
     found = False
     for ed in (6.0e-4, 6.3e-4, 6.4e-4, 6.5e-4, 6.6e-4):
@@ -198,7 +217,7 @@ def test_python_reports_jumps_by_output():
     assert found
 
 
-def test_python_exposes_both_call_forms():
+def test_python_exposes_both_call_forms() -> None:
     """Scenario: Python exposes both call forms."""
     tree = ast.parse((ROOT / "python/pyrmathfluidfriction/__init__.pyi").read_text())
     seen = {}
@@ -213,6 +232,6 @@ def test_python_exposes_both_call_forms():
         assert [a.arg for a in plain.args.args] == [a.arg for a in measured.args.args]
 
 
-def test_python_change_respects_execution_guardrails():
+def test_python_change_respects_execution_guardrails() -> None:
     """Scenario: Python change respects execution guardrails."""
     assert time.monotonic() - START < 60

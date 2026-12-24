@@ -21,15 +21,15 @@ for my $name (@FIELDS) {
 
 # One subclass per C kind name, and one for a missing library.
 my %SUBCLASS = (
-    invalid_input  => 'InvalidInput',
-    no_value       => 'NoValue',
-    null_pointer   => 'NullPointer',
-    panic          => 'Panic',
-    unknown_error  => 'UnknownError',
-    unknown_method => 'UnknownMethod',
-    bad_std_dev    => 'BadStdDev',
+    invalid_input   => 'InvalidInput',
+    no_value        => 'NoValue',
+    null_pointer    => 'NullPointer',
+    panic           => 'Panic',
+    unknown_error   => 'UnknownError',
+    unknown_method  => 'UnknownMethod',
+    bad_std_dev     => 'BadStdDev',
     bad_correlation => 'BadCorrelation',
-    unavailable    => 'Unavailable',
+    unavailable     => 'Unavailable',
 );
 
 for my $suffix ( values %SUBCLASS, 'LibraryNotFound' ) {

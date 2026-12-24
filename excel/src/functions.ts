@@ -1,5 +1,6 @@
 import { FrictionError, METHODS } from "../../wasm/js/fluid-friction.js";
-import { call, engine } from "./engine.ts";
+import { call, callU, engine } from "./engine.ts";
+import type { UncertainRow } from "./engine.ts";
 
 /**
  * Calculates the Darcy friction factor, using laminar flow below Re = 2040, else Clamond.
@@ -487,4 +488,586 @@ export function laminarTransitionPipe(): number {
     if (typeof getter !== "function") throw new Error("wasm getter missing");
     return (getter as () => number)();
   });
+}
+
+/** A standard deviation cell: a number, or empty (counts as 0). */
+type Sd = number | null;
+
+/**
+ * Calculates the default Darcy friction factor from Re and e/D with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction FRICTION_FACTOR_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function frictionFactorU(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("friction_factor", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Darcy friction factor of a named method with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction FRICTION_FACTOR_WITH_U
+ * @param method Method name from METHODS (dimensionless text).
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function frictionFactorWithU(
+  method: string,
+  re: number,
+  ed: number,
+  reSd: Sd,
+  edSd: Sd,
+): UncertainRow {
+  return call(() => {
+    const selected = METHODS.find((name) => name === method.toLowerCase());
+    if (selected === undefined) throw new FrictionError(6, "unknown_method", "method");
+    return callU("friction_factor_with", [re, ed], [reSd, edSd], [selected]);
+  });
+}
+
+/**
+ * Calculates Darcy-Weisbach pressure drop with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction DARCY_WEISBACH_U
+ * @param fd Darcy friction factor (-), finite and positive.
+ * @param l Pipe length (m), finite and positive.
+ * @param d Pipe diameter (m), finite and positive.
+ * @param rho Density (kg/m³), finite and positive.
+ * @param v Mean velocity (m/s), finite and nonnegative.
+ * @param fdSd Standard deviation of fd (-); empty counts as 0.
+ * @param lSd Standard deviation of l (m); empty counts as 0.
+ * @param dSd Standard deviation of d (m); empty counts as 0.
+ * @param rhoSd Standard deviation of rho (kg/m³); empty counts as 0.
+ * @param vSd Standard deviation of v (m/s); empty counts as 0.
+ * @returns One row: value, std_dev (Pa), note.
+ */
+export function darcyWeisbachU(
+  fd: number,
+  l: number,
+  d: number,
+  rho: number,
+  v: number,
+  fdSd: Sd,
+  lSd: Sd,
+  dSd: Sd,
+  rhoSd: Sd,
+  vSd: Sd,
+): UncertainRow {
+  return callU("darcy_weisbach", [fd, l, d, rho, v], [fdSd, lSd, dSd, rhoSd, vSd]);
+}
+
+/**
+ * Calculates single-phase pipe pressure drop with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ONE_PHASE_DP_U
+ * @param m Mass flow (kg/s), finite and positive.
+ * @param rho Density (kg/m³), finite and positive.
+ * @param mu Dynamic viscosity (Pa s), finite and positive.
+ * @param d Pipe diameter (m), finite and positive.
+ * @param roughness Absolute roughness (m), finite and nonnegative.
+ * @param l Pipe length (m), finite and positive.
+ * @param mSd Standard deviation of m (kg/s); empty counts as 0.
+ * @param rhoSd Standard deviation of rho (kg/m³); empty counts as 0.
+ * @param muSd Standard deviation of mu (Pa s); empty counts as 0.
+ * @param dSd Standard deviation of d (m); empty counts as 0.
+ * @param roughnessSd Standard deviation of roughness (m); empty counts as 0.
+ * @param lSd Standard deviation of l (m); empty counts as 0.
+ * @returns One row: value, std_dev (Pa), note.
+ */
+export function onePhaseDpU(
+  m: number,
+  rho: number,
+  mu: number,
+  d: number,
+  roughness: number,
+  l: number,
+  mSd: Sd,
+  rhoSd: Sd,
+  muSd: Sd,
+  dSd: Sd,
+  roughnessSd: Sd,
+  lSd: Sd,
+): UncertainRow {
+  return callU(
+    "one_phase_dp",
+    [m, rho, mu, d, roughness, l],
+    [mSd, rhoSd, muSd, dSd, roughnessSd, lSd],
+  );
+}
+
+/**
+ * Calculates the laminar Darcy friction factor, 64 / Re, with a standard deviation; gives one row of value, std_dev and note.
+ * @customfunction LAMINAR_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function laminarU(re: number, reSd: Sd): UncertainRow {
+  return callU("laminar", [re], [reSd]);
+}
+
+/**
+ * Calculates the Blasius smooth-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.
+ * @customfunction BLASIUS_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function blasiusU(re: number, reSd: Sd): UncertainRow {
+  return callU("blasius", [re], [reSd]);
+}
+
+/**
+ * Calculates the Prandtl-von Karman-Nikuradse smooth-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.
+ * @customfunction PRANDTL_VON_KARMAN_NIKURADSE_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function prandtlVonKarmanNikuradseU(re: number, reSd: Sd): UncertainRow {
+  return callU("prandtl_von_karman_nikuradse", [re], [reSd]);
+}
+
+/**
+ * Calculates the von Karman rough-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.
+ * @customfunction VON_KARMAN_U
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function vonKarmanU(ed: number, edSd: Sd): UncertainRow {
+  return callU("von_karman", [ed], [edSd]);
+}
+
+/**
+ * Calculates the Colebrook friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction COLEBROOK_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative below 3.7.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function colebrookU(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("colebrook", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Clamond friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction CLAMOND_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function clamondU(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("clamond", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Moody friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction MOODY_U
+ * @param re Reynolds number (-), stated range 4000 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 0 to below 0.01.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function moodyU(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("moody", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Alshul (1952) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ALSHUL_1952_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function alshul1952U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("alshul_1952", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Wood (1966) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction WOOD_1966_U
+ * @param re Reynolds number (-), stated range 4000 to 5e7.
+ * @param ed Relative roughness e/D (-), stated range 1e-5 to 0.04.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function wood1966U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("wood_1966", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Churchill (1973) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction CHURCHILL_1973_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function churchill1973U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("churchill_1973", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Eck (1973) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ECK_1973_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function eck1973U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("eck_1973", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Jain (1976) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction JAIN_1976_U
+ * @param re Reynolds number (-), stated range 5e3 to 1e7.
+ * @param ed Relative roughness e/D (-), stated range 4e-5 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function jain1976U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("jain_1976", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Swamee-Jain (1976) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction SWAMEE_JAIN_1976_U
+ * @param re Reynolds number (-), stated range 5e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 1e-6 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function swameeJain1976U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("swamee_jain_1976", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Churchill (1977) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction CHURCHILL_1977_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function churchill1977U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("churchill_1977", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Chen (1979) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction CHEN_1979_U
+ * @param re Reynolds number (-), stated range 4e3 to 4e8.
+ * @param ed Relative roughness e/D (-), stated range 1e-7 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function chen1979U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("chen_1979", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Round (1980) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ROUND_1980_U
+ * @param re Reynolds number (-), stated range 4e3 to 4e8.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function round1980U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("round_1980", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Shacham (1980) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction SHACHAM_1980_U
+ * @param re Reynolds number (-), stated range 4e3 to 4e8.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function shacham1980U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("shacham_1980", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Barr (1981) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction BARR_1981_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function barr1981U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("barr_1981", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the first Zigrang-Sylvester friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ZIGRANG_SYLVESTER_1_U
+ * @param re Reynolds number (-), stated range 4e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 4e-5 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function zigrangSylvester1U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("zigrang_sylvester_1", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the second Zigrang-Sylvester friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ZIGRANG_SYLVESTER_2_U
+ * @param re Reynolds number (-), stated range 4e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 4e-5 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function zigrangSylvester2U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("zigrang_sylvester_2", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Haaland friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction HAALAND_U
+ * @param re Reynolds number (-), stated range 4e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 1e-6 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function haalandU(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("haaland", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the first Serghides friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction SERGHIDES_1_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function serghides1U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("serghides_1", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the second Serghides friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction SERGHIDES_2_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function serghides2U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("serghides_2", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Tsal (1989) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction TSAL_1989_U
+ * @param re Reynolds number (-), stated range 4e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 0 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function tsal1989U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("tsal_1989", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Manadilli (1997) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction MANADILLI_1997_U
+ * @param re Reynolds number (-), stated range 5.245e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 0 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function manadilli1997U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("manadilli_1997", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Romeo (2002) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ROMEO_2002_U
+ * @param re Reynolds number (-), stated range 3e3 to 1.5e8.
+ * @param ed Relative roughness e/D (-), stated range 0 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function romeo2002U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("romeo_2002", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Sonnad-Goudar (2006) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction SONNAD_GOUDAR_2006_U
+ * @param re Reynolds number (-), stated range 4e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 1e-6 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function sonnadGoudar2006U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("sonnad_goudar_2006", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Rao-Kumar (2007) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction RAO_KUMAR_2007_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function raoKumar2007U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("rao_kumar_2007", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Buzzelli (2008) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction BUZZELLI_2008_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function buzzelli2008U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("buzzelli_2008", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Avci-Karagoz (2009) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction AVCI_KARAGOZ_2009_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function avciKaragoz2009U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("avci_karagoz_2009", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Papaevangelo (2010) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction PAPAEVANGELO_2010_U
+ * @param re Reynolds number (-), stated range 1e4 to 1e7.
+ * @param ed Relative roughness e/D (-), stated range 1e-5 to 1e-3.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function papaevangelo2010U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("papaevangelo_2010", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the first Brkic (2011) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction BRKIC_2011_1_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function brkic20111U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("brkic_2011_1", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the second Brkic (2011) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction BRKIC_2011_2_U
+ * @param re Reynolds number (-), finite and positive.
+ * @param ed Relative roughness e/D (-), finite and nonnegative.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function brkic20112U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("brkic_2011_2", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the Fang (2011) friction factor with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction FANG_2011_U
+ * @param re Reynolds number (-), stated range 3e3 to 1e8.
+ * @param ed Relative roughness e/D (-), stated range 0 to 5e-2.
+ * @param reSd Standard deviation of re (-); empty counts as 0.
+ * @param edSd Standard deviation of ed (-); empty counts as 0.
+ * @returns One row: value, std_dev, note.
+ */
+export function fang2011U(re: number, ed: number, reSd: Sd, edSd: Sd): UncertainRow {
+  return callU("fang_2011", [re, ed], [reSd, edSd]);
+}
+
+/**
+ * Calculates the hydraulic diameter of a rectangular duct with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction RECTANGULAR_HYDRAULIC_DIAMETER_U
+ * @param width Duct width (m), finite and positive.
+ * @param height Duct height (m), finite and positive.
+ * @param widthSd Standard deviation of width (m); empty counts as 0.
+ * @param heightSd Standard deviation of height (m); empty counts as 0.
+ * @returns One row: value, std_dev (m), note.
+ */
+export function rectangularHydraulicDiameterU(
+  width: number,
+  height: number,
+  widthSd: Sd,
+  heightSd: Sd,
+): UncertainRow {
+  return callU("rectangular_hydraulic_diameter", [width, height], [widthSd, heightSd]);
+}
+
+/**
+ * Calculates the hydraulic diameter of a concentric annulus with standard deviations; gives one row of value, std_dev and note.
+ * @customfunction ANNULAR_HYDRAULIC_DIAMETER_U
+ * @param innerRadius Inner radius (m), finite and at least 0.
+ * @param outerRadius Outer radius (m), finite and above the inner radius.
+ * @param innerRadiusSd Standard deviation of innerRadius (m); empty counts as 0.
+ * @param outerRadiusSd Standard deviation of outerRadius (m); empty counts as 0.
+ * @returns One row: value, std_dev (m), note.
+ */
+export function annularHydraulicDiameterU(
+  innerRadius: number,
+  outerRadius: number,
+  innerRadiusSd: Sd,
+  outerRadiusSd: Sd,
+): UncertainRow {
+  return callU(
+    "annular_hydraulic_diameter",
+    [innerRadius, outerRadius],
+    [innerRadiusSd, outerRadiusSd],
+  );
 }

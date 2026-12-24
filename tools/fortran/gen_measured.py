@@ -232,7 +232,7 @@ def region(t: str, name: str, lines: list[str], anchor: str) -> str:
 
 
 def dispatch_part(es: list[tuple[str, list[str], bool]]) -> str:
-    """Return a test-support module that calls the plain and the measured generic of each name by name."""
+    """Return a test-support module that calls the plain and measured generic of each name."""
     s = [
         "module measured_dispatch",
         (

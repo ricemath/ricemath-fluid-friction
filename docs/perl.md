@@ -192,6 +192,26 @@ Every function gives one Perl number, or throws an error object. All friction fu
 
 `friction_factor` uses the laminar formula below the Reynolds number 2040, and Clamond above it. `friction_factor_with` uses the laminar formula below 2040, and the method that you pick above it. The method is an integer from 0 to 33, such as 0 for laminar, 1 for Colebrook, 2 for Clamond and 33 for Fang. The full list is in the [C method table](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md#methods). The Perl module has no function that gives the name of a method.
 
+## Measured inputs
+
+Each function in the list above also accepts measured inputs. A measured input is a hash `{ value => ..., std_dev => ... }`. You can mix numbers and records in the order of the arguments. A plain number is exact. Measured inputs are independent of each other.
+
+```perl
+use Math::RiceMath::FluidFriction qw(colebrook);
+
+my $plain    = colebrook( 1e5, 1e-4 );
+my $measured = colebrook( { value => 1e5, std_dev => 1e3 }, 1e-4 );
+printf "plain: %.8f\n", $plain;
+printf "measured: %.8f +- %.3e\n", $measured->{value}, $measured->{std_dev};
+printf "gradient: %s\n", join q{ }, map { sprintf '%.3e', $_ } @{ $measured->{gradient} };
+```
+
+The plain call is unchanged: it takes numbers and returns a number, with the same bits and errors as before. The measured call returns a hash reference with `value`, `std_dev` and `gradient` (the partial derivative for each input, in argument order).
+
+Independence: the library treats each record as independent of every other record. If two inputs depend on each other, the reported `std_dev` can be wrong. Use `gradient` with your own covariance: the variance is the sum over all pairs of `gradient[i] * gradient[j] * covariance(i, j)`.
+
+An invalid `std_dev` (negative, infinite or NaN) throws `Math::RiceMath::FluidFriction::Error::BadStdDev`. RiceMath Uncertain objects are rejected because their correlations would be lost. When an input is within two standard deviations of a limit, the call returns the full result and warns through `carp` with the text `near_limit`. When a seam is near and the step is larger than 0.01 of the largest deviation, the output is unavailable and the call throws `Math::RiceMath::FluidFriction::Error::Unavailable`, because each function has one output. `rectangular_laminar_product` and `annular_laminar_product` take plain numbers only.
+
 Not in this language: avci_karagoz_2009_propagate, avci_karagoz_2009_u, barr_1981_propagate, barr_1981_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, buzzelli_2008_propagate, buzzelli_2008_u, clamond_propagate, clamond_u, darcy_weisbach_propagate, darcy_weisbach_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, haaland_propagate, haaland_u, laminar_propagate, laminar_u, manadilli_1997_propagate, manadilli_1997_u, name, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, tsal_1989_propagate, tsal_1989_u, von_karman_propagate, von_karman_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 ### `laminar`

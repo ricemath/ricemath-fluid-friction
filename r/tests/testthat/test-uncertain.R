@@ -33,7 +33,7 @@ registerS3method("covariance", "errors", function(x, y) {
   sum(vapply(intersect(names(a), names(b)), function(k) a[[k]] * b[[k]], 0))
 }, envir = asNamespace("ricemathfluidfriction"))
 sdev <- function(x) attr(x, "errors")
-bits <- function(x) writeBin(as.double(raw(x)), raw())
+bits <- function(x) writeBin(as.double(raw(x)), base::raw())
 
 reference <- function() {
   lines <- readLines("../../../tests/data/uncertain_reference.tsv")

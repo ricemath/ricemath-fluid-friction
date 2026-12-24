@@ -17,7 +17,8 @@ LAMINAR_TRANSITION_PIPE <- 2040
   where <- if (length(status) > 1L) paste0(" at element ", bad) else ""
   stop(structure(class = c(cls, "ricemath_error", "error", "condition"),
                  list(message = paste0(fname, ": ", info[[3]], what, where), call = NULL,
-                      status = s, kind = kind)))
+                      status = s, kind = kind,
+                      input = if (kind == 1L && pos >= 0L && pos < length(argnames)) argnames[pos + 1L] else NULL)))
 }
 
 # A value that is not a plain number is invalid input, not a crash.

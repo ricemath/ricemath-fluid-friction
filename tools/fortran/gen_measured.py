@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes the generated measured regions of the Fortran binding.
 
 The argument lists come from the table in capi/src/measured.rs. Each generated region sits between
@@ -16,11 +15,10 @@ Q = '"'
 
 
 def entries():
-    out = []
     pat = (r"rm_friction_(\w+?)_u, rm_friction_\w+?_f32_u, rm_friction_\w+?_propagate, "
            r"rm_friction_\w+?_propagate_f32, \[([\w, ]+)\];")
-    for m in re.finditer(pat, TABLE):
-        out.append((m.group(1), [a.strip() for a in m.group(2).split(",")], False))
+    out = [(m.group(1), [a.strip() for a in m.group(2).split(",")], False)
+           for m in re.finditer(pat, TABLE)]
     out.append(("friction_factor_with", ["re", "ed"], True))
     return out
 
@@ -160,7 +158,7 @@ def main():
     outs = {c_f: region(c_f.read_text(), "measured", c_part(es), "end module ricemath_fluid_friction_c")}
     t = main_f.read_text()
     t = region(t, "measured-public", public_part(), "  public :: status_kind,")
-    t = region(t, "measured-types", types_part() + [""] + generic_part(es), "\ncontains\n")
+    t = region(t, "measured-types", [*types_part(), "", *generic_part(es)], "\ncontains\n")
     t = region(t, "measured-body", body_part(es), "end module ricemath_fluid_friction")
     outs[main_f] = t
     outs[ROOT / "fortran" / "test" / "measured_dispatch.f90"] = dispatch_part(es)

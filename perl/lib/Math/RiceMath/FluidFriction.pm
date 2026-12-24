@@ -6,6 +6,7 @@ use warnings;
 use Carp qw(croak);
 use Exporter 'import';
 use Math::RiceMath::FluidFriction::FFI;
+use Math::RiceMath::FluidFriction::Measured;
 
 our $VERSION = 'v0.1.2';
 
@@ -66,6 +67,11 @@ sub _make_function {
     return sub {
         if ( @_ != $count ) {
             croak "$name$suffix expects $count arguments (@{$args})";
+        }
+        # Records are looked at only when an argument is a reference.
+        if ( Math::RiceMath::FluidFriction::Measured::has_reference(@_) ) {
+            return Math::RiceMath::FluidFriction::Measured::evaluate( "$name$suffix", $c_name,
+                $args, $type, $suffix, @_ );
         }
         $bound //= Math::RiceMath::FluidFriction::FFI::value_function( "$c_name$suffix", $args,
             $type );

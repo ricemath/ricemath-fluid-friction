@@ -27,6 +27,9 @@ my %SUBCLASS = (
     panic          => 'Panic',
     unknown_error  => 'UnknownError',
     unknown_method => 'UnknownMethod',
+    bad_std_dev    => 'BadStdDev',
+    bad_correlation => 'BadCorrelation',
+    unavailable    => 'Unavailable',
 );
 
 for my $suffix ( values %SUBCLASS, 'LibraryNotFound' ) {

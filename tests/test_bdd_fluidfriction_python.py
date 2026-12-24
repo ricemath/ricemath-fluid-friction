@@ -22,10 +22,8 @@ _uncertain = importlib.import_module("pyrmathfluidfriction._uncertain")
 
 START = time.monotonic()
 
-pytestmark = pytest.mark.skipif(
-    vars(friction)["_BACKEND"] != "ctypes",
-    reason="uncertain inputs are implemented in the ctypes layer",
-)
+if vars(friction)["_BACKEND"] != "ctypes":
+    pytest.skip("uncertain inputs are implemented in the ctypes layer", allow_module_level=True)
 
 
 class Meas:

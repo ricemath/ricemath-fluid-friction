@@ -165,6 +165,10 @@ uses Clamond and `friction_factor_with` uses its selected method.
 | `InvalidInputError` | Invalid domain input; also a `ValueError`; native kind 1. |
 | `NoValueError` | No finite positive physical result; also an `ArithmeticError`; native kind 2. |
 | `UnknownMethodError` | Unsupported method integer; also a `ValueError`; native kind 6. |
+| `BadStdDevError` | An uncertain input has a negative, infinite or NaN `std_dev`; also a `ValueError`; native kind 7; `input` names the argument. |
+| `BadCorrelationError` | The correlation matrix is invalid; also a `ValueError`; native kind 8. |
+| `UnavailableError` | The uncertainty of the output is unavailable (a jump near a formula seam); also an `ArithmeticError`; native kind 9. |
+| `NearLimitWarning` | A `UserWarning`: an input is within two standard deviations of a limit or seam; the text names the input. |
 | `LibraryNotFoundError` | Import-time loader failure; an `OSError`. |
 
 Calculation exceptions have `status` (the complete native integer), `code`
@@ -175,6 +179,17 @@ is its kind. For invalid input, the higher bytes encode position plus one:
 `(status >> 8) - 1` recovers the zero-based position, or -1 when unknown.
 For example, `colebrook(-1.0, 1e-4)` raises `InvalidInputError` with
 `status=257`, `code='invalid_input'` and `input='re'`.
+
+### Uncertain inputs
+
+In the ctypes layer, an argument that the numeric path rejects is checked for numeric `nominal`
+and `std_dev` attributes (no measured-number package is imported or needed). Plain numbers and
+such objects may be mixed in any position. The call uses the C `_propagate` function with the
+inputs in their original order. When every uncertain object has a `correlation(other)` or
+`covariance(other)` method, the correlation matrix is passed to C; a repeated object has
+correlation 1; otherwise the inputs are independent. The result is
+`value + sum(g[i] * (x[i] - x[i].nominal))`, built with the caller's operators. Batch arrays and the
+`*_laminar_product` functions take plain numbers only and raise `TypeError` for an uncertain element.
 
 ### Laminar ducts
 

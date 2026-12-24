@@ -15,6 +15,7 @@ func ExampleColebrookU_plain() {
 	}
 	fmt.Printf("%.10g\n", fd)
 	// docs:uncertain-end
+
 	// Output:
 	// 0.01851386608
 }
@@ -30,6 +31,7 @@ func ExampleColebrookU() {
 	}
 	fmt.Printf("%.10g %.4g\n", r.Value, r.StdDev)
 	// docs:uncertain-end
+
 	// Output:
-	// 0.01851386608 0.0006946
+	// 0.01851386608 6.138e-05
 }

@@ -1,0 +1,6 @@
+FLUIDFRICTION-UNCERTAIN-08-EXCEL: _U functions in the Excel add-in
+
+Add 40 _U custom functions (value, std_dev, note row) over the measured wasm calls,
+generate functions.json, and test them against tests/data/uncertain_reference.tsv.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

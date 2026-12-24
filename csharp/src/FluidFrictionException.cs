@@ -21,6 +21,15 @@ public enum ErrorKind
     /// <summary>The method code is not known to the library.</summary>
     UnknownMethod,
 
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation,
+
+    /// <summary>The output is unavailable.</summary>
+    Unavailable,
+
     /// <summary>The library returned a kind that this binding does not know.</summary>
     Unknown,
 }

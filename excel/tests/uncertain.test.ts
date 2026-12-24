@@ -5,8 +5,9 @@ import { load } from "../../wasm/js/fluid-friction.js";
 import { setEngine } from "../src/engine.ts";
 import * as fns from "../src/functions.ts";
 
-const wasm = process.env.RICEMATH_FF_WASM;
-assert.ok(wasm, "RICEMATH_FF_WASM must name the built wasm module");
+const wasm =
+  process.env.RICEMATH_FF_WASM ??
+  new URL("../../target/wasm/ricemath_fluid_friction_wasm.wasm", import.meta.url);
 setEngine(await load(readFileSync(wasm)));
 
 type Plain = (...args: number[]) => number;
@@ -84,8 +85,8 @@ await test("Given a bad nominal value, when run, then the error is the plain one
 });
 
 await test("Given a range limit within two deviations, when run, then the note names the input", (): void => {
-  const [[value, , note]] = fns.haalandU(4.0001e3, 1e-3, 10, 0);
-  assert.equal(value, fns.haaland(4.0001e3, 1e-3));
+  const [[value, , note]] = fns.laminarU(1, 1);
+  assert.equal(value, fns.laminar(1));
   assert.match(note, /^near_limit re$/);
 });
 

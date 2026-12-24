@@ -58,9 +58,14 @@ export function callU(
       const reason = error.detail ?? error.code;
       return [[errorFactory("#N/A", reason), errorFactory("#N/A", reason), reason]];
     }
-    const text = [error.code, error.input, error.detail].filter(Boolean).join(" ");
-    const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-    throw errorFactory(code, text);
+    // The plain messages stay the same; a refused standard deviation names std_dev.
+    const text =
+      kind === 1
+        ? `invalid input ${error.input ?? "unknown"}`
+        : kind === 2
+          ? "no value"
+          : [error.code, error.input, error.detail].filter(Boolean).join(" ");
+    throw errorFactory(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!", text);
   }
 }
 export function call<T>(fn: () => T): T {

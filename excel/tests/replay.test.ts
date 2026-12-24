@@ -77,6 +77,11 @@ await test("every method has a custom function", (): void => {
     "ANNULAR_HYDRAULIC_DIAMETER",
     "LAMINAR_TRANSITION_PIPE",
   ];
+  // Every function that has a measured form gets a _U twin (not the laminar products, not the transition).
+  const plain = [...want];
+  for (const id of plain) {
+    if (!/LAMINAR_PRODUCT|TRANSITION/.test(id)) want.push(`${id}_U`);
+  }
   const missing = want.filter((id) => !ids.includes(id));
   assert.deepEqual(missing, [], `methods without a custom function: ${missing.join(" ")}`);
   assert.deepEqual([...ids].sort(), [...want].sort());

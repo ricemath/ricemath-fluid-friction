@@ -95,6 +95,9 @@ sub _bind {
 # Evaluates one function whose arguments include records. Returns a hash reference.
 sub evaluate {
     my ( $label, $c_name, $names, $type, $suffix, @args ) = @_;
+    if ( $c_name =~ m{_laminar_product\z}xms ) {
+        croak "$label has no measured form; pass plain numbers";
+    }
     my $method = $c_name eq 'friction_factor_with';
     my @names  = @{$names};
     my @head;

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-import gen_measured  # noqa: E402
+import gen_measured
 
 ROOT = Path(gen_measured.ROOT)
 DIR = ROOT / "java/src/main/java/com/ricemath/fluidfriction"

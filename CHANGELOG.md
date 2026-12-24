@@ -4,6 +4,8 @@
 
 - Java has, for every function with a C `_propagate` form, a same-name overload that takes one `Measured` per input and a `<name>Propagate` method that takes arrays and a correlation matrix (`double[]` and `float[]`). Both return an `UncertainResult`; an unavailable output raises `FluidFrictionException`. Plain signatures do not change. `tools/capi/gen_java_uncertain.py` generates the code.
 
+- Fortran has measured generics with the same name as each plain function that has a measured form (`measured`, `measured_result`, `note_text`, `note_kind`, `note_input`). They call the C `_propagate` functions and give the gradient and a note. Plain calls do not change. `tools/fortran/gen_measured.py` writes the generated parts.
+
 - Ada has measured overloads (`Generic_Uncertain`: `Measured`, `Note`, `Image`) for `Laminar`, `Blasius` and `Von_Karman`, with derivatives written in Ada. Plain calls do not change. The other functions follow in a later change.
 
 - The C library has measured calls `rm_friction_<name>_u` and `_f32_u` for every function with a Rust `_u` form (the optional header lists them). Inspect `note` after each call. `tools/capi/gen_measured.py` generates the declarations.

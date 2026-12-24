@@ -693,6 +693,7 @@ cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --exampl
 RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 matlab_time
 step "Fortran: fpm build and tests replay the cases (fortran/)"
+python3 tools/fortran/gen_measured.py --check
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 (
   cd fortran

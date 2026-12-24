@@ -2,7 +2,6 @@
 
 Outputs: csharp/src/FluidFrictionUncertain.cs and NativeUncertain.cs.
 """
-# ruff: noqa: E501
 import pathlib
 import re
 
@@ -20,8 +19,10 @@ for m in pat.finditer(src):
     if native not in have:
         continue
     ps = [p.strip().split() for p in params.split(",")]
-    summary = re.search(r"<summary>(.*?)</summary>", doc).group(1)
-    meths.append((name, native, ps, summary))
+    found = re.search(r"<summary>(.*?)</summary>", doc)
+    if found is None:
+        continue
+    meths.append((name, native, ps, found.group(1)))
 
 out = []
 w = out.append
@@ -83,11 +84,13 @@ nat = [
 ]
 for _name, native, ps, _summary in meths:
     other = [p for p in ps if p[0] != "double"]
-    nat.append("    [LibraryImport(Lib)]")
-    nat.append(
-        f"    internal static partial int rm_friction_{native}_propagate({'int method, ' if other else ''}"
-        "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, "
-        "out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);\n"
+    nat.extend(
+        (
+            "    [LibraryImport(Lib)]",
+            f"    internal static partial int rm_friction_{native}_propagate({'int method, ' if other else ''}"
+            "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, "
+            "out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);\n",
+        )
     )
 nat.append("}")
 (root / "csharp/src/NativeUncertain.cs").write_text("\n".join(nat) + "\n")

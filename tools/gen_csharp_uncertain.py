@@ -10,7 +10,8 @@ src = (root / "csharp/src/FluidFriction.cs").read_text()
 hdr = (root / "capi/include/ricemath_fluid_friction_uncertain.h").read_text()
 have = set(re.findall(r"rm_friction_(\w+)_propagate\(", hdr))
 pat = re.compile(
-    r"(///[^\n]*\n(?:\s*///[^\n]*\n)*?)\s*public static double (\w+)\(([^)]*)\)\s*\{\s*Loader.EnsureReady\(\);"
+    r"(///[^\n]*\n(?:\s*///[^\n]*\n)*?)\s*public static double (\w+)\(([^)]*)\)"
+    r"\s*\{\s*Loader.EnsureReady\(\);"
     r"\s*int status = Native\.rm_friction_(\w+)\("
 )
 meths = []
@@ -32,22 +33,43 @@ w("public static partial class FluidFriction\n{")
 for name, _native, ps, summary in meths:
     reals = [p[1] for p in ps if p[0] == "double"]
     other = [p for p in ps if p[0] != "double"]
-    sig = ", ".join((["Method method"] if other else []) + [f"Measured {r}" for r in reals])
-    w(f"    /// <summary>{summary} This overload takes numbers with an uncertainty.</summary>")
+    args = (["Method method"] if other else []) + [f"Measured {r}" for r in reals]
+    sig = ", ".join(args)
+    w(
+        f"    /// <summary>{summary} This overload takes numbers "
+        "with an uncertainty.</summary>"
+    )
     if other:
         w('    /// <param name="method">The input method.</param>')
     for r in reals:
-        w(f'    /// <param name="{r}">The measured input {r}: value and standard deviation.</param>')
-    w("    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>")
-    w('    /// <exception cref="FluidFrictionException">The library rejects an input or a standard deviation, or no output is available.</exception>')
+        w(
+            f'    /// <param name="{r}">The measured input {r}: value '
+            'and standard deviation.</param>'
+        )
+    w(
+        "    /// <returns>The value, the standard deviation, "
+        "the gradient and the warnings.</returns>"
+    )
+    w(
+        '    /// <exception cref="FluidFrictionException">The '
+        'library rejects an input or a standard deviation, or '
+        'no output is available.</exception>'
+    )
     w(f"    public static UncertainResult {name}({sig})")
     w("    {")
     w(f"        ReadOnlySpan<double> x = [{', '.join(r + '.Value' for r in reals)}];")
     w(f"        ReadOnlySpan<double> s = [{', '.join(r + '.StdDev' for r in reals)}];")
-    w(f"        return Propagation.{name}Propagate({'method, ' if other else ''}x, s, default);")
+    w(
+        f"        return Propagation.{name}Propagate({'method, ' if other else ''}x, "
+        "s, default);"
+    )
     w("    }\n")
 w("}\n")
-w("/// <summary>The lower-level calls: arrays of inputs and standard deviations, and an optional correlation matrix.</summary>")
+w(
+    "/// <summary>The lower-level calls: arrays of inputs "
+    "and standard deviations, and an optional correlation "
+    "matrix.</summary>"
+)
 w("public static class Propagation\n{")
 for name, native, ps, summary in meths:
     reals = [p[1] for p in ps if p[0] == "double"]
@@ -57,17 +79,43 @@ for name, native, ps, summary in meths:
     if other:
         w('    /// <param name="method">The input method.</param>')
     w('    /// <param name="x">The nominal inputs.</param>')
-    w('    /// <param name="stdDev">The standard deviations, one for each input. 0 is an exact input.</param>')
-    w('    /// <param name="correlation">Empty (independent inputs) or an N by N row-major matrix.</param>')
-    w("    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>")
-    w('    /// <exception cref="FluidFrictionException">The library rejects an input, a standard deviation or the matrix, or no output is available.</exception>')
-    w(f"    public static UncertainResult {name}Propagate({'Method method, ' if other else ''}ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)")
+    w(
+        '    /// <param name="stdDev">The standard deviations, '
+        'one for each input. 0 is an exact input.</param>'
+    )
+    w(
+        '    /// <param name="correlation">Empty (independent '
+        'inputs) or an N by N row-major matrix.</param>'
+    )
+    w(
+        "    /// <returns>The value, the standard deviation, "
+        "the gradient and the warnings.</returns>"
+    )
+    w(
+        '    /// <exception cref="FluidFrictionException">The '
+        'library rejects an input, a standard deviation or the '
+        'matrix, or no output is available.</exception>'
+    )
+    w(
+        f"    public static UncertainResult {name}Propagate("
+        f"{'Method method, ' if other else ''}ReadOnlySpan<double> "
+        "x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> "
+        "correlation)"
+    )
     w("    {")
     w("        Loader.EnsureReady();")
     w(f"        UncertainResult.CheckLengths(x, stdDev, correlation, {len(reals)});")
     w(f"        double[] grad = new double[{len(reals)}];")
-    w(f"        int status = Native.rm_friction_{native}_propagate({'(int)method, ' if other else ''}x, stdDev, correlation, out double value, out double sd, out int note, grad, out nint detail);")
-    w(f"        return UncertainResult.From(status, value, sd, note, grad, detail, [{names}]);")
+    w(
+        f"        int status = Native.rm_friction_{native}_propagate("
+        f"{'(int)method, ' if other else ''}x, "
+        "stdDev, correlation, out double value, out double sd, "
+        "out int note, grad, out nint detail);"
+    )
+    w(
+        "        return UncertainResult.From(status, value, "
+        f"sd, note, grad, detail, [{names}]);"
+    )
     w("    }\n")
 w("}")
 (root / "csharp/src/FluidFrictionUncertain.cs").write_text("\n".join(out) + "\n")
@@ -80,15 +128,18 @@ nat = [
     "",
     "internal static partial class Native",
     "{",
-    "    [LibraryImport(Lib)]\n    internal static partial nint rm_friction_note_text(int note);\n",
+    "    [LibraryImport(Lib)]\n"
+    "    internal static partial nint rm_friction_note_text(int note);\n",
 ]
 for _name, native, ps, _summary in meths:
     other = [p for p in ps if p[0] != "double"]
     meth_arg = "int method, " if other else ""
     sig = (
         f"    internal static partial int rm_friction_{native}_propagate({meth_arg}"
-        + "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, "
-        + "out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);\n"
+         "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, "
+         "ReadOnlySpan<double> correlation, "
+         "out double value, out double outStdDev, out int note, "
+         "[Out] double[] grad, out nint detail);\n"
     )
     nat.extend(["    [LibraryImport(Lib)]", sig])
 nat.append("}")

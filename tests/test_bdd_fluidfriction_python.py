@@ -10,6 +10,7 @@ import struct
 import sys
 import time
 import warnings
+from typing import Any
 from pathlib import Path
 
 import pytest
@@ -20,10 +21,11 @@ friction = importlib.import_module("pyrmathfluidfriction")
 _uncertain = importlib.import_module("pyrmathfluidfriction._uncertain")
 
 START = time.monotonic()
-pytestmark = pytest.mark.skipif(
-    vars(friction)["_BACKEND"] != "ctypes",
-    reason="uncertain inputs are implemented in the ctypes layer",
-)
+
+@pytest.fixture(autouse=True)
+def _require_ctypes_backend() -> None:
+    if vars(friction)["_BACKEND"] != "ctypes":
+        pytest.skip("uncertain inputs are implemented in the ctypes layer")
 
 
 class Meas:
@@ -176,7 +178,7 @@ def test_python_rejects_bad_nominal_and_batch_elements() -> None:
     with pytest.raises(friction.InvalidInputError) as error:
         friction.colebrook(1e5, Meas(float("nan"), 1e-6))
     assert error.value.input == "ed"
-    bad = Meas.__new__(Meas)
+    bad: Any = Meas.__new__(Meas)
     bad.nominal, bad.std_dev = "x", 1.0
     with pytest.raises(friction.InvalidInputError, match="nominal"):
         friction.colebrook(bad, 1e-4)

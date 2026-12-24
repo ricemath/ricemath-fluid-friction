@@ -9,6 +9,7 @@ the methods `correlation(other)` or `covariance(other)`.
 import ctypes as ct
 import math
 import warnings
+from typing import Any
 
 from ._errors import (
     BadCorrelationError,
@@ -35,7 +36,7 @@ def is_uncertain(value: object) -> bool:
 
 def reject_batch_elements(values: object) -> None:
     """Raise TypeError when a batch array holds an uncertain element."""
-    for index, element in enumerate(values):  # type: ignore[attr-defined]
+    for index, element in enumerate(values):
         if is_uncertain(element):
             message = (
                 f"batch element {index} is an uncertain value; batch arrays take plain numbers"
@@ -43,7 +44,7 @@ def reject_batch_elements(values: object) -> None:
             raise TypeError(message)
 
 
-def _prepare(base: str, suffix: str) -> object:
+def _prepare(base: str, suffix: str) -> Any:
     scalar = ct.c_float if suffix else ct.c_double
     function = getattr(LIB, f"rm_friction_{base}_propagate{suffix}")
     key = base + suffix
@@ -66,7 +67,7 @@ def _prepare(base: str, suffix: str) -> object:
     return function
 
 
-def _correlation(items: list[object]) -> list[float] | None:
+def _correlation(items: list[Any]) -> list[float] | None:
     """Return the row-major correlation matrix, or None for independent inputs."""
     n = len(items)
     matrix = [0.0] * (n * n)
@@ -85,7 +86,7 @@ def _correlation(items: list[object]) -> list[float] | None:
                 else:
                     getter = getattr(a, "covariance", None)
                     if callable(getter):
-                        sa, sb = float(a.std_dev), float(b.std_dev)  # type: ignore[attr-defined]
+                        sa, sb = float(a.std_dev), float(b.std_dev)
                         r = float(getter(b)) / (sa * sb) if sa > 0 and sb > 0 else 0.0
             if r != 0.0:
                 known = True
@@ -110,14 +111,14 @@ def _fail(status: int, names: list[str]) -> None:
     raise _KINDS.get(LIB.rm_friction_status_kind(status), FrictionError)(status, code, parameter)
 
 
-def _read(arg: object, name: str) -> tuple[float, float]:
+def _read(arg: Any, name: str) -> tuple[float, float]:
     """Return the checked nominal and standard deviation of an uncertain argument."""
     try:
-        nominal = float(arg.nominal)  # type: ignore[attr-defined]
+        nominal = float(arg.nominal)
     except (TypeError, ValueError) as cause:
         raise InvalidInputError(1, "invalid nominal", name) from cause
     try:
-        std_dev = float(arg.std_dev)  # type: ignore[attr-defined]
+        std_dev = float(arg.std_dev)
     except (TypeError, ValueError) as cause:
         raise BadStdDevError(7, "bad std_dev", name) from cause
     if not (math.isfinite(std_dev) and std_dev >= 0.0):
@@ -187,5 +188,5 @@ def evaluate(name: str, args: tuple) -> object:
         warnings.warn(NearLimitWarning(f"near limit: input {parameter}"), stacklevel=4)
     result = value.value
     for item, i in zip(items, index, strict=True):
-        result = result + grad[i] * (args[i] - item.nominal)  # type: ignore[attr-defined]
+        result = result + grad[i] * (args[i] - item.nominal)
     return result

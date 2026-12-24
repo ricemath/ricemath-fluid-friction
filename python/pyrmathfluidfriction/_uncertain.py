@@ -9,7 +9,7 @@ the methods `correlation(other)` or `covariance(other)`.
 import ctypes as ct
 import math
 import warnings
-from typing import Any
+from typing import Any, cast
 
 from ._errors import (
     BadCorrelationError,
@@ -34,7 +34,7 @@ def is_uncertain(value: object) -> bool:
     return hasattr(value, "nominal") and hasattr(value, "std_dev")
 
 
-def reject_batch_elements(values: object) -> None:
+def reject_batch_elements(values: Any) -> None:
     """Raise TypeError when a batch array holds an uncertain element."""
     for index, element in enumerate(values):
         if is_uncertain(element):
@@ -82,12 +82,12 @@ def _correlation(items: list[Any]) -> list[float] | None:
             else:
                 getter = getattr(a, "correlation", None)
                 if callable(getter):
-                    r = float(getter(b))
+                    r = float(cast(Any, getter(b)))
                 else:
                     getter = getattr(a, "covariance", None)
                     if callable(getter):
-                        sa, sb = float(a.std_dev), float(b.std_dev)
-                        r = float(getter(b)) / (sa * sb) if sa > 0 and sb > 0 else 0.0
+                        sa, sb = float(cast(Any, a).std_dev), float(cast(Any, b).std_dev)
+                        r = float(cast(Any, getter(b))) / (sa * sb) if sa > 0 and sb > 0 else 0.0
             if r != 0.0:
                 known = True
             matrix[i * n + j] = matrix[j * n + i] = r

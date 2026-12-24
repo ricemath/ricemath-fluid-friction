@@ -10,8 +10,8 @@ import struct
 import sys
 import time
 import warnings
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -22,10 +22,10 @@ _uncertain = importlib.import_module("pyrmathfluidfriction._uncertain")
 
 START = time.monotonic()
 
-@pytest.fixture(autouse=True)
-def _require_ctypes_backend() -> None:
-    if vars(friction)["_BACKEND"] != "ctypes":
-        pytest.skip("uncertain inputs are implemented in the ctypes layer")
+pytestmark = pytest.mark.skipif(
+    vars(friction)["_BACKEND"] != "ctypes",
+    reason="uncertain inputs are implemented in the ctypes layer",
+)
 
 
 class Meas:

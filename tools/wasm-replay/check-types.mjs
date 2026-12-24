@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const wrapperUrl = new URL("../../wasm/js/fluid-friction.js", import.meta.url);
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const sorted = (names) => [...names].sort();
+const sorted = (names) => [...new Set(names)].sort();
 function equalNames(actual, expected, label) {
   const missing = expected.filter((name) => !actual.includes(name));
   const extra = actual.filter((name) => !expected.includes(name));

@@ -156,11 +156,13 @@ function addMeasured(functions, precision, ArrayType, exports, text) {
     const plain = table[name];
     const withMethod = name === "friction_factor_with";
     table[name] = (...args) => {
-      let numeric = true;
-      for (let i = 0; i < args.length; i++) if (typeof args[i] !== "number") { numeric = false; break; }
-      if (numeric || (withMethod && args.slice(1).every((a) => typeof a === "number"))) {
-        return plain(...args);
+      // The numeric path comes first; only an object argument selects the measured path.
+      const start = withMethod ? 1 : 0;
+      let measured = false;
+      for (let i = start; i < args.length; i++) {
+        if (typeof args[i] === "object" && args[i] !== null) { measured = true; break; }
       }
+      if (!measured) return plain(...args);
       let method = 0;
       if (withMethod) {
         const first = args[0];

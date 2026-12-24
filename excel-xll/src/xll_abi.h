@@ -21,6 +21,11 @@ typedef struct xloper12 {
     int32_t xbool;
     int32_t err;
     int32_t w;
+    struct {
+      struct xloper12 *lparray;
+      int32_t rows;
+      int32_t columns;
+    } array; /* xltypeMulti: row-major cells */
     uint64_t pad[3];
   } val;
   uint32_t xltype;
@@ -32,6 +37,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "xltype follows the 24-byte uni
 enum {
   xltypeNum = 0x0001,
   xltypeStr = 0x0002,
+  xltypeMulti = 0x0040,
   xltypeErr = 0x0010,
   xltypeMissing = 0x0080,
   xltypeNil = 0x0100,

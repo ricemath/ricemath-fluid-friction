@@ -84,14 +84,13 @@ nat = [
 ]
 for _name, native, ps, _summary in meths:
     other = [p for p in ps if p[0] != "double"]
-    nat.extend(
-        (
-            "    [LibraryImport(Lib)]",
-            f"    internal static partial int rm_friction_{native}_propagate({'int method, ' if other else ''}"
-            "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, "
-            "out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);\n",
-        )
+    meth_arg = "int method, " if other else ""
+    sig = (
+        f"    internal static partial int rm_friction_{native}_propagate({meth_arg}"
+        + "ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, "
+        + "out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);\n"
     )
+    nat.extend(["    [LibraryImport(Lib)]", sig])
 nat.append("}")
 (root / "csharp/src/NativeUncertain.cs").write_text("\n".join(nat) + "\n")
 print(len(meths), "methods")

@@ -1652,6 +1652,20 @@ These numbers apply to the test inputs. They are not an error bound for all inpu
 A correlation (a formula fitted to measured data) can differ from the Colebrook equation by a few percent. This is a property of the formula, not an error of the library.
 The full list is in the [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json).
 
+## Measured calls (optional)
+
+Include `ricemath_fluid_friction_uncertain.h` for `rm_friction_<name>_u` and `rm_friction_<name>_f32_u`.
+Each takes the plain arguments in the plain order, with every real replaced by an `rm_measured`
+(`value`, `std_dev`; `rm_measured_f32` for the f32 call), keeps non-real arguments (the `method` of
+`friction_factor_with`), and ends with `rm_measured_out *out` and `const char **error_detail`
+(NULL or a static text). The inputs are independent. `rectangular_laminar_product` and
+`annular_laminar_product` have no measured form.
+
+`out` is written only when the status is 0. A bad `std_dev` gives status 7 and the detail `std_dev`.
+**Inspect `out->note` after every call with status 0**: 0 is nothing to report, 1 is `near_limit`
+(the note also names the input, `1 + 256 * (position + 1)`), and 2 is `unavailable` (value and
+`std_dev` are NaN). `rm_friction_note_text(note)` gives a text. See `capi/examples/measured.c`.
+
 ## Release notes
 
 - **Not released yet:** the C library is in this repository. It has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions. Build it from a checkout.

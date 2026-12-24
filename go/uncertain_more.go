@@ -96,7 +96,8 @@ func rectangularGrad(w, h float64) []float64 {
 }
 
 func twoDuctProp(plain func(a, b float64) (float64, error), names []string, ranges []Range,
-	grad func(a, b float64) []float64, seam bool) *prop {
+	grad func(a, b float64) []float64, seam bool,
+) *prop {
 	return &prop{
 		names:  names,
 		ranges: ranges,
@@ -252,7 +253,8 @@ func onePhaseGrad(x, u []float64, r [][]float64) ([]float64, []Seam, error) {
 			return nil, nil, jump
 		}
 		seams = []Seam{{Name: "m", Sides: []Side{
-			{Value: turb.v, Gradient: turb.g[:]}, {Value: lam.v, Gradient: lam.g[:]}}}}
+			{Value: turb.v, Gradient: turb.g[:]}, {Value: lam.v, Gradient: lam.g[:]},
+		}}}
 	}
 	return active.g[:], seams, nil
 }
@@ -278,13 +280,40 @@ type methodEntry struct {
 }
 
 var methodTable = [34]methodEntry{
-	{laminarP, 0}, {colebrookP, -1}, {clamondP, -1}, {blasiusP, 0}, {pknP, 0}, {vonKarmanP, 1},
-	{moodyP, -1}, {alshulP, -1}, {woodP, -1}, {churchill1973P, -1}, {eckP, -1},
-	{jainP, -1}, {swameeP, -1}, {churchill1977P, -1}, {chenP, -1}, {roundP, -1},
-	{shachamP, -1}, {barrP, -1}, {zs1P, -1}, {zs2P, -1}, {haalandP, -1},
-	{serghides1P, -1}, {serghides2P, -1}, {tsalP, -1}, {manadilliP, -1}, {romeoP, -1},
-	{sonnadP, -1}, {raoKumarP, -1}, {buzzelliP, -1}, {avciP, -1},
-	{papaevangeloP, -1}, {brkic1P, -1}, {brkic2P, -1}, {fangP, -1},
+	{laminarP, 0},
+	{colebrookP, -1},
+	{clamondP, -1},
+	{blasiusP, 0},
+	{pknP, 0},
+	{vonKarmanP, 1},
+	{moodyP, -1},
+	{alshulP, -1},
+	{woodP, -1},
+	{churchill1973P, -1},
+	{eckP, -1},
+	{jainP, -1},
+	{swameeP, -1},
+	{churchill1977P, -1},
+	{chenP, -1},
+	{roundP, -1},
+	{shachamP, -1},
+	{barrP, -1},
+	{zs1P, -1},
+	{zs2P, -1},
+	{haalandP, -1},
+	{serghides1P, -1},
+	{serghides2P, -1},
+	{tsalP, -1},
+	{manadilliP, -1},
+	{romeoP, -1},
+	{sonnadP, -1},
+	{raoKumarP, -1},
+	{buzzelliP, -1},
+	{avciP, -1},
+	{papaevangeloP, -1},
+	{brkic1P, -1},
+	{brkic2P, -1},
+	{fangP, -1},
 }
 
 // run propagates the method; a one-input method puts its slope at its input.
@@ -355,7 +384,8 @@ func runDispatch(m Method, x, sd []float64, corr [][]float64, strict bool) (Prop
 		g = lamG
 	}
 	spec := Spec{Names: names, Ranges: ranges, Strict: strict, Seams: []Seam{{Name: "re", Sides: []Side{
-		{Value: turb.Output.Value, Gradient: turb.Gradient}, {Value: lam.Output.Value, Gradient: lamG}}}}}
+		{Value: turb.Output.Value, Gradient: turb.Gradient}, {Value: lam.Output.Value, Gradient: lamG},
+	}}}}
 	return Finish(val, x, sd, corr, g, spec)
 }
 

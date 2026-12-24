@@ -201,7 +201,8 @@ type seam2 struct {
 // reEdProp builds a (re, ed) function from its gradient. edHi is the upper
 // limit of ed (open); edLoOpen tells whether ed = 0 is outside the range.
 func reEdProp(plain func(re, ed float64) (float64, error), edHi float64, edLoOpen bool,
-	deriv func(re, ed float64) ([]float64, *seam2)) *prop {
+	deriv func(re, ed float64) ([]float64, *seam2),
+) *prop {
 	return &prop{
 		names:  []string{"re", "ed"},
 		ranges: []Range{reRange(), {Name: "ed", Lo: 0, LoOpen: edLoOpen, Hi: edHi, HiOpen: true}},

@@ -32,5 +32,21 @@ class LengthMismatchError(FrictionError, ValueError):
         ValueError.__init__(self, "buffer length mismatch")
 
 
+class BadStdDevError(FrictionError, ValueError):
+    """A standard deviation is negative, infinite or NaN; `input` names the argument."""
+
+
+class BadCorrelationError(FrictionError, ValueError):
+    """The correlation matrix is not a valid correlation matrix."""
+
+
+class UnavailableError(FrictionError, ArithmeticError):
+    """The uncertainty of the output is unavailable (a jump near a seam); the reason is printable."""
+
+
+class NearLimitWarning(UserWarning):
+    """An input lies within two standard deviations of a limit or a formula seam."""
+
+
 class LibraryNotFoundError(OSError):
     """The configured or repository C library could not be loaded."""

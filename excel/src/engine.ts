@@ -45,7 +45,8 @@ export function callU(
   lead: string[] = [],
 ): UncertainRow {
   const inputs = values.map((value, i) => ({ value, stdDev: deviation(sds[i]) }));
-  const fn = (engine().f64 as unknown as Record<string, MeasuredCall | undefined>)[name];
+  const table = engine().f64 as unknown as Record<string, MeasuredCall | undefined>;
+  const fn = table[name];
   if (!fn) throw new Error(`no measured form ${name}`);
   try {
     const result = fn(...lead, ...inputs);

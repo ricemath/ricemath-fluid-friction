@@ -8,6 +8,23 @@ typedef XLOPER12 *(__stdcall *udf4_fn)(double, double, double, double);
 
 static int uref_close(double a, double b) { return fabs(a - b) <= 1e-9 * fabs(b) + 1e-30; }
 
+static double uref_num(const char *s) { return strtod(s, NULL); }
+
+/* Splits one line at tabs in place; returns the number of fields found (at most UREF_FIELDS). */
+static int uref_split(char *line, char **f) {
+  int n = 0;
+  char *tab = line;
+  while (n < UREF_FIELDS && tab != NULL) {
+    char *next = strchr(tab, '\t');
+    f[n++] = tab;
+    if (next != NULL) {
+      *next = '\0';
+    }
+    tab = next != NULL ? next + 1 : NULL;
+  }
+  return n;
+}
+
 static int uref_is_row(const XLOPER12 *r) {
   return r->xltype == xltypeMulti && r->val.array.rows == 1 && r->val.array.columns == 3 &&
          r->val.array.lparray[2].xltype == xltypeStr;
@@ -33,18 +50,18 @@ static int uref_row(HMODULE xll, char *const *f) {
     return 0;
   }
   if (strcmp(f[2], "-") == 0) {
-    x[0] = atof(f[1]);
-    g[0] = atof(f[4]);
+    x[0] = uref_num(f[1]);
+    g[0] = uref_num(f[4]);
     inputs = 1;
   } else if (strcmp(f[1], "-") == 0) {
-    x[0] = atof(f[2]);
-    g[0] = atof(f[5]);
+    x[0] = uref_num(f[2]);
+    g[0] = uref_num(f[5]);
     inputs = 1;
   } else {
-    x[0] = atof(f[1]);
-    x[1] = atof(f[2]);
-    g[0] = atof(f[4]);
-    g[1] = atof(f[5]);
+    x[0] = uref_num(f[1]);
+    x[1] = uref_num(f[2]);
+    g[0] = uref_num(f[4]);
+    g[1] = uref_num(f[5]);
     inputs = 2;
   }
   for (int i = 0; i < inputs; i++) {
@@ -67,7 +84,7 @@ static int uref_row(HMODULE xll, char *const *f) {
   }
   (void)snprintf(note, sizeof note, "%s value agrees with the reference table", proc);
   check(r->val.array.lparray[0].xltype == xltypeNum &&
-            uref_close(r->val.array.lparray[0].val.num, atof(f[3])),
+            uref_close(r->val.array.lparray[0].val.num, uref_num(f[3])),
         note);
   (void)snprintf(note, sizeof note, "%s std_dev agrees with the reference table", proc);
   check(r->val.array.lparray[1].xltype == xltypeNum &&
@@ -96,8 +113,6 @@ static void uref_run(HMODULE xll, const char *dir) {
   for (line = text; line != NULL && *line != '\0'; line = save) {
     char *f[UREF_FIELDS];
     char *end = strchr(line, '\n');
-    char *tab = line;
-    int n = 0;
     if (end != NULL) {
       *end = '\0';
     }
@@ -105,15 +120,7 @@ static void uref_run(HMODULE xll, const char *dir) {
     if (line[0] == '#' || strncmp(line, "function", 8) == 0 || line[0] == '\0') {
       continue;
     }
-    while (n < UREF_FIELDS && tab != NULL) {
-      char *next = strchr(tab, '\t');
-      f[n++] = tab;
-      if (next != NULL) {
-        *next = '\0';
-      }
-      tab = next != NULL ? next + 1 : NULL;
-    }
-    if (n == UREF_FIELDS) {
+    if (uref_split(line, f) == UREF_FIELDS) {
       rows += uref_row(xll, f);
     }
   }

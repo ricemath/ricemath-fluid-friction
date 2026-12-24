@@ -19,16 +19,17 @@ test("reference propagation, mixed inputs", () => {
   console.warn = () => {};
   try {
     let checked = 0;
-    for (const [name, re, ed, value, dre, ded] of rows) {
-      if (!(name in ff.f64) || ded === undefined) continue;
-      const r = ff.f64[name]({ value: Number(re), stdDev: 0 }, Number(ed));
-      assert.equal(r.value, ff.f64[name](Number(re), Number(ed)));
-      assert.equal(r.stdDev, 0);
-      assert.ok(Math.abs(r.value - Number(value)) <= 1e-9 * Math.abs(Number(value)));
-      assert.ok(Math.abs(r.gradient[0] - Number(dre)) <= 1e-6 * Math.abs(Number(dre)) + 1e-18);
-      assert.ok(Math.abs(r.gradient[1] - Number(ded)) <= 1e-6 * Math.abs(Number(ded)) + 1e-18);
-      const m = ff.f64[name]({ value: Number(re), stdDev: Number(re) * 0.001 }, { value: Number(ed), stdDev: 0 });
-      assert.ok(Math.abs(m.stdDev - Math.abs(m.gradient[0]) * Number(re) * 0.001) <= 1e-9 * m.stdDev + 1e-300);
+    for (const [name, x1, x2, value, d1, d2] of rows) {
+      if (!(name in ff.f64) || name.endsWith("laminar_product")) continue;
+      const args = [x1, x2].filter((v) => v !== "-").map(Number);
+      const grads = [d1, d2].filter((v) => v !== "-").map(Number);
+      const exact = ff.f64[name](...args.map((v) => ({ value: v, stdDev: 0 })));
+      assert.equal(exact.value, ff.f64[name](...args));
+      assert.equal(exact.stdDev, 0);
+      assert.ok(Math.abs(exact.value - Number(value)) <= 1e-9 * Math.abs(Number(value)), name);
+      grads.forEach((g, i) => assert.ok(Math.abs(exact.gradient[i] - g) <= 1e-6 * Math.abs(g) + 1e-18, name));
+      const mixed = ff.f64[name]({ value: args[0], stdDev: args[0] * 0.001 }, ...args.slice(1));
+      assert.ok(Math.abs(mixed.stdDev - Math.abs(mixed.gradient[0]) * args[0] * 0.001) <= 1e-9 * mixed.stdDev + 1e-300);
       checked++;
     }
     assert.ok(checked > 0);

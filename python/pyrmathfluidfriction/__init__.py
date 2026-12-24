@@ -121,11 +121,15 @@ zigrang_sylvester_2 = _impl.zigrang_sylvester_2
 zigrang_sylvester_2_f32 = _impl.zigrang_sylvester_2_f32
 __all__ = [
     "LAMINAR_TRANSITION_PIPE",
+    "BadCorrelationError",
+    "BadStdDevError",
     "FrictionError",
     "InvalidInputError",
     "LibraryNotFoundError",
     "Method",
+    "NearLimitWarning",
     "NoValueError",
+    "UnavailableError",
     "UnknownMethodError",
     "__version__",
     "alshul_1952",

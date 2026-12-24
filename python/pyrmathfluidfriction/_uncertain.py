@@ -109,6 +109,9 @@ def evaluate(name: str, args: tuple) -> object:
     """Evaluate a native function whose arguments include uncertain objects."""
     suffix = "_f32" if name.endswith("_f32") else ""
     base = name.removesuffix("_f32")
+    if base.endswith("_laminar_product"):
+        message = f"{base} has no uncertain form; pass plain numbers"
+        raise TypeError(message)
     names = list(PARAMETERS[base])
     method = []
     if base == "friction_factor_with":

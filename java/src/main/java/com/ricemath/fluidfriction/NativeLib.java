@@ -139,6 +139,9 @@ final class NativeLib {
                 case 4 -> ErrorKind.PANIC;
                 case 5 -> ErrorKind.UNKNOWN_ERROR;
                 case 6 -> ErrorKind.UNKNOWN_METHOD;
+                case 7 -> ErrorKind.BAD_STD_DEV;
+                case 8 -> ErrorKind.BAD_CORRELATION;
+                case 9 -> ErrorKind.UNAVAILABLE;
                 default -> ErrorKind.UNKNOWN;
             };
             return new FluidFrictionException(k, input, name);

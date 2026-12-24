@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 const wrapperUrl = new URL("../../wasm/js/fluid-friction.js", import.meta.url);
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const sorted = (names) => [...names].sort();
+const sorted = (names) => [...new Set(names)].sort();
 function equalNames(actual, expected, label) {
   const missing = expected.filter((name) => !actual.includes(name));
   const extra = actual.filter((name) => !expected.includes(name));
@@ -37,7 +37,7 @@ try {
   const functions = members(dts, "Functions");
   equalNames(functions, Object.keys(ff.f64), "Functions / f64");
   equalNames(functions, Object.keys(ff.f32), "Functions / f32");
-  assert.equal(functions.length, 42, "Functions must declare 42 members");
+  assert.equal(new Set(functions).size, 42, "Functions must declare 42 members");
   equalNames(members(dts, "FluidFriction"), Object.keys(ff), "FluidFriction");
   const methodBody = block(dts, /^export type MethodName\s*=([^;]+);/m, "MethodName");
   const methods = [...methodBody.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

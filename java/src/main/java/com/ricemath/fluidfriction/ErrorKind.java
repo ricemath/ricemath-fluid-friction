@@ -14,6 +14,12 @@ public enum ErrorKind {
     UNKNOWN_ERROR,
     /** The method code is not known to the library. */
     UNKNOWN_METHOD,
+    /** A standard deviation is negative, infinite or not a number. */
+    BAD_STD_DEV,
+    /** The correlation matrix is not valid. */
+    BAD_CORRELATION,
+    /** The output has no value; the library gives a reason. */
+    UNAVAILABLE,
     /** The library returned a kind that this binding does not know. */
     UNKNOWN
 }

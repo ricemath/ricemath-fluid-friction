@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "ricemath_fluid_friction.h"
+#include "ricemath_fluid_friction_uncertain.h"
 
 typedef int32_t (*d1)(double, double *);
 typedef int32_t (*d2)(double, double, double *);
@@ -161,6 +162,62 @@ SEXP rm_status_info(SEXP status) {
   return res;
 }
 
+
+/* Uncertainty: one _propagate call over arrays. Names follow the plain table; method < 0 means a named entry. */
+typedef int32_t (*pd)(const double *, const double *, const double *, double *, double *, int32_t *, double *, const char **);
+typedef int32_t (*ps)(const float *, const float *, const float *, float *, float *, int32_t *, float *, const char **);
+typedef struct { const char *name; int n; pd d; ps f; } pentry;
+#define P(nm, k) {#nm, k, rm_friction_##nm##_propagate, rm_friction_##nm##_propagate_f32},
+#define P2(nm) P(nm, 2)
+static const pentry PTABLE[] = {
+  TWO(P2) P(laminar, 1) P(blasius, 1) P(prandtl_von_karman_nikuradse, 1) P(von_karman, 1)
+  P(darcy_weisbach, 5) P(one_phase_dp, 6)
+};
+#define PTABLE_LEN (sizeof PTABLE / sizeof PTABLE[0])
+
+/* rm_propagate(name, f32, method, x, std_dev, correlation or NULL): list(status, value, std_dev, note, grad, detail). */
+SEXP rm_propagate(SEXP name, SEXP f32, SEXP method, SEXP x, SEXP sd, SEXP corr) {
+  if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) Rf_error("name must be one string");
+  const char *nm = CHAR(STRING_ELT(name, 0));
+  int with = strcmp(nm, "friction_factor_with") == 0;
+  const pentry *e = NULL;
+  for (size_t i = 0; i < PTABLE_LEN; i++)
+    if (strcmp(PTABLE[i].name, nm) == 0) e = &PTABLE[i];
+  int n = with ? 2 : (e != NULL ? e->n : -1);
+  if (n < 0) Rf_error("unknown function %s", nm);
+  if (TYPEOF(x) != REALSXP || TYPEOF(sd) != REALSXP || XLENGTH(x) != n || XLENGTH(sd) != n)
+    Rf_error("x and std_dev must be double vectors of length %d", n);
+  int has_corr = TYPEOF(corr) == REALSXP;
+  if (has_corr && XLENGTH(corr) != (R_xlen_t)n * n) Rf_error("correlation must have %d values", n * n);
+  int use32 = Rf_asLogical(f32) == 1;
+  double v = 0, s = 0, g[6] = {0, 0, 0, 0, 0, 0};
+  int32_t note = 0, st;
+  const char *detail = NULL;
+  if (use32) {
+    float xs[6], ss[6], cs[36], fv = 0, fs = 0, fg[6] = {0, 0, 0, 0, 0, 0};
+    for (int i = 0; i < n; i++) { xs[i] = (float)REAL(x)[i]; ss[i] = (float)REAL(sd)[i]; }
+    if (has_corr) for (int i = 0; i < n * n; i++) cs[i] = (float)REAL(corr)[i];
+    st = with ? rm_friction_friction_factor_with_propagate_f32(Rf_asInteger(method), xs, ss, has_corr ? cs : NULL, &fv, &fs, &note, fg, &detail)
+              : e->f(xs, ss, has_corr ? cs : NULL, &fv, &fs, &note, fg, &detail);
+    v = fv; s = fs;
+    for (int i = 0; i < n; i++) g[i] = fg[i];
+  } else {
+    st = with ? rm_friction_friction_factor_with_propagate(Rf_asInteger(method), REAL(x), REAL(sd), has_corr ? REAL(corr) : NULL, &v, &s, &note, g, &detail)
+              : e->d(REAL(x), REAL(sd), has_corr ? REAL(corr) : NULL, &v, &s, &note, g, &detail);
+  }
+  SEXP res = PROTECT(Rf_allocVector(VECSXP, 6));
+  SEXP gr = PROTECT(Rf_allocVector(REALSXP, n));
+  for (int i = 0; i < n; i++) REAL(gr)[i] = g[i];
+  SET_VECTOR_ELT(res, 0, Rf_ScalarInteger((int)st));
+  SET_VECTOR_ELT(res, 1, Rf_ScalarReal(v));
+  SET_VECTOR_ELT(res, 2, Rf_ScalarReal(s));
+  SET_VECTOR_ELT(res, 3, Rf_ScalarInteger((int)note));
+  SET_VECTOR_ELT(res, 4, gr);
+  SET_VECTOR_ELT(res, 5, Rf_mkString(detail != NULL ? detail : ""));
+  UNPROTECT(2);
+  return res;
+}
+
 SEXP rm_version(void) { return Rf_mkString(rm_friction_version()); }
 SEXP rm_method_count(void) { return Rf_ScalarInteger(rm_friction_method_count()); }
 SEXP rm_method_name(SEXP method) {
@@ -173,6 +230,7 @@ SEXP rm_transition(void) { return Rf_ScalarReal(rm_friction_laminar_transition_p
 static const R_CallMethodDef CALLS[] = {
   {"rm_call", (DL_FUNC)&rm_call, 3},
   {"rm_call_with", (DL_FUNC)&rm_call_with, 3},
+  {"rm_propagate", (DL_FUNC)&rm_propagate, 6},
   {"rm_status_info", (DL_FUNC)&rm_status_info, 1},
   {"rm_version", (DL_FUNC)&rm_version, 0},
   {"rm_method_count", (DL_FUNC)&rm_method_count, 0},

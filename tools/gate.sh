@@ -342,6 +342,7 @@ c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include capi/tests/un
 
 step "C library: measured calls (_u, _f32_u), generated files current, C99 harness"
 python3 tools/capi/gen_measured.py --check
+python3 tools/capi/gen_java_uncertain.py --check
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/measured.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/measured
 target/capi/measured tests/data/uncertain_reference.tsv
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/measured.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/measured-example
@@ -725,7 +726,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
 javadoc -Xdoclint:all -Werror -quiet -d target/java/doc java/src/main/java/com/ricemath/fluidfriction/*.java
-for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest UncertainTypesTest; do
+for t in CoverageTest DuctTest ReplayTest ErrorAndThreadTest ReadmeTest UncertainTypesTest PropagateTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes "com.ricemath.fluidfriction.$t"
 done
 java --enable-native-access=ALL-UNNAMED -Dricemath.fluid-friction.lib="$PWD/target/release/libricemath_fluid_friction_capi.so" -cp target/java/classes example.Example >/dev/null

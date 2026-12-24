@@ -18,3 +18,19 @@
 *> A text that the C library returns (static, nul-terminated, never freed).
 01 RM-TEXT-PTR        USAGE POINTER.
 01 RM-TEXT            PIC X(64) BASED.
+*> Argument areas for the -U entries (RMFFU.cpy). Arrays go by reference to the _propagate calls.
+*> The note is kind + 256 * (input position + 1); kind 1 near_limit, 2 unavailable.
+01 RM-UNCERTAIN-ARGS.
+   05 U-X             COMP-2 OCCURS 8 TIMES.
+   05 U-S             COMP-2 OCCURS 8 TIMES.
+   05 U-C             COMP-2 OCCURS 64 TIMES.
+   05 U-GRAD          COMP-2 OCCURS 8 TIMES.
+   05 U-VALUE         COMP-2.
+   05 U-STD           COMP-2.
+   05 U-NOTE          PIC S9(9) COMP-5.
+   05 U-NOTE-KIND     PIC S9(9) COMP-5.
+   05 U-NOTE-INPUT    PIC S9(9) COMP-5.
+   05 U-CORR-FLAG     PIC X VALUE 'N'.
+   05 U-NOTE-TEXT     PIC X(64).
+01 U-CORR-PTR         USAGE POINTER.
+01 U-DETAIL           USAGE POINTER.

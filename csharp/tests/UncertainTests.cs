@@ -21,7 +21,8 @@ public static partial class Program
         var r6 = FluidFriction.Laminar(1000f);
         var r7 = FluidFriction.FrictionFactorWith(Method.Moody, a, b);
         var r8 = FluidFriction.FrictionFactorWith(Method.Moody, c, d);
-        That(r1 is double && r3 is float && r5 is double && r6 is float && r7 is double && r8 is float, "result types changed");
+        That(TypeOf(r1) == typeof(double) && TypeOf(r3) == typeof(float) && TypeOf(r5) == typeof(double)
+            && TypeOf(r6) == typeof(float) && TypeOf(r7) == typeof(double) && TypeOf(r8) == typeof(float), "result types changed");
         That(BitConverter.DoubleToInt64Bits(r1) == BitConverter.DoubleToInt64Bits(r2), "double calls differ");
         That(BitConverter.SingleToInt32Bits(r3) == BitConverter.SingleToInt32Bits(r4), "float calls differ");
     }
@@ -81,6 +82,8 @@ public static partial class Program
 
         That(replayed > 80, "too few rows replayed: " + replayed);
     }
+
+    private static Type TypeOf<T>(T value) => typeof(T);
 
     private static bool Close(double a, double b) => Math.Abs(a - b) <= 1e-9 * Math.Abs(b) + 1e-30;
 

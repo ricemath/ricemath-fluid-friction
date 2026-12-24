@@ -41,7 +41,10 @@ let ed = Measured::new(1e-4, 1e-5)?; // relative roughness and its standard devi
 let measured = colebrook_u(re, ed)?;
 assert_eq!(plain, measured.value);
 assert_eq!(format!("{plain}"), "0.018513866077471644");
-assert_eq!(format!("{measured}"), "0.018513866077471644 +/- 0.0000613793877096469");
+assert_eq!(
+    format!("{measured}"),
+    "0.018513866077471644 +/- 0.0000613793877096469"
+);
 println!("plain: {plain}");
 println!("uncertain: {measured}");
 Ok(())

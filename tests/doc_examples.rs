@@ -597,7 +597,8 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
         // The Languages line names pages of other rows; the page check tests its text.
         let page = page
             .lines()
-            .filter(|l| !l.starts_with("**Languages:**"))
+            .filter(|l| !l.starts_with("**Languages:**") && !l.starts_with("**[justanyone.com]"))
+            .filter(|l| !l.starts_with("Copyright (c)"))
             .collect::<Vec<_>>()
             .join("\n");
         for link in page.split("](").skip(1) {

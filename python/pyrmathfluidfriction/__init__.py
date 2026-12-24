@@ -8,10 +8,14 @@ supplies the same names, signatures, error classes and messages.
 
 from pkgutil import extend_path
 
+from ._errors import BadCorrelationError as BadCorrelationError
+from ._errors import BadStdDevError as BadStdDevError
 from ._errors import FrictionError as FrictionError
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import LibraryNotFoundError as LibraryNotFoundError
+from ._errors import NearLimitWarning as NearLimitWarning
 from ._errors import NoValueError as NoValueError
+from ._errors import UnavailableError as UnavailableError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
 
@@ -117,11 +121,15 @@ zigrang_sylvester_2 = _impl.zigrang_sylvester_2
 zigrang_sylvester_2_f32 = _impl.zigrang_sylvester_2_f32
 __all__ = [
     "LAMINAR_TRANSITION_PIPE",
+    "BadCorrelationError",
+    "BadStdDevError",
     "FrictionError",
     "InvalidInputError",
     "LibraryNotFoundError",
     "Method",
+    "NearLimitWarning",
     "NoValueError",
+    "UnavailableError",
     "UnknownMethodError",
     "__version__",
     "alshul_1952",

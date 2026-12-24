@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+import typing
 from typing import Any, Protocol, overload
 
 from ._errors import BadCorrelationError as BadCorrelationError

@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from ._errors import FrictionError, InvalidInputError, NoValueError, UnknownMethodError
 from ._native import LIB, PARAMETERS, Method
+from ._uncertain import is_uncertain
 from ._uncertain import evaluate as _evaluate_uncertain
 
 if LIB.rm_friction_method_count() != len(Method) or any(
@@ -25,6 +26,8 @@ def _call(name: str, *args: float) -> float:
         status = getattr(LIB, "rm_friction_" + name)(*args, ct.byref(output))
     except ct.ArgumentError:
         # The numeric path rejected an argument: only now look for nominal and std_dev.
+        if not any(is_uncertain(a) for a in args):
+            raise
         return _evaluate_uncertain(name, args)  # type: ignore[return-value]
     if status:
         parameters = PARAMETERS[name.removesuffix("_f32")]

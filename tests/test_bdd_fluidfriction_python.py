@@ -2,6 +2,7 @@
 """Scenarios of tests/features/fluidfriction_python.feature (plain pytest, offline test doubles)."""
 
 import ast
+import ctypes
 import csv
 import math
 import struct
@@ -89,9 +90,8 @@ def test_plain_python_calls_remain_unchanged():
     assert "pyrmathuncertain" not in sys.modules
     with pytest.raises(friction.InvalidInputError):
         friction.colebrook(-1.0, 1e-4)
-    with pytest.raises(Exception, match="argument 1") as error:
+    with pytest.raises(ctypes.ArgumentError, match="argument 1"):
         friction.colebrook("x", 1e-4)
-    assert not isinstance(error.value, TypeError) or "argument" in str(error.value)
 
 
 @pytest.mark.parametrize("row", rows(), ids=lambda r: r["function"])
@@ -100,8 +100,9 @@ def test_python_propagates_measured_inputs(row):
     function = getattr(friction, row["function"])
     if row["function"].endswith("_laminar_product"):
         pytest.skip("no measured form")
-    if row["x2"] in ("", "-"):
-        x1, d1, s1 = float(row["x1"]), float(row["d_x1"]), abs(float(row["x1"])) * 1e-3
+    if "-" in (row["x1"], row["x2"]):
+        k = "x2" if row["x1"] == "-" else "x1"
+        x1, d1, s1 = float(row[k]), float(row["d_" + k]), abs(float(row[k])) * 1e-3
         value = function(x1)
         for first, expected in ((Meas(x1, s1), abs(d1) * s1), (Meas(x1, 0.0), 0.0)):
             result = function(first)
@@ -134,12 +135,12 @@ def test_python_preserves_correlations_across_calls():
     assert (a - b).std_dev == pytest.approx(abs(d_a - d_b), rel=1e-6)
     assert (a - b).std_dev < d_a + d_b
     # Two inputs that are fully correlated through the caller's covariance method.
-    root = Meas(1.0, 1.0)
-    re2, ed2 = root * 1e5, root * 1e-4
-    both = friction.colebrook(re2, ed2).std_dev
-    only = (friction.colebrook(Meas(1e5, 1e5), 1e-4).std_dev,
-            friction.colebrook(1e5, Meas(1e-4, 1e-4)).std_dev)
-    assert both != pytest.approx(math.hypot(*only), rel=1e-3)
+    root = Meas(1.0, 1e-3)
+    both = friction.colebrook(root * 1e5, root * 1e-4).std_dev
+    h = 1e-4
+    slope = (friction.colebrook(1e5 * (1 + h), 1e-4 * (1 + h))
+             - friction.colebrook(1e5 * (1 - h), 1e-4 * (1 - h))) / (2 * h)
+    assert both == pytest.approx(abs(slope) * 1e-3, rel=1e-3)
 
 
 @pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf")])

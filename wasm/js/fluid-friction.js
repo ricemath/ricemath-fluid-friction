@@ -94,6 +94,109 @@ export class FrictionError extends Error {
   }
 }
 
+/** Operation numbers and input names of the functions that accept measured inputs.
+ * @type {Readonly<Record<string, {op: number, inputs: readonly string[]}>>} */
+const MEASURED = (() => {
+  /** @type {Record<string, {op: number, inputs: readonly string[]}>} */
+  const table = {};
+  METHODS.forEach((name, op) => {
+    table[name] = { op, inputs: name === "von_karman" ? ["ed"] :
+      ["laminar", "blasius", "prandtl_von_karman_nikuradse"].includes(name) ? ["re"] : ["re", "ed"] };
+  });
+  table.friction_factor = { op: 34, inputs: ["re", "ed"] };
+  table.darcy_weisbach = { op: 35, inputs: ["fd", "l", "d", "rho", "v"] };
+  table.one_phase_dp = { op: 36, inputs: ["m", "rho", "mu", "d", "roughness", "l"] };
+  table.rectangular_hydraulic_diameter = { op: 37, inputs: ["width", "height"] };
+  table.annular_hydraulic_diameter = { op: 38, inputs: ["inner_radius", "outer_radius"] };
+  table.friction_factor_with = { op: 39, inputs: ["re", "ed"] };
+  return Object.freeze(table);
+})();
+
+/** Warning from a propagated call. @typedef {{kind: "near_limit", input: string | null}} Warning */
+/** Result of a call with measured inputs.
+ * @typedef {{value: number, stdDev: number, gradient: number[], warnings: Warning[]}} MeasuredResult
+ */
+
+/** Split a measured argument into value and deviation. Numbers are exact.
+ * @param {unknown} arg
+ * @param {string} name
+ * @returns {[number, number]}
+ */
+function splitMeasured(arg, name) {
+  if (typeof arg === "number") return [arg, 0];
+  if (arg !== null && typeof arg === "object") {
+    const keys = Object.keys(arg);
+    const record = /** @type {{value?: unknown, stdDev?: unknown}} */ (arg);
+    if (keys.length === 2 && keys.includes("value") && keys.includes("stdDev") &&
+        typeof record.value === "number" && typeof record.stdDev === "number") {
+      return [record.value, record.stdDev];
+    }
+    if (arg.constructor?.name === "Uncertain" || keys.some((k) => k !== "value" && k !== "stdDev")) {
+      throw new TypeError(`${name}: a RiceMath Uncertain object loses its correlations here; ` +
+        "pass { value, stdDev } records, which are treated as independent");
+    }
+  }
+  throw new TypeError(`${name}: expected a number or a { value, stdDev } record`);
+}
+
+/** Add the measured-input path to the functions of one precision.
+ * @param {Functions} functions
+ * @param {64 | 32} precision
+ * @param {Float64ArrayConstructor | Float32ArrayConstructor} ArrayType
+ * @param {WasmExports} exports
+ * @param {(address: number) => string} text
+ */
+function addMeasured(functions, precision, ArrayType, exports, text) {
+  const table = /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
+    /** @type {unknown} */ (functions));
+  const address = exports.rm_friction_wasm_propagate_ptr(precision);
+  for (const [name, { op, inputs }] of Object.entries(MEASURED)) {
+    const plain = table[name];
+    const withMethod = name === "friction_factor_with";
+    table[name] = (...args) => {
+      let numeric = true;
+      for (let i = 0; i < args.length; i++) if (typeof args[i] !== "number") { numeric = false; break; }
+      if (numeric || (withMethod && args.slice(1).every((a) => typeof a === "number"))) {
+        return plain(...args);
+      }
+      let method = 0;
+      if (withMethod) {
+        const first = args[0];
+        method = typeof first === "string" ? METHODS.indexOf(first) : /** @type {number} */ (first);
+        if (!Number.isInteger(method) || method < 0 || method >= METHODS.length) {
+          throw new FrictionError(STATUS.UNKNOWN_METHOD, "unknown_method", "method");
+        }
+        args = args.slice(1);
+      }
+      if (args.length !== inputs.length) throw new TypeError(`${name}: expected ${inputs.length} arguments`);
+      const view = new ArrayType(exports.memory.buffer, address, 15 + 6);
+      inputs.forEach((input, i) => {
+        const [value, stdDev] = splitMeasured(args[i], input);
+        view[i] = value;
+        view[6 + i] = stdDev;
+      });
+      const status = exports.rm_friction_wasm_propagate(precision, op, method);
+      if (status !== STATUS.OK) {
+        const code = text(exports.rm_friction_wasm_status_name(status));
+        const detail = exports.rm_friction_wasm_propagate_detail(precision);
+        const input = status >= 256 ? (inputs[(status >> 8) - 1] ?? null) :
+          (code === "bad_std_dev" || detail === 0 ? null : text(detail));
+        throw new FrictionError(status, code, input);
+      }
+      const out = new ArrayType(exports.memory.buffer, address, 21);
+      const note = exports.rm_friction_wasm_propagate_note(precision);
+      /** @type {Warning[]} */
+      const warnings = [];
+      if ((note & 255) === 1) {
+        const input = note >= 256 ? (inputs[(note >> 8) - 1] ?? null) : null;
+        warnings.push({ kind: "near_limit", input });
+        console.warn(`near_limit${input === null ? "" : ` ${input}`}`);
+      }
+      return { value: out[12], stdDev: out[13], gradient: Array.from(out.subarray(14, 14 + inputs.length)), warnings };
+    };
+  }
+}
+
 /** File name of the module that the npm package ships next to this file. */
 export const WASM_FILE = "ricemath_fluid_friction_wasm.wasm";
 
@@ -192,6 +295,7 @@ export async function load(source) {
       call("rectangular_hydraulic_diameter", ["width", "height"], [width, height]);
     functions.annular_hydraulic_diameter = (inner_radius, outer_radius) =>
       call("annular_hydraulic_diameter", ["inner_radius", "outer_radius"], [inner_radius, outer_radius]);
+    addMeasured(functions, suffix === "" ? 64 : 32, ArrayType, exports, text);
     return functions;
   };
   return {

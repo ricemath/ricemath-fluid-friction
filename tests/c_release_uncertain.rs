@@ -35,18 +35,39 @@ fn workflow_packages_both_headers() {
 #[test]
 fn page_orders_plain_then_uncertainty_then_arrays() {
     let text = read("docs/c-api.md");
-    let at = |needle: &str| text.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    let at = |needle: &str| {
+        text.find(needle)
+            .unwrap_or_else(|| panic!("missing {needle}"))
+    };
     let section = at("\n## Numbers with an uncertainty\n");
-    assert_eq!(text.matches("\n## Numbers with an uncertainty\n").count(), 1);
-    for plain in ["\n## Install\n", "\n## Errors\n", "\n## Number types\n", "\n### Example program\n"] {
+    assert_eq!(
+        text.matches("\n## Numbers with an uncertainty\n").count(),
+        1
+    );
+    for plain in [
+        "\n## Install\n",
+        "\n## Errors\n",
+        "\n## Number types\n",
+        "\n### Example program\n",
+    ] {
         assert!(at(plain) < section, "{plain} must come first");
     }
     let arrays = at("\n### Lower-level form: arrays\n");
     assert!(section < arrays);
     assert!(!text[section + 10..arrays].contains("\n## "));
     let tail = &text[arrays + 10..];
-    assert!(!tail.contains("\n### "), "the array form is the last subsection");
-    for word in ["near_limit", "unavailable", "std_dev", "row-major", "exact input", "out_grad"] {
+    assert!(
+        !tail.contains("\n### "),
+        "the array form is the last subsection"
+    );
+    for word in [
+        "near_limit",
+        "unavailable",
+        "std_dev",
+        "row-major",
+        "exact input",
+        "out_grad",
+    ] {
         assert!(text[section..].contains(word), "missing {word}");
     }
 }
@@ -61,7 +82,11 @@ fn page_example_compiles_and_reads_note() {
     let code = &text[start..start + text[start..].find("\n```").expect("fence end")];
     let lib = ["release", "debug"]
         .iter()
-        .map(|p| target_dir().join(p).join("libricemath_fluid_friction_capi.a"))
+        .map(|p| {
+            target_dir()
+                .join(p)
+                .join("libricemath_fluid_friction_capi.a")
+        })
         .find(|p| p.exists());
     let Some(lib) = lib else {
         eprintln!("static library not built; compile step skipped");
@@ -70,9 +95,15 @@ fn page_example_compiles_and_reads_note() {
     let stage = target_dir().join("c-release-uncertain");
     let include = stage.join("include");
     std::fs::create_dir_all(&include).expect("stage dir");
-    for header in ["ricemath_fluid_friction.h", "ricemath_fluid_friction_uncertain.h"] {
-        std::fs::copy(root().join("capi/include").join(header), include.join(header))
-            .expect("header copy");
+    for header in [
+        "ricemath_fluid_friction.h",
+        "ricemath_fluid_friction_uncertain.h",
+    ] {
+        std::fs::copy(
+            root().join("capi/include").join(header),
+            include.join(header),
+        )
+        .expect("header copy");
     }
     let source = stage.join("example.c");
     std::fs::write(&source, code).expect("write example");
@@ -86,7 +117,11 @@ fn page_example_compiles_and_reads_note() {
         .arg(&exe)
         .output()
         .expect("cc runs");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe).output().expect("example runs");
     assert!(run.status.success());
     let out = String::from_utf8_lossy(&run.stdout).to_string();
@@ -94,7 +129,10 @@ fn page_example_compiles_and_reads_note() {
     assert_eq!(lines.len(), 2, "{out}");
     for line in &lines {
         let words: Vec<&str> = line.split_whitespace().collect();
-        assert_eq!(words[1], words[3], "plain and measured value differ: {line}");
+        assert_eq!(
+            words[1], words[3],
+            "plain and measured value differ: {line}"
+        );
     }
     assert!(!lines[0].contains("note:"), "{}", lines[0]);
     assert!(lines[1].ends_with("note: near_limit"), "{}", lines[1]);

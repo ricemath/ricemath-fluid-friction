@@ -46,6 +46,10 @@
   list(nominal = nominal, std_dev = as.double(sd))
 }
 
+# Internal generic: a caller class registers a method covariance(x, y) when it can supply one.
+covariance <- function(x, y) UseMethod("covariance")
+covariance.default <- function(x, y) NULL
+
 # Row-major correlation matrix over all inputs; NULL when nothing correlates (identity).
 .correlation <- function(args, index, sds) {
   n <- length(args)
@@ -54,10 +58,10 @@
   for (a in seq_along(index)) for (b in seq_len(a - 1L)) {
     i <- index[a]
     j <- index[b]
-    f <- NULL
-    for (k in class(args[[i]])) if (is.null(f)) f <- utils::getS3method("covariance", k, optional = TRUE)
-    if (is.null(f) || sds[i] <= 0 || sds[j] <= 0) next
-    r <- as.double(f(args[[i]], args[[j]])) / (sds[i] * sds[j])
+    if (sds[i] <= 0 || sds[j] <= 0) next
+    cv <- covariance(args[[i]], args[[j]])
+    if (is.null(cv)) next
+    r <- as.double(cv) / (sds[i] * sds[j])
     if (is.finite(r) && r != 0) {
       m[i, j] <- r
       m[j, i] <- r

@@ -128,8 +128,10 @@ nat = [
     "",
     "internal static partial class Native",
     "{",
-    "    [LibraryImport(Lib)]\n"
-    "    internal static partial nint rm_friction_note_text(int note);\n",
+    (
+        "    [LibraryImport(Lib)]\n"
+        "    internal static partial nint rm_friction_note_text(int note);\n"
+    ),
 ]
 for _name, native, ps, _summary in meths:
     other = [p for p in ps if p[0] != "double"]

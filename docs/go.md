@@ -198,6 +198,48 @@ re: must be finite and greater than 0
 invalid input re: must be finite and greater than 0
 ```
 
+## Uncertainty
+
+The plain functions above do not change: their signatures and results are the same with or
+without this section. The `U` and `Propagate` forms are separate functions. They take
+`Measured` values (a value and a standard deviation) and return a `Result` with the plain
+value and its standard deviation. Source: [go/uncertain_example_test.go](../go/uncertain_example_test.go).
+
+The plain call:
+
+```go
+fd, err := ff.Colebrook(1e5, 1e-4)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("%.10g\n", fd)
+```
+
+The same call with uncertain inputs (1 % on `re` and 10 % on `ed`):
+
+```go
+re := ff.Measured{Value: 1e5, StdDev: 1e3}
+ed := ff.Measured{Value: 1e-4, StdDev: 1e-5}
+r, err := ff.ColebrookU(re, ed)
+if err != nil {
+	fmt.Println(err)
+	return
+}
+fmt.Printf("%.10g %.4g\n", r.Value, r.StdDev)
+```
+
+Side by side, the output of the plain call and of the `U` call:
+
+```text
+0.01851386608
+0.01851386608 6.138e-05
+```
+
+The value is the same bit for bit. `ColebrookPropagate` gives the gradient as well. The Go tests
+replay `tests/data/uncertain_reference.tsv` (copied to `go/testdata/uncertain_reference.tsv`; a
+test checks that both files are identical).
+
 ## cgo package
 
 Import `ricemath.com/fluid-friction/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.

@@ -1165,6 +1165,1655 @@ public final class FluidFriction {
         return callFloat(H_ANNULAR_HYDRAULIC_DIAMETER_F32, innerRadius, outerRadius);
     }
 
+    // GENERATED-PROPAGATE-BEGIN
+    /**
+     * Propagates the standard deviations of the inputs of {@code colebrook} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult colebrook(Measured re, Measured ed) {
+        return colebrookPropagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code colebrook} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult colebrookPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.COLEBROOK, -1, "colebrook",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code colebrook} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult colebrookPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.COLEBROOK_F32, -1, "colebrook",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code clamond} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult clamond(Measured re, Measured ed) {
+        return clamondPropagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code clamond} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult clamondPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CLAMOND, -1, "clamond",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code clamond} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult clamondPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CLAMOND_F32, -1, "clamond",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code moody} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult moody(Measured re, Measured ed) {
+        return moodyPropagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code moody} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult moodyPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.MOODY, -1, "moody",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code moody} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult moodyPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.MOODY_F32, -1, "moody",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code alshul1952} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult alshul1952(Measured re, Measured ed) {
+        return alshul1952Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code alshul1952} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult alshul1952Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ALSHUL_1952, -1, "alshul1952",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code alshul1952} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult alshul1952Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ALSHUL_1952_F32, -1, "alshul1952",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code wood1966} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult wood1966(Measured re, Measured ed) {
+        return wood1966Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code wood1966} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult wood1966Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.WOOD_1966, -1, "wood1966",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code wood1966} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult wood1966Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.WOOD_1966_F32, -1, "wood1966",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code churchill1973} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1973(Measured re, Measured ed) {
+        return churchill1973Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code churchill1973} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1973Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHURCHILL_1973, -1, "churchill1973",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code churchill1973} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1973Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHURCHILL_1973_F32, -1, "churchill1973",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code eck1973} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult eck1973(Measured re, Measured ed) {
+        return eck1973Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code eck1973} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult eck1973Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ECK_1973, -1, "eck1973",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code eck1973} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult eck1973Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ECK_1973_F32, -1, "eck1973",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code jain1976} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult jain1976(Measured re, Measured ed) {
+        return jain1976Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code jain1976} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult jain1976Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.JAIN_1976, -1, "jain1976",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code jain1976} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult jain1976Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.JAIN_1976_F32, -1, "jain1976",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code swameeJain1976} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult swameeJain1976(Measured re, Measured ed) {
+        return swameeJain1976Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code swameeJain1976} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult swameeJain1976Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SWAMEE_JAIN_1976, -1, "swameeJain1976",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code swameeJain1976} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult swameeJain1976Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SWAMEE_JAIN_1976_F32, -1, "swameeJain1976",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code churchill1977} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1977(Measured re, Measured ed) {
+        return churchill1977Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code churchill1977} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1977Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHURCHILL_1977, -1, "churchill1977",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code churchill1977} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult churchill1977Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHURCHILL_1977_F32, -1, "churchill1977",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code chen1979} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chen1979(Measured re, Measured ed) {
+        return chen1979Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code chen1979} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chen1979Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHEN_1979, -1, "chen1979",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code chen1979} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult chen1979Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.CHEN_1979_F32, -1, "chen1979",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code round1980} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult round1980(Measured re, Measured ed) {
+        return round1980Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code round1980} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult round1980Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ROUND_1980, -1, "round1980",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code round1980} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult round1980Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ROUND_1980_F32, -1, "round1980",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code shacham1980} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult shacham1980(Measured re, Measured ed) {
+        return shacham1980Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code shacham1980} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult shacham1980Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SHACHAM_1980, -1, "shacham1980",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code shacham1980} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult shacham1980Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SHACHAM_1980_F32, -1, "shacham1980",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code barr1981} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult barr1981(Measured re, Measured ed) {
+        return barr1981Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code barr1981} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult barr1981Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BARR_1981, -1, "barr1981",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code barr1981} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult barr1981Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BARR_1981_F32, -1, "barr1981",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code zigrangSylvester1} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester1(Measured re, Measured ed) {
+        return zigrangSylvester1Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code zigrangSylvester1} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester1Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ZIGRANG_SYLVESTER_1, -1, "zigrangSylvester1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code zigrangSylvester1} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester1Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ZIGRANG_SYLVESTER_1_F32, -1, "zigrangSylvester1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code zigrangSylvester2} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester2(Measured re, Measured ed) {
+        return zigrangSylvester2Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code zigrangSylvester2} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester2Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ZIGRANG_SYLVESTER_2, -1, "zigrangSylvester2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code zigrangSylvester2} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult zigrangSylvester2Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ZIGRANG_SYLVESTER_2_F32, -1, "zigrangSylvester2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code haaland} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult haaland(Measured re, Measured ed) {
+        return haalandPropagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code haaland} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult haalandPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.HAALAND, -1, "haaland",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code haaland} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult haalandPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.HAALAND_F32, -1, "haaland",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code serghides1} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides1(Measured re, Measured ed) {
+        return serghides1Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code serghides1} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides1Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SERGHIDES_1, -1, "serghides1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code serghides1} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides1Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SERGHIDES_1_F32, -1, "serghides1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code serghides2} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides2(Measured re, Measured ed) {
+        return serghides2Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code serghides2} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides2Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SERGHIDES_2, -1, "serghides2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code serghides2} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult serghides2Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SERGHIDES_2_F32, -1, "serghides2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code tsal1989} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult tsal1989(Measured re, Measured ed) {
+        return tsal1989Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code tsal1989} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult tsal1989Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.TSAL_1989, -1, "tsal1989",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code tsal1989} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult tsal1989Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.TSAL_1989_F32, -1, "tsal1989",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code manadilli1997} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manadilli1997(Measured re, Measured ed) {
+        return manadilli1997Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code manadilli1997} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manadilli1997Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.MANADILLI_1997, -1, "manadilli1997",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code manadilli1997} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult manadilli1997Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.MANADILLI_1997_F32, -1, "manadilli1997",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code romeo2002} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult romeo2002(Measured re, Measured ed) {
+        return romeo2002Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code romeo2002} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult romeo2002Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ROMEO_2002, -1, "romeo2002",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code romeo2002} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult romeo2002Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ROMEO_2002_F32, -1, "romeo2002",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code sonnadGoudar2006} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult sonnadGoudar2006(Measured re, Measured ed) {
+        return sonnadGoudar2006Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code sonnadGoudar2006} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult sonnadGoudar2006Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SONNAD_GOUDAR_2006, -1, "sonnadGoudar2006",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code sonnadGoudar2006} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult sonnadGoudar2006Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.SONNAD_GOUDAR_2006_F32, -1, "sonnadGoudar2006",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code raoKumar2007} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult raoKumar2007(Measured re, Measured ed) {
+        return raoKumar2007Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code raoKumar2007} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult raoKumar2007Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RAO_KUMAR_2007, -1, "raoKumar2007",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code raoKumar2007} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult raoKumar2007Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RAO_KUMAR_2007_F32, -1, "raoKumar2007",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code buzzelli2008} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult buzzelli2008(Measured re, Measured ed) {
+        return buzzelli2008Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code buzzelli2008} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult buzzelli2008Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BUZZELLI_2008, -1, "buzzelli2008",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code buzzelli2008} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult buzzelli2008Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BUZZELLI_2008_F32, -1, "buzzelli2008",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code avciKaragoz2009} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult avciKaragoz2009(Measured re, Measured ed) {
+        return avciKaragoz2009Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code avciKaragoz2009} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult avciKaragoz2009Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.AVCI_KARAGOZ_2009, -1, "avciKaragoz2009",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code avciKaragoz2009} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult avciKaragoz2009Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.AVCI_KARAGOZ_2009_F32, -1, "avciKaragoz2009",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code papaevangelo2010} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult papaevangelo2010(Measured re, Measured ed) {
+        return papaevangelo2010Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code papaevangelo2010} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult papaevangelo2010Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.PAPAEVANGELO_2010, -1, "papaevangelo2010",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code papaevangelo2010} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult papaevangelo2010Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.PAPAEVANGELO_2010_F32, -1, "papaevangelo2010",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code brkic2011_1} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_1(Measured re, Measured ed) {
+        return brkic2011_1Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code brkic2011_1} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_1Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1, -1, "brkic2011_1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code brkic2011_1} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_1Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1_F32, -1, "brkic2011_1",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code brkic2011_2} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_2(Measured re, Measured ed) {
+        return brkic2011_2Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code brkic2011_2} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_2Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2, -1, "brkic2011_2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code brkic2011_2} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult brkic2011_2Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2_F32, -1, "brkic2011_2",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code fang2011} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult fang2011(Measured re, Measured ed) {
+        return fang2011Propagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code fang2011} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult fang2011Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FANG_2011, -1, "fang2011",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code fang2011} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult fang2011Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FANG_2011_F32, -1, "fang2011",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code frictionFactor} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactor(Measured re, Measured ed) {
+        return frictionFactorPropagate(new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code frictionFactor} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactorPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FRICTION_FACTOR, -1, "frictionFactor",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code frictionFactor} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactorPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FRICTION_FACTOR_F32, -1, "frictionFactor",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code laminar} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult laminar(Measured re) {
+        return laminarPropagate(new double[] {re.value()},
+            new double[] {re.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code laminar} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult laminarPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.LAMINAR, -1, "laminar",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code laminar} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult laminarPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.LAMINAR_F32, -1, "laminar",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code blasius} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult blasius(Measured re) {
+        return blasiusPropagate(new double[] {re.value()},
+            new double[] {re.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code blasius} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult blasiusPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BLASIUS, -1, "blasius",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code blasius} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult blasiusPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BLASIUS_F32, -1, "blasius",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code prandtlVonKarmanNikuradse} through the C function.
+     *
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult prandtlVonKarmanNikuradse(Measured re) {
+        return prandtlVonKarmanNikuradsePropagate(new double[] {re.value()},
+            new double[] {re.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code prandtlVonKarmanNikuradse} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult prandtlVonKarmanNikuradsePropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.PRANDTL_VON_KARMAN_NIKURADSE, -1, "prandtlVonKarmanNikuradse",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code prandtlVonKarmanNikuradse} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult prandtlVonKarmanNikuradsePropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.PRANDTL_VON_KARMAN_NIKURADSE_F32, -1, "prandtlVonKarmanNikuradse",
+            new String[] {"re"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code vonKarman} through the C function.
+     *
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vonKarman(Measured ed) {
+        return vonKarmanPropagate(new double[] {ed.value()},
+            new double[] {ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code vonKarman} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vonKarmanPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.VON_KARMAN, -1, "vonKarman",
+            new String[] {"ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code vonKarman} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult vonKarmanPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.VON_KARMAN_F32, -1, "vonKarman",
+            new String[] {"ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code darcyWeisbach} through the C function.
+     *
+     * @param fd the input with its standard deviation, in the unit of the plain call
+     * @param l the input with its standard deviation, in the unit of the plain call
+     * @param d the input with its standard deviation, in the unit of the plain call
+     * @param rho the input with its standard deviation, in the unit of the plain call
+     * @param v the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult darcyWeisbach(Measured fd, Measured l, Measured d, Measured rho, Measured v) {
+        return darcyWeisbachPropagate(new double[] {fd.value(), l.value(), d.value(), rho.value(), v.value()},
+            new double[] {fd.stdDev(), l.stdDev(), d.stdDev(), rho.stdDev(), v.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code darcyWeisbach} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult darcyWeisbachPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.DARCY_WEISBACH, -1, "darcyWeisbach",
+            new String[] {"fd", "l", "d", "rho", "v"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code darcyWeisbach} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult darcyWeisbachPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.DARCY_WEISBACH_F32, -1, "darcyWeisbach",
+            new String[] {"fd", "l", "d", "rho", "v"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code onePhaseDp} through the C function.
+     *
+     * @param m the input with its standard deviation, in the unit of the plain call
+     * @param rho the input with its standard deviation, in the unit of the plain call
+     * @param mu the input with its standard deviation, in the unit of the plain call
+     * @param d the input with its standard deviation, in the unit of the plain call
+     * @param roughness the input with its standard deviation, in the unit of the plain call
+     * @param l the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult onePhaseDp(Measured m, Measured rho, Measured mu, Measured d, Measured roughness, Measured l) {
+        return onePhaseDpPropagate(new double[] {m.value(), rho.value(), mu.value(), d.value(), roughness.value(), l.value()},
+            new double[] {m.stdDev(), rho.stdDev(), mu.stdDev(), d.stdDev(), roughness.stdDev(), l.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code onePhaseDp} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult onePhaseDpPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ONE_PHASE_DP, -1, "onePhaseDp",
+            new String[] {"m", "rho", "mu", "d", "roughness", "l"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code onePhaseDp} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult onePhaseDpPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ONE_PHASE_DP_F32, -1, "onePhaseDp",
+            new String[] {"m", "rho", "mu", "d", "roughness", "l"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code rectangularHydraulicDiameter} through the C function.
+     *
+     * @param width the input with its standard deviation, in the unit of the plain call
+     * @param height the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularHydraulicDiameter(Measured width, Measured height) {
+        return rectangularHydraulicDiameterPropagate(new double[] {width.value(), height.value()},
+            new double[] {width.stdDev(), height.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code rectangularHydraulicDiameter} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularHydraulicDiameterPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RECTANGULAR_HYDRAULIC_DIAMETER, -1, "rectangularHydraulicDiameter",
+            new String[] {"width", "height"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code rectangularHydraulicDiameter} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularHydraulicDiameterPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RECTANGULAR_HYDRAULIC_DIAMETER_F32, -1, "rectangularHydraulicDiameter",
+            new String[] {"width", "height"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code annularHydraulicDiameter} through the C function.
+     *
+     * @param innerRadius the input with its standard deviation, in the unit of the plain call
+     * @param outerRadius the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularHydraulicDiameter(Measured innerRadius, Measured outerRadius) {
+        return annularHydraulicDiameterPropagate(new double[] {innerRadius.value(), outerRadius.value()},
+            new double[] {innerRadius.stdDev(), outerRadius.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code annularHydraulicDiameter} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularHydraulicDiameterPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ANNULAR_HYDRAULIC_DIAMETER, -1, "annularHydraulicDiameter",
+            new String[] {"innerRadius", "outerRadius"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code annularHydraulicDiameter} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularHydraulicDiameterPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ANNULAR_HYDRAULIC_DIAMETER_F32, -1, "annularHydraulicDiameter",
+            new String[] {"innerRadius", "outerRadius"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code frictionFactorWith} through the C function.
+     *
+     * @param method the method to use
+     * @param re the input with its standard deviation, in the unit of the plain call
+     * @param ed the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactorWith(Method method, Measured re, Measured ed) {
+        return frictionFactorWithPropagate(method, new double[] {re.value(), ed.value()},
+            new double[] {re.stdDev(), ed.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code frictionFactorWith} with arrays (double precision).
+     *
+     * @param method the method to use
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactorWithPropagate(Method method, double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FRICTION_FACTOR_WITH, method.code(), "frictionFactorWith",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code frictionFactorWith} with arrays (float precision).
+     *
+     * @param method the method to use
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult frictionFactorWithPropagate(Method method, float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.FRICTION_FACTOR_WITH_F32, method.code(), "frictionFactorWith",
+            new String[] {"re", "ed"}, x, stdDev, correlation);
+    }
+
+    // GENERATED-PROPAGATE-END
+
     private static double callDouble(MethodHandle h, int method, double a, double b) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(8, 8);

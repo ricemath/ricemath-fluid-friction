@@ -11,7 +11,6 @@ package body Uncertain_Tests is
    package Lim is new RFF.Generic_Limits (V);
    package U is new RFF.Generic_Uncertain (V);
    use AUnit.Assertions;
-   use type Real;
    use type U.Note_Kind;
    use type Err.Error_Kind;
 

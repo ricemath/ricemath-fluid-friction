@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: ANN401, RUF100
 """Uncertain inputs for the ctypes layer: duck-typed objects with `nominal` and `std_dev`.
 
 This module is reached only after the numeric call path rejected an argument. It never imports

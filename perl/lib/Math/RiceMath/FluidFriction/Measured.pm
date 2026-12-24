@@ -3,7 +3,7 @@ package Math::RiceMath::FluidFriction::Measured;
 use strict;
 use warnings;
 
-use Carp qw(carp croak);
+use Carp         qw(carp croak);
 use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::FluidFriction::Error;
 use Math::RiceMath::FluidFriction::FFI;
@@ -115,7 +115,7 @@ sub evaluate {
     }
     require FFI::Platypus::Buffer;
     my $pack = $type eq 'float' ? 'f*' : 'd*';
-    my $size = $type eq 'float' ? 4      : 8;
+    my $size = $type eq 'float' ? 4    : 8;
     my $xb   = pack $pack, @x;
     my $sb   = pack $pack, @s;
     my $gb   = "\0" x ( $size * scalar @x );
@@ -124,9 +124,14 @@ sub evaluate {
         @head,
         ( scalar FFI::Platypus::Buffer::scalar_to_buffer($xb) ),
         ( scalar FFI::Platypus::Buffer::scalar_to_buffer($sb) ),
-        undef, \$value, \$dev, \$note,
-        ( scalar FFI::Platypus::Buffer::scalar_to_buffer($gb) ), undef
+        undef,
+        \$value,
+        \$dev,
+        \$note,
+        ( scalar FFI::Platypus::Buffer::scalar_to_buffer($gb) ),
+        undef
     );
+
     if ( $status != 0 ) {
         my $kind = $status & 255;
         my $at   = ( $status >> 8 ) - 1;

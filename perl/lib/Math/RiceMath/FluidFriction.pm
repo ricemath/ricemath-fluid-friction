@@ -68,6 +68,7 @@ sub _make_function {
         if ( @_ != $count ) {
             croak "$name$suffix expects $count arguments (@{$args})";
         }
+
         # Records are looked at only when an argument is a reference.
         if ( Math::RiceMath::FluidFriction::Measured::has_reference(@_) ) {
             return Math::RiceMath::FluidFriction::Measured::evaluate(

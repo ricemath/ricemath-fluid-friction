@@ -147,8 +147,9 @@ Trusted publishing, owner steps after the first publish by hand:
    repository `ricemath/ricemath-fluid-friction-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: repository settings, Environments: add `crates-io` with required reviewers.
 3. Remove `publish = false` from `Cargo.toml`, set the version, and push a tag `v<version>`.
-   `.github/workflows/release.yml` runs the gate, checks the tag against the version, runs
-   `cargo publish --dry-run --locked`, and publishes only when the version is not on crates.io.
+   A tag `v*` starts `.github/workflows/release.yml`, which runs a light check (tests, the tag against
+   the version, `cargo package --locked`). Trusted publishing sends the crate only when the version is
+   not on crates.io; no stored token is used.
 
 Proof, run once on 2026-12-07 (not a gate step). Last line of `cargo package --allow-dirty --offline`:
 

@@ -110,6 +110,78 @@ A function that fails shows an Excel error value, as in `docs/excel.md`.
 | `#NUM!` | an input is not valid or outside its range, or the result has no value |
 | `#VALUE!` | the `method` number of `FRICTION_FACTOR_WITH` is below 0 or from 34 up |
 
+## Measured inputs with a standard deviation
+
+Existing formulas do not change: every function above keeps its name, arguments and result.
+A measured input is a second, optional step.
+The same name cannot take it, because a cell holds one number.
+For each function that has a measured form, a function with `_U` at the end of its name exists.
+It takes the inputs in the same order, then one standard deviation for each input in the same order.
+The result is one row of three cells: value, std_dev and note.
+
+| Plain formula | Measured formula |
+|---|---|
+| `=FLUIDFRICTION.COLEBROOK(A2,B2)` | `=FLUIDFRICTION.COLEBROOK_U(A2,B2,C2,D2)` |
+
+Here `C2` is the standard deviation of `A2` and `D2` is the standard deviation of `B2`.
+The formula fills three cells: the value, which has the same bits as the plain result, the standard deviation of the result, and a note.
+The standard deviation has the unit of the result.
+An empty standard deviation cell counts as 0, which is an exact input.
+When all standard deviations are 0, std_dev of the result is 0.
+The inputs are independent.
+
+The note cell is empty, or it holds the text `near_limit` and the name of the input that is within two standard deviations of its range.
+The result is complete in that case.
+An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
+A refused call (a standard deviation that is negative, infinite or not a number, or an input that the plain call refuses) shows `#NUM!` or `#VALUE!` in the first two cells, as for a plain call, and the reason in the note cell; the reason names `std_dev` for a bad standard deviation.
+
+`RECTANGULAR_LAMINAR_PRODUCT`, `ANNULAR_LAMINAR_PRODUCT` and `LAMINAR_TRANSITION_PIPE` have no `_U` function.
+
+| Excel name | Procedure |
+|---|---|
+| `FRICTION_FACTOR_U` | `ff_friction_factor_u` |
+| `FRICTION_FACTOR_WITH_U` | `ff_friction_factor_with_u` |
+| `DARCY_WEISBACH_U` | `ff_darcy_weisbach_u` |
+| `ONE_PHASE_DP_U` | `ff_one_phase_dp_u` |
+| `LAMINAR_U` | `ff_laminar_u` |
+| `COLEBROOK_U` | `ff_colebrook_u` |
+| `CLAMOND_U` | `ff_clamond_u` |
+| `BLASIUS_U` | `ff_blasius_u` |
+| `PRANDTL_VON_KARMAN_NIKURADSE_U` | `ff_prandtl_von_karman_nikuradse_u` |
+| `VON_KARMAN_U` | `ff_von_karman_u` |
+| `MOODY_U` | `ff_moody_u` |
+| `ALSHUL_1952_U` | `ff_alshul_1952_u` |
+| `WOOD_1966_U` | `ff_wood_1966_u` |
+| `CHURCHILL_1973_U` | `ff_churchill_1973_u` |
+| `ECK_1973_U` | `ff_eck_1973_u` |
+| `JAIN_1976_U` | `ff_jain_1976_u` |
+| `SWAMEE_JAIN_1976_U` | `ff_swamee_jain_1976_u` |
+| `CHURCHILL_1977_U` | `ff_churchill_1977_u` |
+| `CHEN_1979_U` | `ff_chen_1979_u` |
+| `ROUND_1980_U` | `ff_round_1980_u` |
+| `SHACHAM_1980_U` | `ff_shacham_1980_u` |
+| `BARR_1981_U` | `ff_barr_1981_u` |
+| `ZIGRANG_SYLVESTER_1_U` | `ff_zigrang_sylvester_1_u` |
+| `ZIGRANG_SYLVESTER_2_U` | `ff_zigrang_sylvester_2_u` |
+| `HAALAND_U` | `ff_haaland_u` |
+| `SERGHIDES_1_U` | `ff_serghides_1_u` |
+| `SERGHIDES_2_U` | `ff_serghides_2_u` |
+| `TSAL_1989_U` | `ff_tsal_1989_u` |
+| `MANADILLI_1997_U` | `ff_manadilli_1997_u` |
+| `ROMEO_2002_U` | `ff_romeo_2002_u` |
+| `SONNAD_GOUDAR_2006_U` | `ff_sonnad_goudar_2006_u` |
+| `RAO_KUMAR_2007_U` | `ff_rao_kumar_2007_u` |
+| `BUZZELLI_2008_U` | `ff_buzzelli_2008_u` |
+| `AVCI_KARAGOZ_2009_U` | `ff_avci_karagoz_2009_u` |
+| `PAPAEVANGELO_2010_U` | `ff_papaevangelo_2010_u` |
+| `BRKIC_2011_1_U` | `ff_brkic_2011_1_u` |
+| `BRKIC_2011_2_U` | `ff_brkic_2011_2_u` |
+| `FANG_2011_U` | `ff_fang_2011_u` |
+| `RECTANGULAR_HYDRAULIC_DIAMETER_U` | `ff_rectangular_hydraulic_diameter_u` |
+| `ANNULAR_HYDRAULIC_DIAMETER_U` | `ff_annular_hydraulic_diameter_u` |
+
+The harness compares value and std_dev of these functions with `tests/data/uncertain_reference.tsv`.
+
 ## Build
 
 The gate builds the XLL on a host with mingw-w64, the Rust windows-gnu target and wine:

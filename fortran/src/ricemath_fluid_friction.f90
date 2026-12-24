@@ -970,7 +970,7 @@ contains
     type(measured_result), intent(inout) :: out
     type(c_ptr), intent(in) :: dp
     character(len=*), intent(inout), optional :: detail
-    finish = int(st)
+    finish = int(st); print *, "finish", st, transfer(dp, 1_8)
     if (present(detail)) then
       if (c_associated(dp)) detail = from_c(dp)
     end if

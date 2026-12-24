@@ -24,6 +24,8 @@ from ._native import LIB, PARAMETERS
 
 _KINDS = {1: InvalidInputError, 2: NoValueError, 6: UnknownMethodError}
 _READY: set[str] = set()
+_BAD_STD_DEV, _BAD_CORRELATION, _UNAVAILABLE = 7, 8, 9
+_NOTE_NEAR_LIMIT, _NOTE_UNAVAILABLE = 1, 2
 
 
 def is_uncertain(value: object) -> bool:
@@ -35,7 +37,9 @@ def reject_batch_elements(values: object) -> None:
     """Raise TypeError when a batch array holds an uncertain element."""
     for index, element in enumerate(values):  # type: ignore[attr-defined]
         if is_uncertain(element):
-            message = f"batch element {index} is an uncertain value; batch arrays take plain numbers"
+            message = (
+                f"batch element {index} is an uncertain value; batch arrays take plain numbers"
+            )
             raise TypeError(message)
 
 
@@ -89,20 +93,50 @@ def _correlation(items: list[object]) -> list[float] | None:
     return matrix if known else None
 
 
-def _fail(status: int, base: str, names: list[str]) -> None:
-    kind = LIB.rm_friction_status_kind(status)
-    position = LIB.rm_friction_status_input(status)
-    parameter = names[position] if 0 <= position < len(names) else None
-    code = LIB.rm_friction_status_name(status).decode()
-    if status & 255 == 7:
-        position = (status >> 8) - 1
-        parameter = names[position] if 0 <= position < len(names) else None
-        raise BadStdDevError(status, "bad std_dev", parameter)
-    if status & 255 == 8:
+def _name(names: list[str], position: int, default: str | None = None) -> str | None:
+    return names[position] if 0 <= position < len(names) else default
+
+
+def _fail(status: int, names: list[str]) -> None:
+    kind = status & 255
+    if kind == _BAD_STD_DEV:
+        raise BadStdDevError(status, "bad std_dev", _name(names, (status >> 8) - 1))
+    if kind == _BAD_CORRELATION:
         raise BadCorrelationError(status, "bad correlation", None)
-    if status & 255 == 9:
+    parameter = _name(names, LIB.rm_friction_status_input(status))
+    if kind == _UNAVAILABLE:
         raise UnavailableError(status, "unavailable output", parameter)
-    raise _KINDS.get(kind, FrictionError)(status, code, parameter)
+    code = LIB.rm_friction_status_name(status).decode()
+    raise _KINDS.get(LIB.rm_friction_status_kind(status), FrictionError)(status, code, parameter)
+
+
+def _read(arg: object, name: str) -> tuple[float, float]:
+    """Return the checked nominal and standard deviation of an uncertain argument."""
+    try:
+        nominal = float(arg.nominal)  # type: ignore[attr-defined]
+    except (TypeError, ValueError) as cause:
+        raise InvalidInputError(1, "invalid nominal", name) from cause
+    try:
+        std_dev = float(arg.std_dev)  # type: ignore[attr-defined]
+    except (TypeError, ValueError) as cause:
+        raise BadStdDevError(7, "bad std_dev", name) from cause
+    if not (math.isfinite(std_dev) and std_dev >= 0.0):
+        raise BadStdDevError(7, "bad std_dev", name)
+    return nominal, std_dev
+
+
+def _full_matrix(items: list[object], index: list[int], n: int) -> list[float] | None:
+    """Return the n by n matrix with identity for exact inputs, or None when independent."""
+    matrix = _correlation(items)
+    if matrix is None:
+        return None
+    full = [0.0] * (n * n)
+    for k in range(n):
+        full[k * n + k] = 1.0
+    for a, i in enumerate(index):
+        for b, j in enumerate(index):
+            full[i * n + j] = matrix[a * len(index) + b]
+    return full
 
 
 def evaluate(name: str, args: tuple) -> object:
@@ -116,48 +150,27 @@ def evaluate(name: str, args: tuple) -> object:
     method = []
     if base == "friction_factor_with":
         method, args, names = [args[0]], args[1:], names[1:]
-    if not any(is_uncertain(a) for a in args):
-        message = f"{base}: no argument is a number or an object with nominal and std_dev"
-        raise TypeError(message)
     scalar = ct.c_float if suffix else ct.c_double
     n = len(args)
     xs, sds, items, index = [], [], [], []
     for i, arg in enumerate(args):
         if is_uncertain(arg):
-            try:
-                xs.append(float(arg.nominal))
-            except (TypeError, ValueError) as cause:
-                raise InvalidInputError(1, "invalid nominal", names[i]) from cause
-            try:
-                sds.append(float(arg.std_dev))
-            except (TypeError, ValueError) as cause:
-                raise BadStdDevError(7, "bad std_dev", names[i]) from cause
-            if not (math.isfinite(sds[-1]) and sds[-1] >= 0.0):
-                raise BadStdDevError(7, "bad std_dev", names[i])
+            nominal, std_dev = _read(arg, names[i])
+            xs.append(nominal)
+            sds.append(std_dev)
             items.append(arg)
             index.append(i)
         else:
             xs.append(float(arg))
             sds.append(0.0)
-    function = _prepare(base, suffix)
-    matrix = _correlation(items)
-    if matrix is not None:
-        full = [0.0] * (n * n)
-        for k in range(n):
-            full[k * n + k] = 1.0
-        for a, i in enumerate(index):
-            for b, j in enumerate(index):
-                full[i * n + j] = matrix[a * len(index) + b]
-        corr = (scalar * (n * n))(*full)
-    else:
-        corr = None
-    x, sd = (scalar * n)(*xs), (scalar * n)(*sds)
+    full = _full_matrix(items, index, n)
+    corr = (scalar * (n * n))(*full) if full is not None else None
     value, std, note, grad = scalar(), scalar(), ct.c_int32(), (scalar * n)()
     detail = ct.c_char_p()
-    status = function(
+    status = _prepare(base, suffix)(
         *method,
-        x,
-        sd,
+        (scalar * n)(*xs),
+        (scalar * n)(*sds),
         corr,
         ct.byref(value),
         ct.byref(std),
@@ -166,16 +179,13 @@ def evaluate(name: str, args: tuple) -> object:
         ct.byref(detail),
     )
     if status:
-        _fail(status, base, names)
-    if note.value & 255 == 2:
-        position = (note.value >> 8) - 1
-        parameter = names[position] if 0 <= position < n else None
+        _fail(status, names)
+    parameter = _name(names, (note.value >> 8) - 1, "input")
+    if note.value & 255 == _NOTE_UNAVAILABLE:
         raise UnavailableError(9, "unavailable output", parameter)
-    if note.value & 255 == 1:
-        position = (note.value >> 8) - 1
-        parameter = names[position] if 0 <= position < n else "input"
+    if note.value & 255 == _NOTE_NEAR_LIMIT:
         warnings.warn(NearLimitWarning(f"near limit: input {parameter}"), stacklevel=4)
     result = value.value
     for item, i in zip(items, index, strict=True):
-        result = result + grad[i] * (args[i] - item.nominal)
+        result = result + grad[i] * (args[i] - item.nominal)  # type: ignore[attr-defined]
     return result

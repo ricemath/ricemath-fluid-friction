@@ -41,7 +41,7 @@ class BadCorrelationError(FrictionError, ValueError):
 
 
 class UnavailableError(FrictionError, ArithmeticError):
-    """The uncertainty of the output is unavailable (a jump near a seam); the reason is printable."""
+    """The uncertainty of the output is unavailable (a jump near a seam)."""
 
 
 class NearLimitWarning(UserWarning):

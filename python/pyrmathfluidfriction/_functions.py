@@ -7,8 +7,8 @@ from collections.abc import Callable
 
 from ._errors import FrictionError, InvalidInputError, NoValueError, UnknownMethodError
 from ._native import LIB, PARAMETERS, Method
-from ._uncertain import is_uncertain
 from ._uncertain import evaluate as _evaluate_uncertain
+from ._uncertain import is_uncertain
 
 if LIB.rm_friction_method_count() != len(Method) or any(
     LIB.rm_friction_method_name(m).decode() != m.name.lower() for m in Method

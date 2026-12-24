@@ -105,7 +105,10 @@ func twoDuctProp(plain func(a, b float64) (float64, error), names []string, rang
 		grad: func(x, u []float64, r [][]float64) ([]float64, []Seam, error) {
 			a, b := x[0], x[1]
 			g := grad(a, b)
-			v, _ := plain(a, b)
+			v, perr := plain(a, b)
+			if perr != nil {
+				return nil, nil, perr
+			}
 			sw := grad(b, a)
 			sides := []Side{{Value: v, Gradient: g}, {Value: v, Gradient: []float64{sw[1], sw[0]}}}
 			r01 := 0.0
@@ -353,9 +356,9 @@ func runDispatch(m Method, x, sd []float64, corr [][]float64, strict bool) (Prop
 	near := math.Abs(re-LaminarTransitionPipe) <= 2*sd[0]
 	entry := methodTable[m]
 	if re >= LaminarTransitionPipe && !near && !strict {
-		p, err := entry.run(x, sd, corr, false)
+		p, runErr := entry.run(x, sd, corr, false)
 		p.Gradient = []float64{0, 0}
-		return p, err
+		return p, runErr
 	}
 	ranges := []Range{reRange(), {Name: "ed", Lo: 0, Hi: math.Inf(1), HiOpen: true}}
 	lam, err := laminarP.run(x[:1], sd[:1], nil, true)

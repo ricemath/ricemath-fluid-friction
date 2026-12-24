@@ -33,7 +33,10 @@ final class Uncertainty {
             case 7 -> new FluidFrictionException(ErrorKind.BAD_STD_DEV, input, "bad_std_dev", detail);
             case 8 -> new FluidFrictionException(ErrorKind.BAD_CORRELATION, input, "bad_correlation", detail);
             case 9 -> new FluidFrictionException(ErrorKind.UNAVAILABLE, input, "unavailable", detail);
-            default -> NativeLib.error(status);
+            default -> {
+                FluidFrictionException e = NativeLib.error(status);
+                yield new FluidFrictionException(e.kind(), e.inputIndex(), e.kindName(), detail);
+            }
         };
     }
 
@@ -86,6 +89,10 @@ final class Uncertainty {
         return pointer.equals(MemorySegment.NULL) ? null : pointer.reinterpret(256).getString(0);
     }
 
+    private static String describe(String output, String why) {
+        return why == null ? output : output + ": " + why;
+    }
+
     private static String noteText(int note) {
         try {
             return text((MemorySegment) PropagateHandles.NOTE_TEXT.invoke(note));
@@ -136,7 +143,7 @@ final class Uncertainty {
             MemorySegment detail = arena.allocate(8, 8);
             int status = call(h, method, new MemorySegment[] {xs, sd, corr, value, dev, note, grad, detail});
             if (status != 0) {
-                throw error(status, text(detail.get(ValueLayout.ADDRESS, 0)));
+                throw error(status, describe(output, text(detail.get(ValueLayout.ADDRESS, 0))));
             }
             double[] g = grad.toArray(ValueLayout.JAVA_DOUBLE);
             return finish(output, value.get(ValueLayout.JAVA_DOUBLE, 0), dev.get(ValueLayout.JAVA_DOUBLE, 0),
@@ -173,7 +180,7 @@ final class Uncertainty {
             MemorySegment detail = arena.allocate(8, 8);
             int status = call(h, method, new MemorySegment[] {xs, sd, corr, value, dev, note, grad, detail});
             if (status != 0) {
-                throw error(status, text(detail.get(ValueLayout.ADDRESS, 0)));
+                throw error(status, describe(output, text(detail.get(ValueLayout.ADDRESS, 0))));
             }
             float[] raw = grad.toArray(ValueLayout.JAVA_FLOAT);
             double[] g = new double[n];

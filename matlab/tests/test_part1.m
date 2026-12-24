@@ -11,6 +11,8 @@ end
 %! mkdir(fullfile(root, 'capi', 'include'));
 %! copyfile('tools/matlab/gen_mex.py', fullfile(root, 'tools', 'matlab'));
 %! copyfile('capi/include/ricemath_fluid_friction.h', fullfile(root, 'capi', 'include'));
+%! copyfile('capi/include/ricemath_fluid_friction_uncertain.h', ...
+%!          fullfile(root, 'capi', 'include'));
 %! command = sprintf('python3 -I "%s"', fullfile(root, 'tools', 'matlab', 'gen_mex.py'));
 %! [status, output] = system(command);
 %! assert(status, 0);

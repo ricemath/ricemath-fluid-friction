@@ -59,8 +59,8 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given empty or zero deviations, when run, then std_dev is 0 and the value is plain", (): void => {
-  const [[v1, s1, n1]] = fns.colebrookU(1e5, 1e-4, null, null);
-  const [[v2, s2]] = fns.colebrookU(1e5, 1e-4, 0, 0);
+  const [[v1, s1, n1] = []] = fns.colebrookU(1e5, 1e-4, null, null);
+  const [[v2, s2] = []] = fns.colebrookU(1e5, 1e-4, 0, 0);
   assert.equal(v1, fns.colebrook(1e5, 1e-4));
   assert.equal(v2, v1);
   assert.equal(s1, 0);

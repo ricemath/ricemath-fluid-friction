@@ -91,6 +91,8 @@ export class FrictionError extends Error {
     this.code = code;
     /** @type {string | null} */
     this.input = input;
+    /** Reason text of the module, such as `std_dev`, when it gives one. @type {string | null} */
+    this.detail = null;
   }
 }
 
@@ -177,11 +179,14 @@ function addMeasured(functions, precision, ArrayType, exports, text) {
       });
       const status = exports.rm_friction_wasm_propagate(precision, op, method);
       if (status !== STATUS.OK) {
-        const code = text(exports.rm_friction_wasm_status_name(status));
+        const kind = status & 255;
+        const code = ["bad_std_dev", "bad_correlation", "unavailable"][kind - 7] ??
+          text(exports.rm_friction_wasm_status_name(status));
         const detail = exports.rm_friction_wasm_propagate_detail(precision);
-        const input = status >= 256 ? (inputs[(status >> 8) - 1] ?? null) :
-          (code === "bad_std_dev" || detail === 0 ? null : text(detail));
-        throw new FrictionError(status, code, input);
+        const input = status >= 256 ? (inputs[(status >> 8) - 1] ?? null) : null;
+        const error = new FrictionError(status, code, input);
+        error.detail = detail === 0 ? null : text(detail);
+        throw error;
       }
       const out = new ArrayType(exports.memory.buffer, address, 21);
       const note = exports.rm_friction_wasm_propagate_note(precision);

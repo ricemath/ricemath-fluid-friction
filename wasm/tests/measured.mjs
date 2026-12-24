@@ -72,3 +72,8 @@ test("f32 and with-method paths", () => {
   const w = ff.f64.friction_factor_with("haaland", { value: 1e5, stdDev: 10 }, 1e-4);
   assert.equal(w.value, ff.f64.friction_factor_with("haaland", 1e5, 1e-4));
 });
+
+test("a seam with a jump leaves no available output", () => {
+  assert.throws(() => ff.f64.friction_factor({ value: 2040, stdDev: 1 }, 1e-4),
+    (e) => e instanceof FrictionError && e.code === "unavailable");
+});

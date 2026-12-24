@@ -294,6 +294,8 @@ All functions take plain numbers and return a double: `laminar`, `blasius`, `pra
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 A call with plain numbers and a call with measured numbers use the same function name and the same argument order. Plain calls do not change: they give the same double, with the same bits, as before.
 
 A measured number is an S3 object of class `errors`. Its value is the number, and `attr(x, "errors")` is its standard deviation, in the same unit as the value. Plain numbers and measured numbers may be mixed in any position. No other package is loaded.

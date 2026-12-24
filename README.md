@@ -1495,6 +1495,17 @@ The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix
 For `no_std`, set `default-features = false` in the dependency entry. This disables the default `std` feature.
 The core crate allocates nothing. It forbids unsafe code in the default build. Transcendental math uses `libm`.
 
+## Numbers with an uncertainty
+
+If you know how far each input can be wrong, give each input as a measured number: a value and its standard deviation. The result then has a standard deviation too.
+
+| Plain call | Uncertain call |
+|---|---|
+| `colebrook(1e5, 1e-4)` | `colebrook_u(re, ed)` |
+| gives `0.018513866077471644` | gives `0.018513866077471644 +/- 0.0000613793877096469` |
+
+Here `re` is 1e5 with a standard deviation of 1e3, and `ed` is 1e-4 with a standard deviation of 1e-5. The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md) has the full example, the warnings and the limits of the method.
+
 ## Accuracy
 
 Each function was compared with reference answers. The [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json) has 36 entries for each type. It has 4,484 test rows for `f64` and 4,482 for `f32`. These include 29 rows for each type where the right answer is no value.

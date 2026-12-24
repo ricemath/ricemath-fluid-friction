@@ -1775,6 +1775,8 @@ A unit of machine epsilon is the size of the smallest step of a number in that p
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 A call with plain numbers and a call with measured numbers use the same function name and the same argument order. Plain calls do not change: they return the same `float`, with the same bits, and they import no measured-number package.
 
 A measured number is any object with a numeric `nominal` and a non-negative `std_dev` in the same unit as the plain input. Plain numbers and measured numbers may be mixed in any position.

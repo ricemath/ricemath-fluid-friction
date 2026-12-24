@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Each function below has a line **Uncertain form:** on its uncertain call, the limits that give a warning, and the corners and jumps. A function that is not in scope takes plain numbers only. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This library tells you how strongly a pipe wall slows the water, oil or air that flows in it. It gives you one number, the [Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae), and it turns that number into the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop): the pressure that the fluid loses along the pipe.
 
 ![A side view of a round pipe. Fluid flows from left to right. Pressure p1 at the inlet is higher than pressure p2 at the outlet. The drawing marks the diameter d, the length l, the mean speed v and the bumps on the wall that make the roughness.](../images/pipe-pressure-drop.svg)
@@ -99,6 +101,8 @@ Rust, Go and Ada have these functions: rectangular_laminar_product, annular_lami
 
 Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
+**Uncertain form:** `rectangular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### annular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
@@ -108,6 +112,8 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 **How it fits:** Get that diameter with [annular_hydraulic_diameter](#annular_hydraulic_diameter). For a round pipe, use [laminar](#laminar) instead.
 
 Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
+
+**Uncertain form:** `annular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### rectangular_hydraulic_diameter
 
@@ -119,6 +125,8 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 
 Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
+**Uncertain form:** `rectangular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### annular_hydraulic_diameter
 
 **In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
@@ -128,6 +136,8 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 **How it fits:** Use the result as the diameter when you work out the Reynolds number for [annular_laminar_product](#annular_laminar_product).
 
 Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
+
+**Uncertain form:** `annular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Exact and limiting solutions
 
@@ -149,6 +159,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It divides 64 by the Reynolds number.
 
+**Uncertain form:** `laminar_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### colebrook
 
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
@@ -167,6 +179,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It solves the Colebrook equation with the Lambert W function.
+
+**Uncertain form:** `colebrook_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, 0 <= ed < 3.7). Corners and jumps (C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### clamond
 
@@ -187,6 +201,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It solves the Colebrook equation with a short, fast series of steps (the method of Clamond).
 
+**Uncertain form:** `clamond_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### blasius
 
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
@@ -204,6 +220,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 **It fails when:** `re` is not a finite number or is 0 or less (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It divides 0.3164 by the fourth root of the Reynolds number.
+
+**Uncertain form:** `blasius_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### prandtl_von_karman_nikuradse
 
@@ -223,6 +241,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It solves the Prandtl-von Karman-Nikuradse equation with the Lambert W function.
 
+**Uncertain form:** `prandtl_von_karman_nikuradse_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). Corners and jumps (L2 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### von_karman
 
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
@@ -240,6 +260,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 **It fails when:** `ed` is not a finite number or is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number, for example when `ed` is 0 (error `NoValue`).
 
 **Method:** It uses the von Karman equation, which depends only on the relative roughness.
+
+**Uncertain form:** `von_karman_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1947 to 1973
 
@@ -264,6 +286,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Moody (1947), written as one expression.
 
+**Uncertain form:** `moody_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### alshul_1952
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -282,6 +306,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Alshul (1952), written as one expression.
+
+**Uncertain form:** `alshul_1952_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### wood_1966
 
@@ -302,6 +328,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Wood (1966), written as one expression.
 
+**Uncertain form:** `wood_1966_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0 (ed=0 gives NoValue)). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### churchill_1973
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -321,6 +349,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Churchill (1973), written as one expression.
 
+**Uncertain form:** `churchill_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### eck_1973
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -339,6 +369,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Eck (1973), written as one expression.
+
+**Uncertain form:** `eck_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1976 to 1980
 
@@ -363,6 +395,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Jain (1976), written as one expression.
 
+**Uncertain form:** `jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### swamee_jain_1976
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -381,6 +415,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Swamee and Jain (1976), written as one expression.
+
+**Uncertain form:** `swamee_jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### churchill_1977
 
@@ -401,6 +437,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Churchill (1977), written as one expression.
 
+**Uncertain form:** `churchill_1977_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### chen_1979
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -420,6 +458,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Chen (1979), written as one expression.
 
+**Uncertain form:** `chen_1979_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### round_1980
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -438,6 +478,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Round (1980), written as one expression.
+
+**Uncertain form:** `round_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1980 to 1983
 
@@ -462,6 +504,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Shacham (1980), written as one expression.
 
+**Uncertain form:** `shacham_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### barr_1981
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -480,6 +524,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Barr (1981), written as one expression.
+
+**Uncertain form:** `barr_1981_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### zigrang_sylvester_1
 
@@ -500,6 +546,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Zigrang and Sylvester (1982), first formula, written as one expression.
 
+**Uncertain form:** `zigrang_sylvester_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### zigrang_sylvester_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -519,6 +567,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Zigrang and Sylvester (1982), second formula, written as one expression.
 
+**Uncertain form:** `zigrang_sylvester_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### haaland
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -537,6 +587,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Haaland (1983), written as one expression.
+
+**Uncertain form:** `haaland_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1984 to 2002
 
@@ -561,6 +613,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Serghides (1984), first formula, written as one expression.
 
+**Uncertain form:** `serghides_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### serghides_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -579,6 +633,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Serghides (1984), second formula, written as one expression.
+
+**Uncertain form:** `serghides_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### tsal_1989
 
@@ -599,6 +655,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Tsal (1989), written as one expression.
 
+**Uncertain form:** `tsal_1989_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (T1 A=0.018; Re or roughness can cross the same surface): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### manadilli_1997
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -618,6 +676,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Manadilli (1997), written as one expression.
 
+**Uncertain form:** `manadilli_1997_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### romeo_2002
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -636,6 +696,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Romeo (2002), written as one expression.
+
+**Uncertain form:** `romeo_2002_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 2006 to 2009
 
@@ -660,6 +722,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Sonnad and Goudar (2006), written as one expression.
 
+**Uncertain form:** `sonnad_goudar_2006_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### rao_kumar_2007
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -678,6 +742,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Rao and Kumar (2007), written as one expression.
+
+**Uncertain form:** `rao_kumar_2007_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### buzzelli_2008
 
@@ -698,6 +764,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Buzzelli (2008), written as one expression.
 
+**Uncertain form:** `buzzelli_2008_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### avci_karagoz_2009
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -716,6 +784,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Avci and Karagoz (2009), written as one expression.
+
+**Uncertain form:** `avci_karagoz_2009_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 2010 to 2011
 
@@ -740,6 +810,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Papaevangelo (2010), written as one expression.
 
+**Uncertain form:** `papaevangelo_2010_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### brkic_2011_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -758,6 +830,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
+
+**Uncertain form:** `brkic_2011_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### brkic_2011_2
 
@@ -778,6 +852,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Brkic (2011), second formula, written as one expression.
 
+**Uncertain form:** `brkic_2011_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### fang_2011
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -796,6 +872,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** `re` or `ed` is not a finite number, `re` is 0 or less, or `ed` is less than 0 (error `InvalidInput`). It also fails when the formula gives no positive finite number (error `NoValue`).
 
 **Method:** It uses the formula of Fang (2011), written as one expression.
+
+**Uncertain form:** `fang_2011_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Choosing a method
 
@@ -818,6 +896,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It calls `friction_factor_with` with the method `Clamond`.
 
+**Uncertain form:** `friction_factor_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D:Clamond Re=2040): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### friction_factor_with
 
 **In plain words:** Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
@@ -838,6 +918,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It checks the inputs, uses the laminar formula below 2040, and calls the chosen function above it.
 
+**Uncertain form:** `friction_factor_with_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D: every method at Re=2040; selected method's seams also apply): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+
 ### name
 
 **In plain words:** Tells you the short text name of a method, for example for a menu or a report. You call it as `Method::name`.
@@ -857,6 +939,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It returns a fixed name for each method.
 
 `LAMINAR_TRANSITION_PIPE` is a constant, not a function. Its value is 2040. Below this Reynolds number the flow in a round pipe counts as laminar.
+
+**Uncertain form:** none. `name` takes plain numbers only.
 
 ## Pressure drop
 
@@ -882,6 +966,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It multiplies the friction factor, the length divided by the diameter, and half of the density times the speed squared.
 
+**Uncertain form:** `darcy_weisbach_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite fd,l,d,rho > 0, v >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
 ### one_phase_dp
 
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
@@ -904,6 +990,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **It fails when:** An input is outside its range (error `InvalidInput`). It also fails when a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite (error `NoValue`).
 
 **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
+
+**Uncertain form:** `one_phase_dp_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite m,rho,mu,d,l > 0, roughness >= 0). Corners and jumps (P1 derived Re=2040; default Clamond branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### alshul_1952_propagate
 

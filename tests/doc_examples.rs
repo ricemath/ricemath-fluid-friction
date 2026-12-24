@@ -68,6 +68,7 @@ fn readme_indexes_every_root_function() {
             "## Functions",
             "## Errors",
             "## Number types",
+            "## Numbers with an uncertainty",
             "## Accuracy",
             "## Sources",
             "## Release notes",
@@ -501,6 +502,38 @@ fn colebrook_pipe_friction_factor_block_1() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn numbers_with_an_uncertainty_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_fluid_friction::uncertain::Measured;
+    use ricemath_fluid_friction::{colebrook, colebrook_u};
+    let plain = colebrook(1e5, 1e-4)?;
+    let re = Measured::new(1e5, 1e3)?; // Reynolds number and its standard deviation
+    let ed = Measured::new(1e-4, 1e-5)?; // relative roughness and its standard deviation
+    let measured = colebrook_u(re, ed)?;
+    assert_eq!(plain, measured.value);
+    assert_eq!(format!("{plain}"), "0.018513866077471644");
+    assert_eq!(
+        format!("{measured}"),
+        "0.018513866077471644 +/- 0.0000613793877096469"
+    );
+    println!("plain: {plain}");
+    println!("uncertain: {measured}");
+    Ok(())
+}
+
+#[test]
+fn numbers_with_an_uncertainty_block_2() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_fluid_friction::colebrook_u;
+    use ricemath_fluid_friction::uncertain::Measured;
+    let re = Measured::new(1e5, 1e3)?;
+    let ed = Measured::new(3.65, 0.05)?; // 2 standard deviations pass the limit 3.7
+    let r = colebrook_u(re, ed)?;
+    let warning = r.warning.ok_or("no warning")?;
+    assert_eq!(format!("{warning}"), "near_limit: ed");
+    println!("warning: {warning}");
+    Ok(())
+}
+
 // Given README task groups, when opening the guide index, then every page and question map is present.
 #[test]
 fn guide_index_covers_readme_tasks_and_all_pages() -> Result<(), Box<dyn core::error::Error>> {
@@ -565,7 +598,8 @@ fn readme_and_all_guide_links_and_rust_blocks_resolve() -> Result<(), Box<dyn co
         // The Languages line names pages of other rows; the page check tests its text.
         let page = page
             .lines()
-            .filter(|l| !l.starts_with("**Languages:**"))
+            .filter(|l| !l.starts_with("**Languages:**") && !l.starts_with("**[justanyone.com]"))
+            .filter(|l| !l.starts_with("Copyright (c)"))
             .collect::<Vec<_>>()
             .join("\n");
         for link in page.split("](").skip(1) {

@@ -1367,6 +1367,8 @@ A trapped Rust panic stays a `WebAssembly.RuntimeError`. It is not a `FrictionEr
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Plain calls do not change. They take numbers and return a number, as shown above.
 
 If you also know how far each input can be wrong, pass `{ value, stdDev }` in the place of a number. The arguments keep their order, and a plain number is exact. The call then returns `value`, `stdDev`, `gradient` and `warnings`. Both calls below give the same `value` bits:

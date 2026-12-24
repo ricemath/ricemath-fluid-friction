@@ -17,6 +17,10 @@ Each how-to page gives a runnable example, input units and ranges, errors, valid
 
 - [Compute Darcy-Weisbach pipe pressure drop](darcy-weisbach-pipe-pressure-drop.md): Use `one_phase_dp` for mass flow and fluid properties or `darcy_weisbach` for a supplied Darcy factor and velocity.
 
+## Use numbers with an uncertainty
+
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give each input a standard deviation and get the standard deviation of the result. Plain calls do not change.
+
 ## Which function do I need?
 
 | Question or search words | Function | Guide |

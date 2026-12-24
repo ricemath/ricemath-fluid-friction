@@ -43,7 +43,7 @@ fn page_orders_plain_then_uncertainty_then_arrays() {
     }
     let arrays = at("\n### Lower-level form: arrays\n");
     assert!(section < arrays);
-    assert!(!text[arrays + 10..section.max(arrays)].contains("\n## "));
+    assert!(!text[section + 10..arrays].contains("\n## "));
     let tail = &text[arrays + 10..];
     assert!(!tail.contains("\n### "), "the array form is the last subsection");
     for word in ["near_limit", "unavailable", "std_dev", "row-major", "exact input", "out_grad"] {

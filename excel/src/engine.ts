@@ -24,6 +24,45 @@ export function engine(): FluidFriction {
 export function setErrorFactory(factory: (code: ExcelErrorCode, message: string) => Error): void {
   errorFactory = factory;
 }
+/** One result row of a _U function: value, std_dev, note. */
+export type UncertainRow = (number | string | Error)[][];
+type MeasuredCall = (...args: unknown[]) => { value: number; stdDev: number; warnings: { input: string | null }[] };
+
+/** An empty or missing standard deviation cell is 0; text that is no number is refused later. */
+function deviation(cell: unknown): number {
+  if (cell === undefined || cell === null || cell === "") return 0;
+  return typeof cell === "number" ? cell : Number.NaN;
+}
+
+/**
+ * Calls the measured form of one function. `lead` holds arguments before the inputs (a method name).
+ * An unavailable output gives #N/A in the first two cells and the reason in the note cell.
+ */
+export function callU(
+  name: string,
+  values: number[],
+  sds: unknown[],
+  lead: string[] = [],
+): UncertainRow {
+  const inputs = values.map((value, i) => ({ value, stdDev: deviation(sds[i]) }));
+  const fn = (engine().f64 as unknown as Record<string, MeasuredCall>)[name];
+  try {
+    const result = fn(...lead, ...inputs);
+    const warning = result.warnings[0];
+    const note = warning ? `near_limit${warning.input === null ? "" : ` ${warning.input}`}` : "";
+    return [[result.value, result.stdDev, note]];
+  } catch (error) {
+    if (!(error instanceof FrictionError)) throw error;
+    const kind = error.status & 255;
+    if (kind === 9) {
+      const reason = error.detail ?? error.code;
+      return [[errorFactory("#N/A", reason), errorFactory("#N/A", reason), reason]];
+    }
+    const text = [error.code, error.input, error.detail].filter(Boolean).join(" ");
+    const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+    throw errorFactory(code, text);
+  }
+}
 export function call<T>(fn: () => T): T {
   try {
     return fn();

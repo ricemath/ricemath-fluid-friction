@@ -84,7 +84,9 @@ parse-num.
 
 *> Calls the -U entry named in fn-name (FN-NAME ends in -U).
 call-u.
-    copy RMFFU.
+    copy RMFFU
+    .
+
 
 ref-row.
     if line-buf (1:1) = "#" or line-buf (1:8) = "function"

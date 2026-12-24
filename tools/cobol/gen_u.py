@@ -29,15 +29,15 @@ def render():
          "      *> correlation goes as a pointer that is NULL when U-CORR-FLAG is N.",
          "           MOVE 'Y' TO FOUND-FN",
          "           SET U-CORR-PTR TO NULL",
-         "           IF U-CORR-FLAG = 'Y' SET U-CORR-PTR TO ADDRESS OF U-C END-IF",
+         "           IF U-CORR-FLAG = 'Y' SET U-CORR-PTR TO ADDRESS OF U-C (1) END-IF",
          "           SET U-DETAIL TO NULL",
          "           EVALUATE FUNCTION TRIM(FN-NAME)"]
     for n, meth in entries():
         m = "BY VALUE W-METHOD " if meth else ""
         s += [f'           WHEN "{n}-U"',
-              f'               CALL STATIC "rm_friction_{n}_propagate" USING {m}BY REFERENCE U-X',
-              "                    BY REFERENCE U-S BY VALUE U-CORR-PTR BY REFERENCE U-VALUE",
-              "                    BY REFERENCE U-STD BY REFERENCE U-NOTE BY REFERENCE U-GRAD",
+              f'               CALL STATIC "rm_friction_{n}_propagate" USING {m}BY REFERENCE U-X (1)',
+              "                    BY REFERENCE U-S (1) BY VALUE U-CORR-PTR BY REFERENCE U-VALUE",
+              "                    BY REFERENCE U-STD BY REFERENCE U-NOTE BY REFERENCE U-GRAD (1)",
               "                    BY REFERENCE U-DETAIL RETURNING ST"]
     s += ["           WHEN OTHER", "               MOVE 'N' TO FOUND-FN", "           END-EVALUATE",
           "           MOVE 0 TO U-NOTE-KIND U-NOTE-INPUT",

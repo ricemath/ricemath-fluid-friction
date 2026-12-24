@@ -3,15 +3,18 @@
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
-#include "ricemath_fluid_friction.h"
+#include "ricemath_fluid_friction_uncertain.h"
 
 typedef int32_t (*Call)(const double *, void *);
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *,
+                             int32_t *, double *, const char **);
 typedef struct {
     const char *name;
     int count;
     const char *arguments[6];
     Call wide;
     Call narrow;
+    Propagate measured;
 } Binding;
 #include "ricemath_fluidfriction_mex_table.h"
 

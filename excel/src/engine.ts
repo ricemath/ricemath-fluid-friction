@@ -26,9 +26,13 @@ export function setErrorFactory(factory: (code: ExcelErrorCode, message: string)
 }
 /** One result row of a _U function: value, std_dev, note. */
 export type UncertainRow = (number | string | Error)[][];
-type MeasuredCall = (...args: unknown[]) => { value: number; stdDev: number; warnings: { input: string | null }[] };
+type MeasuredCall = (...args: unknown[]) => {
+  value: number;
+  stdDev: number;
+  warnings: { input: string | null }[];
+};
 
-/** An empty or missing standard deviation cell is 0; text that is no number is refused later. */
+/** An empty or missing standard deviation cell is 0; text that is no number is refused. */
 function deviation(cell: unknown): number {
   if (cell === undefined || cell === null || cell === "") return 0;
   return typeof cell === "number" ? cell : Number.NaN;

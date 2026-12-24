@@ -131,12 +131,12 @@ static void measured_error(const Binding *binding, int32_t status) {
 
 static void measured_note(const Binding *binding, int32_t note, int is_available) {
     const char *name = position_name(binding, note);
-    char text[160];
     if (!is_available) {
         mexErrMsgIdAndTxt("ricemath:fluidfriction:unavailable", "%s",
                           "unavailable: a seam lies within two standard deviations");
     }
     if (note % 256 == RM_FRICTION_NOTE_NEAR_LIMIT) {
+        char text[160];
         (void)snprintf(text, sizeof(text), "near_limit: %s%s is within two standard deviations "
                        "of a limit or corner", name == NULL ? "the call" : "input ",
                        name == NULL ? "" : name);
@@ -164,7 +164,10 @@ static void measured(const Binding *binding, mxArray **output, const mxArray *co
     double spread = 0.0;
     int32_t note = 0;
     const char *detail = NULL;
-    if (binding->measured == NULL) { fail("This function has no measured-input form"); }
+    if (binding->measured == NULL) {
+        fail("This function has no measured-input form");
+        return;
+    }
     read_measured(binding, inputs, x, deviation);
     const int32_t status = binding->measured(x, deviation, NULL, &value, &spread, &note, gradient,
                                              &detail);

@@ -42,13 +42,17 @@ end
 %!   end
 %! end
 %! pair = [struct("value", 1e5, "std_dev", 1), struct("value", 1e5, "std_dev", 1)];
-%! try, f(pair, 1e-3); error("no error"); catch err, assert(~isempty(strfind(err.message, "struct array"))); end
+%! try
+%!   f(pair, 1e-3); error("no error");
+%! catch err
+%!   assert(~isempty(strfind(err.message, "struct array")));
+%! end
 
 %!error <invalid_input> ricemath.fluidfriction.colebrook(struct('value', -5, 'std_dev', 1), 1e-3)
-%!error <struct array> ricemath.fluidfriction.colebrook([struct('value', 1e5, 'std_dev', 1), struct('value', 1e5, 'std_dev', 1)], 1e-3)
+%!error <struct array> ricemath.fluidfriction.colebrook(repmat(struct('value', 1, 'std_dev', 0), 1, 2), 1)
 
 %!test
-%! % Given a range edge, when two deviations leave the range, then the full result and near_limit warn.
+%! % Given a range edge, when two deviations leave the range, then near_limit warns.
 %! lastwarn('');
 %! result = ricemath.fluidfriction.colebrook(struct('value', 100, 'std_dev', 60), 1e-3);
 %! [~, identifier] = lastwarn();

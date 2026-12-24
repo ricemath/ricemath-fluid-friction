@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 
 MARK = "**Uncertain form:**"
+DUCT = ("rectangular_laminar_product", "annular_laminar_product", "rectangular_hydraulic_diameter",
+        "annular_hydraulic_diameter")
 
 
 def scope_rows(text: str) -> dict:
@@ -16,7 +18,8 @@ def scope_rows(text: str) -> dict:
     for line in text.splitlines():
         if line.startswith("| `rust:"):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            rows[cells[0].strip("`").removeprefix("rust:").split("::")[-1]] = (cells[1], cells[2], cells[3])
+            key = cells[0].strip("`").removeprefix("rust:").split("::")[-1]
+            rows[key] = (cells[1], cells[2], cells[3])
     return rows
 
 
@@ -30,7 +33,7 @@ def line_for(name: str, row: tuple, has_u: bool) -> str:
     decision, limits, seams = row
     if not decision.startswith("in scope"):
         return f"{MARK} none. `{name}` takes plain numbers only."
-    form = f"`{name}_u`" if has_u else "the uncertain form"
+    form = f"`{name}_u`" if has_u else "The uncertain form"
     if seams.startswith("none"):
         corner = "No corner or jump lies inside the valid range, so no output is unavailable."
     else:
@@ -62,7 +65,7 @@ def main() -> None:
                 body.pop()
             out.extend(body)
             out.append("")
-            out.append(line_for(name, rows[name], name + "_u" in heads))
+            out.append(line_for(name, rows[name], name + "_u" in heads or name in DUCT))
             out.append("")
             i = j
             continue

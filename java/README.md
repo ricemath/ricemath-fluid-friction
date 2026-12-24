@@ -65,6 +65,8 @@ INVALID_INPUT at input 0 (invalid_input)
 
 ## Measured inputs
 
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md) shows the plain and the uncertain call side by side.
+
 Plain calls do not change. A call with `double` or `float` numbers takes the same path and gives the same bits as before. Each of the 40 methods that have a measured form has two more calls: an overload that takes `Measured` values (a value and its standard deviation), and a `Propagate` method that takes arrays and an optional correlation matrix. They return an `UncertainResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The nominal `value()` has the same bits as the plain result.
 
 ```java

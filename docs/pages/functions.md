@@ -4,6 +4,8 @@
 
 ## In plain words
 
+Each function below has a line **Uncertain form:** on its uncertain call, the limits that give a warning, and the corners and jumps. A function that is not in scope takes plain numbers only. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This library tells you how strongly a pipe wall slows the water, oil or air that flows in it. It gives you one number, the [Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae), and it turns that number into the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop): the pressure that the fluid loses along the pipe.
 
 ![A side view of a round pipe. Fluid flows from left to right. Pressure p1 at the inlet is higher than pressure p2 at the outlet. The drawing marks the diameter d, the length l, the mean speed v and the bumps on the wall that make the roughness.](../images/pipe-pressure-drop.svg)
@@ -99,7 +101,7 @@ Rust, Go and Ada have these functions: rectangular_laminar_product, annular_lami
 
 Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
-**Uncertain form:** the uncertain form takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+**Uncertain form:** `rectangular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### annular_laminar_product
 
@@ -111,7 +113,7 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 
 Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
-**Uncertain form:** the uncertain form takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+**Uncertain form:** `annular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### rectangular_hydraulic_diameter
 
@@ -123,7 +125,7 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 
 Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
-**Uncertain form:** the uncertain form takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
+**Uncertain form:** `rectangular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### annular_hydraulic_diameter
 
@@ -135,7 +137,7 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 
 Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
-**Uncertain form:** the uncertain form takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
+**Uncertain form:** `annular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Exact and limiting solutions
 

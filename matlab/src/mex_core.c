@@ -3,15 +3,18 @@
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
-#include "ricemath_fluid_friction.h"
+#include "ricemath_fluid_friction_uncertain.h"
 
 typedef int32_t (*Call)(const double *, void *);
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *,
+                             int32_t *, double *, const char **);
 typedef struct {
     const char *name;
     int count;
     const char *arguments[6];
     Call wide;
     Call narrow;
+    Propagate measured;
 } Binding;
 #include "ricemath_fluidfriction_mex_table.h"
 
@@ -45,6 +48,133 @@ static mxArray *error_detail(const Binding *binding, int32_t status, size_t inde
         mxSetField(detail, 0, "name", mxCreateString(binding->arguments[position]));
     }
     return detail;
+}
+
+static int plain_scalar(const mxArray *value) {
+    return (mxIsDouble(value) || mxIsSingle(value)) && !mxIsComplex(value) &&
+           !mxIsSparse(value) && mxGetNumberOfElements(value) == 1;
+}
+
+static int measured_field(const mxArray *measured, const char *field, double *value) {
+    const mxArray *item = mxGetField(measured, 0, field);
+    if (item == NULL || !mxIsDouble(item) || !plain_scalar(item)) { return 0; }
+    *value = mxGetScalar(item);
+    return 1;
+}
+
+static int has_struct(int count, const mxArray *const *inputs) {
+    for (int j = 0; j < count; ++j) {
+        if (mxIsStruct(inputs[j])) { return 1; }
+    }
+    return 0;
+}
+
+static void fail_named(const char *name, const char *rule) {
+    char text[160];
+    (void)snprintf(text, sizeof(text), "%s %s", name, rule);
+    fail(text);
+}
+
+static void read_measured(const Binding *binding, const mxArray *const *inputs, double *x,
+                          double *deviation) {
+    for (int j = 0; j < binding->count; ++j) {
+        const char *name = binding->arguments[j];
+        deviation[j] = 0.0;
+        if (!mxIsStruct(inputs[j])) {
+            if (!plain_scalar(inputs[j])) {
+                fail_named(name, "must be a real scalar when another input is a struct");
+            }
+            x[j] = mxGetScalar(inputs[j]);
+        } else if (mxGetNumberOfElements(inputs[j]) != 1) {
+            fail_named(name, "must be one struct, not a struct array");
+        } else if (!measured_field(inputs[j], "value", &x[j]) ||
+                   !measured_field(inputs[j], "std_dev", &deviation[j])) {
+            fail_named(name, "must be a scalar struct with real double fields value and std_dev");
+        }
+        if (strcmp(name, "method") == 0 &&
+            (mxIsStruct(inputs[j]) || !isfinite(x[j]) || x[j] < (double)INT32_MIN ||
+             x[j] > (double)INT32_MAX || trunc(x[j]) != x[j])) {
+            fail("method must be an int32-valued number");
+        }
+    }
+}
+
+static int method_offset(const Binding *binding) {
+    return strcmp(binding->arguments[0], "method") == 0 ? 1 : 0;
+}
+
+static const char *position_name(const Binding *binding, int32_t code) {
+    const int32_t position = code / 256 - 1 + method_offset(binding);
+    return position >= 0 && position < binding->count ? binding->arguments[position] : NULL;
+}
+
+static void measured_error(const Binding *binding, int32_t status) {
+    char text[160];
+    const int32_t kind = status % 256;
+    const char *name = position_name(binding, status);
+    if (kind == RM_FRICTION_BAD_STD_DEV) {
+        (void)snprintf(text, sizeof(text), "invalid input %s: std_dev must be finite and at least 0",
+                       name == NULL ? "std_dev" : name);
+        mexErrMsgIdAndTxt("ricemath:fluidfriction:invalid_input", "%s", text);
+    }
+    if (kind == RM_FRICTION_UNAVAILABLE) {
+        mexErrMsgIdAndTxt("ricemath:fluidfriction:unavailable", "%s",
+                          "unavailable: no output remains near a seam");
+    }
+    const char *kind_name = rm_friction_status_name(status);
+    (void)snprintf(text, sizeof(text), "ricemath:fluidfriction:%s", kind_name);
+    char message[160];
+    (void)snprintf(message, sizeof(message), "%s%s%s", kind_name, name == NULL ? "" : ": ",
+                   name == NULL ? "" : name);
+    mexErrMsgIdAndTxt(text, "%s", message);
+}
+
+static void measured_note(const Binding *binding, int32_t note, int is_available) {
+    const char *name = position_name(binding, note);
+    if (!is_available) {
+        mexErrMsgIdAndTxt("ricemath:fluidfriction:unavailable", "%s",
+                          "unavailable: a seam lies within two standard deviations");
+    }
+    if (note % 256 == RM_FRICTION_NOTE_NEAR_LIMIT) {
+        char text[160];
+        (void)snprintf(text, sizeof(text), "near_limit: %s%s is within two standard deviations "
+                       "of a limit or corner", name == NULL ? "the call" : "input ",
+                       name == NULL ? "" : name);
+        mexWarnMsgIdAndTxt("ricemath:fluidfriction:near_limit", "%s", text);
+    }
+}
+
+static mxArray *measured_result(int count, double value, double deviation, const double *gradient) {
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *grad = mxCreateDoubleMatrix(1, (mwSize)count, mxREAL);
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(deviation));
+    memcpy(mxGetPr(grad), gradient, (size_t)count * sizeof(double));
+    mxSetField(result, 0, "gradient", grad);
+    mxSetField(result, 0, "unavailable", mxCreateStructMatrix(1, 1, 0, NULL));
+    return result;
+}
+
+static void measured(const Binding *binding, mxArray **output, const mxArray *const *inputs) {
+    double x[6] = {0};
+    double deviation[6] = {0};
+    double gradient[6] = {0};
+    double value = 0.0;
+    double spread = 0.0;
+    int32_t note = 0;
+    const char *detail = NULL;
+    if (binding->measured == NULL) {
+        fail("This function has no measured-input form");
+        return;
+    }
+    read_measured(binding, inputs, x, deviation);
+    const int32_t status = binding->measured(x, deviation, NULL, &value, &spread, &note, gradient,
+                                             &detail);
+    if (status != RM_FRICTION_OK) { measured_error(binding, status); }
+    measured_note(binding, note, note % 256 != RM_FRICTION_NOTE_UNAVAILABLE);
+    *output = measured_result(binding->count - method_offset(binding), value, spread,
+                              &gradient[method_offset(binding)]);
 }
 
 static void evaluate(const Binding *binding, mxArray **output, mxArray **detail,
@@ -136,6 +266,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (strcmp(name, bindings[i].name) != 0) { continue; }
         if (nrhs != bindings[i].count + 1) { fail("Incorrect input count"); }
         mxArray *detail = NULL;
+        if (has_struct(bindings[i].count, &prhs[1])) {
+            measured(&bindings[i], &plhs[0], &prhs[1]);
+            if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+            return;
+        }
         evaluate(&bindings[i], &plhs[0], &detail, &prhs[1]);
         finish_detail(detail, nlhs, plhs);
         return;

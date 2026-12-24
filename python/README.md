@@ -1773,17 +1773,6 @@ The largest errors in the test rows are:
 
 A unit of machine epsilon is the size of the smallest step of a number in that precision. These results apply to the test inputs only. They are not an error limit for all inputs. The [Python documentation](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python.md) gives more detail.
 
-## Release notes
-
-Newest first. Each item is a change that a Python user can see.
-
-- **Unreleased:** no change that a Python user can see.
-- **0.1.2** (PyPI, 2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
-- **0.1.1** (PyPI, 2026-12-11): the first release of `pyrmathfluidfriction`. It has all the functions on this page.
-- **0.1.0** (Rust crate, 2026-12-08): the first release of the calculation core. It has the formulas, the method choice and the pressure drop. Results are the same on every platform.
-
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
-
 ## Measured inputs
 
 A call with plain numbers and a call with measured numbers use the same function name and the same argument order. Plain calls do not change: they return the same `float`, with the same bits, and they import no measured-number package.
@@ -1811,6 +1800,17 @@ Rules for measured inputs:
 - An input whose interval of two standard deviations leaves its limit, or lies near a corner of the formula, gives the result and a `NearLimitWarning`.
 - A jump near a seam of a formula makes the uncertainty of the output unavailable: the call raises `UnavailableError`.
 - Batch arrays and the `*_laminar_product` functions take plain numbers only and raise `TypeError` for a measured element.
+
+## Release notes
+
+Newest first. Each item is a change that a Python user can see.
+
+- **Unreleased:** no change that a Python user can see.
+- **0.1.2** (PyPI, 2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
+- **0.1.1** (PyPI, 2026-12-11): the first release of `pyrmathfluidfriction`. It has all the functions on this page.
+- **0.1.0** (Rust crate, 2026-12-08): the first release of the calculation core. It has the formulas, the method choice and the pressure drop. Results are the same on every platform.
+
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
 
 ## Help
 

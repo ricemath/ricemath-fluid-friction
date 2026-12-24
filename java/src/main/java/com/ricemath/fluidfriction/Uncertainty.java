@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Shared handling of native errors, unavailable outputs and near_limit warnings. */
+@SuppressWarnings("restricted")
 final class Uncertainty {
     private static final System.Logger LOG = System.getLogger("com.ricemath.fluidfriction");
     /** Note kind: an input is near a limit. */

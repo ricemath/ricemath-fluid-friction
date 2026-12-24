@@ -56,14 +56,19 @@ fn measured_program_passes() {
         .current_dir(&r)
         .output()
         .unwrap();
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&exe)
         .env("LD_LIBRARY_PATH", &lib)
         .env("RICEMATH_FIXTURES", r.join("tests/fixtures"))
         .current_dir(r.join("fortran"))
         .output()
         .unwrap();
-    let text = String::from_utf8_lossy(&run.stdout).to_string() + &String::from_utf8_lossy(&run.stderr);
+    let text =
+        String::from_utf8_lossy(&run.stdout).to_string() + &String::from_utf8_lossy(&run.stderr);
     assert!(run.status.success(), "{text}");
     assert!(text.contains("measured: all checks passed"), "{text}");
 }

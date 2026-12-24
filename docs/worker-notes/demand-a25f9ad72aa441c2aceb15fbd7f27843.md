@@ -1,1 +1,0 @@
-Plan: MEX measured-struct path via C _propagate (grad, note); gen_mex.py emits propagate table; docs/matlab.md section; rust test tests/matlab_measured.rs; feature file+py absent-rule: project has no pytest so use Rust test.

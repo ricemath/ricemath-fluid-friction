@@ -15,7 +15,7 @@ static int uref_is_row(const XLOPER12 *r) {
 
 /* One reference row: f holds the six tab separated fields. Returns 1 when a UDF was checked. */
 static int uref_row(HMODULE xll, char *const *f) {
-  char proc[TEXT_CAP];
+  char proc[64];
   char note[TEXT_CAP];
   FARPROC raw;
   const XLOPER12 *r;
@@ -27,7 +27,7 @@ static int uref_row(HMODULE xll, char *const *f) {
   if (name_len > 16 && strcmp(f[0] + name_len - 16, "_laminar_product") == 0) {
     return 0; /* no measured form */
   }
-  (void)snprintf(proc, sizeof proc, "ff_%s_u", f[0]);
+  (void)snprintf(proc, sizeof proc, "ff_%.48s_u", f[0]);
   raw = GetProcAddress(xll, proc);
   if (raw == NULL) {
     return 0;

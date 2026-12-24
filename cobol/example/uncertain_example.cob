@@ -48,5 +48,10 @@ show-result.
     compute shown-f rounded = u-std
     display "  std_dev=" shown-f
     if u-note-kind not = 0
-        display "  note: " function trim(u-note-text)
+        display "  note: " function trim(u-note-text) " (input " with no advancing
+        evaluate u-note-input
+            when 1 display "re)"
+            when 2 display "ed)"
+            when other display "none)"
+        end-evaluate
     end-if.

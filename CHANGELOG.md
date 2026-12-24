@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- COBOL has `-U` entries (`cobol/copy/RMFFU.cpy`) that call the C `_propagate` functions with arrays by reference, and give the gradient, the note fields and the note text. Plain calls do not change. `tools/cobol/gen_u.py` writes the copybook; `cobol/example/uncertain_example.cob` and `cobol/test/uncertain.cob` use it.
+
 - R accepts S3 uncertain inputs (class `errors`: numeric payload plus `attr(x, "errors")`) mixed with plain numbers, through the C `_propagate` functions. Plain calls do not change and the package has no Imports entry. A caller class may define `covariance(x, y)` to supply correlations. Condition classes: `ricemath_near_limit` (warning), `ricemath_bad_std_dev`, `ricemath_unavailable`, `ricemath_type_error`.
 
 - Fortran has measured generics with the same name as each plain function that has a measured form (`measured`, `measured_result`, `note_text`, `note_kind`, `note_input`). They call the C `_propagate` functions and give the gradient and a note. Plain calls do not change. `tools/fortran/gen_measured.py` writes the generated parts.

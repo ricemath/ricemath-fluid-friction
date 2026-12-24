@@ -68,6 +68,7 @@ fn readme_indexes_every_root_function() {
             "## Functions",
             "## Errors",
             "## Number types",
+            "## Numbers with an uncertainty",
             "## Accuracy",
             "## Sources",
             "## Release notes",

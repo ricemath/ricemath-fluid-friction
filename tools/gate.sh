@@ -389,6 +389,9 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "WebAssembly: README of the npm package, example and links"
 RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" node --test wasm/tests/readme.mjs
 
+step "WebAssembly: measured inputs (value, stdDev, gradient) against the reference table"
+RICEMATH_FF_WASM="$PWD/target/wasm/ricemath_fluid_friction_wasm.wasm" node --test wasm/tests/measured.mjs
+
 EXCEL_START=$SECONDS
 excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_START=$SECONDS; }
 

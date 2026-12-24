@@ -226,6 +226,18 @@ print(f"{friction.annular_hydraulic_diameter(0.05, 0.1):.6f} m")
 The individual calls also appear in
 [the Python package page](../python/README.md#functions).
 
+## Measured inputs side by side
+
+The sections above describe plain calls. This section shows both call forms under the same function name and argument order. Plain calls do not change: they return the same `float` bits and import no measured-number package.
+
+| Plain call | Measured call |
+| --- | --- |
+| `colebrook(1e5, 1e-4)` | `colebrook(re, ed)`, with `re` and `ed` measured |
+| `colebrook(1e5, 1e-4)` | `colebrook(re, 1e-4)`, with only `re` measured |
+| returns a `float` | returns the same nominal value with a `std_dev` |
+
+Give each measured value in the unit of the plain input. No function here takes a temperature difference. A shared measured object keeps its correlation across calls, so `f(re) - f(re)` has `std_dev` 0 and `colebrook(re, ed) - haaland(re, ed)` follows the combined derivative. An input within two standard deviations of a limit or corner gives the result and a `NearLimitWarning`. A jump near a seam raises `UnavailableError`. A bad `std_dev` raises `BadStdDevError` with `input` set. Every in-scope function of `docs/uncertainty-scope.md` takes both forms in the ctypes layer, except batch arrays and the `*_laminar_product` functions.
+
 ## Threads
 
 The C library has no mutable global state; calls may run at the same time on

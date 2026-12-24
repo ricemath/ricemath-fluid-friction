@@ -1486,6 +1486,37 @@ fprintf('%.6f m\n', ricemath.fluidfriction.annular_hydraulic_diameter(0.05, 0.1)
 0.100000 m
 ```
 
+## Measured inputs
+
+A call with plain numbers is unchanged: the same signature, the same result bits, the same errors.
+To carry a measurement error, give any input as a scalar struct with the fields `value` and
+`std_dev`. Plain numbers and structs may be mixed, in argument order. The result is a struct.
+
+```matlab
+plain = ricemath.fluidfriction.colebrook(1e5, 1e-4)
+measured = ricemath.fluidfriction.colebrook(struct('value', 1e5, 'std_dev', 1e3), 1e-4)
+```
+
+| Call | Returns |
+| --- | --- |
+| `colebrook(1e5, 1e-4)` | the number `0.0185` (unchanged) |
+| `colebrook(struct('value', 1e5, 'std_dev', 1e3), 1e-4)` | a struct with `value` (the same bits as the plain call), `std_dev`, `gradient` and `unavailable` |
+
+Rules:
+
+- A plain number is exact: it adds no deviation. Measured inputs are independent of each other. The
+  `std_dev` has the unit of its `value`.
+- `std_dev` must be finite and not negative. A bad `std_dev`, a struct array, an out-of-range value or
+  a core error raises an error; the message names `std_dev` for a bad deviation.
+- `gradient` holds one partial derivative for each input, in argument order. It is the way to
+  propagate correlated inputs: combine the gradients with your own covariance matrix.
+- When the value is within two standard deviations of an input limit, or near a corner or seam, the
+  result is complete and the warning `ricemath:fluidfriction:near_limit` is issued. When a seam leaves
+  no output, the call fails with the identifier `ricemath:fluidfriction:unavailable`.
+- A function with no measured form (the laminar product functions) rejects a struct.
+
+An `Uncertain` handle of the RiceMath uncertainty package that is stored as a plain `double` cannot be recognized: the gateway sees only the number, so the deviation is lost. Pass a struct instead.
+
 ## Errors
 
 Each function has two forms:

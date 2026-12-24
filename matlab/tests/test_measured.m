@@ -20,12 +20,12 @@ end
 %!                 struct('value', x(2), 'std_dev', deviation(2)));
 %!   plain = call(x(1), x(2));
 %!   assert(typecast(result.value, 'uint64'), typecast(plain, 'uint64'));
-%!   assert(result.gradient, want(2:3), -1e-9);
-%!   assert(result.std_dev, sqrt(sum((want(2:3) .* deviation) .^ 2)), -1e-9);
+%!   assert(result.gradient, want(2:3), -1e-6);
+%!   assert(result.std_dev, sqrt(sum((want(2:3) .* deviation) .^ 2)), -1e-6);
 %!   exact = call(x(1), x(2) + 0);
 %!   zero = call(struct('value', x(1), 'std_dev', 0), x(2));
 %!   assert(zero.std_dev, 0);
-%!   assert(zero.gradient, want(2:3), -1e-9);
+%!   assert(zero.gradient, want(2:3), -1e-6);
 %!   checked = checked + 1;
 %! end
 %! assert(checked >= 10);

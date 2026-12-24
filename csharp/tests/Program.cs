@@ -16,8 +16,8 @@ public static partial class Program
 
     public static int Main()
     {
-        string[] names = ["Coverage", "Replay", "Errors", "Threads", "Readme", "Loader"];
-        Action[] tests = [Coverage, Replay, Errors, Threads, Readme, LoaderMessage];
+        string[] names = ["Coverage", "Replay", "Errors", "Threads", "Readme", "Loader", "PlainOverloads", "UncertainReplay", "UncertainEdges"];
+        Action[] tests = [Coverage, Replay, Errors, Threads, Readme, LoaderMessage, PlainOverloads, UncertainReplay, UncertainEdges];
         int failed = 0;
         for (int i = 0; i < tests.Length; i++)
         {

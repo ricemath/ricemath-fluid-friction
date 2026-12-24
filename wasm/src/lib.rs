@@ -190,41 +190,101 @@ struct SharedProp(UnsafeCell<(Prop<f64>, Prop<f32>)>);
 // SAFETY: each WebAssembly instance is used by one thread; native tests serialize access.
 unsafe impl Sync for SharedProp {}
 static PROP: SharedProp = SharedProp(UnsafeCell::new((prop(0.0_f64), prop(0.0_f32))));
+fn block64() -> *mut Prop<f64> {
+    // SAFETY: the static lives forever; only an address is taken.
+    unsafe { core::ptr::addr_of_mut!((*PROP.0.get()).0) }
+}
+fn block32() -> *mut Prop<f32> {
+    // SAFETY: the static lives forever; only an address is taken.
+    unsafe { core::ptr::addr_of_mut!((*PROP.0.get()).1) }
+}
 /// Return the wasm32 address of the uncertainty block for `precision` 64 or 32.
-/// Elements of that precision: x[6], s[6], value, std_dev, grad[6].
+/// Elements of that precision: `x[6]`, `s[6]`, value, deviation, `grad[6]`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_propagate_ptr(precision: u32) -> u32 {
-    // SAFETY: the static lives forever; only an address is taken.
-    unsafe {
-        if precision == 32 {
-            wasm_address(core::ptr::addr_of!((*PROP.0.get()).1.x))
-        } else {
-            wasm_address(core::ptr::addr_of!((*PROP.0.get()).0.x))
-        }
+    if precision == 32 {
+        wasm_address(block32())
+    } else {
+        wasm_address(block64())
     }
+}
+fn last<T>(p: *mut Prop<T>) -> (i32, *const c_char) {
+    // SAFETY: the pointer comes from `block64` or `block32`; one thread owns the instance.
+    let block = unsafe { &*p };
+    (block.note, block.detail)
 }
 /// Return the note of the last successful uncertainty call: 0, or `kind + 256 * (input + 1)`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_propagate_note(precision: u32) -> i32 {
-    // SAFETY: one thread owns the instance.
-    unsafe {
-        if precision == 32 {
-            (*PROP.0.get()).1.note
-        } else {
-            (*PROP.0.get()).0.note
-        }
+    if precision == 32 {
+        last(block32()).0
+    } else {
+        last(block64()).0
     }
 }
 /// Return the address of the detail text of the last uncertainty call, or 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_propagate_detail(precision: u32) -> u32 {
-    // SAFETY: one thread owns the instance.
-    unsafe {
-        wasm_address(if precision == 32 {
-            (*PROP.0.get()).1.detail
-        } else {
-            (*PROP.0.get()).0.detail
-        })
+    wasm_address(if precision == 32 {
+        last(block32()).1
+    } else {
+        last(block64()).1
+    })
+}
+/// A C propagation export: `x`, `std_dev`, correlation, value, deviation, note, gradient, detail.
+type Propagate<T> = unsafe extern "C" fn(
+    *const T,
+    *const T,
+    *const T,
+    *mut T,
+    *mut T,
+    *mut i32,
+    *mut T,
+    *mut *const c_char,
+) -> i32;
+/// Select the C propagation export of operation `op` for f64.
+fn pick_f64(op: u32) -> Option<Propagate<f64>> {
+    match op {
+        0 => Some(capi::rm_friction_laminar_propagate),
+        1 => Some(capi::rm_friction_colebrook_propagate),
+        2 => Some(capi::rm_friction_clamond_propagate),
+        3 => Some(capi::rm_friction_blasius_propagate),
+        4 => Some(capi::rm_friction_prandtl_von_karman_nikuradse_propagate),
+        5 => Some(capi::rm_friction_von_karman_propagate),
+        6 => Some(capi::rm_friction_moody_propagate),
+        7 => Some(capi::rm_friction_alshul_1952_propagate),
+        8 => Some(capi::rm_friction_wood_1966_propagate),
+        9 => Some(capi::rm_friction_churchill_1973_propagate),
+        10 => Some(capi::rm_friction_eck_1973_propagate),
+        11 => Some(capi::rm_friction_jain_1976_propagate),
+        12 => Some(capi::rm_friction_swamee_jain_1976_propagate),
+        13 => Some(capi::rm_friction_churchill_1977_propagate),
+        14 => Some(capi::rm_friction_chen_1979_propagate),
+        15 => Some(capi::rm_friction_round_1980_propagate),
+        16 => Some(capi::rm_friction_shacham_1980_propagate),
+        17 => Some(capi::rm_friction_barr_1981_propagate),
+        18 => Some(capi::rm_friction_zigrang_sylvester_1_propagate),
+        19 => Some(capi::rm_friction_zigrang_sylvester_2_propagate),
+        20 => Some(capi::rm_friction_haaland_propagate),
+        21 => Some(capi::rm_friction_serghides_1_propagate),
+        22 => Some(capi::rm_friction_serghides_2_propagate),
+        23 => Some(capi::rm_friction_tsal_1989_propagate),
+        24 => Some(capi::rm_friction_manadilli_1997_propagate),
+        25 => Some(capi::rm_friction_romeo_2002_propagate),
+        26 => Some(capi::rm_friction_sonnad_goudar_2006_propagate),
+        27 => Some(capi::rm_friction_rao_kumar_2007_propagate),
+        28 => Some(capi::rm_friction_buzzelli_2008_propagate),
+        29 => Some(capi::rm_friction_avci_karagoz_2009_propagate),
+        30 => Some(capi::rm_friction_papaevangelo_2010_propagate),
+        31 => Some(capi::rm_friction_brkic_2011_1_propagate),
+        32 => Some(capi::rm_friction_brkic_2011_2_propagate),
+        33 => Some(capi::rm_friction_fang_2011_propagate),
+        34 => Some(capi::rm_friction_friction_factor_propagate),
+        35 => Some(capi::rm_friction_darcy_weisbach_propagate),
+        36 => Some(capi::rm_friction_one_phase_dp_propagate),
+        37 => Some(capi::rm_friction_rectangular_hydraulic_diameter_propagate),
+        38 => Some(capi::rm_friction_annular_hydraulic_diameter_propagate),
+        _ => None,
     }
 }
 fn prop64(op: u32, method: i32, p: &mut Prop<f64>) -> i32 {
@@ -232,414 +292,37 @@ fn prop64(op: u32, method: i32, p: &mut Prop<f64>) -> i32 {
     let mut detail: *const c_char = core::ptr::null();
     let mut g = [0.0_f64; 6];
     let (mut v, mut d) = (0.0_f64, 0.0_f64);
-    let (x, s) = (p.x.as_ptr(), p.s.as_ptr());
     let nul = core::ptr::null();
-    // SAFETY: x and s hold six values (at least N); the locals are writable; the correlation is NULL.
-    let st = unsafe {
-        match op {
-            0 => capi::rm_friction_laminar_propagate(
+    let (x, s) = (p.x.as_ptr(), p.s.as_ptr());
+    let st = match (op, pick_f64(op)) {
+        // SAFETY: x and s hold six values (at least N); the locals are writable; the correlation is NULL.
+        (_, Some(call)) => unsafe {
+            call(
                 x,
                 s,
                 nul,
-                &mut v,
-                &mut d,
-                &mut note,
+                &raw mut v,
+                &raw mut d,
+                &raw mut note,
                 g.as_mut_ptr(),
-                &mut detail,
-            ),
-            1 => capi::rm_friction_colebrook_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            2 => capi::rm_friction_clamond_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            3 => capi::rm_friction_blasius_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            4 => capi::rm_friction_prandtl_von_karman_nikuradse_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            5 => capi::rm_friction_von_karman_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            6 => capi::rm_friction_moody_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            7 => capi::rm_friction_alshul_1952_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            8 => capi::rm_friction_wood_1966_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            9 => capi::rm_friction_churchill_1973_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            10 => capi::rm_friction_eck_1973_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            11 => capi::rm_friction_jain_1976_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            12 => capi::rm_friction_swamee_jain_1976_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            13 => capi::rm_friction_churchill_1977_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            14 => capi::rm_friction_chen_1979_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            15 => capi::rm_friction_round_1980_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            16 => capi::rm_friction_shacham_1980_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            17 => capi::rm_friction_barr_1981_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            18 => capi::rm_friction_zigrang_sylvester_1_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            19 => capi::rm_friction_zigrang_sylvester_2_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            20 => capi::rm_friction_haaland_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            21 => capi::rm_friction_serghides_1_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            22 => capi::rm_friction_serghides_2_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            23 => capi::rm_friction_tsal_1989_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            24 => capi::rm_friction_manadilli_1997_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            25 => capi::rm_friction_romeo_2002_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            26 => capi::rm_friction_sonnad_goudar_2006_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            27 => capi::rm_friction_rao_kumar_2007_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            28 => capi::rm_friction_buzzelli_2008_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            29 => capi::rm_friction_avci_karagoz_2009_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            30 => capi::rm_friction_papaevangelo_2010_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            31 => capi::rm_friction_brkic_2011_1_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            32 => capi::rm_friction_brkic_2011_2_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            33 => capi::rm_friction_fang_2011_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            34 => capi::rm_friction_friction_factor_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            35 => capi::rm_friction_darcy_weisbach_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            36 => capi::rm_friction_one_phase_dp_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            37 => capi::rm_friction_rectangular_hydraulic_diameter_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            38 => capi::rm_friction_annular_hydraulic_diameter_propagate(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            39 => capi::rm_friction_friction_factor_with_propagate(
+                &raw mut detail,
+            )
+        },
+        // SAFETY: as above; `method` is checked by the C function.
+        (39, None) => unsafe {
+            capi::rm_friction_friction_factor_with_propagate(
                 method,
                 x,
                 s,
                 nul,
-                &mut v,
-                &mut d,
-                &mut note,
+                &raw mut v,
+                &raw mut d,
+                &raw mut note,
                 g.as_mut_ptr(),
-                &mut detail,
-            ),
-            _ => capi::RM_FRICTION_UNKNOWN_METHOD,
-        }
+                &raw mut detail,
+            )
+        },
+        _ => capi::RM_FRICTION_UNKNOWN_METHOD,
     };
     p.detail = detail;
     if st == 0 {
@@ -647,419 +330,87 @@ fn prop64(op: u32, method: i32, p: &mut Prop<f64>) -> i32 {
     }
     st
 }
+/// Select the C propagation export of operation `op` for f32.
+fn pick_f32(op: u32) -> Option<Propagate<f32>> {
+    match op {
+        0 => Some(capi::rm_friction_laminar_propagate_f32),
+        1 => Some(capi::rm_friction_colebrook_propagate_f32),
+        2 => Some(capi::rm_friction_clamond_propagate_f32),
+        3 => Some(capi::rm_friction_blasius_propagate_f32),
+        4 => Some(capi::rm_friction_prandtl_von_karman_nikuradse_propagate_f32),
+        5 => Some(capi::rm_friction_von_karman_propagate_f32),
+        6 => Some(capi::rm_friction_moody_propagate_f32),
+        7 => Some(capi::rm_friction_alshul_1952_propagate_f32),
+        8 => Some(capi::rm_friction_wood_1966_propagate_f32),
+        9 => Some(capi::rm_friction_churchill_1973_propagate_f32),
+        10 => Some(capi::rm_friction_eck_1973_propagate_f32),
+        11 => Some(capi::rm_friction_jain_1976_propagate_f32),
+        12 => Some(capi::rm_friction_swamee_jain_1976_propagate_f32),
+        13 => Some(capi::rm_friction_churchill_1977_propagate_f32),
+        14 => Some(capi::rm_friction_chen_1979_propagate_f32),
+        15 => Some(capi::rm_friction_round_1980_propagate_f32),
+        16 => Some(capi::rm_friction_shacham_1980_propagate_f32),
+        17 => Some(capi::rm_friction_barr_1981_propagate_f32),
+        18 => Some(capi::rm_friction_zigrang_sylvester_1_propagate_f32),
+        19 => Some(capi::rm_friction_zigrang_sylvester_2_propagate_f32),
+        20 => Some(capi::rm_friction_haaland_propagate_f32),
+        21 => Some(capi::rm_friction_serghides_1_propagate_f32),
+        22 => Some(capi::rm_friction_serghides_2_propagate_f32),
+        23 => Some(capi::rm_friction_tsal_1989_propagate_f32),
+        24 => Some(capi::rm_friction_manadilli_1997_propagate_f32),
+        25 => Some(capi::rm_friction_romeo_2002_propagate_f32),
+        26 => Some(capi::rm_friction_sonnad_goudar_2006_propagate_f32),
+        27 => Some(capi::rm_friction_rao_kumar_2007_propagate_f32),
+        28 => Some(capi::rm_friction_buzzelli_2008_propagate_f32),
+        29 => Some(capi::rm_friction_avci_karagoz_2009_propagate_f32),
+        30 => Some(capi::rm_friction_papaevangelo_2010_propagate_f32),
+        31 => Some(capi::rm_friction_brkic_2011_1_propagate_f32),
+        32 => Some(capi::rm_friction_brkic_2011_2_propagate_f32),
+        33 => Some(capi::rm_friction_fang_2011_propagate_f32),
+        34 => Some(capi::rm_friction_friction_factor_propagate_f32),
+        35 => Some(capi::rm_friction_darcy_weisbach_propagate_f32),
+        36 => Some(capi::rm_friction_one_phase_dp_propagate_f32),
+        37 => Some(capi::rm_friction_rectangular_hydraulic_diameter_propagate_f32),
+        38 => Some(capi::rm_friction_annular_hydraulic_diameter_propagate_f32),
+        _ => None,
+    }
+}
 fn prop32(op: u32, method: i32, p: &mut Prop<f32>) -> i32 {
     let mut note = 0_i32;
     let mut detail: *const c_char = core::ptr::null();
     let mut g = [0.0_f32; 6];
     let (mut v, mut d) = (0.0_f32, 0.0_f32);
-    let (x, s) = (p.x.as_ptr(), p.s.as_ptr());
     let nul = core::ptr::null();
-    // SAFETY: x and s hold six values (at least N); the locals are writable; the correlation is NULL.
-    let st = unsafe {
-        match op {
-            0 => capi::rm_friction_laminar_propagate_f32(
+    let (x, s) = (p.x.as_ptr(), p.s.as_ptr());
+    let st = match (op, pick_f32(op)) {
+        // SAFETY: x and s hold six values (at least N); the locals are writable; the correlation is NULL.
+        (_, Some(call)) => unsafe {
+            call(
                 x,
                 s,
                 nul,
-                &mut v,
-                &mut d,
-                &mut note,
+                &raw mut v,
+                &raw mut d,
+                &raw mut note,
                 g.as_mut_ptr(),
-                &mut detail,
-            ),
-            1 => capi::rm_friction_colebrook_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            2 => capi::rm_friction_clamond_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            3 => capi::rm_friction_blasius_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            4 => capi::rm_friction_prandtl_von_karman_nikuradse_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            5 => capi::rm_friction_von_karman_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            6 => capi::rm_friction_moody_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            7 => capi::rm_friction_alshul_1952_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            8 => capi::rm_friction_wood_1966_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            9 => capi::rm_friction_churchill_1973_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            10 => capi::rm_friction_eck_1973_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            11 => capi::rm_friction_jain_1976_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            12 => capi::rm_friction_swamee_jain_1976_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            13 => capi::rm_friction_churchill_1977_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            14 => capi::rm_friction_chen_1979_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            15 => capi::rm_friction_round_1980_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            16 => capi::rm_friction_shacham_1980_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            17 => capi::rm_friction_barr_1981_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            18 => capi::rm_friction_zigrang_sylvester_1_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            19 => capi::rm_friction_zigrang_sylvester_2_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            20 => capi::rm_friction_haaland_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            21 => capi::rm_friction_serghides_1_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            22 => capi::rm_friction_serghides_2_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            23 => capi::rm_friction_tsal_1989_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            24 => capi::rm_friction_manadilli_1997_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            25 => capi::rm_friction_romeo_2002_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            26 => capi::rm_friction_sonnad_goudar_2006_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            27 => capi::rm_friction_rao_kumar_2007_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            28 => capi::rm_friction_buzzelli_2008_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            29 => capi::rm_friction_avci_karagoz_2009_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            30 => capi::rm_friction_papaevangelo_2010_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            31 => capi::rm_friction_brkic_2011_1_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            32 => capi::rm_friction_brkic_2011_2_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            33 => capi::rm_friction_fang_2011_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            34 => capi::rm_friction_friction_factor_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            35 => capi::rm_friction_darcy_weisbach_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            36 => capi::rm_friction_one_phase_dp_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            37 => capi::rm_friction_rectangular_hydraulic_diameter_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            38 => capi::rm_friction_annular_hydraulic_diameter_propagate_f32(
-                x,
-                s,
-                nul,
-                &mut v,
-                &mut d,
-                &mut note,
-                g.as_mut_ptr(),
-                &mut detail,
-            ),
-            39 => capi::rm_friction_friction_factor_with_propagate_f32(
+                &raw mut detail,
+            )
+        },
+        // SAFETY: as above; `method` is checked by the C function.
+        (39, None) => unsafe {
+            capi::rm_friction_friction_factor_with_propagate_f32(
                 method,
                 x,
                 s,
                 nul,
-                &mut v,
-                &mut d,
-                &mut note,
+                &raw mut v,
+                &raw mut d,
+                &raw mut note,
                 g.as_mut_ptr(),
-                &mut detail,
-            ),
-            _ => capi::RM_FRICTION_UNKNOWN_METHOD,
-        }
+                &raw mut detail,
+            )
+        },
+        _ => capi::RM_FRICTION_UNKNOWN_METHOD,
     };
     p.detail = detail;
     if st == 0 {
@@ -1072,13 +423,12 @@ fn prop32(op: u32, method: i32, p: &mut Prop<f32>) -> i32 {
 /// Inputs are read from the block of `rm_friction_wasm_propagate_ptr`; the block and the note change only on status 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_propagate(precision: u32, op: u32, method: i32) -> i32 {
-    // SAFETY: one thread owns the instance; native tests serialize calls.
-    unsafe {
-        if precision == 32 {
-            prop32(op, method, &mut (*PROP.0.get()).1)
-        } else {
-            prop64(op, method, &mut (*PROP.0.get()).0)
-        }
+    if precision == 32 {
+        // SAFETY: one thread owns the instance; native tests serialize calls.
+        prop32(op, method, unsafe { &mut *block32() })
+    } else {
+        // SAFETY: one thread owns the instance; native tests serialize calls.
+        prop64(op, method, unsafe { &mut *block64() })
     }
 }
 

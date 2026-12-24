@@ -1773,6 +1773,34 @@ The largest errors in the test rows are:
 
 A unit of machine epsilon is the size of the smallest step of a number in that precision. These results apply to the test inputs only. They are not an error limit for all inputs. The [Python documentation](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python.md) gives more detail.
 
+## Measured inputs
+
+A call with plain numbers and a call with measured numbers use the same function name and the same argument order. Plain calls do not change: they return the same `float`, with the same bits, and they import no measured-number package.
+
+A measured number is any object with a numeric `nominal` and a non-negative `std_dev` in the same unit as the plain input. Plain numbers and measured numbers may be mixed in any position.
+
+| Plain call | Measured call |
+| --- | --- |
+| `friction.colebrook(1e5, 1e-4)` | `friction.colebrook(re, ed)`, with `re` and `ed` measured |
+| `friction.colebrook(1e5, 1e-4)` | `friction.colebrook(re, 1e-4)`, with only `re` measured |
+| returns a `float` | returns the same nominal value, built with the operators of the measured type, so it has a `std_dev` |
+
+```python
+import pyrmathfluidfriction as friction
+
+plain = friction.colebrook(1e5, 1e-4)
+measured = friction.colebrook(re, ed)  # re and ed are your measured numbers
+```
+
+Rules for measured inputs:
+
+- Give each measured value in the unit of the plain input. No function on this page takes a temperature difference: the inputs are lengths, flows, densities, viscosities or numbers with no unit.
+- When the same measured object is used in two calls, the results stay correlated. The standard deviation of `f(re) - f(re)` is 0, and that of `colebrook(re, ed) - haaland(re, ed)` follows the combined derivative, not independent values.
+- A negative, infinite or NaN `std_dev` raises `BadStdDevError`. The attribute `input` names the argument.
+- An input whose interval of two standard deviations leaves its limit, or lies near a corner of the formula, gives the result and a `NearLimitWarning`.
+- A jump near a seam of a formula makes the uncertainty of the output unavailable: the call raises `UnavailableError`.
+- Batch arrays and the `*_laminar_product` functions take plain numbers only and raise `TypeError` for a measured element.
+
 ## Release notes
 
 Newest first. Each item is a change that a Python user can see.

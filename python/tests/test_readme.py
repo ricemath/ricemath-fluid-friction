@@ -75,6 +75,7 @@ def test_sections_are_in_order() -> None:
             "Errors",
             "Number types",
             "Accuracy",
+            "Measured inputs",
             "Release notes",
             "Help",
         ],

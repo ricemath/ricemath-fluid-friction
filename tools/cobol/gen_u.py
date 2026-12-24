@@ -47,7 +47,8 @@ def render():
           "               CALL STATIC \"rm_friction_note_text\" USING BY VALUE U-NOTE",
           "                    RETURNING RM-TEXT-PTR",
           "               SET ADDRESS OF RM-TEXT TO RM-TEXT-PTR",
-          "               MOVE RM-TEXT TO U-NOTE-TEXT",
+          "               MOVE SPACES TO U-NOTE-TEXT",
+          "               UNSTRING RM-TEXT DELIMITED BY X\"00\" INTO U-NOTE-TEXT",
           "           END-IF"]
     return "\n".join(s) + "\n"
 

@@ -100,7 +100,7 @@ func TestGoUncertainTwoInputParity(t *testing.T) {
 		if math.Float64bits(p.Output.Value) != math.Float64bits(want) || len(p.Gradient) != 2 {
 			t.Errorf("%s value or gradient size: %v", c.name, p)
 		}
-		fd := fdGrad(func(v []float64) float64 { y, _ := c.plain(v[0], v[1]); return y }, x)
+		fd := fdGrad(func(v []float64) float64 { y, e := c.plain(v[0], v[1]); return valueOrFatal(t, y, e) }, x)
 		for i := range fd {
 			if !relClose(fd[i], p.Gradient[i], 2e-4) {
 				t.Errorf("%s gradient[%d] = %v, finite difference %v", c.name, i, p.Gradient[i], fd[i])
@@ -116,6 +116,15 @@ func TestGoUncertainTwoInputParity(t *testing.T) {
 			t.Errorf("%s U vs independent Propagate: %v %v %v", c.name, um, ind.Output, err)
 		}
 	}
+}
+
+// valueOrFatal returns y, and stops the test when the evaluation failed.
+func valueOrFatal(t *testing.T, y float64, err error) float64 {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return y
 }
 
 func TestGoUncertainOneInputAndPressure(t *testing.T) {
@@ -144,7 +153,7 @@ func TestGoUncertainOneInputAndPressure(t *testing.T) {
 			t.Errorf("%s: %v %v", c.name, p, err)
 			continue
 		}
-		fd := fdGrad(func(v []float64) float64 { y, _ := c.plain(v[0]); return y }, []float64{c.x})
+		fd := fdGrad(func(v []float64) float64 { y, e := c.plain(v[0]); return valueOrFatal(t, y, e) }, []float64{c.x})
 		if !relClose(fd[0], p.Gradient[0], 1e-4) {
 			t.Errorf("%s gradient %v fd %v", c.name, p.Gradient[0], fd[0])
 		}
@@ -158,11 +167,14 @@ func TestGoUncertainDarcyWeisbach(t *testing.T) {
 	x := []float64{0.02, 100, 0.1, 1000, 2}
 	sd := []float64{1e-4, 1, 1e-3, 5, 0.01}
 	p, err := DarcyWeisbachPropagate(x, sd, nil)
-	want, _ := DarcyWeisbach(x[0], x[1], x[2], x[3], x[4])
-	if err != nil || p.Output.Value != want {
-		t.Fatal(p, err)
+	want, werr := DarcyWeisbach(x[0], x[1], x[2], x[3], x[4])
+	if werr != nil || err != nil || p.Output.Value != want {
+		t.Fatal(p, err, werr)
 	}
-	fd := fdGrad(func(v []float64) float64 { y, _ := DarcyWeisbach(v[0], v[1], v[2], v[3], v[4]); return y }, x)
+	fd := fdGrad(func(v []float64) float64 {
+		y, e := DarcyWeisbach(v[0], v[1], v[2], v[3], v[4])
+		return valueOrFatal(t, y, e)
+	}, x)
 	for i := range fd {
 		if !relClose(fd[i], p.Gradient[i], 1e-5) {
 			t.Errorf("darcy gradient[%d] %v fd %v", i, p.Gradient[i], fd[i])
@@ -181,13 +193,13 @@ func TestGoUncertainOnePhaseDp(t *testing.T) {
 			s[i] = y[i] * 1e-3
 		}
 		p, err := OnePhaseDpPropagate(y, s, nil)
-		want, _ := OnePhaseDp(y[0], y[1], y[2], y[3], y[4], y[5])
-		if err != nil || p.Output.Value != want {
-			t.Fatal(p, err)
+		want, werr := OnePhaseDp(y[0], y[1], y[2], y[3], y[4], y[5])
+		if werr != nil || err != nil || p.Output.Value != want {
+			t.Fatal(p, err, werr)
 		}
 		fd := fdGrad(func(v []float64) float64 {
-			r, _ := OnePhaseDp(v[0], v[1], v[2], v[3], v[4], v[5])
-			return r
+			r, e := OnePhaseDp(v[0], v[1], v[2], v[3], v[4], v[5])
+			return valueOrFatal(t, r, e)
 		}, y)
 		for i := range fd {
 			if !relClose(fd[i], p.Gradient[i], 1e-3) {
@@ -215,7 +227,7 @@ func TestGoUncertainDispatch(t *testing.T) {
 				t.Errorf("method %d re %v: %v %v", m, re, p, err)
 				continue
 			}
-			fd := fdGrad(func(v []float64) float64 { y, _ := FrictionFactorWith(m, v[0], v[1]); return y }, x)
+			fd := fdGrad(func(v []float64) float64 { y, e := FrictionFactorWith(m, v[0], v[1]); return valueOrFatal(t, y, e) }, x)
 			for i := range fd {
 				tol := 1e-3
 				if !relClose(fd[i], p.Gradient[i], tol) && math.Abs(fd[i]-p.Gradient[i]) > 1e-9 {

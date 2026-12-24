@@ -51,23 +51,7 @@ def c_part(es):
 
 
 def types_part():
-    return """\
-  type :: measured
-    ! A value with its standard deviation, in the units of the value (a temperature difference for a
-    ! temperature). A standard deviation of 0 is an exact input.
-    real(c_double) :: value = 0.0_c_double
-    real(c_double) :: std_dev = 0.0_c_double
-  end type measured
-
-  type :: measured_result
-    ! The output of a measured call: value, standard deviation, the note and the partial derivatives
-    ! grad(1:n_grad). note is 0 for nothing to report; see note_kind, note_input and note_text.
-    real(c_double) :: value = 0.0_c_double
-    real(c_double) :: std_dev = 0.0_c_double
-    integer(c_int32_t) :: note = 0_c_int32_t
-    integer :: n_grad = 0
-    real(c_double) :: grad(6) = 0.0_c_double
-  end type measured_result""".split("\n")
+    return ["  type :: measured", "    ! A value with its standard deviation, in the units of the value (a temperature difference for a", "    ! temperature). A standard deviation of 0 is an exact input.", "    real(c_double) :: value = 0.0_c_double", "    real(c_double) :: std_dev = 0.0_c_double", "  end type measured", "", "  type :: measured_result", "    ! The output of a measured call: value, standard deviation, the note and the partial derivatives", "    ! grad(1:n_grad). note is 0 for nothing to report; see note_kind, note_input and note_text.", "    real(c_double) :: value = 0.0_c_double", "    real(c_double) :: std_dev = 0.0_c_double", "    integer(c_int32_t) :: note = 0_c_int32_t", "    integer :: n_grad = 0", "    real(c_double) :: grad(6) = 0.0_c_double", "  end type measured_result"]
 
 
 def public_part():
@@ -136,7 +120,7 @@ def region(t, name, lines, anchor):
     b, e = f"  ! BEGIN GENERATED {name}", f"  ! END GENERATED {name}"
     block = b + "\n" + "\n".join(lines) + "\n" + e + "\n"
     if b in t:
-        return re.sub(re.escape(b) + r".*?" + re.escape(e) + r"\n", lambda _: block, t, flags=re.S)
+        return re.sub(re.escape(b) + r".*?" + re.escape(e) + r"\n", lambda _: block, t, flags=re.DOTALL)
     i = t.index(anchor)
     return t[:i] + block + ("\n" if not anchor.startswith("\n") else "") + t[i:]
 

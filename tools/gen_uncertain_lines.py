@@ -64,9 +64,11 @@ def main() -> None:
             while body and body[-1] == "":
                 body.pop()
             out.extend(body)
-            out.append("")
-            out.append(line_for(name, rows[name], has_u=name + "_u" in heads or name in DUCT))
-            out.append("")
+            out.extend((
+                "",
+                line_for(name, rows[name], has_u=name + "_u" in heads or name in DUCT),
+                "",
+            ))
             i = j
             continue
         i += 1

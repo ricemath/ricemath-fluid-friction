@@ -32,8 +32,8 @@ public final class ReadmeTest {
         String output = bytes.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
         Check.that(readme.contains("```text\n" + output + "```"), "README does not show the output of the example");
         Check.that(output.contains("INVALID_INPUT"), "the example has no error output");
-        String example = Files.readString(Path.of("java/src/test/java/example/Example.java"));
-        String mainBody = example.substring(example.indexOf("double dp"), example.indexOf("    }\n}"));
+        String source = Files.readString(Path.of("java/src/test/java/example/Example.java"));
+        String mainBody = source.substring(source.indexOf("double dp"), source.indexOf("    }\n}"));
         for (String line : mainBody.split("\n")) {
             Check.that(readme.contains(line.strip()), "README misses the example line " + line);
         }

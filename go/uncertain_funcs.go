@@ -147,12 +147,12 @@ var (
 		return dc(0.2479).sub(q2.by(0.0000947).mul(q2)).div(a.mul(a))
 	})
 	brkic1P = formulaProp(Brkic2011One[float64], func(re, ed dual) dual {
-		tenPower := dc(0).sub(brkicBeta(re).by(4343.0 / 10000.0)).mul(dc(math.Ln10)).exp()
+		tenPower := dc(0).sub(brkicBetaD(re).by(4343.0 / 10000.0)).mul(dc(math.Ln10)).exp()
 		a := tenPower.add(ed.div(dc(3.71))).log10().by(-2)
 		return one().div(a.mul(a))
 	})
 	brkic2P = formulaProp(Brkic2011Two[float64], func(re, ed dual) dual {
-		a := brkicBeta(re).by(2.18).div(re).add(ed.div(dc(3.71))).log10().by(-2)
+		a := brkicBetaD(re).by(2.18).div(re).add(ed.div(dc(3.71))).log10().by(-2)
 		return one().div(a.mul(a))
 	})
 	fangP = formulaProp(Fang2011[float64], func(re, ed dual) dual {
@@ -162,7 +162,7 @@ var (
 	})
 )
 
-func brkicBeta(re dual) dual {
+func brkicBetaD(re dual) dual {
 	scaled := re.by(1.1)
 	return re.div(scaled.div(one().add(scaled).ln()).ln().by(1.816)).ln()
 }

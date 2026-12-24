@@ -25,10 +25,10 @@ def scope_rows(text: str) -> dict:
 
 def first_limits(limits: str) -> str:
     """Return the input limits without the internal checks that follow the first semicolon."""
-    return limits.split(";")[0].strip()
+    return limits.partition(";")[0].strip()
 
 
-def line_for(name: str, row: tuple, has_u: bool) -> str:
+def line_for(name: str, row: tuple, *, has_u: bool) -> str:
     """Return the one-line text for a function."""
     decision, limits, seams = row
     if not decision.startswith("in scope"):
@@ -58,14 +58,14 @@ def main() -> None:
         if m and m.group(1) in rows and not m.group(1).endswith(("_u", "_propagate")):
             name = m.group(1)
             j = i + 1
-            while j < len(lines) and not lines[j].startswith("### ") and not lines[j].startswith("## "):
+            while j < len(lines) and not lines[j].startswith(("### ", "## ")):
                 j += 1
             body = lines[i + 1:j]
             while body and body[-1] == "":
                 body.pop()
             out.extend(body)
             out.append("")
-            out.append(line_for(name, rows[name], name + "_u" in heads or name in DUCT))
+            out.append(line_for(name, rows[name], has_u=name + "_u" in heads or name in DUCT))
             out.append("")
             i = j
             continue

@@ -60,9 +60,12 @@ func TestDuctLaminarReference(t *testing.T) {
 		t.Fatalf("rows=%d, want all four functions", len(rows))
 	}
 	for _, row := range rows {
-		a, _ := strconv.ParseFloat(row[1], 64)
-		b, _ := strconv.ParseFloat(row[2], 64)
-		want, _ := strconv.ParseFloat(row[3], 64)
+		a, errA := strconv.ParseFloat(row[1], 64)
+		b, errB := strconv.ParseFloat(row[2], 64)
+		want, errW := strconv.ParseFloat(row[3], 64)
+		if errA != nil || errB != nil || errW != nil {
+			t.Fatalf("bad row %q: %v %v %v", row, errA, errB, errW)
+		}
 		got, err := ductEvaluate(t, row[0], a, b)
 		if err != nil || math.Abs(got-want) > tol64*want {
 			t.Errorf("%s(%v, %v) = %v, %v; want %v", row[0], a, b, got, err, want)

@@ -302,7 +302,7 @@ func combos(seams []Seam, f func(choice []int)) {
 	}
 }
 
-func seamResult(std float64, gz, u []float64, r [][]float64, spec Spec) (float64, []float64, string) {
+func seamResult(std float64, gz, u []float64, r [][]float64, spec *Spec) (float64, []float64, string) {
 	for _, s := range spec.Seams {
 		if len(s.Sides) == 0 {
 			return 0, nil, "a seam has no side"
@@ -403,7 +403,7 @@ func FinishField(plain float64, x, sd []float64, corr [][]float64, g []float64, 
 		}
 		std = StdOf(gz, u, corr)
 		if len(spec.Seams) > 0 {
-			s2, g2, why := seamResult(std, gz, u, corr, spec)
+			s2, g2, why := seamResult(std, gz, u, corr, &spec)
 			if why != "" {
 				return fail(why)
 			}

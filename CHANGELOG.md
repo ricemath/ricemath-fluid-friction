@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- R accepts S3 uncertain inputs (class `errors`: numeric payload plus `attr(x, "errors")`) mixed with plain numbers, through the C `_propagate` functions. Plain calls do not change and the package has no Imports entry. A caller class may define `covariance(x, y)` to supply correlations. Condition classes: `ricemath_near_limit` (warning), `ricemath_bad_std_dev`, `ricemath_unavailable`, `ricemath_type_error`.
+
 - Fortran has measured generics with the same name as each plain function that has a measured form (`measured`, `measured_result`, `note_text`, `note_kind`, `note_input`). They call the C `_propagate` functions and give the gradient and a note. Plain calls do not change. `tools/fortran/gen_measured.py` writes the generated parts.
 
 - Ada has measured overloads (`Generic_Uncertain`: `Measured`, `Note`, `Image`) for `Laminar`, `Blasius` and `Von_Karman`, with derivatives written in Ada. Plain calls do not change. The other functions follow in a later change.

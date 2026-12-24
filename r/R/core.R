@@ -17,7 +17,8 @@ LAMINAR_TRANSITION_PIPE <- 2040
   where <- if (length(status) > 1L) paste0(" at element ", bad) else ""
   stop(structure(class = c(cls, "ricemath_error", "error", "condition"),
                  list(message = paste0(fname, ": ", info[[3]], what, where), call = NULL,
-                      status = s, kind = kind)))
+                      status = s, kind = kind,
+                      input = if (kind == 1L && pos >= 0L && pos < length(argnames)) argnames[pos + 1L] else NULL)))
 }
 
 # A value that is not a plain number is invalid input, not a crash.
@@ -35,6 +36,7 @@ LAMINAR_TRANSITION_PIPE <- 2040
 
 .rm_call <- function(name, f32, ...) {
   args <- list(...)
+  if (.has_uncertain(args)) return(.rm_uncertain(name, f32, args))
   r <- .Call(C_rm_call, name, f32, .numbers(args, name))
   if (any(r$status != 0L)) .raise(r$status, names(args), name)
   r$value
@@ -47,6 +49,9 @@ LAMINAR_TRANSITION_PIPE <- 2040
   if (!is.numeric(method) || length(method) != 1L || is.na(method)) {
     stop(structure(class = c("ricemath_unknown_method", "ricemath_error", "error", "condition"),
                    list(message = "friction_factor_with: unknown method", call = NULL, status = 6L, kind = 6L)))
+  }
+  if (.has_uncertain(list(re, ed))) {
+    return(.rm_uncertain("friction_factor_with", f32, list(re = re, ed = ed), method = as.integer(method)))
   }
   args <- .numbers(list(re = re, ed = ed), "friction_factor_with")
   r <- .Call(C_rm_call_with, as.integer(method), f32, args)

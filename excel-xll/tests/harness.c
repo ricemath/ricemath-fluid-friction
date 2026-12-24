@@ -178,6 +178,7 @@ static void check_udfs(HMODULE xll) {
 
 #include "docs.h"
 #include "replay.h"
+#include "uncertain.h"
 
 int main(int argc, char **argv) {
   HMODULE xll;
@@ -206,6 +207,8 @@ int main(int argc, char **argv) {
       check(0, "results file and fixtures directory given");
     } else {
       check_ids(argv[3]);
+      uref_run(xll, argv[3]);
+      uref_errors(xll);
       rp_run(xll, argv[2], argv[3]);
     }
   }

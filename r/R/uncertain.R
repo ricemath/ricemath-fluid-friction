@@ -108,6 +108,7 @@ covariance.default <- function(x, y) NULL
                       list(message = paste0(fname, ": near limit: input ", par), call = NULL, input = par)))
   }
   grad <- r[[5]]
+  cat('DBG2', name, kind, format(c(grad, xs, sds), digits=5), '\n')
   result <- r[[2]]
   for (i in index) result <- result + grad[i] * (args[[i]] - xs[i])
   result

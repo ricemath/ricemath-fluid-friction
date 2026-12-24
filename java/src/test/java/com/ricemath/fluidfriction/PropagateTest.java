@@ -126,8 +126,8 @@ public final class PropagateTest {
         // A jump at Re 2040 makes the single output unavailable, with its reason and input
         e = expect(() -> FluidFriction.frictionFactor(new Measured(2030.0, 10.0), Measured.exact(0.001)));
         Check.that(e.kind() == ErrorKind.UNAVAILABLE && e.detail().contains("frictionFactor"), "jump " + e.getMessage());
-        e = expect(() -> FluidFriction.frictionFactor(Measured.exact(2040.0), Measured.exact(0.001)));
-        Check.that(e.kind() == ErrorKind.UNAVAILABLE, "jump exact");
+        Check.that(FluidFriction.frictionFactor(Measured.exact(2040.0), Measured.exact(0.001)).stdDev() == 0.0,
+            "exact inputs at a jump keep zero uncertainty");
         UncertainResult far = FluidFriction.frictionFactor(new Measured(5000.0, 10.0), Measured.exact(0.001));
         Check.that(far.gradient().length == 2 && far.warnings().isEmpty(), "far from the seam");
         System.out.println("PropagateTest passed");

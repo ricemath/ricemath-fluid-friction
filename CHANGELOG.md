@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada has measured overloads (`Generic_Uncertain`: `Measured`, `Note`, `Image`) for `Laminar`, `Blasius` and `Von_Karman`, with derivatives written in Ada. Plain calls do not change. The other functions follow in a later change.
+
 - The C library has measured calls `rm_friction_<name>_u` and `_f32_u` for every function with a Rust `_u` form (the optional header lists them). Inspect `note` after each call. `tools/capi/gen_measured.py` generates the declarations.
 
 - The C library has an optional header `ricemath_fluid_friction_uncertain.h` with the `rm_measured` types and a `_propagate` function (f64 and `_f32`) for each Rust `_propagate` function, plus `rm_friction_note_text`. New status numbers: 7 bad std_dev, 8 bad correlation, 9 unavailable. The plain header does not change.

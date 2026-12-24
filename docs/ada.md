@@ -186,6 +186,23 @@ In the examples below, `R` is a `V.Result`. Read it as shown above.
 ### Annular_Hydraulic_Diameter
 **In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
 **Call:** `Duct.Annular_Hydraulic_Diameter (Inner_Radius, Outer_Radius : V.Number) return V.Result`. **Inputs and units:** radii in one length unit (m in SI); finite, `Inner_Radius` at least 0, `Outer_Radius` greater than `Inner_Radius`. **Result:** `V.Result`: 2 times (outer minus inner) in that unit. **Errors:** `Invalid_Input` named `inner_radius` or `outer_radius`; `No_Value` if the result cannot be represented. **Example:** `R := Duct.Annular_Hydraulic_Diameter (1.0, 2.0);` gives `2.0`.
+## Uncertainty
+Plain calls do not change. Their signatures, result types, result bits and error texts stay as shown above. The package `RFF.Generic_Uncertain (V)` adds same-name overloads that take a `Measured` (a `Value` and a `Std_Dev`; `Std_Dev` of 0 is an exact input) in place of each real argument. In this release the overloads exist for `Laminar`, `Blasius` and `Von_Karman`. The other functions have no measured form in Ada yet.
+
+Both calls side by side (`U` is an instance of `RFF.Generic_Uncertain (V)`):
+
+```ada
+Plain : constant V.Result := Lam.Laminar (1000.0);
+Meas  : constant U.Outcome := U.Laminar ((Value => 1000.0, Std_Dev => 10.0));
+```
+
+`Meas.Value` has the same bits as `Plain.Value`. `Meas.Std_Dev` is the standard deviation of the output and `Meas.Grad` holds the partial derivatives in argument order. The derivatives are written in Ada. The inputs are independent.
+
+Notes: read `Meas.Output` after every successful call. `U.Image (Meas.Output)` gives an empty text for no note, or `near_limit: re` when the nominal value is within two standard deviations of its limit. A near limit is not an error. A negative, infinite or NaN `Std_Dev` fails with `Invalid_Input` named `std_dev`; a bad nominal input fails with the same error as the plain call.
+
+### Image
+**Call:** `U.Image (N : U.Note) return String`. No units or errors. **Example:** `U.Image (Meas.Output)` gives `""` when there is no note.
+
 ## Support functions
 Text functions have no units.
 ### Name

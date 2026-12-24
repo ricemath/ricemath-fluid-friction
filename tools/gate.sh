@@ -56,6 +56,19 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "no tracked scratch, build or object file (git ls-files; a copy without git uses its own file list, not target/)"
+SCRATCH_RE='(\.orig|\.tmp|\.o|\.so|\.a|\.dll|\.exe|\.class|\.pyc)$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib$|^perl/MYMETA\.|^python/build/|(^|/)obj/'
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  TRACKED=$(git ls-files)
+else
+  TRACKED=$(find . -path ./target -prune -o -path ./.git -prune -o -type f -print | sed 's|^\./||')
+fi
+BAD_SCRATCH=$(printf '%s\n' "$TRACKED" | grep -E "$SCRATCH_RE" || true)
+if [ -n "$BAD_SCRATCH" ]; then
+  printf '%s\n' "$BAD_SCRATCH"
+  fail "tracked scratch, build or object file: remove it with git rm; the files above must not be tracked"
+fi
+
 step "workflow actions are pinned by full commit hash; no retired macOS runner (macos-13, macos-14)"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 

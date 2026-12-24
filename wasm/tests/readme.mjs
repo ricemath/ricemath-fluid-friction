@@ -17,7 +17,7 @@ const WASM = "ricemath_fluid_friction_wasm.wasm";
 const lines = readFileSync(join(pkgDir, "README.md"), "utf8").split("\n");
 
 const SECTIONS = ["# @ricemath/fluid-friction, for JavaScript and TypeScript", "## Install", "## Quick start",
-  "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+  "## Functions", "## Errors", "## Measured inputs", "## Number types", "## Accuracy", "## Release notes", "## Help",
   "## Technical notes"];
 
 test("sections are in the order of the row", () => {

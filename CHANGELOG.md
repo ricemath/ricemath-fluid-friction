@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the normal results). Normal archives do not change.
+
 - Java: `java/README.md` has a plain example first and a later section "Measured inputs" with both calls side by side. A new Java test replays `tests/data/uncertain_reference.tsv` through the overloads and the Propagate methods. Plain calls do not change.
 
 - COBOL has `-U` entries (`cobol/copy/RMFFU.cpy`) that call the C `_propagate` functions with arrays by reference, and give the gradient, the note fields and the note text. Plain calls do not change. `tools/cobol/gen_u.py` writes the copybook; `cobol/example/uncertain_example.cob` and `cobol/test/uncertain.cob` use it.

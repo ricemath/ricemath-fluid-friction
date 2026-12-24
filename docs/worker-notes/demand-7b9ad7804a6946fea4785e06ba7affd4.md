@@ -1,1 +1,2 @@
 Start: run tools/gate.sh, fix perlcritic/perltidy failures from review findings.
+- 2026-12-24T07:33:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-7b9ad7804a6946fea4785e06ba7affd4.md, fortran/README.md, fortran/fpm.toml, fortran/ricemath_fluid_friction.mod, fortran/ricemath_fluid_friction_c.mod, fortran/src/ricemath_fluid_friction.f90, fortran/src/ricemath_fluid_friction_c.f90, fortran/test/measured.f90, fortran/test/measured_dispatch.f90, tests/fortran_measured.rs, tools/fortran/gen_measured.py.

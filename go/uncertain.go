@@ -302,7 +302,7 @@ func combos(seams []Seam, f func(choice []int)) {
 	}
 }
 
-func seamResult(std float64, gz, u []float64, r [][]float64, spec *Spec) (float64, []float64, string) {
+func seamResult(std float64, gz, u []float64, r [][]float64, spec *Spec) (value float64, gradient []float64, reason string) {
 	for _, s := range spec.Seams {
 		if len(s.Sides) == 0 {
 			return 0, nil, "a seam has no side"

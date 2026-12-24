@@ -40,7 +40,8 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-         "fortran/README.md", "java/README.md", "csharp/README.md"]
+         "fortran/README.md", "java/README.md", "csharp/README.md",
+         "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 KEYS = ["ada", "kotlin", "php", "swift", "vb"]
 
@@ -125,7 +126,7 @@ def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
     errs.extend(f"{rel}: the plain words of {n} differ from functions.md"
                 for n, para in mine.items()
                 if n in ref and para is not None and para != ref[n])
-    if not rel.endswith(NO_NOTES):
+    if not rel.endswith(NO_NOTES) and not rel.startswith("docs/guide/"):
         left = not_in_language(text)
         errs.extend(f"{rel}: no section for {f} and no 'Not in this language' line"
                     for f in funcs if norm(f) not in mine and norm(f) not in left)

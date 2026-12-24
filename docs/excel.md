@@ -1017,6 +1017,34 @@ A function that fails shows an Excel error value. The hover text gives a message
 
 Each function section lists the causes and what to correct. In the XLL, `FRICTION_FACTOR_WITH` takes a method number from 0 to 33 and gives `#VALUE!` outside it.
 
+## Measured inputs with a standard deviation
+
+Existing formulas do not change: every function above keeps its name, arguments and result.
+A measured input is a second, optional step.
+The same name cannot take it, because a cell holds one number.
+For each function that has a measured form, a function with `_U` at the end of its name exists.
+It takes the inputs in the same order, then one standard deviation for each input in the same order.
+The result is one row of three cells: value, std_dev and note.
+
+| Plain formula | Measured formula |
+|---|---|
+| `=FLUIDFRICTION.COLEBROOK(A2,B2)` | `=FLUIDFRICTION.COLEBROOK_U(A2,B2,C2,D2)` |
+
+Here `C2` is the standard deviation of `A2` and `D2` is the standard deviation of `B2`.
+The formula fills three cells: the value, which has the same bits as the plain result, the standard deviation of the result, and a note.
+An empty standard deviation cell counts as 0, which is an exact input.
+When all standard deviations are 0, std_dev of the result is 0.
+The inputs are independent.
+
+The note cell is empty, or it holds the text `near_limit` and the name of the input that is within two standard deviations of its range.
+The result is complete in that case.
+An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
+A refused call (a standard deviation that is negative, infinite or not a number, or an input that the plain call refuses) shows `#NUM!` or `#VALUE!` in the first two cells, as for a plain call, and the reason in the note cell; the reason names `std_dev` for a bad standard deviation.
+
+The measured functions are `FRICTION_FACTOR_U`, `FRICTION_FACTOR_WITH_U`, `DARCY_WEISBACH_U`, `ONE_PHASE_DP_U`, `LAMINAR_U`, `COLEBROOK_U`, `CLAMOND_U`, `BLASIUS_U`, `PRANDTL_VON_KARMAN_NIKURADSE_U`, `VON_KARMAN_U`, `MOODY_U`, `ALSHUL_1952_U`, `WOOD_1966_U`, `CHURCHILL_1973_U`, `ECK_1973_U`, `JAIN_1976_U`, `SWAMEE_JAIN_1976_U`, `CHURCHILL_1977_U`, `CHEN_1979_U`, `ROUND_1980_U`, `SHACHAM_1980_U`, `BARR_1981_U`, `ZIGRANG_SYLVESTER_1_U`, `ZIGRANG_SYLVESTER_2_U`, `HAALAND_U`, `SERGHIDES_1_U`, `SERGHIDES_2_U`, `TSAL_1989_U`, `MANADILLI_1997_U`, `ROMEO_2002_U`, `SONNAD_GOUDAR_2006_U`, `RAO_KUMAR_2007_U`, `BUZZELLI_2008_U`, `AVCI_KARAGOZ_2009_U`, `PAPAEVANGELO_2010_U`, `BRKIC_2011_1_U`, `BRKIC_2011_2_U`, `FANG_2011_U`, `RECTANGULAR_HYDRAULIC_DIAMETER_U` and `ANNULAR_HYDRAULIC_DIAMETER_U`.
+
+`RECTANGULAR_LAMINAR_PRODUCT`, `ANNULAR_LAMINAR_PRODUCT` and `LAMINAR_TRANSITION_PIPE` are not in scope for a measured form and have no `_U` function.
+
 ## Number types
 
 - Every argument is a number, except `method` of `FRICTION_FACTOR_WITH`. That one is text.

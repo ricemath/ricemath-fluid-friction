@@ -28,7 +28,7 @@ for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
       return {
         name: param[1],
         description: param[2],
-        type: id === "FRICTION_FACTOR_WITH" && param[1] === "method" ? "string" : "number",
+        type: id.startsWith("FRICTION_FACTOR_WITH") && param[1] === "method" ? "string" : "number",
         dimensionality: "scalar",
       };
     });
@@ -37,7 +37,10 @@ for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
     name: id,
     description,
     parameters,
-    result: { type: "number", dimensionality: "scalar" },
+    // A _U function gives one row (value, std_dev, note), so its result is a matrix of mixed cells.
+    result: id.endsWith("_U")
+      ? { type: "any", dimensionality: "matrix" }
+      : { type: "number", dimensionality: "scalar" },
   });
 }
 if (!functions.length) throw new Error("No custom functions found");

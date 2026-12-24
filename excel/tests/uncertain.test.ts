@@ -87,12 +87,12 @@ await test("Given a bad nominal value, when run, then the error is the plain one
 await test("Given a range limit within two deviations, when run, then the note names the input", (): void => {
   const [[value, , note] = []] = fns.laminarU(1, 1);
   assert.equal(value, fns.laminar(1));
-  assert.match(note, /^near_limit re$/);
+  assert.match(String(note), /^near_limit re$/);
 });
 
 await test("Given a method name, when run, then the row matches the plain function", (): void => {
   const [[value, stdDev] = []] = fns.frictionFactorWithU("Haaland", 1e5, 1e-4, 1, 0);
   assert.equal(value, fns.frictionFactorWith("haaland", 1e5, 1e-4));
-  assert.ok(stdDev > 0);
+  assert.ok(Number(stdDev) > 0);
   assert.throws(() => fns.frictionFactorWithU("bad", 1e5, 1e-4, 0, 0), { code: "#VALUE!" });
 });

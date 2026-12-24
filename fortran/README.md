@@ -741,11 +741,38 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **It fails when:** An input is outside its range (error `InvalidInput`). It also fails when a value that the function works out, such as the speed, is not finite, or when the result is not positive and finite (error `NoValue`).
 
+## Measured inputs and uncertainty
+
+This section is for readers who know the measured value of an input only up to an error. A plain call does not change, and it needs nothing from this section.
+
+Each function that has a measured form in the C library has a second form with the same name. Pass each real input as a `measured` value (the value and its standard deviation, in the unit of the value; for a temperature the deviation is a temperature difference). The output is a `measured_result`. A standard deviation of 0 means the input is exact.
+
+```fortran
+type(measured_result) :: r
+real(c_double) :: f
+
+! Plain call: one number.
+status = colebrook(1.0e5_c_double, 1.0e-4_c_double, f)
+
+! Measured call: the same arguments in the same order, each with its standard deviation.
+status = colebrook(measured(1.0e5_c_double, 100.0_c_double), measured(1.0e-4_c_double, 1.0e-6_c_double), r)
+print '(f10.8, 1x, es10.3)', r%value, r%std_dev
+print '(es10.3, 1x, es10.3)', r%grad(1), r%grad(2)   ! partial derivatives, r%n_grad of them
+```
+
+- `r%value` is the same number as the plain call gives. `r%std_dev` is the standard deviation of the result, and `r%grad(1:r%n_grad)` holds the partial derivatives in the order of the plain arguments.
+- Optional `correlation` is a square matrix with one row and one column for each measured input. Leave it out when the inputs are independent. Optional `detail` receives a short text, for example `std_dev` when a standard deviation is negative, infinite or not a number.
+- The status is 0 on success. A bad standard deviation gives `RM_FRICTION_BAD_STD_DEV` (7), a bad matrix gives `RM_FRICTION_BAD_CORRELATION` (8), and a result that has no usable value gives `RM_FRICTION_UNAVAILABLE` (9). Read the kind with `iand(status, 255)`. A plain error of a nominal input keeps its plain status. On any status other than 0 the result keeps its old value.
+- **Look at the note after every call that returns 0.** `r%note` is 0 when there is nothing to report. Otherwise `note_kind(r%note)` is `RM_FRICTION_NOTE_NEAR_LIMIT` (1: an input is within two standard deviations of the edge of its range, and `note_input(r%note)` is its position, counted from 1) or `RM_FRICTION_NOTE_UNAVAILABLE` (2). `note_text(r%note)` gives a text.
+- Plain calls do not change: the same names, arguments, results and error messages as before.
+
+The functions `rectangular_laminar_product` and `annular_laminar_product` have no measured form. The measured forms are in double precision only.
+
 ## Release notes
 
 Newest first. Each item is a change that a Fortran user can see.
 
-- **Unreleased:** the first version of the Fortran module. It has all the functions on this page, in double and single precision.
+- **Unreleased:** the first version of the Fortran module. It has all the functions on this page, in double and single precision. Most functions also have a measured form with the same name, for inputs with a standard deviation.
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
 

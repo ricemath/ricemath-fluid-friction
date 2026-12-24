@@ -28,3 +28,8 @@ main = "pipe_example.f90"
 name = "duct"
 source-dir = "test"
 main = "duct.f90"
+
+[[test]]
+name = "measured"
+source-dir = "test"
+main = "measured.f90"

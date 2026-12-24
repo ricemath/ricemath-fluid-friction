@@ -924,7 +924,13 @@ contains
   function note_text(note) result(s)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: s
-    s = from_c(c_note_text(note))
+    type(c_ptr) :: p
+    p = c_note_text(note)
+    if (c_associated(p)) then
+      s = from_c(p)
+    else
+      s = ''
+    end if
   end function note_text
 
   integer function note_kind(note)

@@ -152,6 +152,9 @@ func TestGoUncertainOneInputAndPressure(t *testing.T) {
 			t.Errorf("%s exact: %v %v", c.name, r, err)
 		}
 	}
+}
+
+func TestGoUncertainDarcyWeisbach(t *testing.T) {
 	x := []float64{0.02, 100, 0.1, 1000, 2}
 	sd := []float64{1e-4, 1, 1e-3, 5, 0.01}
 	p, err := DarcyWeisbachPropagate(x, sd, nil)
@@ -168,6 +171,9 @@ func TestGoUncertainOneInputAndPressure(t *testing.T) {
 	if r, err := DarcyWeisbachU(Exact(x[0]), Exact(x[1]), Exact(x[2]), Exact(x[3]), Exact(x[4])); err != nil || r.StdDev != 0 {
 		t.Fatal(r, err)
 	}
+}
+
+func TestGoUncertainOnePhaseDp(t *testing.T) {
 	// Turbulent and laminar flow in OnePhaseDp.
 	for _, y := range [][]float64{{5, 1000, 0.001, 0.1, 1e-5, 10}, {0.001, 1000, 0.001, 0.1, 1e-5, 10}} {
 		s := make([]float64, 6)
@@ -222,12 +228,18 @@ func TestGoUncertainDispatch(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestGoUncertainDispatchForms(t *testing.T) {
 	if r, err := FrictionFactorU(Exact(1e5), Exact(1e-4)); err != nil || r.StdDev != 0 {
 		t.Fatal(r, err)
 	}
 	if _, err := FrictionFactorPropagate([]float64{1e5, 1e-4}, []float64{1, 1e-6}, nil); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestGoUncertainDispatchSeam(t *testing.T) {
 	// Near Re = 2040 the formula changes: a warning, or an unavailable output.
 	sawSeam := 0
 	for m := Method(0); m < 34; m++ {
@@ -273,6 +285,10 @@ func TestGoUncertainDiagnostics(t *testing.T) {
 	if _, err := MoodyPropagate(x, sd, [][]float64{{1, 1}, {1, 1}}); err != nil {
 		t.Errorf("semidefinite matrix: %v", err)
 	}
+}
+
+func TestGoUncertainDiagnosticsInputs(t *testing.T) {
+	sd := []float64{1, 1e-6}
 	var in *InvalidInputError
 	if _, err := MoodyPropagate([]float64{-1, 1e-4}, sd, nil); !errors.As(err, &in) || in.Name != "re" {
 		t.Errorf("plain input error: %v", err)
@@ -287,6 +303,9 @@ func TestGoUncertainDiagnostics(t *testing.T) {
 	if _, err := ColebrookU(Exact(1e5), Exact(3.8)); !errors.As(err, &nv) && !errors.As(err, &in) {
 		t.Errorf("colebrook ed >= 3.7: %v", err)
 	}
+}
+
+func TestGoUncertainDiagnosticsUnavailable(t *testing.T) {
 	// A slope that is not finite makes the output unavailable: always for
 	// Propagate, and for U only when the input has a standard deviation.
 	var un *UnavailableError
@@ -299,6 +318,11 @@ func TestGoUncertainDiagnostics(t *testing.T) {
 	if _, err := Barr1981U(Measured{1e5, 1}, Measured{0, 1e-6}); !errors.As(err, &un) {
 		t.Errorf("U slope: %v", err)
 	}
+}
+
+func TestGoUncertainDiagnosticsWarnings(t *testing.T) {
+	var in *InvalidInputError
+	var un *UnavailableError
 	// Warnings: near a range limit and near a seam.
 	r, err := MoodyU(Measured{1e5, 1}, Measured{1e-7, 1e-6})
 	if err != nil || r.Warning == nil || r.Warning.Input != "ed" || !strings.Contains(r.String(), "near_limit: ed") {

@@ -679,4 +679,380 @@ module ricemath_fluid_friction_c
     end function c_laminar_transition_pipe
   end interface
 
+  ! BEGIN GENERATED measured
+  ! Raw _propagate interfaces (capi/include/ricemath_fluid_friction_uncertain.h).
+  integer(c_int32_t), parameter :: RM_FRICTION_BAD_STD_DEV = 7_c_int32_t
+  integer(c_int32_t), parameter :: RM_FRICTION_BAD_CORRELATION = 8_c_int32_t
+  integer(c_int32_t), parameter :: RM_FRICTION_UNAVAILABLE = 9_c_int32_t
+  integer(c_int32_t), parameter :: RM_FRICTION_NOTE_NEAR_LIMIT = 1_c_int32_t
+  integer(c_int32_t), parameter :: RM_FRICTION_NOTE_UNAVAILABLE = 2_c_int32_t
+  interface
+    type(c_ptr) function c_note_text(note) bind(C, name="rm_friction_note_text")
+      import :: c_ptr, c_int32_t
+      integer(c_int32_t), value :: note
+    end function c_note_text
+    integer(c_int32_t) function c_colebrook_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_colebrook_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_colebrook_propagate
+    integer(c_int32_t) function c_clamond_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_clamond_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_clamond_propagate
+    integer(c_int32_t) function c_moody_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_moody_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_moody_propagate
+    integer(c_int32_t) function c_alshul_1952_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_alshul_1952_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_alshul_1952_propagate
+    integer(c_int32_t) function c_wood_1966_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_wood_1966_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_wood_1966_propagate
+    integer(c_int32_t) function c_churchill_1973_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_churchill_1973_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_churchill_1973_propagate
+    integer(c_int32_t) function c_eck_1973_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_eck_1973_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_eck_1973_propagate
+    integer(c_int32_t) function c_jain_1976_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_jain_1976_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_jain_1976_propagate
+    integer(c_int32_t) function c_swamee_jain_1976_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_swamee_jain_1976_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_swamee_jain_1976_propagate
+    integer(c_int32_t) function c_churchill_1977_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_churchill_1977_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_churchill_1977_propagate
+    integer(c_int32_t) function c_chen_1979_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_chen_1979_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_chen_1979_propagate
+    integer(c_int32_t) function c_round_1980_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_round_1980_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_round_1980_propagate
+    integer(c_int32_t) function c_shacham_1980_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_shacham_1980_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_shacham_1980_propagate
+    integer(c_int32_t) function c_barr_1981_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_barr_1981_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_barr_1981_propagate
+    integer(c_int32_t) function c_zigrang_sylvester_1_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_zigrang_sylvester_1_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_zigrang_sylvester_1_propagate
+    integer(c_int32_t) function c_zigrang_sylvester_2_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_zigrang_sylvester_2_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_zigrang_sylvester_2_propagate
+    integer(c_int32_t) function c_haaland_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_haaland_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_haaland_propagate
+    integer(c_int32_t) function c_serghides_1_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_serghides_1_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_serghides_1_propagate
+    integer(c_int32_t) function c_serghides_2_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_serghides_2_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_serghides_2_propagate
+    integer(c_int32_t) function c_tsal_1989_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_tsal_1989_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_tsal_1989_propagate
+    integer(c_int32_t) function c_manadilli_1997_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_manadilli_1997_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_manadilli_1997_propagate
+    integer(c_int32_t) function c_romeo_2002_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_romeo_2002_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_romeo_2002_propagate
+    integer(c_int32_t) function c_sonnad_goudar_2006_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_sonnad_goudar_2006_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_sonnad_goudar_2006_propagate
+    integer(c_int32_t) function c_rao_kumar_2007_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_rao_kumar_2007_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_rao_kumar_2007_propagate
+    integer(c_int32_t) function c_buzzelli_2008_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_buzzelli_2008_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_buzzelli_2008_propagate
+    integer(c_int32_t) function c_avci_karagoz_2009_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_avci_karagoz_2009_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_avci_karagoz_2009_propagate
+    integer(c_int32_t) function c_papaevangelo_2010_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_papaevangelo_2010_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_papaevangelo_2010_propagate
+    integer(c_int32_t) function c_brkic_2011_1_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_brkic_2011_1_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_brkic_2011_1_propagate
+    integer(c_int32_t) function c_brkic_2011_2_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_brkic_2011_2_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_brkic_2011_2_propagate
+    integer(c_int32_t) function c_fang_2011_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_fang_2011_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_fang_2011_propagate
+    integer(c_int32_t) function c_friction_factor_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_friction_factor_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_friction_factor_propagate
+    integer(c_int32_t) function c_laminar_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_laminar_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_laminar_propagate
+    integer(c_int32_t) function c_blasius_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_blasius_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_blasius_propagate
+    integer(c_int32_t) function c_prandtl_von_karman_nikuradse_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_prandtl_von_karman_nikuradse_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_prandtl_von_karman_nikuradse_propagate
+    integer(c_int32_t) function c_von_karman_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_von_karman_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_von_karman_propagate
+    integer(c_int32_t) function c_darcy_weisbach_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_darcy_weisbach_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_darcy_weisbach_propagate
+    integer(c_int32_t) function c_one_phase_dp_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_one_phase_dp_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_one_phase_dp_propagate
+    integer(c_int32_t) function c_rectangular_hydraulic_diameter_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_rectangular_hydraulic_diameter_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_rectangular_hydraulic_diameter_propagate
+    integer(c_int32_t) function c_annular_hydraulic_diameter_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_annular_hydraulic_diameter_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_annular_hydraulic_diameter_propagate
+    integer(c_int32_t) function c_friction_factor_with_propagate(method, x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_friction_factor_with_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      integer(c_int32_t), value :: method
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_friction_factor_with_propagate
+  end interface
+  ! END GENERATED measured
+
 end module ricemath_fluid_friction_c

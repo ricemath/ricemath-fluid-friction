@@ -134,8 +134,153 @@ module ricemath_fluid_friction
     & rectangular_hydraulic_diameter_f32, &
     & annular_hydraulic_diameter, &
     & annular_hydraulic_diameter_f32
+  ! BEGIN GENERATED measured-public
+  public :: measured, measured_result, note_text, note_kind, note_input, &
+    & RM_FRICTION_BAD_STD_DEV, RM_FRICTION_BAD_CORRELATION, RM_FRICTION_UNAVAILABLE, &
+    & RM_FRICTION_NOTE_NEAR_LIMIT, RM_FRICTION_NOTE_UNAVAILABLE
+  ! END GENERATED measured-public
+
   public :: status_kind, status_input, status_name, version, method_count, &
     & method_name, laminar_transition_pipe
+  ! BEGIN GENERATED measured-types
+  type :: measured
+    ! A value with its standard deviation, in the units of the value (a temperature difference for a
+    ! temperature). A standard deviation of 0 is an exact input.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+  end type measured
+
+  type :: measured_result
+    ! The output of a measured call: value, standard deviation, the note and the partial derivatives
+    ! grad(1:n_grad). note is 0 for nothing to report; see note_kind, note_input and note_text.
+    real(c_double) :: value = 0.0_c_double
+    real(c_double) :: std_dev = 0.0_c_double
+    integer(c_int32_t) :: note = 0_c_int32_t
+    integer :: n_grad = 0
+    real(c_double) :: grad(6) = 0.0_c_double
+  end type measured_result
+
+  interface colebrook
+    module procedure colebrook, colebrook_m
+  end interface colebrook
+  interface clamond
+    module procedure clamond, clamond_m
+  end interface clamond
+  interface moody
+    module procedure moody, moody_m
+  end interface moody
+  interface alshul_1952
+    module procedure alshul_1952, alshul_1952_m
+  end interface alshul_1952
+  interface wood_1966
+    module procedure wood_1966, wood_1966_m
+  end interface wood_1966
+  interface churchill_1973
+    module procedure churchill_1973, churchill_1973_m
+  end interface churchill_1973
+  interface eck_1973
+    module procedure eck_1973, eck_1973_m
+  end interface eck_1973
+  interface jain_1976
+    module procedure jain_1976, jain_1976_m
+  end interface jain_1976
+  interface swamee_jain_1976
+    module procedure swamee_jain_1976, swamee_jain_1976_m
+  end interface swamee_jain_1976
+  interface churchill_1977
+    module procedure churchill_1977, churchill_1977_m
+  end interface churchill_1977
+  interface chen_1979
+    module procedure chen_1979, chen_1979_m
+  end interface chen_1979
+  interface round_1980
+    module procedure round_1980, round_1980_m
+  end interface round_1980
+  interface shacham_1980
+    module procedure shacham_1980, shacham_1980_m
+  end interface shacham_1980
+  interface barr_1981
+    module procedure barr_1981, barr_1981_m
+  end interface barr_1981
+  interface zigrang_sylvester_1
+    module procedure zigrang_sylvester_1, zigrang_sylvester_1_m
+  end interface zigrang_sylvester_1
+  interface zigrang_sylvester_2
+    module procedure zigrang_sylvester_2, zigrang_sylvester_2_m
+  end interface zigrang_sylvester_2
+  interface haaland
+    module procedure haaland, haaland_m
+  end interface haaland
+  interface serghides_1
+    module procedure serghides_1, serghides_1_m
+  end interface serghides_1
+  interface serghides_2
+    module procedure serghides_2, serghides_2_m
+  end interface serghides_2
+  interface tsal_1989
+    module procedure tsal_1989, tsal_1989_m
+  end interface tsal_1989
+  interface manadilli_1997
+    module procedure manadilli_1997, manadilli_1997_m
+  end interface manadilli_1997
+  interface romeo_2002
+    module procedure romeo_2002, romeo_2002_m
+  end interface romeo_2002
+  interface sonnad_goudar_2006
+    module procedure sonnad_goudar_2006, sonnad_goudar_2006_m
+  end interface sonnad_goudar_2006
+  interface rao_kumar_2007
+    module procedure rao_kumar_2007, rao_kumar_2007_m
+  end interface rao_kumar_2007
+  interface buzzelli_2008
+    module procedure buzzelli_2008, buzzelli_2008_m
+  end interface buzzelli_2008
+  interface avci_karagoz_2009
+    module procedure avci_karagoz_2009, avci_karagoz_2009_m
+  end interface avci_karagoz_2009
+  interface papaevangelo_2010
+    module procedure papaevangelo_2010, papaevangelo_2010_m
+  end interface papaevangelo_2010
+  interface brkic_2011_1
+    module procedure brkic_2011_1, brkic_2011_1_m
+  end interface brkic_2011_1
+  interface brkic_2011_2
+    module procedure brkic_2011_2, brkic_2011_2_m
+  end interface brkic_2011_2
+  interface fang_2011
+    module procedure fang_2011, fang_2011_m
+  end interface fang_2011
+  interface friction_factor
+    module procedure friction_factor, friction_factor_m
+  end interface friction_factor
+  interface laminar
+    module procedure laminar, laminar_m
+  end interface laminar
+  interface blasius
+    module procedure blasius, blasius_m
+  end interface blasius
+  interface prandtl_von_karman_nikuradse
+    module procedure prandtl_von_karman_nikuradse, prandtl_von_karman_nikuradse_m
+  end interface prandtl_von_karman_nikuradse
+  interface von_karman
+    module procedure von_karman, von_karman_m
+  end interface von_karman
+  interface darcy_weisbach
+    module procedure darcy_weisbach, darcy_weisbach_m
+  end interface darcy_weisbach
+  interface one_phase_dp
+    module procedure one_phase_dp, one_phase_dp_m
+  end interface one_phase_dp
+  interface rectangular_hydraulic_diameter
+    module procedure rectangular_hydraulic_diameter, rectangular_hydraulic_diameter_m
+  end interface rectangular_hydraulic_diameter
+  interface annular_hydraulic_diameter
+    module procedure annular_hydraulic_diameter, annular_hydraulic_diameter_m
+  end interface annular_hydraulic_diameter
+  interface friction_factor_with
+    module procedure friction_factor_with, friction_factor_with_m
+  end interface friction_factor_with
+  ! END GENERATED measured-types
 
 contains
 
@@ -774,5 +919,946 @@ contains
   real(c_double) function laminar_transition_pipe()
     laminar_transition_pipe = c_laminar_transition_pipe()
   end function laminar_transition_pipe
+
+  ! BEGIN GENERATED measured-body
+  function note_text(note) result(s)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: s
+    type(c_ptr) :: p
+    p = c_note_text(note)
+    if (c_associated(p)) then
+      s = from_c(p)
+    else
+      s = ''
+    end if
+  end function note_text
+
+  integer function note_kind(note)
+    integer(c_int32_t), intent(in) :: note
+    note_kind = int(mod(note, 256_c_int32_t))
+  end function note_kind
+
+  integer function note_input(note)
+    ! The 1-based position of the input the note names; 0 when it names none.
+    integer(c_int32_t), intent(in) :: note
+    note_input = int(note / 256_c_int32_t)
+  end function note_input
+
+  subroutine prepare(n, correlation, c, cp, ok)
+    integer, intent(in) :: n
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), intent(out), target :: c(36)
+    type(c_ptr), intent(out) :: cp
+    logical, intent(out) :: ok
+    ok = .true.
+    cp = c_null_ptr
+    c = 0.0_c_double
+    if (.not. present(correlation)) return
+    if (size(correlation, 1) /= n .or. size(correlation, 2) /= n) then
+      ok = .false.
+      return
+    end if
+    c(1:n * n) = reshape(transpose(correlation), [n * n])
+    cp = c_loc(c)
+  end subroutine prepare
+
+  integer function finish(st, n, r, out, dp, detail)
+    ! Copies a successful result to out; on any other status out is left as it was.
+    integer(c_int32_t), intent(in) :: st
+    integer, intent(in) :: n
+    type(measured_result), intent(in) :: r
+    type(measured_result), intent(inout) :: out
+    type(c_ptr), intent(in) :: dp
+    character(len=*), intent(inout), optional :: detail
+    finish = int(st)
+    if (present(detail)) then
+      if (st /= 0_c_int32_t .and. c_associated(dp)) detail = from_c(dp)
+    end if
+    if (st /= 0_c_int32_t) return
+    out = r
+    out%n_grad = n
+  end function finish
+
+  integer function colebrook_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of colebrook: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_colebrook_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function colebrook_m
+
+  integer function clamond_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of clamond: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_clamond_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function clamond_m
+
+  integer function moody_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of moody: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_moody_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function moody_m
+
+  integer function alshul_1952_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of alshul_1952: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_alshul_1952_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function alshul_1952_m
+
+  integer function wood_1966_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of wood_1966: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_wood_1966_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function wood_1966_m
+
+  integer function churchill_1973_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of churchill_1973: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_churchill_1973_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function churchill_1973_m
+
+  integer function eck_1973_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of eck_1973: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_eck_1973_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function eck_1973_m
+
+  integer function jain_1976_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of jain_1976: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_jain_1976_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function jain_1976_m
+
+  integer function swamee_jain_1976_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of swamee_jain_1976: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_swamee_jain_1976_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function swamee_jain_1976_m
+
+  integer function churchill_1977_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of churchill_1977: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_churchill_1977_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function churchill_1977_m
+
+  integer function chen_1979_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of chen_1979: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_chen_1979_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function chen_1979_m
+
+  integer function round_1980_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of round_1980: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_round_1980_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function round_1980_m
+
+  integer function shacham_1980_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of shacham_1980: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_shacham_1980_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function shacham_1980_m
+
+  integer function barr_1981_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of barr_1981: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_barr_1981_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function barr_1981_m
+
+  integer function zigrang_sylvester_1_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of zigrang_sylvester_1: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_zigrang_sylvester_1_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function zigrang_sylvester_1_m
+
+  integer function zigrang_sylvester_2_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of zigrang_sylvester_2: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_zigrang_sylvester_2_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function zigrang_sylvester_2_m
+
+  integer function haaland_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of haaland: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_haaland_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function haaland_m
+
+  integer function serghides_1_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of serghides_1: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_serghides_1_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function serghides_1_m
+
+  integer function serghides_2_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of serghides_2: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_serghides_2_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function serghides_2_m
+
+  integer function tsal_1989_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of tsal_1989: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_tsal_1989_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function tsal_1989_m
+
+  integer function manadilli_1997_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of manadilli_1997: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_manadilli_1997_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function manadilli_1997_m
+
+  integer function romeo_2002_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of romeo_2002: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_romeo_2002_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function romeo_2002_m
+
+  integer function sonnad_goudar_2006_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of sonnad_goudar_2006: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_sonnad_goudar_2006_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function sonnad_goudar_2006_m
+
+  integer function rao_kumar_2007_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of rao_kumar_2007: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_rao_kumar_2007_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function rao_kumar_2007_m
+
+  integer function buzzelli_2008_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of buzzelli_2008: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_buzzelli_2008_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function buzzelli_2008_m
+
+  integer function avci_karagoz_2009_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of avci_karagoz_2009: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_avci_karagoz_2009_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function avci_karagoz_2009_m
+
+  integer function papaevangelo_2010_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of papaevangelo_2010: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_papaevangelo_2010_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function papaevangelo_2010_m
+
+  integer function brkic_2011_1_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of brkic_2011_1: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_brkic_2011_1_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function brkic_2011_1_m
+
+  integer function brkic_2011_2_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of brkic_2011_2: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_brkic_2011_2_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function brkic_2011_2_m
+
+  integer function fang_2011_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of fang_2011: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_fang_2011_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function fang_2011_m
+
+  integer function friction_factor_m(re, ed, out, correlation, detail) result(status)
+    ! Measured form of friction_factor: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_friction_factor_propagate([re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function friction_factor_m
+
+  integer function laminar_m(re, out, correlation, detail) result(status)
+    ! Measured form of laminar: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_laminar_propagate([re%value], [re%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function laminar_m
+
+  integer function blasius_m(re, out, correlation, detail) result(status)
+    ! Measured form of blasius: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_blasius_propagate([re%value], [re%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function blasius_m
+
+  integer function prandtl_von_karman_nikuradse_m(re, out, correlation, detail) result(status)
+    ! Measured form of prandtl_von_karman_nikuradse: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: re
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_prandtl_von_karman_nikuradse_propagate([re%value], [re%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function prandtl_von_karman_nikuradse_m
+
+  integer function von_karman_m(ed, out, correlation, detail) result(status)
+    ! Measured form of von_karman: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_von_karman_propagate([ed%value], [ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function von_karman_m
+
+  integer function darcy_weisbach_m(fd, l, d, rho, v, out, correlation, detail) result(status)
+    ! Measured form of darcy_weisbach: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: fd, l, d, rho, v
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(5, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_darcy_weisbach_propagate([fd%value, l%value, d%value, rho%value, v%value], [fd%std_dev, l%std_dev, d%std_dev, rho%std_dev, v%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 5, r, out, dp, detail)
+  end function darcy_weisbach_m
+
+  integer function one_phase_dp_m(m, rho, mu, d, roughness, l, out, correlation, detail) result(status)
+    ! Measured form of one_phase_dp: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: m, rho, mu, d, roughness, l
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(6, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_one_phase_dp_propagate([m%value, rho%value, mu%value, d%value, roughness%value, l%value], [m%std_dev, rho%std_dev, mu%std_dev, d%std_dev, roughness%std_dev, l%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 6, r, out, dp, detail)
+  end function one_phase_dp_m
+
+  integer function rectangular_hydraulic_diameter_m(width, height, out, correlation, detail) result(status)
+    ! Measured form of rectangular_hydraulic_diameter: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: width, height
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_rectangular_hydraulic_diameter_propagate([width%value, height%value], [width%std_dev, height%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function rectangular_hydraulic_diameter_m
+
+  integer function annular_hydraulic_diameter_m(inner_radius, outer_radius, out, correlation, detail) result(status)
+    ! Measured form of annular_hydraulic_diameter: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: inner_radius, outer_radius
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_annular_hydraulic_diameter_propagate([inner_radius%value, outer_radius%value], [inner_radius%std_dev, outer_radius%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function annular_hydraulic_diameter_m
+
+  integer function friction_factor_with_m(method, re, ed, out, correlation, detail) result(status)
+    ! Measured form of friction_factor_with: plain arguments in order, each real as a measured value.
+    integer(c_int32_t), intent(in) :: method
+    type(measured), intent(in) :: re, ed
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(2, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_friction_factor_with_propagate(method, [re%value, ed%value], [re%std_dev, ed%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 2, r, out, dp, detail)
+  end function friction_factor_with_m
+  ! END GENERATED measured-body
 
 end module ricemath_fluid_friction

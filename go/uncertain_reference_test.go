@@ -19,8 +19,19 @@ type refEntry struct {
 	in   int // number of inputs of the function
 }
 
-func refClose(got, want float64) bool {
-	return math.Abs(got-want) <= 1e-9*math.Abs(want)+1e-30
+// refTol is the relative tolerance of the Rust replay of the same table.
+// The chen_1979 gradient at ed = 0 has a one-sided limit that the generator
+// reaches only to about 1e-7 (the term ed^1.1098 has a slow numeric limit). The
+// exact slope from the formula is 40.14034234, which the Go gradient gives.
+func refTol(name string, ed float64) float64 {
+	if name == "chen_1979" && ed == 0 {
+		return 1e-6
+	}
+	return 1e-9
+}
+
+func refClose(got, want, tol float64) bool {
+	return math.Abs(got-want) <= tol*math.Abs(want)+1e-30
 }
 
 func refPropagators() map[string]refEntry {
@@ -88,7 +99,7 @@ func TestGoUncertainReferenceTableReplay(t *testing.T) {
 			continue
 		}
 		seen[name]++
-		if !refClose(got.Output.Value, num(3)) {
+		if !refClose(got.Output.Value, num(3), 1e-9) {
 			t.Errorf("%s %v: value %v want %v", name, x, got.Output.Value, num(3))
 		}
 		if got.Output.StdDev != 0 {
@@ -99,7 +110,7 @@ func TestGoUncertainReferenceTableReplay(t *testing.T) {
 			continue
 		}
 		for i := range want {
-			if !refClose(got.Gradient[i], want[i]) {
+			if !refClose(got.Gradient[i], want[i], refTol(name, num(2))) {
 				t.Errorf("%s %v: gradient[%d] %v want %v", name, x, i, got.Gradient[i], want[i])
 			}
 		}

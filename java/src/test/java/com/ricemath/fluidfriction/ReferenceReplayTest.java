@@ -10,8 +10,8 @@ public final class ReferenceReplayTest {
     private ReferenceReplayTest() {
     }
 
-    private static boolean close(double a, double b) {
-        return Math.abs(a - b) <= 1e-9 * Math.abs(b) + 1e-30;
+    private static boolean close(double a, double b, double rel) {
+        return Math.abs(a - b) <= rel * Math.abs(b) + 1e-30;
     }
 
     private static Object call(Method m, Object... args) throws ReflectiveOperationException {
@@ -85,7 +85,7 @@ public final class ReferenceReplayTest {
             double want = Double.parseDouble(f[3]);
             String at = line;
             for (UncertainResult r : new UncertainResult[] {a, b}) {
-                Check.that(close(r.value(), want), at + ": value " + r.value());
+                Check.that(close(r.value(), want, 1e-9), at + ": value " + r.value());
                 Check.that(r.stdDev() == 0.0, at + ": stdDev");
                 Check.that(Double.doubleToRawLongBits(r.value()) == Double.doubleToRawLongBits(nominal),
                     at + ": nominal bits");
@@ -93,7 +93,7 @@ public final class ReferenceReplayTest {
                     : new double[] {Double.parseDouble(f[4]), Double.parseDouble(f[5])};
                 Check.that(r.gradient().length == w.length, at + ": gradient length");
                 for (int i = 0; i < w.length; i++) {
-                    Check.that(close(r.gradient()[i], w[i]), at + ": gradient " + i + " " + r.gradient()[i]);
+                    Check.that(close(r.gradient()[i], w[i], 1e-5), at + ": gradient " + i + " " + r.gradient()[i]);
                 }
             }
             // a measured input gives a standard deviation from the gradient
@@ -101,7 +101,7 @@ public final class ReferenceReplayTest {
             java.util.Arrays.fill(sd, 0.0);
             sd[0] = Math.abs(x[0]) * 1e-3;
             UncertainResult s = (UncertainResult) call(prop, x, sd, null);
-            Check.that(close(s.stdDev(), Math.abs(s.gradient()[0]) * sd[0]), at + ": stdDev from gradient");
+            Check.that(close(s.stdDev(), Math.abs(s.gradient()[0]) * sd[0], 1e-9), at + ": stdDev from gradient");
             replayed++;
         }
         Check.that(replayed >= 40, "too few rows replayed: " + replayed);

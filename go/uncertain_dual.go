@@ -218,10 +218,15 @@ func reEdProp(plain func(re, ed float64) (float64, error), edHi float64, edLoOpe
 
 // formulaProp builds a (re, ed) function whose gradient is the dual of its formula.
 func formulaProp(plain func(re, ed float64) (float64, error), f func(re, ed dual) dual) *prop {
-	return reEdProp(plain, math.Inf(1), false, func(re, ed float64) ([]float64, *seam2) {
+	return reEdProp(plain, math.Inf(1), false, gradOf(f))
+}
+
+// gradOf turns a formula into a gradient function with no seam.
+func gradOf(f func(re, ed dual) dual) func(re, ed float64) ([]float64, *seam2) {
+	return func(re, ed float64) ([]float64, *seam2) {
 		g := f(dvar(re, 0), dvar(ed, 1)).g
 		return g[:2], nil
-	})
+	}
 }
 
 // oneProp builds a one-input function from its slope.

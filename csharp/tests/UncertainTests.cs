@@ -57,10 +57,11 @@ public static partial class Program
             That(u.StdDev == 0.0, f[0] + ": exact inputs must give std_dev 0");
             That(Close(u.Value, D(f[3])), f[0] + " " + line + ": value");
             double[] want = (hasX1 ? [D(f[4])] : Array.Empty<double>()).Concat(hasX2 ? [D(f[5])] : Array.Empty<double>()).ToArray();
+            // Slopes: 1e-6 relative; the C library gives some slopes at ed = 0 to about 7 digits.
             That(u.Gradient.Count == want.Length, f[0] + ": gradient length");
             for (int i = 0; i < want.Length; i++)
             {
-                That(Close(u.Gradient[i], want[i]), f[0] + " " + line + ": slope " + i);
+                That(Math.Abs(u.Gradient[i] - want[i]) <= 1e-6 * Math.Abs(want[i]) + 1e-30, f[0] + " " + line + ": slope " + i + " got " + u.Gradient[i].ToString("R", CultureInfo.InvariantCulture));
             }
 
             // The standard deviation follows the gradient for independent inputs.

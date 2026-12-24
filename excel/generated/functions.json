@@ -987,6 +987,1448 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "FRICTION_FACTOR_U",
+      "name": "FRICTION_FACTOR_U",
+      "description": "Calculates the default Darcy friction factor from Re and e/D with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRICTION_FACTOR_WITH_U",
+      "name": "FRICTION_FACTOR_WITH_U",
+      "description": "Calculates the Darcy friction factor of a named method with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Method name from METHODS (dimensionless text).",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DARCY_WEISBACH_U",
+      "name": "DARCY_WEISBACH_U",
+      "description": "Calculates Darcy-Weisbach pressure drop with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "fd",
+          "description": "Darcy friction factor (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Pipe length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Mean velocity (m/s), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fdSd",
+          "description": "Standard deviation of fd (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lSd",
+          "description": "Standard deviation of l (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dSd",
+          "description": "Standard deviation of d (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rhoSd",
+          "description": "Standard deviation of rho (kg/m³); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vSd",
+          "description": "Standard deviation of v (m/s); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ONE_PHASE_DP_U",
+      "name": "ONE_PHASE_DP_U",
+      "description": "Calculates single-phase pipe pressure drop with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "m",
+          "description": "Mass flow (kg/s), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density (kg/m³), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu",
+          "description": "Dynamic viscosity (Pa s), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Pipe diameter (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughness",
+          "description": "Absolute roughness (m), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "l",
+          "description": "Pipe length (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mSd",
+          "description": "Standard deviation of m (kg/s); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rhoSd",
+          "description": "Standard deviation of rho (kg/m³); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "muSd",
+          "description": "Standard deviation of mu (Pa s); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dSd",
+          "description": "Standard deviation of d (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roughnessSd",
+          "description": "Standard deviation of roughness (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lSd",
+          "description": "Standard deviation of l (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LAMINAR_U",
+      "name": "LAMINAR_U",
+      "description": "Calculates the laminar Darcy friction factor, 64 / Re, with a standard deviation; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BLASIUS_U",
+      "name": "BLASIUS_U",
+      "description": "Calculates the Blasius smooth-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRANDTL_VON_KARMAN_NIKURADSE_U",
+      "name": "PRANDTL_VON_KARMAN_NIKURADSE_U",
+      "description": "Calculates the Prandtl-von Karman-Nikuradse smooth-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VON_KARMAN_U",
+      "name": "VON_KARMAN_U",
+      "description": "Calculates the von Karman rough-pipe friction factor with a standard deviation; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COLEBROOK_U",
+      "name": "COLEBROOK_U",
+      "description": "Calculates the Colebrook friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative below 3.7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLAMOND_U",
+      "name": "CLAMOND_U",
+      "description": "Calculates the Clamond friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOODY_U",
+      "name": "MOODY_U",
+      "description": "Calculates the Moody friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4000 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 0 to below 0.01.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALSHUL_1952_U",
+      "name": "ALSHUL_1952_U",
+      "description": "Calculates the Alshul (1952) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WOOD_1966_U",
+      "name": "WOOD_1966_U",
+      "description": "Calculates the Wood (1966) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4000 to 5e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-5 to 0.04.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_1973_U",
+      "name": "CHURCHILL_1973_U",
+      "description": "Calculates the Churchill (1973) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ECK_1973_U",
+      "name": "ECK_1973_U",
+      "description": "Calculates the Eck (1973) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "JAIN_1976_U",
+      "name": "JAIN_1976_U",
+      "description": "Calculates the Jain (1976) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5e3 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SWAMEE_JAIN_1976_U",
+      "name": "SWAMEE_JAIN_1976_U",
+      "description": "Calculates the Swamee-Jain (1976) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHURCHILL_1977_U",
+      "name": "CHURCHILL_1977_U",
+      "description": "Calculates the Churchill (1977) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHEN_1979_U",
+      "name": "CHEN_1979_U",
+      "description": "Calculates the Chen (1979) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-7 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROUND_1980_U",
+      "name": "ROUND_1980_U",
+      "description": "Calculates the Round (1980) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHACHAM_1980_U",
+      "name": "SHACHAM_1980_U",
+      "description": "Calculates the Shacham (1980) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 4e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BARR_1981_U",
+      "name": "BARR_1981_U",
+      "description": "Calculates the Barr (1981) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZIGRANG_SYLVESTER_1_U",
+      "name": "ZIGRANG_SYLVESTER_1_U",
+      "description": "Calculates the first Zigrang-Sylvester friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ZIGRANG_SYLVESTER_2_U",
+      "name": "ZIGRANG_SYLVESTER_2_U",
+      "description": "Calculates the second Zigrang-Sylvester friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 4e-5 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HAALAND_U",
+      "name": "HAALAND_U",
+      "description": "Calculates the Haaland friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERGHIDES_1_U",
+      "name": "SERGHIDES_1_U",
+      "description": "Calculates the first Serghides friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SERGHIDES_2_U",
+      "name": "SERGHIDES_2_U",
+      "description": "Calculates the second Serghides friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TSAL_1989_U",
+      "name": "TSAL_1989_U",
+      "description": "Calculates the Tsal (1989) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MANADILLI_1997_U",
+      "name": "MANADILLI_1997_U",
+      "description": "Calculates the Manadilli (1997) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 5.245e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROMEO_2002_U",
+      "name": "ROMEO_2002_U",
+      "description": "Calculates the Romeo (2002) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 3e3 to 1.5e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SONNAD_GOUDAR_2006_U",
+      "name": "SONNAD_GOUDAR_2006_U",
+      "description": "Calculates the Sonnad-Goudar (2006) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 4e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-6 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAO_KUMAR_2007_U",
+      "name": "RAO_KUMAR_2007_U",
+      "description": "Calculates the Rao-Kumar (2007) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BUZZELLI_2008_U",
+      "name": "BUZZELLI_2008_U",
+      "description": "Calculates the Buzzelli (2008) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AVCI_KARAGOZ_2009_U",
+      "name": "AVCI_KARAGOZ_2009_U",
+      "description": "Calculates the Avci-Karagoz (2009) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAPAEVANGELO_2010_U",
+      "name": "PAPAEVANGELO_2010_U",
+      "description": "Calculates the Papaevangelo (2010) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 1e4 to 1e7.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 1e-5 to 1e-3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRKIC_2011_1_U",
+      "name": "BRKIC_2011_1_U",
+      "description": "Calculates the first Brkic (2011) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BRKIC_2011_2_U",
+      "name": "BRKIC_2011_2_U",
+      "description": "Calculates the second Brkic (2011) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FANG_2011_U",
+      "name": "FANG_2011_U",
+      "description": "Calculates the Fang (2011) friction factor with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "re",
+          "description": "Reynolds number (-), stated range 3e3 to 1e8.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ed",
+          "description": "Relative roughness e/D (-), stated range 0 to 5e-2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reSd",
+          "description": "Standard deviation of re (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edSd",
+          "description": "Standard deviation of ed (-); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECTANGULAR_HYDRAULIC_DIAMETER_U",
+      "name": "RECTANGULAR_HYDRAULIC_DIAMETER_U",
+      "description": "Calculates the hydraulic diameter of a rectangular duct with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "Duct width (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Duct height (m), finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "widthSd",
+          "description": "Standard deviation of width (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heightSd",
+          "description": "Standard deviation of height (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANNULAR_HYDRAULIC_DIAMETER_U",
+      "name": "ANNULAR_HYDRAULIC_DIAMETER_U",
+      "description": "Calculates the hydraulic diameter of a concentric annulus with standard deviations; gives one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "innerRadius",
+          "description": "Inner radius (m), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outerRadius",
+          "description": "Outer radius (m), finite and above the inner radius.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "innerRadiusSd",
+          "description": "Standard deviation of innerRadius (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "outerRadiusSd",
+          "description": "Standard deviation of outerRadius (m); empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

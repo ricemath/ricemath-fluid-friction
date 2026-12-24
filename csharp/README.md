@@ -862,6 +862,36 @@ Also in `FluidFriction`:
 
 **Example:** `FluidFriction.AnnularHydraulicDiameter(1.0, 2.0)` returns `2.0`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change. This section is for a reader who has a standard deviation for each input and wants one for the result.
+
+Each method has a second form with the same name. The plain form takes `double` or `float`. The uncertain form takes one `Measured(value, stdDev)` for each real input, in the order of the plain method, and returns an `UncertainResult`. `Measured.Exact(x)` is an input with no uncertainty.
+
+```csharp
+using RiceMath.FluidFriction;
+
+double plain = FluidFriction.Colebrook(1e5, 1e-4);
+UncertainResult measured = FluidFriction.Colebrook(new Measured(1e5, 1e3), new Measured(1e-4, 1e-5));
+Console.WriteLine("plain: " + plain.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+Console.WriteLine("uncertain: " + measured);
+```
+
+Output:
+
+```text
+plain: 0.018513866077471644
+uncertain: 0.018513866077471644 +/- 6.13793877096469E-05
+```
+
+- `Value` has the same bits as the plain result. `StdDev` has the unit of the input. `Gradient` holds the partial derivatives, one for each input.
+- **Warning:** when an input, plus or minus 2 standard deviations, leaves its range, the result is complete and `Warnings` holds `near_limit: <input>`. `ToString` shows it, for example `... (warning: near_limit: ed)`.
+- **Unavailable output:** when an output is not available, reading `Value`, `StdDev` or `Gradient` throws `FluidFrictionException` with kind `Unavailable` and the reason. `IsAvailable` tests it first.
+- **Errors:** a negative, infinite or NaN standard deviation throws `FluidFrictionException` with kind `BadStdDev`. A bad correlation matrix gives `BadCorrelation`.
+- **Correlated inputs:** `Propagation.ColebrookPropagate(x, stdDev, correlation)` takes spans and an N by N row-major correlation matrix (empty: independent inputs). Each method has a `Propagate` form there.
+
+The uncertain forms exist for the methods that the C library gives a `_propagate` function, not for `AnnularLaminarProduct` and `RectangularLaminarProduct`. They use `double` only.
+
 ## Errors
 
 When the C library rejects an input or has no value, the method throws `FluidFrictionException`. It has these fields:

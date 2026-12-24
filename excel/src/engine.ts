@@ -45,7 +45,7 @@ export function callU(
   lead: string[] = [],
 ): UncertainRow {
   const inputs = values.map((value, i) => ({ value, stdDev: deviation(sds[i]) }));
-  const fn = (engine().f64 as unknown as Record<string, MeasuredCall>)[name] as MeasuredCall;
+  const fn = (engine().f64 as unknown as Record<string, MeasuredCall>)[name]!;
   try {
     const result = fn(...lead, ...inputs);
     const warning = result.warnings[0];

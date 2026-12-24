@@ -9,14 +9,13 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
    package Lim is new Generic_Limits (Values);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
 
-
    function Image (N : Note) return String is
    begin
       case N.Kind is
-         when No_Note    =>
+         when No_Note     =>
             return "";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             return "near_limit: " & N.Input.all;
 
          when Unavailable =>
@@ -30,14 +29,14 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
    --  Shared steps: validate the deviation, run the plain call, scale the
    --  derivative by the deviation, and look for a limit within 2 deviations.
    function Finish
-     (Plain          : Values.Result;
-      Derivative     : Number;
-      X              : Measured;
-      Name           : Errors.Text;
-      Low_Open       : Boolean;
-      Low            : Number;
-      Has_High       : Boolean;
-      High           : Number) return Outcome
+     (Plain      : Values.Result;
+      Derivative : Number;
+      X          : Measured;
+      Name       : Errors.Text;
+      Low_Open   : Boolean;
+      Low        : Number;
+      Has_High   : Boolean;
+      High       : Number) return Outcome
    is
       Hit : Boolean := False;
    begin
@@ -69,7 +68,8 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
          Std_Dev => abs Derivative * X.Std_Dev,
          Grad    => [1 => Derivative],
          Output  =>
-           (if Hit then (Kind => Near_Limit, Input => Name)
+           (if Hit
+            then (Kind => Near_Limit, Input => Name)
             else (Kind => No_Note, Input => null)));
    end Finish;
 
@@ -78,8 +78,14 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
    begin
       return
         Finish
-          (Plain, (if Plain.Success then -64.0 / (Re.Value * Re.Value) else 0.0),
-           Re, Uncertain_Texts.Re_Name'Access, True, 0.0, False, 0.0);
+          (Plain,
+           (if Plain.Success then -64.0 / (Re.Value * Re.Value) else 0.0),
+           Re,
+           Uncertain_Texts.Re_Name'Access,
+           True,
+           0.0,
+           False,
+           0.0);
    end Laminar;
 
    function Blasius (Re : Measured) return Outcome is
@@ -89,7 +95,12 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
         Finish
           (Plain,
            (if Plain.Success then -Plain.Value / (4.0 * Re.Value) else 0.0),
-           Re, Uncertain_Texts.Re_Name'Access, True, 0.0, False, 0.0);
+           Re,
+           Uncertain_Texts.Re_Name'Access,
+           True,
+           0.0,
+           False,
+           0.0);
    end Blasius;
 
    function Von_Karman (Ed : Measured) return Outcome is
@@ -98,12 +109,27 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
       L     : Number;
    begin
       if not Plain.Success or else Bad_Std_Dev (Ed.Std_Dev) then
-         return Finish (Plain, 0.0, Ed, Uncertain_Texts.Ed_Name'Access, False, 0.0, True, 3.7);
+         return
+           Finish
+             (Plain,
+              0.0,
+              Ed,
+              Uncertain_Texts.Ed_Name'Access,
+              False,
+              0.0,
+              True,
+              3.7);
       end if;
       L := Fn.Log (Ed.Value / 3.7);
       return
         Finish
-          (Plain, -(Ln10 * Ln10) / (2.0 * L * L * L * Ed.Value),
-           Ed, Uncertain_Texts.Ed_Name'Access, False, 0.0, True, 3.7);
+          (Plain,
+           -(Ln10 * Ln10) / (2.0 * L * L * L * Ed.Value),
+           Ed,
+           Uncertain_Texts.Ed_Name'Access,
+           False,
+           0.0,
+           True,
+           3.7);
    end Von_Karman;
 end Ricemath_Fluid_Friction.Generic_Uncertain;

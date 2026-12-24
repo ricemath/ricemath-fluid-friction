@@ -1812,6 +1812,76 @@ fang_2011 0.018481390683
 status=257 kind=invalid_input input=0
 ```
 
+## Numbers with an uncertainty
+
+Include `ricemath_fluid_friction_uncertain.h` after the plain header, or alone: it includes the plain header, which stays unchanged. A program that includes only the plain header needs none of these declarations. Both headers are in the `include/` folder of each release archive.
+
+Use this form when an input has a measurement error and you want the error of the result. Each call has the plain name plus `_u` (`_f32_u` in single precision).
+
+| Plain call | Measured call |
+|---|---|
+| `rm_friction_colebrook(re, ed, &out)` | `rm_friction_colebrook_u(re_m, ed_m, &out_m, &detail)` |
+| `rm_friction_colebrook_f32(re, ed, &out)` | `rm_friction_colebrook_f32_u(re_m, ed_m, &out_m, &detail)` |
+
+- **Input order:** the same as the plain call. Each real input is an `rm_measured` with `value` and `std_dev` (`rm_measured_f32` for `_f32_u`). A non-real input, such as the `method` of `friction_factor_with`, stays an ordinary argument.
+- **Units of std_dev:** the same units as `value`. It is one standard deviation, not a percentage. The inputs are independent.
+- **Exact input:** give `std_dev` as 0. A negative or non-finite `std_dev` gives status 7 and the detail text `std_dev`.
+- **Output:** `rm_measured_out` has `value`, `std_dev` and `note`. `value` is the same number as the plain call gives.
+- **Note:** after every call that returns 0, read `out.note`. 0 is nothing to report. 1 (`near_limit`) means a corner of the input range, or an input limit, is within 2 standard deviations; the note also names the input as `1 + 256 * (position + 1)`. 2 (`unavailable`) means one output of several has a jump, so `value` and `std_dev` are NaN. `rm_friction_note_text(note)` gives a text.
+- **Errors:** an input that is not valid, a bad `std_dev`, or a jump of the only output gives a status that is not 0. The status names the reason and `out` is not changed. Status 0 with a note is a warning, not an error.
+- **Left out:** `rectangular_laminar_product` and `annular_laminar_product` have no measured form.
+
+The example below calls both forms, checks the status and reads the note. It compiles with `cc -std=c99 -I include example.c lib/libricemath_fluid_friction_capi.a -ldl -lpthread -lm`.
+
+<!-- measured example, compiled by tests/c_release_uncertain.rs -->
+```c
+#include <stdio.h>
+#include "ricemath_fluid_friction_uncertain.h"
+
+static int show(double re, double ed) {
+    double plain = 0.0;
+    rm_measured_out out = {0.0, 0.0, 0};
+    const char *detail = NULL;
+    rm_measured re_m = {re, 1e3};
+    rm_measured ed_m = {ed, 1e-5};
+    int32_t status = rm_friction_colebrook(re, ed, &plain);
+    if (status != 0) {
+        return 1;
+    }
+    status = rm_friction_colebrook_u(re_m, ed_m, &out, &detail);
+    if (status != 0) {
+        printf("error %d (%s)\n", (int)status, detail ? detail : "");
+        return 1;
+    }
+    printf("plain %.6f measured %.6f +/- %.6f", plain, out.value, out.std_dev);
+    if (out.note != 0) {
+        printf(" note: %s", rm_friction_note_text(out.note));
+    }
+    printf("\n");
+    return 0;
+}
+
+int main(void) {
+    return show(1e5, 1e-3) | show(1e5, 1e-5);
+}
+```
+
+### Lower-level form: arrays
+
+Each function that has a measured form also has `rm_friction_<name>_propagate` (and `_f32`). It takes arrays and can use correlated inputs.
+
+```c
+int32_t rm_friction_colebrook_propagate(const double *x, const double *std_dev,
+    const double *correlation, double *out_value, double *out_std_dev,
+    int32_t *out_note, double *out_grad, const char **error_detail);
+```
+
+- **Array order:** `x` and `std_dev` hold N values in the order of the plain arguments (`re`, then `ed` for `colebrook`).
+- **Correlations:** `correlation` is NULL for independent inputs, or an N by N symmetric matrix in row-major order with 1 on the diagonal. A matrix that is not valid gives status 8 (`RM_FRICTION_BAD_CORRELATION`).
+- **Output:** one result goes to `out_value[0]`, `out_std_dev[0]` and `out_note[0]`. Output memory is written only when the status is 0.
+- **Gradients:** `out_grad` is NULL or an array of N partial derivatives of the result, in input order. It also gives the derivative for an input with `std_dev` 0 (an exact input).
+- **Statuses:** 7 is a bad `std_dev` (the input is encoded as `7 + 256 * (k + 1)`), 8 a bad correlation matrix and 9 an unavailable output. Read the note after status 0, as for the measured calls.
+
 Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_propagate, avci_karagoz_2009_u, barr_1981_propagate, barr_1981_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, buzzelli_2008_propagate, buzzelli_2008_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, clamond_propagate, clamond_u, colebrook_propagate, colebrook_u, darcy_weisbach_propagate, darcy_weisbach_u, eck_1973_propagate, eck_1973_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, haaland_propagate, haaland_u, jain_1976_propagate, jain_1976_u, laminar_propagate, laminar_u, manadilli_1997_propagate, manadilli_1997_u, moody_propagate, moody_u, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, swamee_jain_1976_propagate, swamee_jain_1976_u, tsal_1989_propagate, tsal_1989_u, von_karman_propagate, von_karman_u, wood_1966_propagate, wood_1966_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 ---

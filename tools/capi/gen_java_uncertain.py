@@ -18,7 +18,10 @@ ANCHOR = "    private static double callDouble(MethodHandle h, int method, doubl
 
 def camel(snake: str) -> str:
     parts = snake.split("_")
-    return parts[0] + "".join(p[:1].upper() + p[1:] for p in parts[1:])
+    out = parts[0]
+    for i, part in enumerate(parts[1:], 1):
+        out += "_" + part if part[0].isdigit() and parts[i - 1][0].isdigit() else part[:1].upper() + part[1:]
+    return out
 
 
 def doc(lines: list[str]) -> list[str]:

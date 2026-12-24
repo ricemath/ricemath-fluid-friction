@@ -2274,20 +2274,20 @@ public final class FluidFriction {
     }
 
     /**
-     * Propagates the standard deviations of the inputs of {@code brkic20111} through the C function.
+     * Propagates the standard deviations of the inputs of {@code brkic2011_1} through the C function.
      *
      * @param re the input with its standard deviation, in the unit of the plain call
      * @param ed the input with its standard deviation, in the unit of the plain call
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20111(Measured re, Measured ed) {
-        return brkic20111Propagate(new double[] {re.value(), ed.value()},
+    public static UncertainResult brkic2011_1(Measured re, Measured ed) {
+        return brkic2011_1Propagate(new double[] {re.value(), ed.value()},
             new double[] {re.stdDev(), ed.stdDev()}, null);
     }
 
     /**
-     * Propagates standard deviations through {@code brkic20111} with arrays (double precision).
+     * Propagates standard deviations through {@code brkic2011_1} with arrays (double precision).
      *
      * @param x the inputs in the order of the plain call
      * @param stdDev the standard deviation of each input
@@ -2295,13 +2295,13 @@ public final class FluidFriction {
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20111Propagate(double[] x, double[] stdDev, double[][] correlation) {
-        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1, -1, "brkic20111",
+    public static UncertainResult brkic2011_1Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1, -1, "brkic2011_1",
             new String[] {"re", "ed"}, x, stdDev, correlation);
     }
 
     /**
-     * Propagates standard deviations through {@code brkic20111} with arrays (float precision).
+     * Propagates standard deviations through {@code brkic2011_1} with arrays (float precision).
      *
      * @param x the inputs in the order of the plain call
      * @param stdDev the standard deviation of each input
@@ -2309,26 +2309,26 @@ public final class FluidFriction {
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20111Propagate(float[] x, float[] stdDev, float[][] correlation) {
-        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1_F32, -1, "brkic20111",
+    public static UncertainResult brkic2011_1Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_1_F32, -1, "brkic2011_1",
             new String[] {"re", "ed"}, x, stdDev, correlation);
     }
 
     /**
-     * Propagates the standard deviations of the inputs of {@code brkic20112} through the C function.
+     * Propagates the standard deviations of the inputs of {@code brkic2011_2} through the C function.
      *
      * @param re the input with its standard deviation, in the unit of the plain call
      * @param ed the input with its standard deviation, in the unit of the plain call
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20112(Measured re, Measured ed) {
-        return brkic20112Propagate(new double[] {re.value(), ed.value()},
+    public static UncertainResult brkic2011_2(Measured re, Measured ed) {
+        return brkic2011_2Propagate(new double[] {re.value(), ed.value()},
             new double[] {re.stdDev(), ed.stdDev()}, null);
     }
 
     /**
-     * Propagates standard deviations through {@code brkic20112} with arrays (double precision).
+     * Propagates standard deviations through {@code brkic2011_2} with arrays (double precision).
      *
      * @param x the inputs in the order of the plain call
      * @param stdDev the standard deviation of each input
@@ -2336,13 +2336,13 @@ public final class FluidFriction {
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20112Propagate(double[] x, double[] stdDev, double[][] correlation) {
-        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2, -1, "brkic20112",
+    public static UncertainResult brkic2011_2Propagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2, -1, "brkic2011_2",
             new String[] {"re", "ed"}, x, stdDev, correlation);
     }
 
     /**
-     * Propagates standard deviations through {@code brkic20112} with arrays (float precision).
+     * Propagates standard deviations through {@code brkic2011_2} with arrays (float precision).
      *
      * @param x the inputs in the order of the plain call
      * @param stdDev the standard deviation of each input
@@ -2350,8 +2350,8 @@ public final class FluidFriction {
      * @return the nominal result, its standard deviation, the gradient and any warnings
      * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
      */
-    public static UncertainResult brkic20112Propagate(float[] x, float[] stdDev, float[][] correlation) {
-        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2_F32, -1, "brkic20112",
+    public static UncertainResult brkic2011_2Propagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.BRKIC_2011_2_F32, -1, "brkic2011_2",
             new String[] {"re", "ed"}, x, stdDev, correlation);
     }
 

@@ -3,6 +3,7 @@
 Rewrites the GENERATED block of java/.../FluidFriction.java and the file PropagateHandles.java.
 Run with --check to fail when a file is out of date.
 """
+
 import sys
 from pathlib import Path
 
@@ -17,65 +18,109 @@ ANCHOR = "    private static double callDouble(MethodHandle h, int method, doubl
 
 
 def camel(snake: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     parts = snake.split("_")
     out = parts[0]
     for i, part in enumerate(parts[1:], 1):
-        out += "_" + part if part[0].isdigit() and parts[i - 1][0].isdigit() else part[:1].upper() + part[1:]
+        out += (
+            "_" + part
+            if part[0].isdigit() and parts[i - 1][0].isdigit()
+            else part[:1].upper() + part[1:]
+        )
     return out
 
 
 def doc(lines: list[str]) -> list[str]:
+    """Return the lines of a Javadoc comment."""
     return ["    /**"] + [f"     * {x}" if x else "     *" for x in lines] + ["     */"]
 
 
 def methods(name: str, args: list[str]) -> list[str]:
+    """Return the Java lines of the measured overload and the propagate methods."""
     java = camel(name)
     with_method = name == "friction_factor_with"
     names = [camel(a) for a in args]
     head = "Method method, " if with_method else ""
     call_head = "method, " if with_method else ""
     params_m = head + ", ".join(f"Measured {n}" for n in names)
-    pdoc = (["@param method the method to use"] if with_method else [])
+    pdoc = ["@param method the method to use"] if with_method else []
     out = []
-    out += doc([
-        f"Propagates the standard deviations of the inputs of {{@code {java}}} through the C function.",
-        "",
-        *pdoc,
-        *[f"@param {n} the input with its standard deviation, in the unit of the plain call" for n in names],
-        "@return the nominal result, its standard deviation, the gradient and any warnings",
-        "@throws FluidFrictionException when the C library rejects an input or the output is unavailable",
-    ])
-    out.extend((
-        f"    public static UncertainResult {java}({params_m}) {{",
-        f"        return {java}Propagate({call_head}new double[] {{{', '.join(n + '.value()' for n in names)}}},",
-        f"            new double[] {{{', '.join(n + '.stdDev()' for n in names)}}}, null);",
-        "    }",
-        "",
-    ))
-    for t in ("double", "float"):
-        out += doc([
-            f"Propagates standard deviations through {{@code {java}}} with arrays ({t} precision).",
+    out += doc(
+        [
+            (
+                f"Propagates the standard deviations of the inputs of {{@code {java}}} "
+                f"through the C function."
+            ),
             "",
             *pdoc,
-            "@param x the inputs in the order of the plain call",
-            "@param stdDev the standard deviation of each input",
-            "@param correlation the correlation matrix, or null for independent inputs",
+            *[
+                f"@param {n} the input with its standard deviation, in the unit of the plain call"
+                for n in names
+            ],
             "@return the nominal result, its standard deviation, the gradient and any warnings",
-            "@throws FluidFrictionException when the C library rejects an input or the output is unavailable",
-        ])
-        suffix = "_F32" if t == "float" else ""
-        const = f"PropagateHandles.{name.upper()}{suffix}"
-        out.extend((
-            f"    public static UncertainResult {java}Propagate({head}{t}[] x, {t}[] stdDev, {t}[][] correlation) {{",
-            f"        return Uncertainty.propagate({const}, {'method.code()' if with_method else '-1'}, \"{java}\",",
-            f"            new String[] {{{', '.join(chr(34) + n + chr(34) for n in names)}}}, x, stdDev, correlation);",
+            (
+                "@throws FluidFrictionException when the C library rejects an input or "
+                "the output is unavailable"
+            ),
+        ]
+    )
+    out.extend(
+        (
+            f"    public static UncertainResult {java}({params_m}) {{",
+            (
+                f"        return {java}Propagate({call_head}new double[] "
+                f"{{{', '.join(n + '.value()' for n in names)}}},"
+            ),
+            f"            new double[] {{{', '.join(n + '.stdDev()' for n in names)}}}, null);",
             "    }",
             "",
-        ))
+        )
+    )
+    for t in ("double", "float"):
+        out += doc(
+            [
+                (
+                    f"Propagates standard deviations through {{@code {java}}} with arrays ({t} "
+                    f"precision)."
+                ),
+                "",
+                *pdoc,
+                "@param x the inputs in the order of the plain call",
+                "@param stdDev the standard deviation of each input",
+                "@param correlation the correlation matrix, or null for independent inputs",
+                "@return the nominal result, its standard deviation, the gradient and any warnings",
+                (
+                    "@throws FluidFrictionException when the C library rejects an input or the "
+                    "output is unavailable"
+                ),
+            ]
+        )
+        suffix = "_F32" if t == "float" else ""
+        const = f"PropagateHandles.{name.upper()}{suffix}"
+        out.extend(
+            (
+                (
+                    f"    public static UncertainResult {java}Propagate({head}{t}[] x, "
+                    f"{t}[] stdDev, {t}[][] correlation) {{"
+                ),
+                (
+                    f"        return Uncertainty.propagate({const}, "
+                    f'{"method.code()" if with_method else "-1"}, "{java}",'
+                ),
+                (
+                    f"            new String[] "
+                    f"{{{', '.join(chr(34) + n + chr(34) for n in names)}}}, x, stdDev, "
+                    f"correlation);"
+                ),
+                "    }",
+                "",
+            )
+        )
     return out
 
 
-def handles(entries) -> str:
+def handles(entries: list[tuple[str, list[str]]]) -> str:
+    """Return the text of PropagateHandles.java."""
     lines = [
         "package com.ricemath.fluidfriction;",
         "",
@@ -83,21 +128,38 @@ def handles(entries) -> str:
         "import java.lang.foreign.ValueLayout;",
         "import java.lang.invoke.MethodHandle;",
         "",
-        "/** Method handles of the C functions that end in _propagate. Generated by tools/capi/gen_java_uncertain.py. */",
+        (
+            "/** Method handles of the C functions that end in _propagate. Generated by "
+            "tools/capi/gen_java_uncertain.py. */"
+        ),
         "final class PropagateHandles {",
-        "    static final FunctionDescriptor PLAIN = FunctionDescriptor.of(ValueLayout.JAVA_INT, " + ", ".join(["ValueLayout.ADDRESS"] * 8) + ");",
-        "    static final FunctionDescriptor WITH = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, " + ", ".join(["ValueLayout.ADDRESS"] * 8) + ");",
-        "    static final MethodHandle NOTE_TEXT = NativeLib.handle(\"rm_friction_note_text\", FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));",
+        "    static final FunctionDescriptor PLAIN = FunctionDescriptor.of(ValueLayout.JAVA_INT, "
+        + ", ".join(["ValueLayout.ADDRESS"] * 8)
+        + ");",
+        (
+            "    static final FunctionDescriptor WITH = "
+            "FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, "
+        )
+        + ", ".join(["ValueLayout.ADDRESS"] * 8)
+        + ");",
+        (
+            '    static final MethodHandle NOTE_TEXT = NativeLib.handle("rm_friction_note_text", '
+            "FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT));"
+        ),
     ]
     for name, _ in entries:
         d = "WITH" if name == "friction_factor_with" else "PLAIN"
-        for suffix in ("", "_f32"):
-            lines.append(f"    static final MethodHandle {name.upper()}{suffix.upper()} = NativeLib.handle(\"rm_friction_{name}_propagate{suffix}\", {d});")
+        lines.extend(
+            f"    static final MethodHandle {name.upper()}{suffix.upper()} = "
+            f'NativeLib.handle("rm_friction_{name}_propagate{suffix}", {d});'
+            for suffix in ("", "_f32")
+        )
     lines += ["", "    private PropagateHandles() {", "    }", "}", ""]
     return "\n".join(lines)
 
 
 def main() -> int:
+    """Write or check the generated Java files; return the exit status."""
     entries = gen_measured.entries()
     block = [BEGIN]
     for name, args in entries:

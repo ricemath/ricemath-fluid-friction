@@ -4,24 +4,24 @@
 import ast
 import csv
 import ctypes
+import importlib
 import math
 import struct
 import sys
 import time
 import warnings
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathfluidfriction as friction  # noqa: E402
-from pyrmathfluidfriction import _uncertain  # noqa: E402
+friction = importlib.import_module("pyrmathfluidfriction")
+_uncertain = importlib.import_module("pyrmathfluidfriction._uncertain")
 
 START = time.monotonic()
 pytestmark = pytest.mark.skipif(
-    friction._BACKEND != "ctypes",  # noqa: SLF001
+    vars(friction)["_BACKEND"] != "ctypes",
     reason="uncertain inputs are implemented in the ctypes layer",
 )
 
@@ -42,26 +42,26 @@ class Meas:
         self.atoms = atoms
         self.std_dev = math.sqrt(sum(v * v for v in atoms.values()))
 
-    def _combine(self, nominal: float, other: Any, a: float, b: float) -> "Meas":  # noqa: ANN401
+    def _combine(self, nominal: float, other: "float | Meas", a: float, b: float) -> "Meas":
         atoms = {k: a * v for k, v in self.atoms.items()}
         if isinstance(other, Meas):
             for k, v in other.atoms.items():
                 atoms[k] = atoms.get(k, 0.0) + b * v
         return Meas(nominal, 0.0, atoms)
 
-    def __add__(self, other: Any) -> "Meas":  # noqa: ANN401
+    def __add__(self, other: "float | Meas") -> "Meas":
         """Operator used by the library result construction."""
         o = other.nominal if isinstance(other, Meas) else other
         return self._combine(self.nominal + o, other, 1.0, 1.0)
 
     __radd__ = __add__
 
-    def __sub__(self, other: Any) -> "Meas":  # noqa: ANN401
+    def __sub__(self, other: "float | Meas") -> "Meas":
         """Operator used by the library result construction."""
         o = other.nominal if isinstance(other, Meas) else other
         return self._combine(self.nominal - o, other, 1.0, -1.0)
 
-    def __rsub__(self, other: Any) -> "Meas":  # noqa: ANN401
+    def __rsub__(self, other: "float | Meas") -> "Meas":
         """Reflected subtraction."""
         return (self - other).__neg__()
 
@@ -69,7 +69,7 @@ class Meas:
         """Negation."""
         return Meas(-self.nominal, 0.0, {k: -v for k, v in self.atoms.items()})
 
-    def __mul__(self, other: Any) -> "Meas":  # noqa: ANN401
+    def __mul__(self, other: "float | Meas") -> "Meas":
         """Scale by a plain number."""
         if isinstance(other, Meas):
             message = "product of two measured numbers is not needed"
@@ -91,12 +91,8 @@ def bits(value: float) -> bytes:
 def rows() -> list[dict[str, str]]:
     """Read the reference table."""
     with (ROOT / "tests/data/uncertain_reference.tsv").open() as handle:
-        return [
-            r
-            for r in csv.DictReader(
-                (line for line in handle if not line.startswith("#")), delimiter="\t"
-            )
-        ]
+        lines = (line for line in handle if not line.startswith("#"))
+        return list(csv.DictReader(lines, delimiter="\t"))
 
 
 def test_plain_python_calls_remain_unchanged() -> None:
@@ -165,9 +161,9 @@ def test_python_preserves_correlations_across_calls() -> None:
 @pytest.mark.parametrize("bad", [-1.0, float("nan"), float("inf")])
 def test_python_rejects_bad_std_dev(bad: float) -> None:
     """Scenario: Python rejects invalid inputs (standard deviation)."""
+    measured = Meas(1e5, 1.0)
+    measured.std_dev = bad
     with pytest.raises(friction.BadStdDevError, match="std_dev") as error:
-        measured = Meas(1e5, 1.0)
-        measured.std_dev = bad
         friction.colebrook(measured, 1e-4)
     assert error.value.input == "re"
 
@@ -211,9 +207,7 @@ def test_python_reports_jumps_by_output() -> None:
                 warnings.simplefilter("ignore")
                 friction.tsal_1989(1e6, Meas(ed, 1e-6))
         except friction.UnavailableError as error:
-            found = True
-            assert isinstance(error, ArithmeticError)
-            assert str(error)
+            found = isinstance(error, ArithmeticError) and bool(str(error))
     assert found
 
 

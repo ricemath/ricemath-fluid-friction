@@ -107,7 +107,7 @@ def body_part(es):
          "    type(measured_result), intent(inout) :: out", "    type(c_ptr), intent(in) :: dp",
          "    character(len=*), intent(inout), optional :: detail",
          "    finish = int(st)", "    if (present(detail)) then",
-         "      if (c_associated(dp)) detail = from_c(dp)", "    end if",
+         "      if (st /= 0_c_int32_t .and. c_associated(dp)) detail = from_c(dp)", "    end if",
          "    if (st /= 0_c_int32_t) return", "    out = r", "    out%n_grad = n", "  end function finish", ""]
     for n, args, meth in es:
         k = len(args)

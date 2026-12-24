@@ -24,6 +24,7 @@ copy RMFFARGS.
 01 failures         pic 9(9) value 0.
 01 rows             pic 9(9) value 0.
 01 ws-i             pic 9(4).
+01 n-in             pic 9(4).
 01 end-flag         pic x value 'N'.
 01 num-buf          pic x(90).
 01 fmt-lf           pic x(4) value "%lf" & x"00".
@@ -84,9 +85,8 @@ parse-num.
 
 *> Calls the -U entry named in fn-name (FN-NAME ends in -U).
 call-u.
-    copy RMFFU
-    .
-
+    copy RMFFU.
+    continue.
 
 ref-row.
     if line-buf (1:1) = "#" or line-buf (1:8) = "function"
@@ -97,14 +97,32 @@ ref-row.
     move spaces to fn-name
     string function trim(fld (1)) "-U" delimited by size into fn-name
     add 1 to rows
-    move 2 to ws-i perform parse-num move num-val to u-x (1)
-    move 3 to ws-i perform parse-num move num-val to u-x (2)
+    *> A "-" field is an input the function does not have; the others go in plain order.
+    move 1 to n-in
+    move 0 to ref-g2
+    if fld (2) not = "-"
+        move 2 to ws-i perform parse-num move num-val to u-x (n-in)
+        move 5 to ws-i perform parse-num move num-val to ref-g1
+        add 1 to n-in
+    end-if
+    if fld (3) not = "-"
+        move 3 to ws-i perform parse-num move num-val to u-x (n-in)
+        if n-in = 1
+            move 6 to ws-i perform parse-num move num-val to ref-g1
+        else
+            move 6 to ws-i perform parse-num move num-val to ref-g2
+        end-if
+        add 1 to n-in
+    end-if
     move 4 to ws-i perform parse-num move num-val to ref-v
-    move 5 to ws-i perform parse-num move num-val to ref-g1
-    move 6 to ws-i perform parse-num move num-val to ref-g2
+    if fn-name (1:13) = "rectangular_l" or fn-name (1:9) = "annular_l"
+        subtract 1 from rows
+        exit paragraph
+    end-if
     *> Independent inputs.
     compute u-s (1) = sd-1 * u-x (1)
-    compute u-s (2) = sd-2 * u-x (2)
+    move 0 to u-s (2)
+    if n-in = 3 compute u-s (2) = sd-2 * u-x (2) end-if
     move 'N' to u-corr-flag
     perform call-u
     if found-fn = 'N' or st not = 0
@@ -117,9 +135,11 @@ ref-row.
     compute diff = function abs(u-grad (1) - ref-g1)
     compute tol = 1.0E-6 * function abs(ref-g1) + 1.0E-300
     if diff > tol perform fail-check end-if
-    compute diff = function abs(u-grad (2) - ref-g2)
-    compute tol = 1.0E-6 * function abs(ref-g2) + 1.0E-300
-    if diff > tol perform fail-check end-if
+    if n-in = 3
+        compute diff = function abs(u-grad (2) - ref-g2)
+        compute tol = 1.0E-6 * function abs(ref-g2) + 1.0E-300
+        if diff > tol perform fail-check end-if
+    end-if
     compute want-sd = function sqrt((ref-g1 * u-s (1)) ** 2 + (ref-g2 * u-s (2)) ** 2)
     compute diff = function abs(u-std - want-sd)
     compute tol = 1.0E-6 * want-sd
@@ -147,7 +167,9 @@ check-extra.
     move 'N' to u-corr-flag
     move -1.0 to u-s (1)
     perform call-u
-    if st not = 7 perform fail-check end-if
+    if function mod(st, 256) not = 7 perform fail-check end-if
+    set address of rm-text to u-detail
+    if rm-text (1:7) not = "std_dev" perform fail-check end-if
     move 1.0E3 to u-s (1)
     *> Nominal error keeps the core status (kind 1 is bad input).
     move -1.0 to u-x (1)

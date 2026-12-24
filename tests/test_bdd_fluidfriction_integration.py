@@ -1,9 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Scenarios of tests/features/fluidfriction_integration.feature: documentation and page checks."""
 
+import importlib.util
 import re
-import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -59,21 +58,23 @@ def test_documented_calls_reproduce_binding_behavior() -> None:
 
 def test_every_r_function_has_a_section() -> None:
     """Scenario: All applicable functions are covered."""
-    exported = re.findall(r"^export\(([a-z_0-9]+)\)", page("r/NAMESPACE"), re.MULTILINE)
+    exported = re.findall(r"^([a-z_0-9]+) <- function", page("r/R/functions.R"), re.MULTILINE)
     text = page("r/README.md")
-    public = [n for n in exported if not n.endswith("_f32") and n != "covariance"]
+    public = [n for n in exported if not n.endswith("_f32")]
     assert public
     for name in public:
-        assert f"### `{name}`" in text or name in re.search(r"Not in this language: (.+)", text).group(1)
+        absent = re.search(r"Not in this language: (.+)", text)
+        assert f"### `{name}`" in text or (absent and name in absent.group(1))
 
 
 def test_pages_pass_the_page_check() -> None:
     """Scenario: Generated files and pages meet repository rules."""
-    done = subprocess.run(
-        [sys.executable, "-I", str(ROOT / "tools/check_pages.py")],
-        capture_output=True, text=True, check=False, timeout=50,
-    )
-    assert done.returncode == 0, done.stdout
+    spec = importlib.util.spec_from_file_location("check_pages", ROOT / "tools/check_pages.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.check(ROOT) == []
 
 
 def test_gate_script_ends_with_gate_green() -> None:

@@ -165,6 +165,7 @@ pub extern "C" fn rm_friction_wasm_laminar_transition_pipe() -> f64 {
 }
 
 /// Inputs and outputs of one uncertainty call (six slots cover the widest function).
+#[repr(C)]
 struct Prop<T> {
     x: [T; 6],
     s: [T; 6],

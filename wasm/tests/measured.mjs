@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { FrictionError, load } from "../js/fluid-friction.js";
 
-const ff = await load(readFileSync(process.env.RICEMATH_FF_WASM));
+const ff = await load(readFileSync(process.env.RICEMATH_FF_WASM ??
+  new URL("../../target/wasm/ricemath_fluid_friction_wasm.wasm", import.meta.url)));
 const rows = readFileSync(new URL("../../tests/data/uncertain_reference.tsv", import.meta.url), "utf8")
   .split("\n").filter((l) => l && !l.startsWith("#")).slice(1).map((l) => l.split("\t"));
 

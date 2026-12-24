@@ -45,7 +45,7 @@ def c_part(es):
             s.append("      integer(c_int32_t), value :: method")
         s += ["      real(c_double), intent(in) :: x(*), sd(*)", "      type(c_ptr), value :: corr",
               "      real(c_double), intent(out) :: v, s, grad(*)", "      integer(c_int32_t), intent(out) :: note",
-              "      type(c_ptr), intent(out) :: detail", f"    end function c_{n}_propagate"]
+              "      type(c_ptr), intent(inout) :: detail", f"    end function c_{n}_propagate"]
     s.append("  end interface")
     return s
 

@@ -84,7 +84,6 @@ contains
         corr = reshape([1.0_c_double, rho, rho, 1.0_c_double], [2, 2])
         plain = -7.0_c_double
         detail = ''
-        print *, trim(name), mode, x(1:n)
         call dispatch(trim(name), n, x(1:n), sd(1:n), corr(1:n, 1:n), mode > 1, known, pst, plain, mst, out, detail)
         if (.not. known) then
           call fail('unknown function ' // trim(name))

@@ -40,7 +40,7 @@ fn measured_program_passes() {
     std::fs::create_dir_all(&out_dir).unwrap();
     let exe = out_dir.join("measured");
     let build = Command::new("gfortran")
-        .args(["-O1", "-g", "-fcheck=all", "-fbacktrace", "-J"])
+        .args(["-O1", "-g", "-fcheck=all", "-fbacktrace", "-fsanitize=address", "-J"])
         .arg(&out_dir)
         .arg("-o")
         .arg(&exe)

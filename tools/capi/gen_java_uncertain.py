@@ -45,11 +45,13 @@ def methods(name: str, args: list[str]) -> list[str]:
         "@return the nominal result, its standard deviation, the gradient and any warnings",
         "@throws FluidFrictionException when the C library rejects an input or the output is unavailable",
     ])
-    out.append(f"    public static UncertainResult {java}({params_m}) {{")
-    out.append(f"        return {java}Propagate({call_head}new double[] {{{', '.join(n + '.value()' for n in names)}}},")
-    out.append(f"            new double[] {{{', '.join(n + '.stdDev()' for n in names)}}}, null);")
-    out.append("    }")
-    out.append("")
+    out.extend((
+        f"    public static UncertainResult {java}({params_m}) {{",
+        f"        return {java}Propagate({call_head}new double[] {{{', '.join(n + '.value()' for n in names)}}},",
+        f"            new double[] {{{', '.join(n + '.stdDev()' for n in names)}}}, null);",
+        "    }",
+        "",
+    ))
     for t in ("double", "float"):
         out += doc([
             f"Propagates standard deviations through {{@code {java}}} with arrays ({t} precision).",
@@ -63,11 +65,13 @@ def methods(name: str, args: list[str]) -> list[str]:
         ])
         suffix = "_F32" if t == "float" else ""
         const = f"PropagateHandles.{name.upper()}{suffix}"
-        out.append(f"    public static UncertainResult {java}Propagate({head}{t}[] x, {t}[] stdDev, {t}[][] correlation) {{")
-        out.append(f"        return Uncertainty.propagate({const}, {'method.code()' if with_method else '-1'}, \"{java}\",")
-        out.append(f"            new String[] {{{', '.join(chr(34) + n + chr(34) for n in names)}}}, x, stdDev, correlation);")
-        out.append("    }")
-        out.append("")
+        out.extend((
+            f"    public static UncertainResult {java}Propagate({head}{t}[] x, {t}[] stdDev, {t}[][] correlation) {{",
+            f"        return Uncertainty.propagate({const}, {'method.code()' if with_method else '-1'}, \"{java}\",",
+            f"            new String[] {{{', '.join(chr(34) + n + chr(34) for n in names)}}}, x, stdDev, correlation);",
+            "    }",
+            "",
+        ))
     return out
 
 

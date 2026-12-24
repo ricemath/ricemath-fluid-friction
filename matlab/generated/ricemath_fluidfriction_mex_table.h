@@ -215,6 +215,10 @@ static int32_t call_friction_factor_with(const double *a, void *out) {
 static int32_t call_friction_factor_with_f32(const double *a, void *out) {
     return rm_friction_friction_factor_with_f32((int32_t)a[0], (float)a[1], (float)a[2], out);
 }
+static int32_t propagate_friction_factor_with(const double *x, const double *s, const double *c, double *v, double *u, int32_t *n, double *g, const char **d) {
+    g[0] = 0.0;
+    return rm_friction_friction_factor_with_propagate((int32_t)x[0], x + 1, s + 1, c, v, u, n, g + 1, d);
+}
 static int32_t call_darcy_weisbach(const double *a, void *out) {
     return rm_friction_darcy_weisbach((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], out);
 }
@@ -287,7 +291,7 @@ static const Binding bindings[] = {
     {"prandtl_von_karman_nikuradse", 1, {"re"}, call_prandtl_von_karman_nikuradse, call_prandtl_von_karman_nikuradse_f32, rm_friction_prandtl_von_karman_nikuradse_propagate},
     {"von_karman", 1, {"ed"}, call_von_karman, call_von_karman_f32, rm_friction_von_karman_propagate},
     {"friction_factor", 2, {"re", "ed"}, call_friction_factor, call_friction_factor_f32, rm_friction_friction_factor_propagate},
-    {"friction_factor_with", 3, {"method", "re", "ed"}, call_friction_factor_with, call_friction_factor_with_f32, rm_friction_friction_factor_with_propagate},
+    {"friction_factor_with", 3, {"method", "re", "ed"}, call_friction_factor_with, call_friction_factor_with_f32, propagate_friction_factor_with},
     {"darcy_weisbach", 5, {"fd", "l", "d", "rho", "v"}, call_darcy_weisbach, call_darcy_weisbach_f32, rm_friction_darcy_weisbach_propagate},
     {"one_phase_dp", 6, {"m", "rho", "mu", "d", "roughness", "l"}, call_one_phase_dp, call_one_phase_dp_f32, rm_friction_one_phase_dp_propagate},
     {"rectangular_laminar_product", 1, {"aspect_ratio"}, call_rectangular_laminar_product, call_rectangular_laminar_product_f32, NULL},

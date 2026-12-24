@@ -99,8 +99,12 @@ static void read_measured(const Binding *binding, const mxArray *const *inputs, 
     }
 }
 
+static int method_offset(const Binding *binding) {
+    return strcmp(binding->arguments[0], "method") == 0 ? 1 : 0;
+}
+
 static const char *position_name(const Binding *binding, int32_t code) {
-    const int32_t position = code / 256 - 1;
+    const int32_t position = code / 256 - 1 + method_offset(binding);
     return position >= 0 && position < binding->count ? binding->arguments[position] : NULL;
 }
 
@@ -166,7 +170,8 @@ static void measured(const Binding *binding, mxArray **output, const mxArray *co
                                              &detail);
     if (status != RM_FRICTION_OK) { measured_error(binding, status); }
     measured_note(binding, note, note % 256 != RM_FRICTION_NOTE_UNAVAILABLE);
-    *output = measured_result(binding->count, value, spread, gradient);
+    *output = measured_result(binding->count - method_offset(binding), value, spread,
+                              &gradient[method_offset(binding)]);
 }
 
 static void evaluate(const Binding *binding, mxArray **output, mxArray **detail,

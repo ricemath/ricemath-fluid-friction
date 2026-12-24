@@ -35,6 +35,13 @@ def generate() -> tuple[dict[str, str], list[str]]:
                          f"    return rm_friction_{name}{suffix}({call}, out);\n}}\n")
         quoted = ", ".join(f'"{a}"' for a in args)
         measured = f"rm_friction_{name}_propagate" if name in propagated else "NULL"
+        if name in propagated and args[0] == "method":
+            measured = f"propagate_{name}"
+            table.append(
+                f"static int32_t propagate_{name}(const double *x, const double *s, const double *c,"
+                " double *v, double *u, int32_t *n, double *g, const char **d) {\n"
+                f"    g[0] = 0.0;\n    return rm_friction_{name}_propagate((int32_t)x[0], x + 1, "
+                "s + 1, c, v, u, n, g + 1, d);\n}\n")
         entries.append(f'    {{"{name}", {len(args)}, {{{quoted}}}, '
                        f'call_{name}, call_{name}_f32, {measured}}},\n')
         inputs = "".join(f"%   {a}: {UNITS[a]}; real array.\n" for a in args)

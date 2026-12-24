@@ -116,8 +116,10 @@ def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
         errs.append(f"{rel}: '## Release notes' is missing")
     body = text
     m = re.search(r"^## Technical notes\s*$", text, re.MULTILINE)
-    if m and not re.search(r"^## ", text[m.end():], re.MULTILINE):
-        body = text[:m.start()]
+    if m:
+        # Skip only the technical notes; a later "## " section is still checked.
+        later = re.search(r"^## ", text[m.end():], re.MULTILINE)
+        body = text[:m.start()] + (text[m.end() + later.start():] if later else "")
     errs.extend(f"{rel}: banned text '{w}'" for w in BANNED if w in body)
     mine = sections(text)
     errs.extend(f"{rel}: the plain words of {n} differ from functions.md"

@@ -28,6 +28,7 @@ Ops.errors <- function(e1, e2) {
   names(atoms) <- keys
   meas(nominal, 0, atoms)
 }
+registerS3method("Ops", "errors", Ops.errors, envir = asNamespace("ricemathfluidfriction"))
 registerS3method("covariance", "errors", function(x, y) {
   a <- atoms_of(x); b <- atoms_of(y)
   sum(vapply(intersect(names(a), names(b)), function(k) a[[k]] * b[[k]], 0))
@@ -74,7 +75,6 @@ test_that("R propagates measured inputs", {
     d1 <- as.double(d1); d2 <- as.double(d2)
     plain <- f(x1, x2)
     both <- f(meas(x1, s1), meas(x2, s2))
-    cat("DBG", format(c(x1,x2,s1,s2,d1,d2,sdev(both),sdev(f(meas(x1,s1),x2)), plain), digits=6), "\n")
     expect_identical(bits(both), bits(plain))
     expect_equal(sdev(both), sqrt((d1 * s1)^2 + (d2 * s2)^2), tolerance = 2e-5)
     expect_equal(sdev(f(meas(x1, s1), x2)), abs(d1) * s1, tolerance = 2e-5)

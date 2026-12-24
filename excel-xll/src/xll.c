@@ -2,9 +2,11 @@
 #include <windows.h>
 
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "ricemath_fluid_friction.h"
+#include "ricemath_fluid_friction_uncertain.h"
 #include "udf_table.h"
 #include "xll_abi.h"
 
@@ -218,4 +220,195 @@ XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter(double inner_radiu
 
 XLL_EXPORT xll_result __stdcall ff_laminar_transition_pipe(void) {
   return finish(RM_FRICTION_OK, rm_friction_laminar_transition_pipe());
+}
+
+/* Measured UDFs (suffix _u): the inputs in the order of the plain UDF, then one standard
+ * deviation for each input. The result is one row: value, std_dev, note. An empty cell reaches
+ * a double argument as 0, so an empty standard deviation cell is an exact input. */
+#define U_CELLS 3
+
+XLL_EXPORT xll_result __stdcall ff_friction_factor_u(double re, double ed, double re_sd,
+                                                     double ed_sd);
+XLL_EXPORT xll_result __stdcall ff_friction_factor_with_u(double method, double re, double ed,
+                                                          double re_sd, double ed_sd);
+XLL_EXPORT xll_result __stdcall ff_darcy_weisbach_u(double fd, double l, double d, double rho,
+                                                    double v, double fd_sd, double l_sd,
+                                                    double d_sd, double rho_sd, double v_sd);
+XLL_EXPORT xll_result __stdcall ff_one_phase_dp_u(double m, double rho, double mu, double d,
+                                                  double roughness, double l, double m_sd,
+                                                  double rho_sd, double mu_sd, double d_sd,
+                                                  double roughness_sd, double l_sd);
+XLL_EXPORT xll_result __stdcall ff_rectangular_hydraulic_diameter_u(double width, double height,
+                                                                    double width_sd,
+                                                                    double height_sd);
+XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter_u(double inner_radius,
+                                                                double outer_radius,
+                                                                double inner_radius_sd,
+                                                                double outer_radius_sd);
+
+#define DECLU_RE(n) XLL_EXPORT xll_result __stdcall ff_##n##_u(double re, double re_sd);
+#define DECLU_ED(n) XLL_EXPORT xll_result __stdcall ff_##n##_u(double ed, double ed_sd);
+#define DECLU_BOTH(n) \
+  XLL_EXPORT xll_result __stdcall ff_##n##_u(double re, double ed, double re_sd, double ed_sd);
+#define DECLU_X(n, s, id, help, rh, eh) DECLU_##s(n)
+UDF_METHODS(DECLU_X)
+
+static _Thread_local XLOPER12 u_cells[U_CELLS];
+static _Thread_local XCHAR u_text[STR_CAP];
+static _Thread_local XLOPER12 u_result;
+
+/* Copies the name number `index` (1 is the first) of a comma separated list. */
+static void name_at(char *out, size_t cap, const char *names, int32_t index) {
+  size_t n = 0;
+  int32_t at = 1;
+  out[0] = '\0';
+  for (const char *p = names; *p != '\0' && index > 0; p++) {
+    if (*p == ',') {
+      at++;
+    } else if (at == index && n + 1 < cap) {
+      out[n++] = *p;
+      out[n] = '\0';
+    }
+  }
+}
+
+static void error_cell(XLOPER12 *x, int32_t err) {
+  x->xltype = xltypeErr;
+  x->val.err = err;
+}
+
+/* One result row. A refused call gives the error in both numbers and the reason in the note;
+ * an unavailable output gives #N/A in both numbers and the reason in the note. */
+static XLOPER12 *finish_u(int32_t status, const rm_measured_out *out, const char *detail,
+                          const char *names) {
+  char text[STR_CAP];
+  char name[STR_CAP];
+  memset(u_cells, 0, sizeof u_cells);
+  memset(&u_result, 0, sizeof u_result);
+  text[0] = '\0';
+  if (status == RM_FRICTION_OK && (out->note & 255) != RM_FRICTION_NOTE_UNAVAILABLE) {
+    u_cells[0].xltype = xltypeNum;
+    u_cells[0].val.num = out->value;
+    u_cells[1].xltype = xltypeNum;
+    u_cells[1].val.num = out->std_dev;
+    if (out->note != 0) {
+      name_at(name, sizeof name, names, out->note >> 8);
+      (void)snprintf(text, sizeof text, "%s%s%s", rm_friction_note_text(out->note),
+                     name[0] != '\0' ? " " : "", name);
+    }
+  } else if (status == RM_FRICTION_OK) {
+    error_cell(&u_cells[0], xlerrNA);
+    error_cell(&u_cells[1], xlerrNA);
+    (void)snprintf(text, sizeof text, "%s", rm_friction_note_text(out->note));
+  } else {
+    int32_t kind = rm_friction_status_kind(status);
+    int32_t err = (kind == RM_FRICTION_INVALID_INPUT || kind == RM_FRICTION_NO_VALUE)
+                      ? xlerrNum
+                      : xlerrValue;
+    error_cell(&u_cells[0], err);
+    error_cell(&u_cells[1], err);
+    name_at(name, sizeof name, names, status >> 8);
+    (void)snprintf(text, sizeof text, "%s%s%s", detail != NULL ? detail : "refused",
+                   name[0] != '\0' ? " " : "", name);
+  }
+  set_str(&u_cells[2], u_text, text);
+  u_result.xltype = xltypeMulti;
+  u_result.val.array.lparray = u_cells;
+  u_result.val.array.rows = 1;
+  u_result.val.array.columns = U_CELLS;
+  return &u_result;
+}
+
+#define MEASURED(v, s) ((rm_measured){(v), (s)})
+
+#define DEFU_RE(n)                                                               \
+  XLL_EXPORT xll_result __stdcall ff_##n##_u(double re, double re_sd) {          \
+    rm_measured_out out = {0.0, 0.0, 0};                                         \
+    const char *detail = NULL;                                                   \
+    int32_t status = rm_friction_##n##_u(MEASURED(re, re_sd), &out, &detail);    \
+    return finish_u(status, &out, detail, "re");                                 \
+  }
+#define DEFU_ED(n)                                                               \
+  XLL_EXPORT xll_result __stdcall ff_##n##_u(double ed, double ed_sd) {          \
+    rm_measured_out out = {0.0, 0.0, 0};                                         \
+    const char *detail = NULL;                                                   \
+    int32_t status = rm_friction_##n##_u(MEASURED(ed, ed_sd), &out, &detail);    \
+    return finish_u(status, &out, detail, "ed");                                 \
+  }
+#define DEFU_BOTH(n)                                                             \
+  XLL_EXPORT xll_result __stdcall ff_##n##_u(double re, double ed, double re_sd, \
+                                             double ed_sd) {                     \
+    rm_measured_out out = {0.0, 0.0, 0};                                         \
+    const char *detail = NULL;                                                   \
+    int32_t status =                                                             \
+        rm_friction_##n##_u(MEASURED(re, re_sd), MEASURED(ed, ed_sd), &out, &detail); \
+    return finish_u(status, &out, detail, "re,ed");                              \
+  }
+#define DEFU_X(n, s, id, help, rh, eh) DEFU_##s(n)
+UDF_METHODS(DEFU_X)
+
+XLL_EXPORT xll_result __stdcall ff_friction_factor_u(double re, double ed, double re_sd,
+                                                     double ed_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status =
+      rm_friction_friction_factor_u(MEASURED(re, re_sd), MEASURED(ed, ed_sd), &out, &detail);
+  return finish_u(status, &out, detail, "re,ed");
+}
+
+XLL_EXPORT xll_result __stdcall ff_friction_factor_with_u(double method, double re, double ed,
+                                                          double re_sd, double ed_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = RM_FRICTION_UNKNOWN_METHOD;
+  if (method >= 0.0 && method < (double)RM_FRICTION_METHOD_COUNT) {
+    status = rm_friction_friction_factor_with_u((int32_t)method, MEASURED(re, re_sd),
+                                                MEASURED(ed, ed_sd), &out, &detail);
+  }
+  return finish_u(status, &out, detail, "re,ed");
+}
+
+XLL_EXPORT xll_result __stdcall ff_darcy_weisbach_u(double fd, double l, double d, double rho,
+                                                    double v, double fd_sd, double l_sd,
+                                                    double d_sd, double rho_sd, double v_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_darcy_weisbach_u(MEASURED(fd, fd_sd), MEASURED(l, l_sd),
+                                                MEASURED(d, d_sd), MEASURED(rho, rho_sd),
+                                                MEASURED(v, v_sd), &out, &detail);
+  return finish_u(status, &out, detail, "fd,l,d,rho,v");
+}
+
+XLL_EXPORT xll_result __stdcall ff_one_phase_dp_u(double m, double rho, double mu, double d,
+                                                  double roughness, double l, double m_sd,
+                                                  double rho_sd, double mu_sd, double d_sd,
+                                                  double roughness_sd, double l_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_one_phase_dp_u(
+      MEASURED(m, m_sd), MEASURED(rho, rho_sd), MEASURED(mu, mu_sd), MEASURED(d, d_sd),
+      MEASURED(roughness, roughness_sd), MEASURED(l, l_sd), &out, &detail);
+  return finish_u(status, &out, detail, "m,rho,mu,d,roughness,l");
+}
+
+XLL_EXPORT xll_result __stdcall ff_rectangular_hydraulic_diameter_u(double width, double height,
+                                                                    double width_sd,
+                                                                    double height_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_rectangular_hydraulic_diameter_u(
+      MEASURED(width, width_sd), MEASURED(height, height_sd), &out, &detail);
+  return finish_u(status, &out, detail, "width,height");
+}
+
+XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter_u(double inner_radius,
+                                                                double outer_radius,
+                                                                double inner_radius_sd,
+                                                                double outer_radius_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_annular_hydraulic_diameter_u(
+      MEASURED(inner_radius, inner_radius_sd), MEASURED(outer_radius, outer_radius_sd), &out,
+      &detail);
+  return finish_u(status, &out, detail, "inner_radius,outer_radius");
 }

@@ -1024,6 +1024,24 @@ module ricemath_fluid_friction_c
       integer(c_int32_t), intent(out) :: note
       type(c_ptr), intent(inout) :: detail
     end function c_one_phase_dp_propagate
+    integer(c_int32_t) function c_rectangular_laminar_product_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_rectangular_laminar_product_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_rectangular_laminar_product_propagate
+    integer(c_int32_t) function c_annular_laminar_product_propagate(x, sd, corr, v, s, note, grad, detail) &
+      & bind(C, name="rm_friction_annular_laminar_product_propagate")
+      import :: c_double, c_int32_t, c_ptr
+      real(c_double), intent(in) :: x(*), sd(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(out) :: v, s, grad(*)
+      integer(c_int32_t), intent(out) :: note
+      type(c_ptr), intent(inout) :: detail
+    end function c_annular_laminar_product_propagate
     integer(c_int32_t) function c_rectangular_hydraulic_diameter_propagate(x, sd, corr, v, s, note, grad, detail) &
       & bind(C, name="rm_friction_rectangular_hydraulic_diameter_propagate")
       import :: c_double, c_int32_t, c_ptr

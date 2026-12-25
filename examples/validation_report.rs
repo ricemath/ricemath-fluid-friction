@@ -158,7 +158,11 @@ fn darcy<T: Float>() -> io::Result<Measurement> {
     };
     for line in lines {
         let f: Vec<&str> = line.split('\t').collect();
-        let num = |i: usize| f[i].parse::<f64>().map_err(io::Error::other);
+        let num = |i: usize| {
+            f.get(i)
+                .and_then(|v| v.parse::<f64>().ok())
+                .ok_or_else(|| io::Error::other(format!("bad pressure row {line}")))
+        };
         let result = darcy_weisbach(
             t(num(fd)?),
             t(num(l)?),
@@ -174,11 +178,12 @@ fn darcy<T: Float>() -> io::Result<Measurement> {
 /// Replays the rows of one function of `tests/data/duct_laminar.tsv`. The f32 type uses only
 /// the rows whose inputs are exactly representable, as `tests/duct_laminar.rs` does.
 fn duct<T: Float>(name: &str, f: impl Fn(T, T) -> Result<T, Error>) -> io::Result<Measurement> {
+    let bad = || io::Error::other("duct tolerance line");
     let rule = DUCT_TABLE
         .lines()
         .find_map(|line| line.strip_prefix("# O: "))
         .and_then(|rules| rules.split_once("; "))
-        .expect("duct tolerance line");
+        .ok_or_else(bad)?;
     let rule = if T::MANTISSA_DIGITS == 53 {
         rule.0
     } else {
@@ -188,7 +193,7 @@ fn duct<T: Float>(name: &str, f: impl Fn(T, T) -> Result<T, Error>) -> io::Resul
         .split_whitespace()
         .next()
         .and_then(|c| c.parse().ok())
-        .expect("duct tolerance");
+        .ok_or_else(bad)?;
     let mut report = Measurement::default();
     for line in DUCT_TABLE
         .lines()

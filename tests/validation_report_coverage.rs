@@ -20,7 +20,8 @@ const WRAPPER_REASON: &str =
 
 fn read(path: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    // A missing file gives an empty text, which the tests below reject.
+    fs::read_to_string(&path).unwrap_or_default()
 }
 
 fn documented() -> BTreeSet<String> {
@@ -66,6 +67,7 @@ fn uncovered(documented: &BTreeSet<String>, report: &BTreeSet<String>) -> Vec<St
 #[test]
 fn every_documented_function_is_in_the_report_or_listed() {
     let (documented, report) = (documented(), in_report());
+    assert!(!report.is_empty(), "report not read");
     assert!(documented.len() > 40, "functions.md sections not found");
     assert_eq!(uncovered(&documented, &report), Vec::<String>::new());
 }
@@ -80,14 +82,14 @@ fn a_listed_function_is_not_in_the_report() {
             "{name} is in the report and in NOT_IN_REPORT"
         );
     }
-    assert!(!WRAPPER_REASON.is_empty());
+    assert!(WRAPPER_REASON.starts_with("wrapper"));
 }
 
 #[test]
 fn a_missing_function_is_found() {
     let documented: BTreeSet<String> = ["alpha".to_owned()].into();
     assert_eq!(uncovered(&documented, &BTreeSet::new()), ["alpha"]);
-    assert!(uncovered(&documented, &documented).is_empty());
+    assert_eq!(uncovered(&documented, &documented), Vec::<String>::new());
 }
 
 #[test]

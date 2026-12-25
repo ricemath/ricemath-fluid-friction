@@ -12,6 +12,7 @@ formula_tex: |
 range_note: "The solution is as follows:"
 citations:
   - source: "Colebrook, C F.'Turbulent Flow in Pipes, with Particular Reference to the Transition Region Between the Smooth and Rough Pipe Laws.' Journal of the ICE 11, no. 4 (February 1, 1939): 133-156. doi:10.1680/ijoti.1939.13150."
+    work: colebrook1939
     locator: "not read: no locator"
     read: via
     via: "fluids commit 7737f7051109d4de62cfccfc38af37a9214c3103, fluids/friction.py, references of Colebrook; the source was not read"

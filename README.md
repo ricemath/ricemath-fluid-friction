@@ -1519,6 +1519,8 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 
 ## Sources
 
+Bibliography register: 55 of 131 public functions show a complete source and method; 76 are listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/missing-citations.txt). See [the bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md).
+
 - The formulas follow the Python library fluids by Caleb Bell (MIT licence). The Rust code is new: it is written from the formulas.
 - Each correlation comes from a published paper. The papers were not read for this crate. Each citation comes from fluids and says so.
 - The Lambert W method for Colebrook follows Fritsch, Shafer and Crowley (1973), with a start value of Winitzki (2003). Nobody read these two sources. The formulas are written as commonly given.

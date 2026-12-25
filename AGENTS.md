@@ -8,7 +8,8 @@
    `fluids/friction.py`, for the formulas, the behaviour and route X; mpmath and numpy for the oracle).
    To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, run or copy:** Numerical Recipes (any edition, book code or text), GSL
-   and any other GPL or LGPL code, the source of Boost. The papers of the correlations may be read.
+   and any other GPL or LGPL code, the source of Boost.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. Write the Rust code new from the formula in the spec. fluids is a reference for the formula, the
    behaviour and the oracle, not a text to translate line by line.
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
@@ -55,6 +56,10 @@
 2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
    written `missing`. The papers were not read for the seed: their citations are `read: via` fluids, with
    the reference text as fluids gives it.
+
+## 4a. Bibliography rule
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md`, or with a line in `docs/missing-citations.txt` (the name must be in `docs/bibliography/first-gaps.txt`; that list only gets shorter). `python3 -I tools/bibliography.py --check` is in the gate; `--write` makes the generated files. Form: `docs/bibliography/README.md`. A function whose only named source is a paid standard stays in the gap list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25"; do not extend it.
 
 ## 5. Quality rules
 

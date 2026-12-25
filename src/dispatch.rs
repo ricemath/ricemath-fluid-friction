@@ -149,6 +149,11 @@ impl Method {
     ///
     /// [`friction_factor_with`] evaluates a selected method.
     /// [`friction_factor`] selects the default method.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/dispatch.md#methodname`.
+    ///
     #[must_use]
     pub fn name(self) -> &'static str {
         match self {
@@ -224,6 +229,13 @@ impl Method {
 /// [`friction_factor_with`] lets you choose the method.
 /// [`crate::batch::friction_factor_batch`] processes slices.
 /// [`crate::colebrook()`] evaluates the turbulent equation directly.
+///
+/// # References
+///
+/// Method: `docs/methods/dispatch.md#friction_factor`.
+///
+/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function friction_factor (docstring and code)`; read.
 pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
     friction_factor_with(Method::Clamond, re, ed)
 }
@@ -264,6 +276,13 @@ pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// [`friction_factor`] uses Clamond above the boundary.
 /// [`crate::batch::friction_factor_with_batch`] processes slices with one method.
+///
+/// # References
+///
+/// Method: `docs/methods/dispatch.md#friction_factor_with`.
+///
+/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function friction_factor (docstring and code)`; read.
 pub fn friction_factor_with<T: Float>(method: Method, re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -544,6 +563,10 @@ fn run_dispatch<T: Float>(
 ///
 /// - [`friction_factor_with`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `friction_factor_with`; see its references.
 pub fn friction_factor_with_u<T: Float>(
     method: Method,
     re: Measured<T>,
@@ -586,6 +609,10 @@ pub fn friction_factor_with_u<T: Float>(
 ///
 /// - [`friction_factor_with`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `friction_factor_with`; see its references.
 pub fn friction_factor_with_propagate<T: Float>(
     method: Method,
     x: [T; 2],
@@ -619,6 +646,10 @@ pub fn friction_factor_with_propagate<T: Float>(
 ///
 /// - [`friction_factor`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `friction_factor`; see its references.
 pub fn friction_factor_u<T: Float>(
     re: Measured<T>,
     ed: Measured<T>,
@@ -649,6 +680,10 @@ pub fn friction_factor_u<T: Float>(
 ///
 /// - [`friction_factor`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `friction_factor`; see its references.
 pub fn friction_factor_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

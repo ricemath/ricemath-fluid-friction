@@ -1,0 +1,153 @@
+# Publications used by the functions. Form: docs/bibliography/README.md.
+
+[fluids]
+kind = "code"
+authors = ["Bell, C."]
+title = "fluids, file fluids/friction.py (MIT licence, commit 7737f7051109d4de62cfccfc38af37a9214c3103)"
+note = "Listed in PROVENANCE.md; the code was read for the formulas."
+checked = "no"
+
+[colebrook1939]
+kind = "paper"
+authors = ["Colebrook, C. F."]
+title = "TURBULENT FLOW IN PIPES, WITH PARTICULAR REFERENCE TO THE TRANSITION REGION BETWEEN THE SMOOTH AND ROUGH PIPE LAWS."
+year = 1939
+container = "Journal of the Institution of Civil Engineers"
+volume = 11
+issue = 4
+pages = "133-156"
+doi = "10.1680/ijoti.1939.13150"
+checked = "Crossref register, 2026-12-25"
+
+[avila2011]
+kind = "paper"
+authors = ["Avila, K.", "Moxey, D.", "de Lozar, A.", "Avila, M.", "et al."]
+title = "The Onset of Turbulence in Pipe Flow"
+year = 2011
+container = "Science"
+volume = 333
+issue = 6039
+pages = "192-196"
+doi = "10.1126/science.1203223"
+checked = "Crossref register, 2026-12-25"
+
+[churchill1973]
+kind = "paper"
+authors = ["Churchill, S. W."]
+title = "Empirical expressions for the shear stress in turbulent flow in commercial pipe"
+year = 1973
+container = "AIChE Journal"
+volume = 19
+issue = 2
+pages = "375-376"
+doi = "10.1002/aic.690190228"
+checked = "Crossref register, 2026-12-25"
+
+[winning2013]
+kind = "paper"
+authors = ["Winning, H. K.", "Coole, T."]
+title = "Explicit Friction Factor Accuracy and Computational Efficiency for Turbulent Flow in Pipes"
+year = 2012
+container = "Flow, Turbulence and Combustion"
+volume = 90
+issue = 1
+pages = "1-27"
+doi = "10.1007/s10494-012-9419-7"
+checked = "Crossref register, 2026-12-25"
+
+[chen1979]
+kind = "paper"
+authors = ["Chen, N. H."]
+title = "An Explicit Equation for Friction Factor in Pipe"
+year = 1979
+container = "Industrial & Engineering Chemistry Fundamentals"
+volume = 18
+issue = 3
+pages = "296-297"
+doi = "10.1021/i160071a019"
+checked = "Crossref register, 2026-12-25"
+
+[round1980]
+kind = "paper"
+authors = ["Round, G. F."]
+title = "An explicit approximation for the friction factor-reynolds number relation for rough and smooth pipes"
+year = 1980
+container = "The Canadian Journal of Chemical Engineering"
+volume = 58
+issue = 1
+pages = "122-123"
+doi = "10.1002/cjce.5450580119"
+checked = "Crossref register, 2026-12-25"
+
+[moody1947]
+kind = "paper"
+authors = ["Moody, L. F."]
+title = "An approximate formula for pipe friction factors"
+year = 1947
+container = "Transactions of the American Society of Mechanical Engineers"
+volume = 69
+pages = "1005-1006"
+checked = "no"
+
+[wood1966]
+kind = "paper"
+authors = ["Wood, D. J."]
+title = "An Explicit Friction Factor Relationship"
+year = 1966
+container = "Civil Engineering (American Society of Civil Engineers)"
+volume = 60
+checked = "no"
+
+[eck1973]
+kind = "book"
+authors = ["Eck, B."]
+title = "Technische Stromungslehre"
+year = 1973
+publisher = "Springer, New York"
+checked = "no"
+
+[jain1976]
+kind = "paper"
+authors = ["Jain, A. K."]
+title = "Accurate Explicit Equation for Friction Factor"
+year = 1976
+container = "Journal of the Hydraulics Division"
+volume = 102
+issue = 5
+pages = "674-677"
+checked = "no"
+
+[swameejain1976]
+kind = "paper"
+authors = ["Swamee, P. K.", "Jain, A. K."]
+title = "Explicit Equations for Pipe-Flow Problems"
+year = 1976
+container = "Journal of the Hydraulics Division"
+volume = 102
+issue = 5
+pages = "657-664"
+checked = "no"
+
+[churchill1977]
+kind = "paper"
+authors = ["Churchill, S. W."]
+title = "Friction factor equation spans all fluid flow regimes"
+year = 1977
+container = "Chemical Engineering Journal"
+volume = 91
+pages = "91-92"
+checked = "no"
+
+[fritsch1973]
+kind = "paper"
+authors = ["Fritsch, F. N.", "Shafer, R. E.", "Crowley, W. P."]
+title = "(title not recorded in the spec; the spec cites the 1973 iteration for w exp(w) = x)"
+year = 1973
+checked = "no"
+
+[winitzki2003]
+kind = "paper"
+authors = ["Winitzki, S."]
+title = "(title not recorded in the spec; the spec cites the 2003 start value of the Lambert W)"
+year = 2003
+checked = "no"

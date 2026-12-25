@@ -69,6 +69,18 @@
   {"function":"fang_2011","type":"f32","rows":140,"no_value":0,"max_o_err":3.946e0,"max_k":1.600e1,"max_x_err":4.704e-7,"band_rows":108},
   {"function":"friction_factor","type":"f64","rows":27,"no_value":0,"max_o_err":2.435e0,"max_k":1.600e1,"max_x_err":0.000e0,"band_rows":0},
   {"function":"friction_factor","type":"f32","rows":27,"no_value":0,"max_o_err":2.684e0,"max_k":1.600e1,"max_x_err":3.200e-7,"band_rows":0},
+  {"function":"friction_factor_with","type":"f64","rows":4328,"no_value":29,"max_o_err":1.356e1,"max_k":2.560e2,"max_x_err":1.094e-14,"band_rows":2891},
+  {"function":"friction_factor_with","type":"f32","rows":4326,"no_value":29,"max_o_err":9.949e0,"max_k":6.400e1,"max_x_err":1.186e-6,"band_rows":2540},
+  {"function":"annular_hydraulic_diameter","type":"f64","rows":6,"no_value":0,"max_o_err":0.000e0,"max_k":6.400e1,"max_x_err":0.000e0,"band_rows":0},
+  {"function":"annular_hydraulic_diameter","type":"f32","rows":4,"no_value":0,"max_o_err":0.000e0,"max_k":8.000e0,"max_x_err":0.000e0,"band_rows":0},
+  {"function":"annular_laminar_product","type":"f64","rows":22,"no_value":0,"max_o_err":2.016e0,"max_k":6.400e1,"max_x_err":4.476e-16,"band_rows":0},
+  {"function":"annular_laminar_product","type":"f32","rows":13,"no_value":0,"max_o_err":3.452e-1,"max_k":8.000e0,"max_x_err":4.115e-8,"band_rows":0},
+  {"function":"rectangular_hydraulic_diameter","type":"f64","rows":6,"no_value":0,"max_o_err":5.741e-1,"max_k":6.400e1,"max_x_err":1.275e-16,"band_rows":0},
+  {"function":"rectangular_hydraulic_diameter","type":"f32","rows":4,"no_value":0,"max_o_err":2.500e-1,"max_k":8.000e0,"max_x_err":2.980e-8,"band_rows":0},
+  {"function":"rectangular_laminar_product","type":"f64","rows":23,"no_value":0,"max_o_err":2.811e0,"max_k":6.400e1,"max_x_err":1.108e-8,"band_rows":0},
+  {"function":"rectangular_laminar_product","type":"f32","rows":14,"no_value":0,"max_o_err":2.631e-1,"max_k":8.000e0,"max_x_err":3.272e-8,"band_rows":0},
+  {"function":"darcy_weisbach","type":"f64","rows":129,"no_value":0,"max_o_err":2.776e0,"max_k":3.200e1,"max_x_err":9.255e-16,"band_rows":0},
+  {"function":"darcy_weisbach","type":"f32","rows":129,"no_value":0,"max_o_err":1.528e0,"max_k":3.200e1,"max_x_err":1.822e-7,"band_rows":0},
   {"function":"one_phase_dp","type":"f64","rows":129,"no_value":0,"max_o_err":2.890e0,"max_k":3.200e1,"max_x_err":9.571e-16,"band_rows":0},
   {"function":"one_phase_dp","type":"f32","rows":129,"no_value":0,"max_o_err":5.360e0,"max_k":3.200e1,"max_x_err":6.389e-7,"band_rows":0}
 ]

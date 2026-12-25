@@ -25,8 +25,8 @@ Stated range: Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.4
 
 | type | fixture file | fixture rows | in-range rows | report values |
 | --- | --- | --- | --- | --- |
-| f64 | tests/fixtures/pressure.tsv | 129 | - | no report entry |
-| f32 | tests/fixtures/pressure_f32.tsv | 129 | - | no report entry |
+| f64 | tests/fixtures/pressure.tsv | 129 | - | rows=129, no_value=0, max_o_err=2.776e0, max_k=3.200e1, max_x_err=9.255e-16, band_rows=0 |
+| f32 | tests/fixtures/pressure_f32.tsv | 129 | - | rows=129, no_value=0, max_o_err=1.528e0, max_k=3.200e1, max_x_err=1.822e-7, band_rows=0 |
 
 Report values are copied verbatim from `docs/validation-report.json`.
 

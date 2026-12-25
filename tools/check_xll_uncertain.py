@@ -4,6 +4,7 @@ Usage: check_xll_uncertain.py [--header PATH] [--xll DIR] [--exception NAME=REAS
 Prints each missing name, one per line in alphabetical order. Exit 1 when a name is missing or an
 exception has no real reason. The list is calculated each run; no file stores it.
 """
+
 import argparse
 import re
 import sys
@@ -15,7 +16,7 @@ BAD_REASONS = {"", "not written yet"}
 
 
 def header_names(text: str) -> set[str]:
-    """Names of the functions with a _u or _propagate form; the f32 form counts with its f64 form."""
+    """Names with a _u or _propagate form; the f32 form counts with its f64 form."""
     names = set()
     for m in re.finditer(r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\(", text):
         names.add(m.group(1))

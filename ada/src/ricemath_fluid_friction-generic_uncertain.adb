@@ -85,17 +85,19 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
             else (Kind => No_Note, Input => null)));
    end Finish;
 
-
    type Text_Hit is (None, Re_Hit, Ed_Hit);
 
    --  Derivative by Richardson extrapolation of central differences, with
    --  a one-sided formula when a central step would leave the domain.
    procedure Slope
-     (Plain : not null access function (Re, Ed : Number) return Values.Result;
-      Re, Ed : Number; Wrt_Re : Boolean; D : out Number; Ok : out Boolean)
+     (Plain  : not null access function (Re, Ed : Number) return Values.Result;
+      Re, Ed : Number;
+      Wrt_Re : Boolean;
+      D      : out Number;
+      Ok     : out Boolean)
    is
-      X    : constant Number := (if Wrt_Re then Re else Ed);
-      Bad  : Boolean := False;
+      X   : constant Number := (if Wrt_Re then Re else Ed);
+      Bad : Boolean := False;
 
       function F (T : Number) return Number is
          R : constant Values.Result :=
@@ -121,14 +123,16 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
          declare
             H : constant Number := 1.0E-4;
          begin
-            D := (-3.0 * F (X) + 4.0 * F (X + H) - F (X + 2.0 * H)) / (2.0 * H);
+            D :=
+              (-3.0 * F (X) + 4.0 * F (X + H) - F (X + 2.0 * H)) / (2.0 * H);
          end;
       end if;
       Ok := not Bad and then Values.Is_Finite (D);
    end Slope;
 
    function Re_Ed
-     (Plain   : not null access function (Re, Ed : Number) return Values.Result;
+     (Plain   :
+        not null access function (Re, Ed : Number) return Values.Result;
       Re, Ed  : Measured;
       Rho     : Number;
       Ed_High : Number) return Outcome_2
@@ -173,8 +177,9 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
             Output  => (Kind => Unavailable, Input => null));
       end if;
       Var :=
-        (G1 * Re.Std_Dev) ** 2
-        + (G2 * Ed.Std_Dev) ** 2
+        (G1 * Re.Std_Dev)
+        **2
+        + (G2 * Ed.Std_Dev)**2
         + 2.0 * Rho * G1 * G2 * Re.Std_Dev * Ed.Std_Dev;
       Std := (if Var > 0.0 then Fn.Sqrt (Var) else 0.0);
       if Re.Std_Dev > 0.0 and then Re.Value - 2.0 * Re.Std_Dev <= 0.0 then
@@ -196,7 +201,8 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
               when Re_Hit =>
                 (Kind => Near_Limit, Input => Uncertain_Texts.Re_Name'Access),
               when Ed_Hit =>
-                (Kind => Near_Limit, Input => Uncertain_Texts.Ed_Name'Access)));
+                (Kind  => Near_Limit,
+                 Input => Uncertain_Texts.Ed_Name'Access)));
    end Re_Ed;
 
    function Laminar (Re : Measured) return Outcome is
@@ -258,31 +264,38 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
            True,
            3.7);
    end Von_Karman;
-   function Alshul_1952 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Alshul_1952
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E47.Alshul_1952'Access, Re, Ed, Rho, Number'Last));
 
-   function Avci_Karagoz_2009 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Avci_Karagoz_2009
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E06.Avci_Karagoz_2009'Access, Re, Ed, Rho, Number'Last));
 
    function Barr_1981 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E80.Barr_1981'Access, Re, Ed, Rho, Number'Last));
 
-   function Brkic_2011_1 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Brkic_2011_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E10.Brkic_2011_1'Access, Re, Ed, Rho, Number'Last));
 
-   function Brkic_2011_2 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Brkic_2011_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E10.Brkic_2011_2'Access, Re, Ed, Rho, Number'Last));
 
-   function Buzzelli_2008 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Buzzelli_2008
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E06.Buzzelli_2008'Access, Re, Ed, Rho, Number'Last));
 
    function Chen_1979 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E76.Chen_1979'Access, Re, Ed, Rho, Number'Last));
 
-   function Churchill_1973 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Churchill_1973
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E47.Churchill_1973'Access, Re, Ed, Rho, Number'Last));
 
-   function Churchill_1977 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Churchill_1977
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E76.Churchill_1977'Access, Re, Ed, Rho, Number'Last));
 
    function Clamond (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2

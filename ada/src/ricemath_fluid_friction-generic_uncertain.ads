@@ -45,7 +45,6 @@ is
       end case;
    end record;
 
-
    --  Two inputs (Re, Ed) with a correlation coefficient Rho between them
    --  (0 = independent, -1 .. 1). Grad holds d/dRe and d/dEd.
    --  The gradient is found by Richardson extrapolation of central
@@ -72,48 +71,60 @@ is
    function Von_Karman (Ed : Measured) return Outcome;
    --  Same value bits as the plain Von_Karman;
    --  d fd/d Ed = -ln(10)**2/(2 ln(Ed/3.7)**3 Ed).
-   function Alshul_1952 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Alshul_1952
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Alshul_1952.
 
-   function Avci_Karagoz_2009 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Avci_Karagoz_2009
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Avci_Karagoz_2009.
 
-   function Barr_1981 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Barr_1981
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Barr_1981.
 
-   function Brkic_2011_1 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Brkic_2011_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Brkic_2011_1.
 
-   function Brkic_2011_2 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Brkic_2011_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Brkic_2011_2.
 
-   function Buzzelli_2008 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Buzzelli_2008
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Buzzelli_2008.
 
-   function Chen_1979 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Chen_1979
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Chen_1979.
 
-   function Churchill_1973 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Churchill_1973
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Churchill_1973.
 
-   function Churchill_1977 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Churchill_1977
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Churchill_1977.
 
    function Clamond (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Clamond.
 
-   function Colebrook (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Colebrook
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Colebrook.
 
    function Eck_1973 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Eck_1973.
 
-   function Fang_2011 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Fang_2011
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Fang_2011.
 
    function Haaland (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Haaland.
 
-   function Jain_1976 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Jain_1976
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Jain_1976.
 end Ricemath_Fluid_Friction.Generic_Uncertain;

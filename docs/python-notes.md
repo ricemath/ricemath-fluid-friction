@@ -131,3 +131,9 @@ The function names and the SI units are the same.
 
 `__version__` is the version of the Rust calculation core.
 The package has type stubs and a `py.typed` marker for type checkers.
+
+## Source package and free-threaded Python
+
+The source package comes from `maturin sdist`, and it holds the Rust sources of the root crate, `capi/` and `python/pyo3/`; it has no built C library, because the pyo3 module keeps the exported C functions (`python/pyo3/src/keep.rs`, written by `tools/gen_keep.py`) and the ctypes layer loads them from the module file as its last place.
+The free-threaded wheel is built with `--no-default-features --features free-threaded`, which declares the module with `gil_used = false`; PyO3 supports this only from Python 3.14, so there is no 3.13t wheel.
+The workflow `wheels.yml` builds both as artifacts named `extra-...`, so the `publish` job does not take them.

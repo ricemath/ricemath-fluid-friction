@@ -1814,6 +1814,14 @@ Newest first. Each item is a change that a Python user can see.
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
 
+## Where it installs
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 and later) | Wheel (abi3) | On PyPI |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel (free-threaded) | Built on release runs, not on PyPI yet |
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-friction/issues).

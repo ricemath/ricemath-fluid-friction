@@ -14,23 +14,16 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_go_uncertain_coverage import c_functions  # noqa: E402  # shared C header reader
+
 # Function (C name without the rm_friction_ prefix) -> reason it has no Ada form.
 # "Not written yet" is not a reason. Empty by design today: every function has a form.
 EXEMPT: dict[str, str] = {}
 
 ROOT = Path(__file__).resolve().parent.parent
-C_FORM = re.compile(r"\brm_friction_([a-z0-9_]+?)(?:_f32)?_(u|propagate)(?:_f32)?\s*\(")
 ADA_FUNCTION = re.compile(r"^\s*function\s+([A-Za-z0-9_]+)", re.MULTILINE)
 NOT_A_REASON = re.compile(r"not\s+(yet\s+)?(been\s+)?written(\s+yet)?", re.IGNORECASE)
-
-
-def c_functions(header_dir: Path) -> set[str]:
-    """Return the C names that have a _u or a _propagate form."""
-    names: set[str] = set()
-    for header in sorted(header_dir.glob("*.h")):
-        text = header.read_text(encoding="utf-8")
-        names.update(m.group(1) for m in C_FORM.finditer(text))
-    return names
 
 
 def ada_forms(ada_dir: Path) -> set[str]:

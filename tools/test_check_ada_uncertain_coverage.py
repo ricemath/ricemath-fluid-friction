@@ -27,15 +27,14 @@ ADA_FULL = "package P is\n   function Foo_2011_1 (A : Measured) return Outcome;\
 
 def run(header: str, ada_src: str) -> tuple[int, str]:
     """Run the checker on temporary directories; return the exit code and the output."""
+    out = io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
-        c_dir, ada_dir = Path(tmp) / "c", Path(tmp) / "ada"
-        c_dir.mkdir()
-        ada_dir.mkdir()
-        (c_dir / "h.h").write_text(header, encoding="utf-8")
-        (ada_dir / "x-generic_uncertain.ads").write_text(ada_src, encoding="utf-8")
-        out = io.StringIO()
+        root = Path(tmp)
+        for sub, name, text in (("c", "h.h", header), ("ada", "x-generic_uncertain.ads", ada_src)):
+            (root / sub).mkdir()
+            (root / sub / name).write_text(text, encoding="utf-8")
         with contextlib.redirect_stdout(out):
-            code = chk.main(["x", str(c_dir), str(ada_dir)])
+            code = chk.main(["x", str(root / "c"), str(root / "ada")])
     return code, out.getvalue()
 
 
@@ -43,10 +42,10 @@ class CoverageTest(unittest.TestCase):
     """The checker compares C forms with Ada forms."""
 
     def test_missing_function_is_reported_once(self) -> None:
-        """Missing function is reported once; the f32 form counts with the f64 form."""
-        code, out = run(HEADER, "package P is\nend P;\n")
-        assert code == 1
-        assert out.splitlines() == ["foo_2011_1"]
+        """Missing function is named once; its f32 form counts with the f64 form."""
+        result = run(HEADER, "package P is\nend P;\n")
+        assert result[0] == 1
+        assert result[1] == "foo_2011_1\n"
 
     def test_full_coverage_passes(self) -> None:
         """Full coverage passes and prints no name."""

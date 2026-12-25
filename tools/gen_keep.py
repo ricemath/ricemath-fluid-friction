@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write python/pyo3/src/keep.rs from the C headers, or check that it is current (--check).
 
 keep.rs holds one static array with a pointer to each exported C function, so the linker keeps
@@ -7,12 +6,13 @@ Usage: python3 -I tools/gen_keep.py [--check]
 Standard library only.
 """
 
+import importlib
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_c_exports import read_declarations  # noqa: E402
+read_declarations = importlib.import_module("check_c_exports").read_declarations
 
 HEADERS = [
     "capi/include/ricemath_fluid_friction.h",
@@ -66,7 +66,8 @@ def main(argv: list[str]) -> int:
     text = render(names)
     if "--check" in argv:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py", file=sys.stderr)
+            message = "gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         print(f"gen_keep: keep.rs lists {len(names)} functions OK")
         return 0

@@ -1,4 +1,5 @@
-# Copyright (c) 2026 Kevin J. Rice  # noqa: INP001
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Replay rows on four threads give the same bits as one thread; the import keeps the GIL state."""
 
 import subprocess
@@ -50,7 +51,7 @@ def test_import_keeps_the_gil_state() -> None:
         "import pyrmathfluidfriction\n"
         "assert not check or not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
     )
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-c", code],
         check=False,
         capture_output=True,

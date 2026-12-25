@@ -2,12 +2,22 @@
 """Load and describe the complete C ABI using only ctypes."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
 
 from ._errors import LibraryNotFoundError
 from ._methods import Method
+
+
+def _module_file() -> str | None:
+    """Return the file of the pyo3 module, found without an import, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return spec.origin if spec is not None and spec.origin is not None else None
 
 
 def load() -> ct.CDLL:
@@ -19,11 +29,15 @@ def load() -> ct.CDLL:
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
+    module = _module_file()
     override = os.environ.get("RICEMATH_FLUID_FRICTION_LIB")
     if override is not None:
         candidates = [override]
     else:
-        candidates = [str(path) for path in (bundled, default) if path.is_file()] or [str(default)]
+        places = [str(path) for path in (bundled, default) if path.is_file()]
+        if module is not None and Path(module).is_file():
+            places.append(module)
+        candidates = places or [str(default)]
     selected = candidates[0]
     try:
         library = ct.CDLL(selected)
@@ -31,6 +45,7 @@ def load() -> ct.CDLL:
         message = (
             f"Cannot load RICEMATH_FLUID_FRICTION_LIB={override!r}; "
             f"installed wheel library: {bundled}; repository library: {default}; "
+            f"pyo3 module file: {module}; "
             f"selected: {selected!r}"
         )
         raise LibraryNotFoundError(message) from cause

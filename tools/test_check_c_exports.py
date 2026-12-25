@@ -3,6 +3,7 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
+import importlib
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,7 @@ TOOLS = Path(__file__).resolve().parent
 REPO = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 
-import check_c_exports as cce  # noqa: E402  # placeholder removed below
+cce = importlib.import_module("check_c_exports")
 
 HEADERS = [
     REPO / "capi" / "include" / "ricemath_fluid_friction.h",
@@ -24,16 +25,18 @@ class DeclaredNamesTest(unittest.TestCase):
     """The header reader takes only file-level rm_ declarations."""
 
     def test_name_in_comment_is_not_a_declaration(self) -> None:
-        text = "/* int32_t rm_hidden(double x); */\n// rm_also_hidden(\nint32_t rm_shown(double x);\n"
-        self.assertEqual(cce.declared_names(text), {"rm_shown"})
+        text = (
+            "/* int32_t rm_hidden(double x); */\n// rm_also_hidden(\nint32_t rm_shown(double x);\n"
+        )
+        assert cce.declared_names(text) == {"rm_shown"}
 
     def test_callback_parameter_is_not_a_declaration(self) -> None:
         text = "int32_t rm_run(int32_t (*rm_cb)(double), double x);\n"
-        self.assertEqual(cce.declared_names(text), {"rm_run"})
+        assert cce.declared_names(text) == {"rm_run"}
 
     def test_declaration_across_three_lines(self) -> None:
         text = "int32_t\nrm_split_across(\n    double re,\n    double *out);\n"
-        self.assertEqual(cce.declared_names(text), {"rm_split_across"})
+        assert cce.declared_names(text) == {"rm_split_across"}
 
     def test_macro_is_not_a_declaration(self) -> None:
         text = (
@@ -41,7 +44,7 @@ class DeclaredNamesTest(unittest.TestCase):
             "#define RM_MULTI(a) \\\n    rm_multi_line(a)\n"
             "int32_t rm_real(void);\n"
         )
-        self.assertEqual(cce.declared_names(text), {"rm_real"})
+        assert cce.declared_names(text) == {"rm_real"}
 
     def test_typedef_and_struct_field_are_not_declarations(self) -> None:
         text = (
@@ -49,22 +52,22 @@ class DeclaredNamesTest(unittest.TestCase):
             "typedef struct { int32_t (*rm_field)(double); } rm_box;\n"
             "int32_t rm_kept(void);\n"
         )
-        self.assertEqual(cce.declared_names(text), {"rm_kept"})
+        assert cce.declared_names(text) == {"rm_kept"}
 
     def test_static_inline_function_is_not_a_declaration(self) -> None:
         text = (
             "static inline int32_t rm_inline_helper(double x) { return (int32_t)x; }\n"
             "int32_t rm_api(void);\n"
         )
-        self.assertEqual(cce.declared_names(text), {"rm_api"})
+        assert cce.declared_names(text) == {"rm_api"}
 
     def test_extern_c_block_contents_are_file_level(self) -> None:
         text = 'extern "C" {\nint32_t rm_in_block(void);\n}\n'
-        self.assertEqual(cce.declared_names(text), {"rm_in_block"})
+        assert cce.declared_names(text) == {"rm_in_block"}
 
     def test_non_rm_names_are_ignored(self) -> None:
         text = "int32_t helper(void);\nint32_t rm_only(void);\n"
-        self.assertEqual(cce.declared_names(text), {"rm_only"})
+        assert cce.declared_names(text) == {"rm_only"}
 
 
 class MainTest(unittest.TestCase):
@@ -76,12 +79,12 @@ class MainTest(unittest.TestCase):
             self.skipTest("release library not built")
         lines = HEADERS[0].read_text(encoding="utf-8").splitlines(keepends=True)
         kept = [line for line in lines if "rm_friction_colebrook(double re" not in line]
-        self.assertEqual(len(kept), len(lines) - 1)
+        assert len(kept) == len(lines) - 1
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / "ricemath_fluid_friction.h"
             copy.write_text("".join(kept), encoding="utf-8")
             code = cce.main(["check_c_exports.py", str(lib), str(copy), str(HEADERS[1])])
-        self.assertEqual(code, 1)
+        assert code == 1
 
 
 if __name__ == "__main__":

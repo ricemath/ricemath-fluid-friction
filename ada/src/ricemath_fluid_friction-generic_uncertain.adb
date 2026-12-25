@@ -3,6 +3,7 @@ with Ricemath_Fluid_Friction.Generic_Colebrook;
 with Ricemath_Fluid_Friction.Generic_Explicit_1947_1973;
 with Ricemath_Fluid_Friction.Generic_Explicit_1976_1980;
 with Ricemath_Fluid_Friction.Generic_Explicit_1980_1983;
+with Ricemath_Fluid_Friction.Generic_Explicit_1984_2002;
 with Ricemath_Fluid_Friction.Generic_Explicit_2006_2009;
 with Ricemath_Fluid_Friction.Generic_Explicit_2010_2011;
 with Ricemath_Fluid_Friction.Generic_Limits;
@@ -17,6 +18,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
    package E06 is new Generic_Explicit_2006_2009 (Values);
    package E80 is new Generic_Explicit_1980_1983 (Values);
    package E10 is new Generic_Explicit_2010_2011 (Values);
+   package E84 is new Generic_Explicit_1984_2002 (Values);
    package E76 is new Generic_Explicit_1976_1980 (Values);
    package Col is new Generic_Colebrook (Values);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Number);
@@ -319,4 +321,90 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
 
    function Jain_1976 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E76.Jain_1976'Access, Re, Ed, Rho, Number'Last));
+   function Manadilli_1997
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E84.Manadilli_1997'Access, Re, Ed, Rho, Number'Last));
+
+   function Moody (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E47.Moody'Access, Re, Ed, Rho, Number'Last));
+
+   function Papaevangelo_2010
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E10.Papaevangelo_2010'Access, Re, Ed, Rho, Number'Last));
+
+   function Rao_Kumar_2007
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E06.Rao_Kumar_2007'Access, Re, Ed, Rho, Number'Last));
+
+   function Romeo_2002
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E84.Romeo_2002'Access, Re, Ed, Rho, Number'Last));
+
+   function Round_1980
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E76.Round_1980'Access, Re, Ed, Rho, Number'Last));
+
+   function Serghides_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E84.Serghides_1'Access, Re, Ed, Rho, Number'Last));
+
+   function Serghides_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E84.Serghides_2'Access, Re, Ed, Rho, Number'Last));
+
+   function Shacham_1980
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E80.Shacham_1980'Access, Re, Ed, Rho, Number'Last));
+
+   function Sonnad_Goudar_2006
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E06.Sonnad_Goudar_2006'Access, Re, Ed, Rho, Number'Last));
+
+   function Swamee_Jain_1976
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E76.Swamee_Jain_1976'Access, Re, Ed, Rho, Number'Last));
+
+   function Tsal_1989 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E84.Tsal_1989'Access, Re, Ed, Rho, Number'Last));
+
+   function Wood_1966 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E47.Wood_1966'Access, Re, Ed, Rho, Number'Last));
+
+   function Zigrang_Sylvester_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E80.Zigrang_Sylvester_1'Access, Re, Ed, Rho, Number'Last));
+
+   function Zigrang_Sylvester_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   is (Re_Ed (E80.Zigrang_Sylvester_2'Access, Re, Ed, Rho, Number'Last));
+
+   function Prandtl_Von_Karman_Nikuradse (Re : Measured) return Outcome is
+      Plain : constant Values.Result :=
+        Lim.Prandtl_Von_Karman_Nikuradse (Re.Value);
+      W     : Number;
+   begin
+      if not Plain.Success or else Bad_Std_Dev (Re.Std_Dev) then
+         return
+           Finish
+             (Plain,
+              0.0,
+              Re,
+              Uncertain_Texts.Re_Name'Access,
+              True,
+              0.0,
+              False,
+              0.0);
+      end if;
+      W := Fn.Log (10.0) / (2.0 * Fn.Sqrt (Plain.Value));
+      return
+        Finish
+          (Plain,
+           -2.0 * Plain.Value / (Re.Value * (1.0 + W)),
+           Re,
+           Uncertain_Texts.Re_Name'Access,
+           True,
+           0.0,
+           False,
+           0.0);
+   end Prandtl_Von_Karman_Nikuradse;
 end Ricemath_Fluid_Friction.Generic_Uncertain;

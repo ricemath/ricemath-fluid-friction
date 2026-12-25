@@ -12,4 +12,16 @@ is
    Correlation_Name : aliased constant String := "correlation";
    Correlation_Text : aliased constant String :=
      "must be finite and between -1 and 1";
+   Width_Name       : aliased constant String := "width";
+   Height_Name      : aliased constant String := "height";
+   Inner_Name       : aliased constant String := "inner_radius";
+   Outer_Name       : aliased constant String := "outer_radius";
+   Fd_Name          : aliased constant String := "fd";
+   L_Name           : aliased constant String := "l";
+   D_Name           : aliased constant String := "d";
+   Rho_Name         : aliased constant String := "rho";
+   V_Name           : aliased constant String := "v";
+   M_Name           : aliased constant String := "m";
+   Mu_Name          : aliased constant String := "mu";
+   Roughness_Name   : aliased constant String := "roughness";
 end Ricemath_Fluid_Friction.Uncertain_Texts;

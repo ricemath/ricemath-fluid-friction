@@ -19,7 +19,7 @@ chk = importlib.import_module("check_go_uncertain_coverage")
 
 HEADER = (
     "int32_t rm_friction_foo_2011_1_u(const rm_measured *a, rm_measured_out *o);\n"
-    "int32_t rm_friction_foo_2011_1_f32_u(const rm_measured_f32 *a, rm_measured_out_f32 *p);\n"
+    "int32_t rm_friction_foo_2011_1_f32_u(const rm_measured_f32 *a, rm_out_f32 *p);\n"
     "int32_t rm_friction_foo_2011_1_propagate(const double *x);\n"
     "int32_t rm_friction_foo_2011_1_propagate_f32(const float *x);\n"
 )

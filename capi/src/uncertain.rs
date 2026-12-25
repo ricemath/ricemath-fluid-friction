@@ -270,6 +270,8 @@ propagate_exports! {
     rm_friction_von_karman_propagate, rm_friction_von_karman_propagate_f32, ["ed"], core_api::von_karman_propagate;
     rm_friction_darcy_weisbach_propagate, rm_friction_darcy_weisbach_propagate_f32, ["fd", "l", "d", "rho", "v"], core_api::darcy_weisbach_propagate;
     rm_friction_one_phase_dp_propagate, rm_friction_one_phase_dp_propagate_f32, ["m", "rho", "mu", "d", "roughness", "l"], core_api::one_phase_dp_propagate;
+    rm_friction_rectangular_laminar_product_propagate, rm_friction_rectangular_laminar_product_propagate_f32, ["aspect_ratio"], core_api::duct_laminar::rectangular_laminar_product_propagate;
+    rm_friction_annular_laminar_product_propagate, rm_friction_annular_laminar_product_propagate_f32, ["radius_ratio"], core_api::duct_laminar::annular_laminar_product_propagate;
     rm_friction_rectangular_hydraulic_diameter_propagate, rm_friction_rectangular_hydraulic_diameter_propagate_f32, ["width", "height"], core_api::duct_laminar::rectangular_hydraulic_diameter_propagate;
     rm_friction_annular_hydraulic_diameter_propagate, rm_friction_annular_hydraulic_diameter_propagate_f32, ["inner_radius", "outer_radius"], core_api::duct_laminar::annular_hydraulic_diameter_propagate;
 }

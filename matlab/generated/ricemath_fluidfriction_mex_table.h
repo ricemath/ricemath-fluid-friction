@@ -294,8 +294,8 @@ static const Binding bindings[] = {
     {"friction_factor_with", 3, {"method", "re", "ed"}, call_friction_factor_with, call_friction_factor_with_f32, propagate_friction_factor_with},
     {"darcy_weisbach", 5, {"fd", "l", "d", "rho", "v"}, call_darcy_weisbach, call_darcy_weisbach_f32, rm_friction_darcy_weisbach_propagate},
     {"one_phase_dp", 6, {"m", "rho", "mu", "d", "roughness", "l"}, call_one_phase_dp, call_one_phase_dp_f32, rm_friction_one_phase_dp_propagate},
-    {"rectangular_laminar_product", 1, {"aspect_ratio"}, call_rectangular_laminar_product, call_rectangular_laminar_product_f32, NULL},
-    {"annular_laminar_product", 1, {"radius_ratio"}, call_annular_laminar_product, call_annular_laminar_product_f32, NULL},
+    {"rectangular_laminar_product", 1, {"aspect_ratio"}, call_rectangular_laminar_product, call_rectangular_laminar_product_f32, rm_friction_rectangular_laminar_product_propagate},
+    {"annular_laminar_product", 1, {"radius_ratio"}, call_annular_laminar_product, call_annular_laminar_product_f32, rm_friction_annular_laminar_product_propagate},
     {"rectangular_hydraulic_diameter", 2, {"width", "height"}, call_rectangular_hydraulic_diameter, call_rectangular_hydraulic_diameter_f32, rm_friction_rectangular_hydraulic_diameter_propagate},
     {"annular_hydraulic_diameter", 2, {"inner_radius", "outer_radius"}, call_annular_hydraulic_diameter, call_annular_hydraulic_diameter_f32, rm_friction_annular_hydraulic_diameter_propagate},
 };

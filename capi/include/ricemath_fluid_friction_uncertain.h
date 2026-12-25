@@ -22,7 +22,6 @@
  * YOU MUST INSPECT out->note after every call with status 0: a note of 1 (near_limit) names an
  * input near a limit; a note of 2 (unavailable) means value and std_dev are NaN. Use
  * rm_friction_note_text(note) for a text. A bad std_dev gives status 7 and detail "std_dev".
- * rectangular_laminar_product and annular_laminar_product have no measured form.
  */
 #ifndef RICEMATH_FLUID_FRICTION_UNCERTAIN_H
 #define RICEMATH_FLUID_FRICTION_UNCERTAIN_H
@@ -133,6 +132,10 @@ int32_t rm_friction_darcy_weisbach_propagate(const double *x, const double *std_
 int32_t rm_friction_darcy_weisbach_propagate_f32(const float *x, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, const char **error_detail);
 int32_t rm_friction_one_phase_dp_propagate(const double *x, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, const char **error_detail);
 int32_t rm_friction_one_phase_dp_propagate_f32(const float *x, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, const char **error_detail);
+int32_t rm_friction_rectangular_laminar_product_propagate(const double *x, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, const char **error_detail);
+int32_t rm_friction_rectangular_laminar_product_propagate_f32(const float *x, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, const char **error_detail);
+int32_t rm_friction_annular_laminar_product_propagate(const double *x, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, const char **error_detail);
+int32_t rm_friction_annular_laminar_product_propagate_f32(const float *x, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, const char **error_detail);
 int32_t rm_friction_rectangular_hydraulic_diameter_propagate(const double *x, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, const char **error_detail);
 int32_t rm_friction_rectangular_hydraulic_diameter_propagate_f32(const float *x, const float *std_dev, const float *correlation, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, const char **error_detail);
 int32_t rm_friction_annular_hydraulic_diameter_propagate(const double *x, const double *std_dev, const double *correlation, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, const char **error_detail);
@@ -215,6 +218,10 @@ int32_t rm_friction_darcy_weisbach_u(rm_measured fd, rm_measured l, rm_measured 
 int32_t rm_friction_darcy_weisbach_f32_u(rm_measured_f32 fd, rm_measured_f32 l, rm_measured_f32 d, rm_measured_f32 rho, rm_measured_f32 v, rm_measured_out_f32 *out, const char **error_detail);
 int32_t rm_friction_one_phase_dp_u(rm_measured m, rm_measured rho, rm_measured mu, rm_measured d, rm_measured roughness, rm_measured l, rm_measured_out *out, const char **error_detail);
 int32_t rm_friction_one_phase_dp_f32_u(rm_measured_f32 m, rm_measured_f32 rho, rm_measured_f32 mu, rm_measured_f32 d, rm_measured_f32 roughness, rm_measured_f32 l, rm_measured_out_f32 *out, const char **error_detail);
+int32_t rm_friction_rectangular_laminar_product_u(rm_measured aspect_ratio, rm_measured_out *out, const char **error_detail);
+int32_t rm_friction_rectangular_laminar_product_f32_u(rm_measured_f32 aspect_ratio, rm_measured_out_f32 *out, const char **error_detail);
+int32_t rm_friction_annular_laminar_product_u(rm_measured radius_ratio, rm_measured_out *out, const char **error_detail);
+int32_t rm_friction_annular_laminar_product_f32_u(rm_measured_f32 radius_ratio, rm_measured_out_f32 *out, const char **error_detail);
 int32_t rm_friction_rectangular_hydraulic_diameter_u(rm_measured width, rm_measured height, rm_measured_out *out, const char **error_detail);
 int32_t rm_friction_rectangular_hydraulic_diameter_f32_u(rm_measured_f32 width, rm_measured_f32 height, rm_measured_out_f32 *out, const char **error_detail);
 int32_t rm_friction_annular_hydraulic_diameter_u(rm_measured inner_radius, rm_measured outer_radius, rm_measured_out *out, const char **error_detail);

@@ -271,6 +271,12 @@ module ricemath_fluid_friction
   interface one_phase_dp
     module procedure one_phase_dp, one_phase_dp_m
   end interface one_phase_dp
+  interface rectangular_laminar_product
+    module procedure rectangular_laminar_product, rectangular_laminar_product_m
+  end interface rectangular_laminar_product
+  interface annular_laminar_product
+    module procedure annular_laminar_product, annular_laminar_product_m
+  end interface annular_laminar_product
   interface rectangular_hydraulic_diameter
     module procedure rectangular_hydraulic_diameter, rectangular_hydraulic_diameter_m
   end interface rectangular_hydraulic_diameter
@@ -1792,6 +1798,50 @@ contains
     st = c_one_phase_dp_propagate([m%value, rho%value, mu%value, d%value, roughness%value, l%value], [m%std_dev, rho%std_dev, mu%std_dev, d%std_dev, roughness%std_dev, l%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
     status = finish(st, 6, r, out, dp, detail)
   end function one_phase_dp_m
+
+  integer function rectangular_laminar_product_m(aspect_ratio, out, correlation, detail) result(status)
+    ! Measured form of rectangular_laminar_product: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: aspect_ratio
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_rectangular_laminar_product_propagate([aspect_ratio%value], [aspect_ratio%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function rectangular_laminar_product_m
+
+  integer function annular_laminar_product_m(radius_ratio, out, correlation, detail) result(status)
+    ! Measured form of annular_laminar_product: plain arguments in order, each real as a measured value.
+    type(measured), intent(in) :: radius_ratio
+    type(measured_result), intent(inout) :: out
+    real(c_double), intent(in), optional :: correlation(:, :)
+    character(len=*), intent(inout), optional :: detail
+    type(measured_result) :: r
+    real(c_double), target :: c(36)
+    type(c_ptr) :: cp, dp
+    logical :: ok
+    integer(c_int32_t) :: st
+    call prepare(1, correlation, c, cp, ok)
+    if (.not. ok) then
+      status = int(RM_FRICTION_BAD_CORRELATION)
+      if (present(detail)) detail = 'correlation'
+      return
+    end if
+    dp = c_null_ptr
+    st = c_annular_laminar_product_propagate([radius_ratio%value], [radius_ratio%std_dev], cp, r%value, r%std_dev, r%note, r%grad, dp)
+    status = finish(st, 1, r, out, dp, detail)
+  end function annular_laminar_product_m
 
   integer function rectangular_hydraulic_diameter_m(width, height, out, correlation, detail) result(status)
     ! Measured form of rectangular_hydraulic_diameter: plain arguments in order, each real as a measured value.

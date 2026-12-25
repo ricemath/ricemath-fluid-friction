@@ -83,6 +83,10 @@ final class PropagateHandles {
     static final MethodHandle DARCY_WEISBACH_F32 = NativeLib.handle("rm_friction_darcy_weisbach_propagate_f32", PLAIN);
     static final MethodHandle ONE_PHASE_DP = NativeLib.handle("rm_friction_one_phase_dp_propagate", PLAIN);
     static final MethodHandle ONE_PHASE_DP_F32 = NativeLib.handle("rm_friction_one_phase_dp_propagate_f32", PLAIN);
+    static final MethodHandle RECTANGULAR_LAMINAR_PRODUCT = NativeLib.handle("rm_friction_rectangular_laminar_product_propagate", PLAIN);
+    static final MethodHandle RECTANGULAR_LAMINAR_PRODUCT_F32 = NativeLib.handle("rm_friction_rectangular_laminar_product_propagate_f32", PLAIN);
+    static final MethodHandle ANNULAR_LAMINAR_PRODUCT = NativeLib.handle("rm_friction_annular_laminar_product_propagate", PLAIN);
+    static final MethodHandle ANNULAR_LAMINAR_PRODUCT_F32 = NativeLib.handle("rm_friction_annular_laminar_product_propagate_f32", PLAIN);
     static final MethodHandle RECTANGULAR_HYDRAULIC_DIAMETER = NativeLib.handle("rm_friction_rectangular_hydraulic_diameter_propagate", PLAIN);
     static final MethodHandle RECTANGULAR_HYDRAULIC_DIAMETER_F32 = NativeLib.handle("rm_friction_rectangular_hydraulic_diameter_propagate_f32", PLAIN);
     static final MethodHandle ANNULAR_HYDRAULIC_DIAMETER = NativeLib.handle("rm_friction_annular_hydraulic_diameter_propagate", PLAIN);

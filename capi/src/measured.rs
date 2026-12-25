@@ -151,6 +151,8 @@ measured_exports! {
     rm_friction_von_karman_u, rm_friction_von_karman_f32_u, rm_friction_von_karman_propagate, rm_friction_von_karman_propagate_f32, [ed];
     rm_friction_darcy_weisbach_u, rm_friction_darcy_weisbach_f32_u, rm_friction_darcy_weisbach_propagate, rm_friction_darcy_weisbach_propagate_f32, [fd, l, d, rho, v];
     rm_friction_one_phase_dp_u, rm_friction_one_phase_dp_f32_u, rm_friction_one_phase_dp_propagate, rm_friction_one_phase_dp_propagate_f32, [m, rho, mu, d, roughness, l];
+    rm_friction_rectangular_laminar_product_u, rm_friction_rectangular_laminar_product_f32_u, rm_friction_rectangular_laminar_product_propagate, rm_friction_rectangular_laminar_product_propagate_f32, [aspect_ratio];
+    rm_friction_annular_laminar_product_u, rm_friction_annular_laminar_product_f32_u, rm_friction_annular_laminar_product_propagate, rm_friction_annular_laminar_product_propagate_f32, [radius_ratio];
     rm_friction_rectangular_hydraulic_diameter_u, rm_friction_rectangular_hydraulic_diameter_f32_u, rm_friction_rectangular_hydraulic_diameter_propagate, rm_friction_rectangular_hydraulic_diameter_propagate_f32, [width, height];
     rm_friction_annular_hydraulic_diameter_u, rm_friction_annular_hydraulic_diameter_f32_u, rm_friction_annular_hydraulic_diameter_propagate, rm_friction_annular_hydraulic_diameter_propagate_f32, [inner_radius, outer_radius];
 // GENERATED-MEASURED-END

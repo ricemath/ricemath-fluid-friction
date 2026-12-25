@@ -15,7 +15,7 @@
 #define MAX_CALLS 128
 #define EXPECTED_ROWS 85
 #define JSON_IDS 83
-#define EXTRA_ROWS 0
+#define EXTRA_ROWS 2
 #define JSON_CAP 262144
 #define TEXT_CAP 256
 

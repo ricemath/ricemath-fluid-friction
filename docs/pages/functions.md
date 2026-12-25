@@ -103,7 +103,7 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 
 **Uncertain form:** `rectangular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
-**Sources:** derived or defined in this library. How it works: [docs/methods/duct_laminar.md#rectangular_laminar_product](../methods/duct_laminar.md#rectangular_laminar_product)
+**Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#rectangular_laminar_product](../methods/duct_laminar.md#rectangular_laminar_product)
 
 ### annular_laminar_product
 
@@ -117,7 +117,7 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 
 **Uncertain form:** `annular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
-**Sources:** derived or defined in this library. How it works: [docs/methods/duct_laminar.md#annular_laminar_product](../methods/duct_laminar.md#annular_laminar_product)
+**Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#annular_laminar_product](../methods/duct_laminar.md#annular_laminar_product)
 
 ### rectangular_hydraulic_diameter
 
@@ -131,7 +131,7 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 
 **Uncertain form:** `rectangular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
-**Sources:** derived or defined in this library. How it works: [docs/methods/duct_laminar.md#rectangular_hydraulic_diameter](../methods/duct_laminar.md#rectangular_hydraulic_diameter)
+**Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#rectangular_hydraulic_diameter](../methods/duct_laminar.md#rectangular_hydraulic_diameter)
 
 ### annular_hydraulic_diameter
 
@@ -145,7 +145,7 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Uncertain form:** `annular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
-**Sources:** derived or defined in this library. How it works: [docs/methods/duct_laminar.md#annular_hydraulic_diameter](../methods/duct_laminar.md#annular_hydraulic_diameter)
+**Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#annular_hydraulic_diameter](../methods/duct_laminar.md#annular_hydraulic_diameter)
 
 ## Exact and limiting solutions
 

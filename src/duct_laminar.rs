@@ -70,6 +70,7 @@ use crate::{Error, Float};
 /// # References
 ///
 /// Method: `docs/methods/duct_laminar.md#rectangular_laminar_product`.
+///
 pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error> {
     check_ratio("aspect_ratio", aspect_ratio, true)?;
     let a = aspect_ratio.to_f64();
@@ -126,6 +127,7 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 /// # References
 ///
 /// Method: `docs/methods/duct_laminar.md#annular_laminar_product`.
+///
 pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
     check_ratio("radius_ratio", radius_ratio, false)?;
     let k = radius_ratio.to_f64();
@@ -181,6 +183,7 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 /// # References
 ///
 /// Method: `docs/methods/duct_laminar.md#rectangular_hydraulic_diameter`.
+///
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_positive("height", height)?;
@@ -224,6 +227,7 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 /// # References
 ///
 /// Method: `docs/methods/duct_laminar.md#annular_hydraulic_diameter`.
+///
 pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) -> Result<T, Error> {
     check_non_negative("inner_radius", inner_radius)?;
     check_positive("outer_radius", outer_radius)?;

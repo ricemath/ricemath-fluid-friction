@@ -90,6 +90,7 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 /// # References
 ///
 /// Method: `docs/methods/batch.md#batch_kernel`.
+///
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

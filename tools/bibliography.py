@@ -219,13 +219,13 @@ def refs_lines(reg, name):
         return [f"Same method as [`{e['of']}`]; see its references."]
     lines = []
     if e.get("method"):
-        lines.append(f"Method: `{e['method']}`.")
+        lines += [f"Method: `{e['method']}`.", ""]
     for r in e.get("refs", []):
         w = reg.works[r["work"]]
         au = (w.get("authors") or ["?"])[0].split(",")[0]
         state = {"direct": "read", "via": f"taken from `{r.get('via')}`, not read", "none": "not read"}[r["read"]]
         doi = f", DOI `{w['doi']}`" if "doi" in w else ""
-        lines.append(f"- `{r['work']}`: {au} ({w.get('year', 'no year')}){doi}; {r['role']}; locator {r.get('locator', 'missing')}; {state}.")
+        lines.append(f"- `{r['work']}`: {au} {'(' + str(w['year']) + ')' if 'year' in w else '(code)'}{doi}; {r['role']}; locator {r.get('locator', 'missing')}; {state}.")
     return lines
 
 
@@ -276,7 +276,7 @@ def sources_lines(reg, text):
             note = f"same method as `{e['of']}`"
         else:
             parts = [f"{r['work']} ({STATE[READS[r['read']]]})" for r in e.get("refs", [])]
-            note = "; ".join(parts) or "derived or defined in this library"
+            note = "; ".join(parts) or f"{e['kind']} in this library"
             note += f". How it works: [{e['method']}](../{e['method'].split('docs/')[1]})"
         body += ["", f"**Sources:** {note}", ""]
         lines[a + 1:b] = body

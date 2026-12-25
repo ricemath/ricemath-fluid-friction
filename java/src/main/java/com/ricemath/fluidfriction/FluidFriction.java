@@ -2687,6 +2687,86 @@ public final class FluidFriction {
     }
 
     /**
+     * Propagates the standard deviations of the inputs of {@code rectangularLaminarProduct} through the C function.
+     *
+     * @param aspectRatio the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularLaminarProduct(Measured aspectRatio) {
+        return rectangularLaminarProductPropagate(new double[] {aspectRatio.value()},
+            new double[] {aspectRatio.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code rectangularLaminarProduct} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularLaminarProductPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RECTANGULAR_LAMINAR_PRODUCT, -1, "rectangularLaminarProduct",
+            new String[] {"aspectRatio"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code rectangularLaminarProduct} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult rectangularLaminarProductPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.RECTANGULAR_LAMINAR_PRODUCT_F32, -1, "rectangularLaminarProduct",
+            new String[] {"aspectRatio"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates the standard deviations of the inputs of {@code annularLaminarProduct} through the C function.
+     *
+     * @param radiusRatio the input with its standard deviation, in the unit of the plain call
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularLaminarProduct(Measured radiusRatio) {
+        return annularLaminarProductPropagate(new double[] {radiusRatio.value()},
+            new double[] {radiusRatio.stdDev()}, null);
+    }
+
+    /**
+     * Propagates standard deviations through {@code annularLaminarProduct} with arrays (double precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularLaminarProductPropagate(double[] x, double[] stdDev, double[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ANNULAR_LAMINAR_PRODUCT, -1, "annularLaminarProduct",
+            new String[] {"radiusRatio"}, x, stdDev, correlation);
+    }
+
+    /**
+     * Propagates standard deviations through {@code annularLaminarProduct} with arrays (float precision).
+     *
+     * @param x the inputs in the order of the plain call
+     * @param stdDev the standard deviation of each input
+     * @param correlation the correlation matrix, or null for independent inputs
+     * @return the nominal result, its standard deviation, the gradient and any warnings
+     * @throws FluidFrictionException when the C library rejects an input or the output is unavailable
+     */
+    public static UncertainResult annularLaminarProductPropagate(float[] x, float[] stdDev, float[][] correlation) {
+        return Uncertainty.propagate(PropagateHandles.ANNULAR_LAMINAR_PRODUCT_F32, -1, "annularLaminarProduct",
+            new String[] {"radiusRatio"}, x, stdDev, correlation);
+    }
+
+    /**
      * Propagates the standard deviations of the inputs of {@code rectangularHydraulicDiameter} through the C function.
      *
      * @param width the input with its standard deviation, in the unit of the plain call

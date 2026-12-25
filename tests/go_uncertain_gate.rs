@@ -2,10 +2,8 @@
 //! user page `docs/go.md`. They use `std` only and never change the real `go/` directory.
 
 #![expect(
-    clippy::expect_used,
-    clippy::print_stderr,
     clippy::single_char_pattern,
-    reason = "test code: a failed set-up must stop the test with a message"
+    reason = "test code: the patterns are plain text on purpose"
 )]
 
 use std::fs;

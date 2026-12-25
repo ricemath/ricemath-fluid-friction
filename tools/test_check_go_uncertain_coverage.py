@@ -23,7 +23,10 @@ HEADER = (
     "int32_t rm_friction_foo_2011_1_propagate(const double *x);\n"
     "int32_t rm_friction_foo_2011_1_propagate_f32(const float *x);\n"
 )
-GO_FULL = "package x\n\nvar (\n\tFoo2011OneU = u2(fooP)\n\tFoo2011OnePropagate = propagate(fooP)\n)\n"
+GO_FULL = (
+    "package x\n\nvar (\n\tFoo2011OneU = u2(fooP)\n"
+    "\tFoo2011OnePropagate = propagate(fooP)\n)\n"
+)
 
 
 def run(header: str, go_src: str) -> tuple[int, str]:

@@ -319,6 +319,7 @@ def main():
     reg = Reg(pathlib.Path(a.root))
     if a.write:
         for path, text in outputs(reg).items():
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         return 0
     err = []

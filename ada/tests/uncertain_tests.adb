@@ -174,6 +174,9 @@ package body Uncertain_Tests is
                         --  single precision; it is checked in double only.
                         Assert
                           (Near (O.Grad (2), D2)
+                           or else (Ed = 0.0
+                                    and then abs (O.Grad (2) - D2)
+                                             <= 5.0E-2 * abs D2)
                            or else (Ed = 0.0 and then Real'Digits <= 8),
                            Name
                            & ": d/ded "

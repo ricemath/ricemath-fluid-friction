@@ -38,13 +38,28 @@ The workflow builds archives for these targets:
 | `x86_64-apple-darwin` | macOS, Intel | `.tar.gz` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | `.tar.gz` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | `.zip` |
+| `aarch64-pc-windows-msvc` | Windows, Arm64, MSVC | `.zip` |
+
+Every archive above is a normal archive: it runs on every processor of its system. Use it unless you know you need a processor level.
+The Linux x86-64 and Windows x86-64 targets also have archives for a fixed processor level. The name has the level at the end, for example `ricemath-fluid-friction-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3`.
+
+| Archive | Level | Use |
+|---|---|---|
+| Normal (recommended) | baseline x86-64 | Any processor. |
+| `...-<target>-x86-64-v3` | x86-64-v3 (AVX2, BMI2, FMA, F16C, LZCNT, MOVBE) | Processors from about 2015 on. |
+| `...-<target>-x86-64-v4` | x86-64-v4 (AVX-512 F, BW, CD, DQ, VL) | Processors with AVX-512. |
+
+The level archives are built without fused multiply-add, so a result has the same bits as the normal archive. The release checks this with a replay on a runner that has the level. If the runner has no AVX-512, the release text says `<target> x86-64-v4: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows lines such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive. Use the normal archive when you are not sure.
 
 The name is `ricemath-fluid-friction-capi-<version>-<target>.tar.gz`. Windows uses `ricemath-fluid-friction-capi-<version>-<target>.zip`.
 Each archive has a folder with the same name, without the archive extension. It contains the C99 header in `include/` and the libraries in `lib/`.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`. Windows includes the DLL and its import library.
 It also includes the static library if the build produces it.
 
-Download `SHA256SUMS.txt` and all five archives into one folder. Run this command in that folder before you extract an archive:
+Download `SHA256SUMS.txt` and all ten archives into one folder. Run this command in that folder before you extract an archive:
 
 ```sh
 sha256sum -c SHA256SUMS.txt

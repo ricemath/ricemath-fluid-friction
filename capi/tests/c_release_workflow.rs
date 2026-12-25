@@ -2,12 +2,13 @@
 use std::path::Path;
 
 const GUARD: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read(relative: &str) -> std::io::Result<String> {
@@ -174,6 +175,52 @@ fn prebuilt_archive_documentation() -> std::io::Result<()> {
     .into_iter()
     .chain(TARGETS)
     {
+        assert!(text.contains(required), "missing documentation: {required}");
+    }
+    Ok(())
+}
+
+// Given the workflow, when read, then it has 10 matrix entries, fixed RUSTFLAGS and the count 10.
+#[test]
+fn level_archives_contract() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?;
+    let (build, release) = text.split_once("\n  release:\n").expect("release job");
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline\n").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}\n")).count(), 2);
+    }
+    assert!(build.contains("os: windows-11-arm\n"));
+    for required in [
+        "RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\"",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "RICEMATH_FLUID_FRICTION_LIB",
+        "built and not run",
+        "tests/c-archives/cpu.rs",
+        "name: c-archive-${{ matrix.target }}-${{ matrix.level }}",
+    ] {
+        assert!(build.contains(required), "missing: {required}");
+    }
+    assert!(!text.contains("target-cpu=native"));
+    assert!(!build.contains("-arch=x64 "));
+    assert!(release.contains("-eq 10"));
+    assert!(!release.contains("-eq 5"));
+    Ok(())
+}
+
+// Given the C page, when read, then the archive table lists the normal archive first.
+#[test]
+fn level_archive_documentation() -> std::io::Result<()> {
+    let text = read("docs/c-api.md")?;
+    let normal = text.find("| Normal (recommended)").expect("normal row");
+    let v3 = text.find("| `...-<target>-x86-64-v3`").expect("v3 row");
+    assert!(normal < v3);
+    for required in [
+        "aarch64-pc-windows-msvc",
+        "x86-64-v4",
+        "/lib64/ld-linux-x86-64.so.2 --help",
+    ] {
         assert!(text.contains(required), "missing documentation: {required}");
     }
     Ok(())

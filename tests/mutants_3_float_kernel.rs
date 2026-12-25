@@ -96,6 +96,7 @@ fn kernel_selection_in_fresh_processes() {
     }
 }
 
+#[cfg(all(feature = "simd", feature = "std"))]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 

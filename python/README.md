@@ -1770,7 +1770,7 @@ Zero velocity in `darcy_weisbach` and `von_karman(0)` raise `NoValueError`. The 
 
 Tests compare each formula with two references. One is a calculation with the `mpmath` library at 60 digits. The other is the `fluids` library.
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json) has 36 entries for each precision. It uses 4,484 test rows for 64-bit and 4,482 test rows for 32-bit.
+The [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, for each precision. The friction-factor entries use 4,484 test rows for 64-bit and 4,482 test rows for 32-bit.
 
 The largest errors in the test rows are:
 

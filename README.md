@@ -1508,7 +1508,7 @@ Here `re` is 1e5 with a standard deviation of 1e3, and `ed` is 1e-4 with a stand
 
 ## Accuracy
 
-Each function was compared with reference answers. The [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json) has 36 entries for each type. It has 4,484 test rows for `f64` and 4,482 for `f32`. These include 29 rows for each type where the right answer is no value.
+Each function was compared with reference answers. The [validation report](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/validation-report.json) has an entry for each function that has reference rows, for each type. The friction-factor entries use 4,484 test rows for `f64` and 4,482 for `f32`. These include 29 rows for each type where the right answer is no value.
 
 - The first comparison uses an mpmath reference that works with 60 digits. The error is in units of the machine epsilon (the smallest relative step of the type). The largest error is 13.56 for `f64` and 9.95 for `f32`.
 - The second comparison uses the Python library fluids in float64. The largest relative difference is 1.09e-14 for `f64` and 1.19e-06 for `f32`.

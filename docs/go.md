@@ -240,6 +240,53 @@ The value is the same bit for bit. `ColebrookPropagate` gives the gradient as we
 replay `tests/data/uncertain_reference.tsv` (copied to `go/testdata/uncertain_reference.tsv`; a
 test checks that both files are identical).
 
+Each function below has a `U` form and a `Propagate` form in `ricemath.com/fluid-friction`. `tools/check_go_uncertain_coverage.py` runs in the gate and fails when a function with a C uncertainty form has no Go form. Every function that has a C form has a Go form: the list of exceptions is empty.
+
+| Plain call | `U` form | `Propagate` form |
+|---|---|---|
+| `Alshul1952` | `Alshul1952U` | `Alshul1952Propagate` |
+| `AnnularHydraulicDiameter` | `AnnularHydraulicDiameterU` | `AnnularHydraulicDiameterPropagate` |
+| `AnnularLaminarProduct` | `AnnularLaminarProductU` | `AnnularLaminarProductPropagate` |
+| `AvciKaragoz2009` | `AvciKaragoz2009U` | `AvciKaragoz2009Propagate` |
+| `Barr1981` | `Barr1981U` | `Barr1981Propagate` |
+| `Blasius` | `BlasiusU` | `BlasiusPropagate` |
+| `Brkic2011One` | `Brkic2011OneU` | `Brkic2011OnePropagate` |
+| `Brkic2011Two` | `Brkic2011TwoU` | `Brkic2011TwoPropagate` |
+| `Buzzelli2008` | `Buzzelli2008U` | `Buzzelli2008Propagate` |
+| `Chen1979` | `Chen1979U` | `Chen1979Propagate` |
+| `Churchill1973` | `Churchill1973U` | `Churchill1973Propagate` |
+| `Churchill1977` | `Churchill1977U` | `Churchill1977Propagate` |
+| `Clamond` | `ClamondU` | `ClamondPropagate` |
+| `Colebrook` | `ColebrookU` | `ColebrookPropagate` |
+| `DarcyWeisbach` | `DarcyWeisbachU` | `DarcyWeisbachPropagate` |
+| `Eck1973` | `Eck1973U` | `Eck1973Propagate` |
+| `Fang2011` | `Fang2011U` | `Fang2011Propagate` |
+| `FrictionFactor` | `FrictionFactorU` | `FrictionFactorPropagate` |
+| `FrictionFactorWith` | `FrictionFactorWithU` | `FrictionFactorWithPropagate` |
+| `Haaland` | `HaalandU` | `HaalandPropagate` |
+| `Jain1976` | `Jain1976U` | `Jain1976Propagate` |
+| `Laminar` | `LaminarU` | `LaminarPropagate` |
+| `Manadilli1997` | `Manadilli1997U` | `Manadilli1997Propagate` |
+| `Moody` | `MoodyU` | `MoodyPropagate` |
+| `OnePhaseDp` | `OnePhaseDpU` | `OnePhaseDpPropagate` |
+| `Papaevangelo2010` | `Papaevangelo2010U` | `Papaevangelo2010Propagate` |
+| `PrandtlVonKarmanNikuradse` | `PrandtlVonKarmanNikuradseU` | `PrandtlVonKarmanNikuradsePropagate` |
+| `RaoKumar2007` | `RaoKumar2007U` | `RaoKumar2007Propagate` |
+| `RectangularHydraulicDiameter` | `RectangularHydraulicDiameterU` | `RectangularHydraulicDiameterPropagate` |
+| `RectangularLaminarProduct` | `RectangularLaminarProductU` | `RectangularLaminarProductPropagate` |
+| `Romeo2002` | `Romeo2002U` | `Romeo2002Propagate` |
+| `Round1980` | `Round1980U` | `Round1980Propagate` |
+| `Serghides1` | `Serghides1U` | `Serghides1Propagate` |
+| `Serghides2` | `Serghides2U` | `Serghides2Propagate` |
+| `Shacham1980` | `Shacham1980U` | `Shacham1980Propagate` |
+| `SonnadGoudar2006` | `SonnadGoudar2006U` | `SonnadGoudar2006Propagate` |
+| `SwameeJain1976` | `SwameeJain1976U` | `SwameeJain1976Propagate` |
+| `Tsal1989` | `Tsal1989U` | `Tsal1989Propagate` |
+| `VonKarman` | `VonKarmanU` | `VonKarmanPropagate` |
+| `Wood1966` | `Wood1966U` | `Wood1966Propagate` |
+| `ZigrangSylvester1` | `ZigrangSylvester1U` | `ZigrangSylvester1Propagate` |
+| `ZigrangSylvester2` | `ZigrangSylvester2U` | `ZigrangSylvester2Propagate` |
+
 ## cgo package
 
 Import `ricemath.com/fluid-friction/cgo` as `frictioncgo`. It needs cgo, a C compiler and the static library: first run `cargo build --release -p ricemath-fluid-friction-capi` from the repository root. All 38 functions have float64 signatures and float32 variants with suffix `F32`. Methods and errors use the pure Go types. With `CGO_ENABLED=0`, only package documentation builds. Choose pure Go by default for its simpler build, cross compilation and speed in this run. Choose cgo when Rust bits are required; scalar C calls and status conversion add overhead. These timings are one run, not a platform-wide guarantee.

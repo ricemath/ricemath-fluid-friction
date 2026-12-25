@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada has measured forms for `Rectangular_Laminar_Product` and `Annular_Laminar_Product` (`Generic_Uncertain_Flow`, `Outcome`: value, standard deviation, gradient, note). Every function with a C `_u` or `_propagate` form now has an Ada form. A new check, `tools/check_ada_uncertain_coverage.py`, runs in `tools/gate.sh` and fails when one is missing. Plain calls do not change.
+
 - Ada has measured overloads for `Rectangular_Hydraulic_Diameter`, `Annular_Hydraulic_Diameter`, `Darcy_Weisbach`, `One_Phase_Dp`, `Friction_Factor` and `Friction_Factor_With` (package `Generic_Uncertain_Flow`): value, standard deviation, gradient and note, with an optional correlation. The plain calls do not change.
 
 - Ada has measured `(Re, Ed)` overloads with an optional correlation `Rho` (`Outcome_2`: value, standard deviation, gradient, note) for `Alshul_1952`, `Avci_Karagoz_2009`, `Barr_1981`, `Brkic_2011_1`, `Brkic_2011_2`, `Buzzelli_2008`, `Chen_1979`, `Churchill_1973`, `Churchill_1977`, `Clamond`, `Colebrook`, `Eck_1973`, `Fang_2011`, `Haaland` and `Jain_1976`. The gradient comes from finite differences of the plain call. Plain calls do not change. Still missing in Ada (sorted): `annular_hydraulic_diameter`, `darcy_weisbach`, `friction_factor`, `friction_factor_with`, `manadilli_1997`, `moody`, `one_phase_dp`, `papaevangelo_2010`, `prandtl_von_karman_nikuradse`, `rao_kumar_2007`, `rectangular_hydraulic_diameter`, `romeo_2002`, `round_1980`, `serghides_1`, `serghides_2`, `shacham_1980`, `sonnad_goudar_2006`, `swamee_jain_1976`, `tsal_1989`, `wood_1966`, `zigrang_sylvester_1`, `zigrang_sylvester_2`.

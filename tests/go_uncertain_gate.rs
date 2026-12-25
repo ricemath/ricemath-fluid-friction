@@ -1,7 +1,6 @@
 //! Given / When / Then tests for the Go uncertainty coverage check, the gate wiring and the
 //! user page `docs/go.md`. They use `std` only and never change the real `go/` directory.
 
-
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

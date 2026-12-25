@@ -66,6 +66,10 @@ use crate::{Error, Float};
 ///
 /// # See also
 /// [`rectangular_hydraulic_diameter`].
+///
+/// # References
+///
+/// Method: `docs/methods/duct_laminar.md#rectangular_laminar_product`.
 pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error> {
     check_ratio("aspect_ratio", aspect_ratio, true)?;
     let a = aspect_ratio.to_f64();
@@ -118,6 +122,10 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
 ///
 /// # See also
 /// [`annular_hydraulic_diameter`].
+///
+/// # References
+///
+/// Method: `docs/methods/duct_laminar.md#annular_laminar_product`.
 pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
     check_ratio("radius_ratio", radius_ratio, false)?;
     let k = radius_ratio.to_f64();
@@ -169,6 +177,10 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`rectangular_laminar_product`].
+///
+/// # References
+///
+/// Method: `docs/methods/duct_laminar.md#rectangular_hydraulic_diameter`.
 pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T, Error> {
     check_positive("width", width)?;
     check_positive("height", height)?;
@@ -208,6 +220,10 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
 ///
 /// # See also
 /// [`annular_laminar_product`].
+///
+/// # References
+///
+/// Method: `docs/methods/duct_laminar.md#annular_hydraulic_diameter`.
 pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_radius: T) -> Result<T, Error> {
     check_non_negative("inner_radius", inner_radius)?;
     check_positive("outer_radius", outer_radius)?;
@@ -462,6 +478,10 @@ fn grad_annular(inner: f64, outer: f64) -> [f64; 2] {
 ///
 /// # See also
 /// [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as [`rectangular_hydraulic_diameter`]; see its references.
 pub fn rectangular_hydraulic_diameter_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -494,6 +514,10 @@ pub fn rectangular_hydraulic_diameter_u<T: Float>(
 ///
 /// # See also
 /// [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as [`rectangular_hydraulic_diameter`]; see its references.
 pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -539,6 +563,10 @@ pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
 ///
 /// # See also
 /// [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as [`annular_hydraulic_diameter`]; see its references.
 pub fn annular_hydraulic_diameter_u<T: Float>(
     inner_radius: Measured<T>,
     outer_radius: Measured<T>,
@@ -571,6 +599,10 @@ pub fn annular_hydraulic_diameter_u<T: Float>(
 ///
 /// # See also
 /// [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// Same method as [`annular_hydraulic_diameter`]; see its references.
 pub fn annular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

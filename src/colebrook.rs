@@ -67,6 +67,14 @@ const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 ///
 /// [`crate::clamond()`] solves the same equation by a different algorithm.
 /// [`crate::friction_factor()`] also handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/colebrook.md#colebrook`.
+/// - `colebrook1939`: Colebrook (1939), DOI `10.1680/ijoti.1939.13150`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Colebrook (docstring and code); read.
+/// - `fritsch1973`: Fritsch (1973); algorithm; locator missing; not read.
+/// - `winitzki2003`: Winitzki (2003); algorithm; locator missing; not read.
 pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

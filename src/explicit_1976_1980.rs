@@ -45,6 +45,13 @@ use crate::{Error, Float};
 ///
 /// [`crate::swamee_jain_1976()`] has a different stated range.
 /// [`crate::colebrook()`] solves the implicit equation.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1976_1980.md#jain_1976`.
+/// - `jain1976`: Jain (1976); formula; locator missing; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Jain_1976 (docstring and code); read.
 pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -92,6 +99,13 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// [`crate::jain_1976()`] has a different stated range.
 /// [`crate::colebrook()`] solves the implicit equation.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1976_1980.md#swamee_jain_1976`.
+/// - `swameejain1976`: Swamee (1976); formula; locator missing; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Swamee_Jain_1976 (docstring and code); read.
 pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -139,6 +153,13 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// [`crate::churchill_1973()`] is the earlier logarithmic correlation.
 /// [`crate::friction_factor()`] switches between laminar flow and Clamond.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1976_1980.md#churchill_1977`.
+/// - `churchill1977`: Churchill (1977); formula; locator missing; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Churchill_1977 (docstring and code); read.
 pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -192,6 +213,13 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// [`crate::round_1980()`] uses a single logarithm.
 /// [`crate::colebrook()`] solves the implicit equation.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1976_1980.md#chen_1979`.
+/// - `chen1979`: Chen (1979), DOI `10.1021/i160071a019`; formula; locator missing; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Chen_1979 (docstring and code); read.
 pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -241,6 +269,13 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// [`crate::chen_1979()`] uses nested logarithms.
 /// [`crate::colebrook()`] solves the implicit equation.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1976_1980.md#round_1980`.
+/// - `round1980`: Round (1980), DOI `10.1002/cjce.5450580119`; formula; locator missing; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
+/// - `fluids`: Bell (no year); formula; locator function Round_1980 (docstring and code); read.
 pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

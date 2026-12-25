@@ -63,6 +63,10 @@ class Reg:
                     name = m.group(2) if m.group(1) == "pub fn" else f"{typ}::{m.group(2)}"
                     names.add(name)
                     where[name] = (path, i)
+        lib = self.root / "src/lib.rs"
+        if lib.is_file():
+            for block in re.findall(r"^pub use [^;]*;", lib.read_text(encoding="utf-8"), re.M | re.S):
+                names.update(re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*;)", block.split("::", 1)[-1]))
         for spec in sorted((self.root / "spec").glob("*.yaml")):
             m = re.search(r"^name:\s*(\S+)", spec.read_text(encoding="utf-8"), re.M)
             if m:
@@ -296,10 +300,12 @@ def outputs(reg):
     rp = reg.root / "README.md"
     if rp.is_file():
         lines = rp.read_text(encoding="utf-8").split("\n")
-        lines = [x for x in lines if not x.startswith("Bibliography register:")]
+        while any(x.startswith("Bibliography register:") for x in lines):
+            k = next(i for i, x in enumerate(lines) if x.startswith("Bibliography register:"))
+            del lines[k:k + 2]
         if "## Sources" in lines:
-            k = lines.index("## Sources") + 1
-            lines[k:k] = ["", readme_line(reg)]
+            k = lines.index("## Sources") + 2
+            lines[k:k] = [readme_line(reg), ""]
         out[rp] = "\n".join(lines)
     return out
 

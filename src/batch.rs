@@ -86,6 +86,10 @@ fn check_lengths(lens: &[usize]) -> Result<(), BatchError> {
 ///
 /// [`friction_factor_batch`] calculates default friction factors.
 /// [`darcy_weisbach_batch`] calculates pressure drops.
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -160,6 +164,10 @@ fn friction_driver<T: Float>(
 ///
 /// [`friction_factor_with`] is the scalar form.
 /// [`friction_factor_batch`] chooses the default method.
+///
+/// # References
+///
+/// Same method as [`friction_factor_with`]; see its references.
 pub fn friction_factor_with_batch<T: Float>(
     method: Method,
     re: &[T],
@@ -204,6 +212,10 @@ pub fn friction_factor_with_batch<T: Float>(
 ///
 /// [`crate::friction_factor()`] is the scalar form.
 /// [`friction_factor_with_batch`] lets you choose the method.
+///
+/// # References
+///
+/// Same method as [`friction_factor`]; see its references.
 pub fn friction_factor_batch<T: Float>(
     re: &[T],
     ed: &[T],
@@ -243,6 +255,10 @@ pub fn friction_factor_batch<T: Float>(
 ///
 /// [`darcy_weisbach`] is the scalar form.
 /// [`friction_factor_batch`] supplies Darcy factors from Reynolds numbers and roughness.
+///
+/// # References
+///
+/// Same method as [`darcy_weisbach`]; see its references.
 pub fn darcy_weisbach_batch<T: Float>(
     fd: &[T],
     l: &[T],

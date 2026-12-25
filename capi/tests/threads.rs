@@ -67,11 +67,7 @@ fn concurrent_calls_match_one_thread() {
                     for offset in 0..calls.len() {
                         let i = (offset + worker * calls.len() / 4) % calls.len();
                         if let (Some(call), Some(want)) = (calls.get(i), expected.get(i)) {
-                            assert_eq!(
-                                call.run(),
-                                *want,
-                                "worker {worker}, index {i}, {call:?}"
-                            );
+                            assert_eq!(call.run(), *want, "worker {worker}, index {i}, {call:?}");
                         }
                     }
                 }

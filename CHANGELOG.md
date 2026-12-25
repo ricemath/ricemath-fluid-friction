@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that `publish` does not take. The normal abi3 wheel does not change.
+
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the normal results). Normal archives do not change.
 
 - C#: every method that has a C `_propagate` form has an overload with the same name that takes one `Measured` per real input and returns an `UncertainResult` (`Value`, `StdDev`, `Gradient`, `Warnings`, `IsAvailable`). `Propagation.<Name>Propagate` takes spans and a correlation matrix. New error kinds: `BadStdDev`, `BadCorrelation`, `Unavailable`. Plain calls do not change. `csharp/README.md` and `docs/guide/numbers-with-an-uncertainty.md` show both calls.

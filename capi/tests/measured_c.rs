@@ -18,6 +18,9 @@ fn target_dir() -> PathBuf {
 #[test]
 #[cfg(all(unix, not(target_env = "musl")))]
 fn c99_measured_harness_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = ["release", "debug"]
         .iter()
         .map(|p| {
@@ -29,9 +32,6 @@ fn c99_measured_harness_passes() {
     let lib = lib.expect(
         "build the static library first: cargo build --release -p ricemath-fluid-friction-capi",
     );
-    if !tool_present("cc", "--version") {
-        return;
-    }
     let out = target_dir().join("capi-test-measured");
     let cc = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])

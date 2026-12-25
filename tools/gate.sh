@@ -104,7 +104,7 @@ def check(text):
     needs = re.search(r"^    needs: \[(.*)\]$", pub, re.M)
     needed = [item.strip() for item in needs.group(1).split(",")] if needs else []
     # A job whose artifacts are all named extra-* is never published: publish need not wait for it.
-    artifact_names = {n: re.findall(r"^          name: (\S+)$", j, re.M) for n, j in jobs.items()}
+    artifact_names = {n: re.findall(r"^          name: (.+)$", j, re.M) for n, j in jobs.items()}
     builds = [
         name for name in jobs
         if name != "publish"

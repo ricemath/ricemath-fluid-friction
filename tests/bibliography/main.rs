@@ -35,19 +35,21 @@ impl Sample {
     }
     fn put(&self, rel: &str, text: &str) {
         let p = self.root.join(rel);
-        fs::create_dir_all(p.parent().unwrap()).unwrap();
-        fs::write(p, text).unwrap();
+        let made = p.parent().is_some_and(|d| fs::create_dir_all(d).is_ok());
+        assert!(made && fs::write(p, text).is_ok(), "cannot write {rel}");
     }
     fn run(&self, flag: &str) -> (bool, String) {
         let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/bibliography.py");
-        let out = Command::new("python3")
+        let Ok(out) = Command::new("python3")
             .arg("-I")
             .arg(tool)
             .arg(flag)
             .arg("--root")
             .arg(&self.root)
             .output()
-            .expect("python3 runs");
+        else {
+            return (false, "python3 did not run".to_string());
+        };
         (
             out.status.success(),
             String::from_utf8_lossy(&out.stderr).into_owned(),

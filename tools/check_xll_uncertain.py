@@ -17,7 +17,8 @@ BAD_REASONS = {"", "not written yet"}
 
 def header_names(text: str) -> set[str]:
     """Names with a _u or _propagate form; the f32 form counts with its f64 form."""
-    return {m.group(1) for m in re.finditer(r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\(", text)}
+    pat = r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\("
+    return {m.group(1) for m in re.finditer(pat, text)}
 
 
 def xll_names(xll_dir: str) -> set[str]:
@@ -30,9 +31,8 @@ def xll_names(xll_dir: str) -> set[str]:
     names.update(m.group(1) for m in re.finditer(r"\bff_([a-z0-9_]+?)_u\s*\(", text))
     # Method rows: one X(name, ...) row per method; the DECLU_ macros make a _u form for each.
     if "ff_##n##_u" in text:
-        names.update(
-            m.group(1) for m in re.finditer(r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b", text, re.MULTILINE)
-        )
+        row = r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b"
+        names.update(m.group(1) for m in re.finditer(row, text, re.MULTILINE))
     return names
 
 

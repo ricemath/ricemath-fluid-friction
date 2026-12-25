@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check or write the bibliography register (standard library only).
 
   python3 -I tools/bibliography.py --check   fail, with the name and what to write
@@ -30,6 +29,22 @@ def slug(text):
     return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
 
 
+def scan_file(path, names, where):
+    """Add the public functions of one source file to names and where."""
+    typ = None
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)\s*\{", line)
+        if m:
+            typ = m.group(1)
+        elif re.match(r"\S", line) and not line.startswith(("//", "#", "}")):
+            typ = None
+        m = re.match(r"(pub fn|    pub fn) (\w+)", line)
+        if m and (m.group(1) == "pub fn" or typ):
+            name = m.group(2) if m.group(1) == "pub fn" else f"{typ}::{m.group(2)}"
+            names.add(name)
+            where[name] = (path, i)
+
+
 class Reg:
     """The register files of one tree."""
 
@@ -50,26 +65,14 @@ class Reg:
         """Public names: pub fn of src/*.rs (and of inherent impls) and the names of spec/*.yaml."""
         names, where = set(), {}
         for path in sorted((self.root / "src").glob("*.rs")):
-            if path.name == "lib.rs":
-                continue
-            typ = None
-            for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
-                m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)\s*\{", line)
-                if m:
-                    typ = m.group(1)
-                elif re.match(r"\S", line) and not line.startswith(("//", "#", "}")):
-                    typ = None
-                m = re.match(r"(pub fn|    pub fn) (\w+)", line)
-                if m and (m.group(1) == "pub fn" or typ):
-                    name = m.group(2) if m.group(1) == "pub fn" else f"{typ}::{m.group(2)}"
-                    names.add(name)
-                    where[name] = (path, i)
+            if path.name != "lib.rs":
+                scan_file(path, names, where)
         lib = self.root / "src/lib.rs"
         if lib.is_file():
-            for block in re.findall(r"^pub use [^;]*;", lib.read_text(encoding="utf-8"), re.M | re.S):
+            for block in re.findall(r"^pub use [^;]*;", lib.read_text(encoding="utf-8"), re.MULTILINE | re.DOTALL):
                 names.update(re.findall(r"\b([a-z][a-z0-9_]*)\b(?=\s*[,}]|\s*;)", block.split("::", 1)[-1]))
         for spec in sorted((self.root / "spec").glob("*.yaml")):
-            m = re.search(r"^name:\s*(\S+)", spec.read_text(encoding="utf-8"), re.M)
+            m = re.search(r"^name:\s*(\S+)", spec.read_text(encoding="utf-8"), re.MULTILINE)
             if m:
                 names.add(m.group(1))
         return names, where
@@ -86,10 +89,12 @@ class Reg:
 
     def heading_ok(self, method):
         m = re.fullmatch(r"docs/methods/([\w\-]+)\.md#(.+)", method or "")
-        path = self.root / f"docs/methods/{m.group(1)}.md" if m else None
-        if not path or not path.is_file():
+        if m is None:
             return False
-        heads = re.findall(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.M)
+        path = self.root / f"docs/methods/{m.group(1)}.md"
+        if not path.is_file():
+            return False
+        heads = re.findall(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.MULTILINE)
         return m.group(2) in {slug(h) for h in heads}
 
     def complete(self, name, seen=()):
@@ -106,33 +111,43 @@ class Reg:
         )
 
 
+def check_ref(name, r, works, err):
+    """Check one ref of one function."""
+    w = r.get("work")
+    read = r.get("read")
+    if w not in works:
+        err.append(f"{name}: ref names no work `{w}`; add [{w}] to works.toml")
+    if read not in READS:
+        err.append(f"{name}: ref {w} needs read = direct, via or none")
+    if r.get("role") not in ROLES:
+        err.append(f"{name}: ref {w} needs role = one of {sorted(ROLES)}")
+    if read == "via" and r.get("via") not in works:
+        err.append(f"{name}: ref {w} has read = via but `via` is not a work key")
+    if read in ("direct", "via") and not r.get("locator"):
+        err.append(f"{name}: ref {w} has no locator; write the page or equation, or the word missing")
+
+
+def check_func(reg, name, e, err):
+    """Check one functions.toml entry."""
+    if not reg.exists(name):
+        err.append(f"{name}: does not exist in src/ or spec/; remove the entry from functions.toml")
+    kind = e.get("kind")
+    if kind not in KINDS:
+        err.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if kind == "same-as":
+        if e.get("refs") or not reg.exists(e.get("of", "")):
+            err.append(f"{name}: a same-as entry has no refs and `of` = an existing function")
+        return
+    if not reg.heading_ok(e.get("method")):
+        err.append(f"{name}: method heading missing; write `method = \"docs/methods/<module>.md#<heading>\"` and that section")
+    for r in e.get("refs", []):
+        check_ref(name, r, reg.works, err)
+
+
 def check_entries(reg, err):
-    works = reg.works
     for name, e in reg.funcs.items():
-        if not reg.exists(name):
-            err.append(f"{name}: does not exist in src/ or spec/; remove the entry from functions.toml")
-        kind = e.get("kind")
-        if kind not in KINDS:
-            err.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if kind == "same-as":
-            if e.get("refs") or not reg.exists(e.get("of", "")):
-                err.append(f"{name}: a same-as entry has no refs and `of` = an existing function")
-            continue
-        if not reg.heading_ok(e.get("method")):
-            err.append(f"{name}: method heading missing; write `method = \"docs/methods/<module>.md#<heading>\"` and that section")
-        for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                err.append(f"{name}: ref names no work `{w}`; add [{w}] to works.toml")
-            if r.get("read") not in READS:
-                err.append(f"{name}: ref {w} needs read = direct, via or none")
-            if r.get("role") not in ROLES:
-                err.append(f"{name}: ref {w} needs role = one of {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                err.append(f"{name}: ref {w} has read = via but `via` is not a work key")
-            if r.get("read") in ("direct", "via") and not r.get("locator"):
-                err.append(f"{name}: ref {w} has no locator; write the page or equation, or the word missing")
-    for key, w in works.items():
+        check_func(reg, name, e, err)
+    for key, w in reg.works.items():
         if w.get("kind") not in WORK_KINDS:
             err.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
         for need in ("authors", "title", "checked") + (() if w.get("kind") == "code" else ("year",)):
@@ -157,11 +172,11 @@ def check_gaps(reg, err):
 def check_specs(reg, err):
     for spec in sorted((reg.root / "spec").glob("*.yaml")):
         text = spec.read_text(encoding="utf-8")
-        m = re.search(r"^name:\s*(\S+)", text, re.M)
+        m = re.search(r"^name:\s*(\S+)", text, re.MULTILINE)
         e = reg.entry(m.group(1)) if m else None
-        for block in re.split(r"^\s+- source:", text, flags=re.M)[1:]:
-            w = re.search(r"^\s+work:\s*(\S+)", block, re.M)
-            r = re.search(r"^\s+read:\s*(\S+)", block, re.M)
+        for block in re.split(r"^\s+- source:", text, flags=re.MULTILINE)[1:]:
+            w = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
+            r = re.search(r"^\s+read:\s*(\S+)", block, re.MULTILINE)
             if not (w and r and m):
                 continue
             refs = [x for x in (e or {}).get("refs", []) if x.get("work") == w.group(1)]
@@ -239,7 +254,7 @@ def rustdoc(reg):
     for path, items in per.items():
         lines = path.read_text(encoding="utf-8").splitlines()
         for i, name in sorted(items, reverse=True):
-            indent = re.match(r" *", lines[i]).group(0)
+            indent = lines[i][: len(lines[i]) - len(lines[i].lstrip(" "))]
             j = i - 1
             while lines[j].lstrip().startswith("#["):
                 j -= 1

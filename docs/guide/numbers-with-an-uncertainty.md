@@ -66,6 +66,7 @@ The same two calls in the other languages. The first line of each pair is the pl
 | Java | `FluidFriction.colebrook(1e5, 1e-4)` | `FluidFriction.colebrook(new Measured(1e5, 1e3), new Measured(1e-4, 1e-5))` |
 | JavaScript | `ff.f64.colebrook(1e5, 1e-4)` | `ff.f64.colebrook({ value: 1e5, stdDev: 1e3 }, { value: 1e-4, stdDev: 1e-5 })` |
 | Go | `Colebrook(1e5, 1e-4)` | `ColebrookU(re, ed)` |
+| C# | `FluidFriction.Colebrook(1e5, 1e-4)` | `FluidFriction.Colebrook(new Measured(1e5, 1e3), new Measured(1e-4, 1e-5))` |
 
 The uncertain call in Java gives `0.0185138661 +/- 0.0000613794`, as in the [Java README](../../java/README.md).
 For JavaScript, Perl and MATLAB the inputs count as independent. If two inputs share a source of error, the result is not right for them.

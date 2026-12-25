@@ -1,7 +1,7 @@
 namespace RiceMath.FluidFriction;
 
 /// <summary>Friction factors and pressure drop of single-phase pipe flow.</summary>
-public static class FluidFriction
+public static partial class FluidFriction
 {
     /// <summary>Returns the version text of the C library.</summary>
     /// <returns>The version.</returns>

@@ -51,6 +51,26 @@ internal static class Loader
         return new FluidFrictionException(k, input, name);
     }
 
+    internal static FluidFrictionException UncertainError(int status, nint detail, string[] names)
+    {
+        int kind = status & 255;
+        int input = (status >> 8) - 1;
+        if (kind < 7)
+        {
+            return Error(status);
+        }
+
+        string text = detail != 0 ? Text(detail) : string.Empty;
+        string who = input >= 0 && input < names.Length ? " of " + names[input] : string.Empty;
+        return kind switch
+        {
+            7 => new FluidFrictionException(ErrorKind.BadStdDev, input, "bad std_dev" + who),
+            8 => new FluidFrictionException(ErrorKind.BadCorrelation, -1, "bad correlation matrix" + (text.Length > 0 ? ": " + text : string.Empty)),
+            9 => new FluidFrictionException(ErrorKind.Unavailable, -1, "unavailable" + (text.Length > 0 ? ": " + text : string.Empty)),
+            _ => new FluidFrictionException(ErrorKind.Unknown, input, "unknown_error"),
+        };
+    }
+
     /// <summary>The platform name of the folder <c>runtimes/&lt;name&gt;/native</c>, for example <c>linux-x64</c>.</summary>
     internal static string PlatformId()
     {

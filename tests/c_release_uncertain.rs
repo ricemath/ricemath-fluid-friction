@@ -98,7 +98,10 @@ fn page_example_compiles_and_reads_note() {
         .find(|p| p.exists());
     let Some(lib) = lib else {
         use std::io::Write;
-        let _ = writeln!(std::io::stderr(), "static library not built; compile step skipped");
+        let _ = writeln!(
+            std::io::stderr(),
+            "static library not built; compile step skipped"
+        );
         return;
     };
     let stage = target_dir().join("c-release-uncertain");

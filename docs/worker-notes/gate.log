@@ -3145,3 +3145,21 @@ XLL step seconds: 4
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-friction	18.533s
+ok  	ricemath.com/fluid-friction/cgo	1.393s
+?   	ricemath.com/fluid-friction/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-friction	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-friction/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkColebrookGo-32     	       1	     10574 ns/op
+BenchmarkColebrookCgo-32    	       1	     26899 ns/op
+BenchmarkClamondGo-32       	       1	      2405 ns/op
+BenchmarkClamondCgo-32      	       1	      4245 ns/op
+PASS
+ok  	ricemath.com/fluid-friction/cgo	0.032s
+?   	ricemath.com/fluid-friction/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x

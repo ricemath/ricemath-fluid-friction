@@ -3,6 +3,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
@@ -12,7 +16,11 @@ fn target_dir() -> PathBuf {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn c99_measured_harness_passes() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let lib = ["release", "debug"]
         .iter()
         .map(|p| {
@@ -53,7 +61,11 @@ fn c99_measured_harness_passes() {
 }
 
 #[test]
+#[cfg(unix)]
 fn generated_files_are_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let st = Command::new("python3")
         .arg(root().join("tools/capi/gen_measured.py"))
         .arg("--check")

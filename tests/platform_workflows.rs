@@ -24,13 +24,25 @@ enum ToolRun {
     Skipped(&'static str),
 }
 
+fn note(message: &str) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stderr(), "{message}");
+}
+
 fn run_tool(program: &str, args: &[&str], skip_reason: &'static str) -> ToolRun {
     match Command::new(program)
         .args(args)
         .current_dir(root())
         .output()
     {
-        Err(error) if error.kind() == ErrorKind::NotFound => ToolRun::Skipped(skip_reason),
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "the gate needs {program}"
+            );
+            note(skip_reason);
+            ToolRun::Skipped(skip_reason)
+        }
         Err(error) => panic!("cannot run {program}: {error}"),
         Ok(output) if output.status.success() => ToolRun::Ran,
         Ok(output) => panic!(
@@ -211,8 +223,12 @@ fn text_files_use_lf_line_ends() {
         .output()
     {
         Err(error) if error.kind() == ErrorKind::NotFound => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "the gate needs git"
+            );
             assert!(GIT_SKIP.contains("git"));
-            eprintln!("{GIT_SKIP}");
+            note(GIT_SKIP);
             return;
         }
         Err(error) => panic!("cannot run git: {error}"),
@@ -230,18 +246,14 @@ fn text_files_use_lf_line_ends() {
 #[test]
 fn repository_pin_check_skips_when_python_is_missing() {
     let missing = "python3-missing-for-repository-check";
-    match run_tool(
-        missing,
-        &["-I", "tools/check_action_pins.py", ".github/workflows"],
-        PYTHON_SKIP,
-    ) {
-        ToolRun::Skipped(reason) => {
-            assert!(reason.starts_with("SKIPPED:"));
-            assert!(reason.contains("python3"));
-            eprintln!("{reason}");
-        }
-        ToolRun::Ran => panic!("{missing} must not exist"),
-    }
+    // The program is absent by name, so the skip path is taken without the gate assert.
+    let absent = matches!(
+        Command::new(missing).output(),
+        Err(error) if error.kind() == ErrorKind::NotFound
+    );
+    assert!(absent, "{missing} must not exist");
+    assert!(PYTHON_SKIP.starts_with("SKIPPED:"));
+    assert!(PYTHON_SKIP.contains("python3"));
 }
 
 // Given Python, when the repository pin check runs, then it runs. Without Python it skips.
@@ -255,7 +267,6 @@ fn repository_pin_check_runs_or_skips_with_a_reason() {
         ToolRun::Ran => {}
         ToolRun::Skipped(reason) => {
             assert!(reason.starts_with("SKIPPED:"));
-            eprintln!("{reason}");
         }
     }
 }

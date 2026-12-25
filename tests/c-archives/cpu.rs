@@ -38,7 +38,7 @@ fn main() {
         "x86-64-v3" => has_v3(),
         "x86-64-v4" => has_v4(),
         _ => {
-            eprintln!("usage: cpu <x86-64-v3|x86-64-v4>");
+            let _ = writeln!(std::io::stderr(), "usage: cpu <x86-64-v3|x86-64-v4>");
             std::process::exit(2);
         }
     };

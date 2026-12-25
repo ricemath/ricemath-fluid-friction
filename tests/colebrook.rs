@@ -9,14 +9,12 @@ use ricemath_fluid_friction::colebrook::colebrook;
 fn colebrook_replays_the_f64_fixtures() {
     let report = common::replay::<f64, _>("colebrook", colebrook);
     assert_eq!(report.rows, 278);
-    eprintln!("colebrook f64: {report:?}");
 }
 
 #[test]
 fn colebrook_replays_the_f32_fixtures() {
     let report = common::replay::<f32, _>("colebrook", colebrook);
     assert_eq!(report.rows, 276);
-    eprintln!("colebrook f32: {report:?}");
 }
 
 /// Route P: the residual `r = y + 2 log10(ed/3.7 + 2.51 y / re)`, `y = 1/sqrt(fd)`, computed in

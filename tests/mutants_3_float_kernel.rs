@@ -65,6 +65,9 @@ fn kernel_selection_in_fresh_processes() {
             cfg!(all(target_arch = "aarch64", target_feature = "neon"))
         }
     };
+    if cfg!(target_arch = "aarch64") && !tool_present::tool_present("qemu-aarch64", "--version") {
+        return;
+    }
     for setting in [Some("scalar"), Some("auto"), None] {
         let vector = supported && setting != Some("scalar");
         let expected = if !vector {
@@ -93,16 +96,16 @@ fn kernel_selection_in_fresh_processes() {
     }
 }
 
+#[cfg(all(feature = "simd", feature = "std"))]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 #[test]
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 fn kernel_selection_with_masked_cpu_features() {
     // Exercise each side of AVX2 && FMA independently in fresh processes.
     // QEMU is optional outside the project gate environment.
-    if std::process::Command::new("qemu-x86_64")
-        .arg("--version")
-        .output()
-        .is_err()
-    {
+    if !tool_present::tool_present("qemu-x86_64", "--version") {
         return;
     }
     for cpu in ["Haswell,-fma", "Haswell,-avx2", "Haswell,-avx2,-fma"] {

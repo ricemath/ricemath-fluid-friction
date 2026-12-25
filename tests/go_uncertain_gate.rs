@@ -5,6 +5,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -26,6 +30,9 @@ fn checker(header_dir: &Path, go_dir: &Path) -> (Option<i32>, String) {
 /// Scenario: removed form fails the coverage test.
 #[test]
 fn removed_form_fails_the_coverage_test() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a temporary copy of go/ with one uncertainty form removed
     let tmp = std::env::temp_dir().join(format!("go_uncertain_gate_{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp);
@@ -95,6 +102,9 @@ fn page_and_names() -> (String, Vec<String>) {
 /// Scenario: user page names each function.
 #[test]
 fn user_page_names_each_function() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the C header list and docs/go.md
     let (page, names) = page_and_names();
     assert!(names.len() >= 40);
@@ -112,6 +122,9 @@ fn user_page_names_each_function() {
 /// Scenario: page examples run.
 #[test]
 fn page_examples_run() {
+    if !tool_present("go", "version") {
+        return;
+    }
     // Given the plain and the uncertainty example of docs/go.md (marked in
     // go/uncertain_example_test.go) and the page text check in go/uncertain_docs_test.go
     // When they compile and run offline with the local package
@@ -127,7 +140,8 @@ fn page_examples_run() {
         .env("GOPROXY", "off")
         .output();
     let Ok(out) = out else {
-        eprintln!("go not installed: skipped");
+        use std::io::Write;
+        let _ = writeln!(std::io::stderr(), "go not installed: skipped");
         return;
     };
     // Then both exit 0 and print the results that the page shows

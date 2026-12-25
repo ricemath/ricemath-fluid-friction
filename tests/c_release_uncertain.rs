@@ -2,6 +2,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
@@ -75,7 +79,11 @@ fn page_orders_plain_then_uncertainty_then_arrays() {
 // Given the page example, when compiled against the packaged headers and run, then the measured
 // value equals the plain value and the note is read for the warning input.
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn page_example_compiles_and_reads_note() {
+    if !tool_present("cc", "--version") {
+        return;
+    }
     let text = read("docs/c-api.md");
     let marker = "<!-- measured example, compiled by tests/c_release_uncertain.rs -->\n```c\n";
     let start = text.find(marker).expect("example marker") + marker.len();
@@ -89,7 +97,11 @@ fn page_example_compiles_and_reads_note() {
         })
         .find(|p| p.exists());
     let Some(lib) = lib else {
-        eprintln!("static library not built; compile step skipped");
+        use std::io::Write;
+        let _ = writeln!(
+            std::io::stderr(),
+            "static library not built; compile step skipped"
+        );
         return;
     };
     let stage = target_dir().join("c-release-uncertain");

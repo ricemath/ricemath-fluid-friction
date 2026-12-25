@@ -112,7 +112,9 @@ mod tests {
         for column in 0..5 {
             for invalid in [-1.0, 0.0, f64::INFINITY, f64::NAN] {
                 let mut input = [2.0; 5];
-                input[column] = invalid;
+                if let Some(slot) = input.get_mut(column) {
+                    *slot = invalid;
+                }
                 let [fd, l, d, rho, v] = input;
                 let (mut value, mut code) = ([-1.0], [255]);
                 darcy_weisbach_lanes(&[fd], &[l], &[d], &[rho], &[v], &mut value, &mut code);
@@ -124,8 +126,11 @@ mod tests {
         for first in 0..4 {
             for second in first + 1..4 {
                 let mut input = [2.0; 5];
-                input[first] = -2.0;
-                input[second] = -2.0;
+                for (index, slot) in input.iter_mut().enumerate() {
+                    if index == first || index == second {
+                        *slot = -2.0;
+                    }
+                }
                 let [fd, l, d, rho, v] = input;
                 let (mut value, mut code) = ([-1.0], [255]);
                 darcy_weisbach_lanes(&[fd], &[l], &[d], &[rho], &[v], &mut value, &mut code);

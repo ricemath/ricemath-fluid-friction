@@ -7,7 +7,6 @@ with Ricemath_Fluid_Friction.Generic_Explicit_2006_2009;
 with Ricemath_Fluid_Friction.Generic_Explicit_2010_2011;
 with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Generic_Laminar;
-with Ricemath_Fluid_Friction.Generic_Limits;
 with Ricemath_Fluid_Friction.Uncertain_Texts;
 
 package body Ricemath_Fluid_Friction.Generic_Uncertain is

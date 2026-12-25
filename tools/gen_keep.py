@@ -22,6 +22,11 @@ TARGET = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_fluid_friction_capi"
 
 
+def module(name: str) -> str:
+    """Return the module prefix of a function: measured calls end in _u and live in `measured`."""
+    return "measured::" if name.endswith("_u") else ""
+
+
 def render(names: list[str]) -> str:
     """Return the text of keep.rs for the sorted function names."""
     lines = [
@@ -33,7 +38,7 @@ def render(names: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{name} as *mut ())," for name in names]
+    lines += [f"    AtomicPtr::new({CRATE}::{module(name)}{name} as *mut ())," for name in names]
     lines += ["];", ""]
     return "\n".join(lines)
 

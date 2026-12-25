@@ -3395,3 +3395,17 @@ tests: 20 failed: 0 errors: 0
    Compiling pyo3 v0.30.1
     Checking once_cell v1.21.4
     Checking ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+   Compiling pyo3-macros v0.30.1
+    Checking ricemath-fluid-friction-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.38s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-fluid-friction-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 11.66s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/local/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-fluid-friction-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 11.95s

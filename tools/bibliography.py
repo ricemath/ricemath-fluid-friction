@@ -314,6 +314,8 @@ def refs_lines(reg: Reg, name: str) -> list:
     for r in e.get("refs", []):
         w = reg.works[r["work"]]
         au = (w.get("authors") or ["?"])[0].split(",")[0]
+        if re.search(r"[a-z][A-Z]|[A-Z][a-z]+[A-Z]", au):
+            au = f"`{au}`"
         state = {
             "direct": "read",
             "via": f"taken from `{r.get('via')}`, not read",

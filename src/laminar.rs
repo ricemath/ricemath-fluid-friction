@@ -46,7 +46,7 @@ use crate::input::{Error, check_re, value};
 /// Method: `docs/methods/laminar.md#laminar`.
 ///
 /// - `cengel2006`: Cengel (2006); formula; locator `missing`; taken from `fluids`, not read.
-/// - `mckeon2004`: McKEON (2004), DOI `10.1017/s0022112004009796`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `mckeon2004`: `McKEON` (2004), DOI `10.1017/s0022112004009796`; formula; locator `missing`; taken from `fluids`, not read.
 /// - `fluids`: Bell (code); formula; locator `function friction_laminar (docstring and code)`; read.
 pub fn laminar<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;

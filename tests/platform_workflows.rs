@@ -30,7 +30,13 @@ fn run_tool(program: &str, args: &[&str], skip_reason: &'static str) -> ToolRun 
         .current_dir(root())
         .output()
     {
-        Err(error) if error.kind() == ErrorKind::NotFound => ToolRun::Skipped(skip_reason),
+        Err(error) if error.kind() == ErrorKind::NotFound => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "the gate needs {program}"
+            );
+            ToolRun::Skipped(skip_reason)
+        }
         Err(error) => panic!("cannot run {program}: {error}"),
         Ok(output) if output.status.success() => ToolRun::Ran,
         Ok(output) => panic!(
@@ -211,6 +217,10 @@ fn text_files_use_lf_line_ends() {
         .output()
     {
         Err(error) if error.kind() == ErrorKind::NotFound => {
+            assert!(
+                std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+                "the gate needs git"
+            );
             assert!(GIT_SKIP.contains("git"));
             eprintln!("{GIT_SKIP}");
             return;

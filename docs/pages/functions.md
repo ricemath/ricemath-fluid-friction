@@ -87,7 +87,7 @@ The roughness is 0 here, so the wall is smooth. The function [one_phase_dp](#one
 
 Import these functions from `ricemath_fluid_friction::duct_laminar`.
 
-Rust, Go and Ada have these functions: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter. In Go use `RectangularLaminarProduct` and the like; in Ada use `Generic_Duct_Laminar`.
+Rust, Go and Ada have these functions: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter. In Go use `RectangularLaminarProduct` and the like; in Ada use `Generic_Duct_Laminar`. Ada also has the forms with an uncertainty for the two laminar products: `Flow.Rectangular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))` and `Flow.Annular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))`, with the plain call `Duct.Annular_Laminar_Product (0.5)` for comparison (`Flow` is an instance of `Generic_Uncertain_Flow`).
 
 ![The cross-section of a rectangular duct with width w and height h, and the cross-section of the ring-shaped gap between two round walls with inner radius ri and outer radius ro.](../images/duct-shapes.svg)
 

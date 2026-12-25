@@ -63,6 +63,19 @@ is
    --  names an input within 2 standard deviations of its range, or
    --  "inner_radius" when the gap may reach 0.
 
+   function Rectangular_Laminar_Product
+     (Aspect_Ratio : U.Measured) return U.Outcome;
+   --  Same value bits as the plain function. The gradient is found by
+   --  Richardson extrapolation of the plain call (one-sided near 1).
+   --  Near_Limit "aspect_ratio" when the input is within 2 standard
+   --  deviations of 0 or 1.
+
+   function Annular_Laminar_Product
+     (Radius_Ratio : U.Measured) return U.Outcome;
+   --  Same value bits as the plain function. Gradient as above. Near_Limit
+   --  "radius_ratio" within 2 standard deviations of 0 or 1, or of the
+   --  seam of the two series at 1/3 (both sides have the same slope).
+
    function Darcy_Weisbach
      (Fd, L, D, Rho, V : U.Measured; Corr : Matrix := Independent)
       return Outcome_5;

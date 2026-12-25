@@ -368,6 +368,8 @@ python3 tools/capi/gen_measured.py --check
 python3 tools/capi/gen_java_uncertain.py --check
 python3 -I tools/test_check_scope_forms.py
 python3 -I tools/check_scope_forms.py
+python3 -I tools/test_check_go_uncertain_coverage.py
+python3 -I tools/check_go_uncertain_coverage.py
 python3 -I tools/test_check_ada_uncertain_coverage.py
 python3 -I tools/check_ada_uncertain_coverage.py
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/measured.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/capi/measured

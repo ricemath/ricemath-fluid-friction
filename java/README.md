@@ -1,6 +1,6 @@
 # fluidfriction for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-friction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-friction/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-friction/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-friction/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-friction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-friction/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-friction/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-friction/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-fluid-friction/blob/main/cobol/README.md)
 
 Water, oil and air rub against the wall of a pipe when they flow. This rubbing wastes some of the push that moves the fluid. This library tells you how strong the rubbing is. It gives you one number, the *friction factor*. It can also turn that number into a *pressure drop*, which is the pressure that the fluid loses along the pipe. An engineer who sizes a pump, a plumber who picks a pipe size, and a student who does homework can all use it. For example, you can ask: "Water flows at 10 kg every second in a smooth pipe that is 0.1 m wide and 1 m long. How much pressure does it lose?" The answer is about 63.4 Pa.
 
@@ -13,7 +13,14 @@ The Java package `com.ricemath.fluidfriction` calls the C library of this projec
 - **How the package finds the library:** it uses the first of these that works. (1) The file named by the system property `ricemath.fluid-friction.lib`. (2) The file named by the environment variable `RICEMATH_FLUID_FRICTION_LIB`. (3) A library packed in the jar. (4) The system library path. When none works, the error message names the property, the variable and the file name to look for.
 - **Run with** `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
 
-**Maven.** The jar from Maven Central holds the C library for each platform, so no C library is needed on the system.
+**Build it from the source.** Until then, build it from the source. Do these steps in a copy of this repository:
+
+1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library.
+2. Run `javac --release 22 -d out java/src/main/java/com/ricemath/fluidfriction/*.java`.
+3. Run `jar --create --file ricemath-fluid-friction.jar -C out .`.
+4. Put the jar on your class path. Run your program with `-Dricemath.fluid-friction.lib=<full path of the C library file in target/release/>`. You can set the environment variable `RICEMATH_FLUID_FRICTION_LIB` instead.
+
+**Maven (later).** When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform, so no C library is needed on the system.
 
 ```xml
 <dependency>
@@ -23,15 +30,13 @@ The Java package `com.ricemath.fluidfriction` calls the C library of this projec
 </dependency>
 ```
 
-**Gradle.**
+**Gradle (later).** When the package is on Maven Central, use this line:
 
 ```groovy
 implementation 'com.ricemath:ricemath-fluid-friction:0.1.2'
 ```
 
 **Platforms in the jar:** linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.fluid-friction.lib`.
-
-To build the package from the sources, run `javac --release 22 -d out java/src/main/java/com/ricemath/fluidfriction/*.java`.
 
 ## Example
 

@@ -121,10 +121,14 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
          end;
       else
          declare
-            H : constant Number := 1.0E-3;
+            H : constant Number :=
+              (if Number'Digits > 8 then 1.0E-5 else 1.0E-4);
+
+            function Forward (S : Number) return Number
+            is ((-3.0 * F (X) + 4.0 * F (X + S) - F (X + 2.0 * S))
+                / (2.0 * S));
          begin
-            D :=
-              (-3.0 * F (X) + 4.0 * F (X + H) - F (X + 2.0 * H)) / (2.0 * H);
+            D := (4.0 * Forward (H / 2.0) - Forward (H)) / 3.0;
          end;
       end if;
       Ok := not Bad and then Values.Is_Finite (D);

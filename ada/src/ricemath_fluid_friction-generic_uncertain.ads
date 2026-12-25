@@ -127,4 +127,66 @@ is
    function Jain_1976
      (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Jain_1976.
+   function Manadilli_1997
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Manadilli_1997.
+
+   function Moody (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Moody.
+
+   function Papaevangelo_2010
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Papaevangelo_2010.
+
+   function Rao_Kumar_2007
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Rao_Kumar_2007.
+
+   function Romeo_2002
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Romeo_2002.
+
+   function Round_1980
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Round_1980.
+
+   function Serghides_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Serghides_1.
+
+   function Serghides_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Serghides_2.
+
+   function Shacham_1980
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Shacham_1980.
+
+   function Sonnad_Goudar_2006
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Sonnad_Goudar_2006.
+
+   function Swamee_Jain_1976
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Swamee_Jain_1976.
+
+   function Tsal_1989
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Tsal_1989.
+
+   function Wood_1966
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Wood_1966.
+
+   function Zigrang_Sylvester_1
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Zigrang_Sylvester_1.
+
+   function Zigrang_Sylvester_2
+     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   --  Same value bits as the plain Zigrang_Sylvester_2.
+
+   function Prandtl_Von_Karman_Nikuradse (Re : Measured) return Outcome;
+   --  Same value bits as the plain function;
+   --  d fd/d Re = -2 fd/(Re (1 + W)), W = ln(10)/(2 sqrt(fd)).
 end Ricemath_Fluid_Friction.Generic_Uncertain;

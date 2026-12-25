@@ -3465,3 +3465,128 @@ perl/t/03-part3.t ... ok
 perl/t/04-duct.t .... ok
 perl/t/10-replay.t .. ok
 perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=1112,  3 wallclock secs ( 0.11 usr  0.02 sys +  2.25 cusr  0.33 csys =  2.71 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidFriction
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-FluidFriction-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-FluidFriction-v0.1.2', 'best');"
+mkdir Math-RiceMath-FluidFriction-v0.1.2
+mkdir Math-RiceMath-FluidFriction-v0.1.2/t
+mkdir Math-RiceMath-FluidFriction-v0.1.2/t/lib
+mkdir Math-RiceMath-FluidFriction-v0.1.2/lib
+mkdir Math-RiceMath-FluidFriction-v0.1.2/lib/Math
+mkdir Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction
+mkdir Math-RiceMath-FluidFriction-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-FluidFriction-v0.1.2.tar Math-RiceMath-FluidFriction-v0.1.2
+Math-RiceMath-FluidFriction-v0.1.2/
+Math-RiceMath-FluidFriction-v0.1.2/META.json
+Math-RiceMath-FluidFriction-v0.1.2/META.yml
+Math-RiceMath-FluidFriction-v0.1.2/Makefile.PL
+Math-RiceMath-FluidFriction-v0.1.2/MANIFEST
+Math-RiceMath-FluidFriction-v0.1.2/examples/
+Math-RiceMath-FluidFriction-v0.1.2/examples/example.pl
+Math-RiceMath-FluidFriction-v0.1.2/LICENSE
+Math-RiceMath-FluidFriction-v0.1.2/lib/
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction.pm
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction/
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction/FFI.pm
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction/Measured.pm
+Math-RiceMath-FluidFriction-v0.1.2/lib/Math/RiceMath/FluidFriction/Error.pm
+Math-RiceMath-FluidFriction-v0.1.2/t/
+Math-RiceMath-FluidFriction-v0.1.2/t/04-duct.t
+Math-RiceMath-FluidFriction-v0.1.2/t/03-part3.t
+Math-RiceMath-FluidFriction-v0.1.2/t/20-docs.t
+Math-RiceMath-FluidFriction-v0.1.2/t/01-smoke.t
+Math-RiceMath-FluidFriction-v0.1.2/t/21-dist.t
+Math-RiceMath-FluidFriction-v0.1.2/t/00-dist.t
+Math-RiceMath-FluidFriction-v0.1.2/t/02-part2.t
+Math-RiceMath-FluidFriction-v0.1.2/t/10-replay.t
+Math-RiceMath-FluidFriction-v0.1.2/t/22-pod.t
+Math-RiceMath-FluidFriction-v0.1.2/t/lib/
+Math-RiceMath-FluidFriction-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-FluidFriction-v0.1.2/.perltidyrc
+Math-RiceMath-FluidFriction-v0.1.2/.perlcriticrc
+Math-RiceMath-FluidFriction-v0.1.2/README.md
+Math-RiceMath-FluidFriction-v0.1.2/Changes
+rm -rf Math-RiceMath-FluidFriction-v0.1.2
+gzip --best Math-RiceMath-FluidFriction-v0.1.2.tar
+Created Math-RiceMath-FluidFriction-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::FluidFriction
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/FluidFriction.pm blib/lib/Math/RiceMath/FluidFriction.pm
+cp lib/Math/RiceMath/FluidFriction/Error.pm blib/lib/Math/RiceMath/FluidFriction/Error.pm
+cp lib/Math/RiceMath/FluidFriction/Measured.pm blib/lib/Math/RiceMath/FluidFriction/Measured.pm
+cp lib/Math/RiceMath/FluidFriction/FFI.pm blib/lib/Math/RiceMath/FluidFriction/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... skipped: RICEMATH_FLUID_FRICTION_RESULTS is not set
+t/03-part3.t ... skipped: RICEMATH_FLUID_FRICTION_RESULTS is not set
+t/04-duct.t .... skipped: repository checkout required
+t/10-replay.t .. skipped: RICEMATH_FLUID_FRICTION_RESULTS is unset outside a git clone
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=165,  1 wallclock secs ( 0.05 usr  0.01 sys +  1.11 cusr  0.17 csys =  1.34 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+MATLAB step seconds: 0
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 45 file(s) excluded from analysis
+MATLAB step seconds: 1
+
+== MATLAB: MEX gateway C lint
+4064 warnings generated.
+MATLAB step seconds: 7
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+test_docs.m: 3/3 passed
+test_errors.m: 7/7 passed
+warning: ricemath_fluidfriction_mex: near_limit: input re is within two standard deviations of a limit or corner
+warning: called from
+    ricemath_fluidfriction_call at line 6 column 10
+    colebrook at line 11 column 9
+    __test__ at line 5 column 2
+    test at line 685 column 11
+    run_tests at line 7 column 10
+
+test_measured.m: 5/5 passed
+test_part1.m: 8/8 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_fluidfriction_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 37 column 5
+
+test_pkg.m: 1/1 passed

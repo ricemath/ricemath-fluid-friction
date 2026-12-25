@@ -50,9 +50,9 @@ use crate::{Error, Float};
 ///
 /// Method: `docs/methods/explicit_1976_1980.md#jain_1976`.
 ///
-/// - `jain1976`: Jain (1976); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Jain_1976 (docstring and code); read.
+/// - `jain1976`: Jain (1976); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Jain_1976 (docstring and code)`; read.
 pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -105,9 +105,9 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1976_1980.md#swamee_jain_1976`.
 ///
-/// - `swameejain1976`: Swamee (1976); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Swamee_Jain_1976 (docstring and code); read.
+/// - `swameejain1976`: Swamee (1976); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Swamee_Jain_1976 (docstring and code)`; read.
 pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -160,9 +160,9 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1976_1980.md#churchill_1977`.
 ///
-/// - `churchill1977`: Churchill (1977); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Churchill_1977 (docstring and code); read.
+/// - `churchill1977`: Churchill (1977); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Churchill_1977 (docstring and code)`; read.
 pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -221,9 +221,9 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1976_1980.md#chen_1979`.
 ///
-/// - `chen1979`: Chen (1979), DOI `10.1021/i160071a019`; formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Chen_1979 (docstring and code); read.
+/// - `chen1979`: Chen (1979), DOI `10.1021/i160071a019`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Chen_1979 (docstring and code)`; read.
 pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -278,9 +278,9 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1976_1980.md#round_1980`.
 ///
-/// - `round1980`: Round (1980), DOI `10.1002/cjce.5450580119`; formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Round_1980 (docstring and code); read.
+/// - `round1980`: Round (1980), DOI `10.1002/cjce.5450580119`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Round_1980 (docstring and code)`; read.
 pub fn round_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

@@ -19,7 +19,10 @@ impl Sample {
         let s = Self { root };
         s.put("src/lib.rs", "pub mod m;\n");
         s.put("src/m.rs", SRC);
-        s.put("spec/foo.yaml", "name: foo\ncitations:\n  - source: \"Doe\"\n    work: p2000\n    read: direct\n");
+        s.put(
+            "spec/foo.yaml",
+            "name: foo\ncitations:\n  - source: \"Doe\"\n    work: p2000\n    read: direct\n",
+        );
         s.put("docs/bibliography/works.toml", WORKS);
         s.put("docs/bibliography/functions.toml", FUNCS);
         s.put("docs/bibliography/first-gaps.txt", "foo\nbar\n");
@@ -45,7 +48,10 @@ impl Sample {
             .arg(&self.root)
             .output()
             .expect("python3 runs");
-        (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned())
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&out.stderr).into_owned(),
+        )
     }
     fn fails(&self, needle: &str) {
         let (ok, err) = self.run("--check");
@@ -69,14 +75,20 @@ fn sample_passes() {
 #[test]
 fn new_public_function_without_entry_fails_and_is_named() {
     let s = Sample::new("noentry");
-    s.put("src/m.rs", &format!("{SRC}\npub fn bar(x: f64) -> f64 {{\n    x\n}}\n"));
+    s.put(
+        "src/m.rs",
+        &format!("{SRC}\npub fn bar(x: f64) -> f64 {{\n    x\n}}\n"),
+    );
     s.fails("bar: public function with no entry");
 }
 
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
     let s = Sample::new("firstgaps");
-    s.put("src/m.rs", &format!("{SRC}\npub fn baz(x: f64) -> f64 {{\n    x\n}}\n"));
+    s.put(
+        "src/m.rs",
+        &format!("{SRC}\npub fn baz(x: f64) -> f64 {{\n    x\n}}\n"),
+    );
     s.put("docs/missing-citations.txt", "baz\tnext part\n");
     s.fails("baz: gap name is not in first-gaps.txt");
 }
@@ -84,7 +96,10 @@ fn gap_name_not_in_first_gaps_fails() {
 #[test]
 fn function_with_read_none_must_be_in_gap_list() {
     let s = Sample::new("readnone");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("\"direct\"", "\"none\""));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("\"direct\"", "\"none\""),
+    );
     s.put("src/m.rs", SRC);
     s.fails("foo: incomplete");
     s.put("docs/missing-citations.txt", "foo\tnobody read it\n");
@@ -104,28 +119,40 @@ fn complete_function_in_gap_list_fails() {
 #[test]
 fn name_not_in_src_fails() {
     let s = Sample::new("nosrc");
-    s.put("docs/bibliography/functions.toml", &format!("{FUNCS}\n[\"ghost\"]\nkind = \"same-as\"\nof = \"foo\"\n"));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &format!("{FUNCS}\n[\"ghost\"]\nkind = \"same-as\"\nof = \"foo\"\n"),
+    );
     s.fails("ghost: does not exist");
 }
 
 #[test]
 fn ref_naming_no_work_fails() {
     let s = Sample::new("nowork");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("p2000", "nobody1"));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("p2000", "nobody1"),
+    );
     s.fails("names no work `nobody1`");
 }
 
 #[test]
 fn via_without_a_work_key_fails() {
     let s = Sample::new("novia");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("\"direct\"", "\"via\""));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("\"direct\"", "\"via\""),
+    );
     s.fails("`via` is not a work key");
 }
 
 #[test]
 fn direct_ref_without_locator_fails() {
     let s = Sample::new("noloc");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("locator = \"p. 3\", ", ""));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("locator = \"p. 3\", ", ""),
+    );
     s.fails("has no locator");
 }
 
@@ -146,7 +173,10 @@ fn written_file_that_differs_fails() {
 #[test]
 fn spec_that_says_more_than_the_register_fails() {
     let s = Sample::new("specread");
-    s.put("docs/bibliography/functions.toml", &FUNCS.replace("\"direct\"", "\"none\""));
+    s.put(
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("\"direct\"", "\"none\""),
+    );
     s.put("docs/missing-citations.txt", "foo\tnobody read it\n");
     assert!(s.run("--write").0);
     s.fails("says read direct; the register says less");

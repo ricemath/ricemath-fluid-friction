@@ -234,8 +234,8 @@ impl Method {
 ///
 /// Method: `docs/methods/dispatch.md#friction_factor`.
 ///
-/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function friction_factor (docstring and code); read.
+/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function friction_factor (docstring and code)`; read.
 pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
     friction_factor_with(Method::Clamond, re, ed)
 }
@@ -281,8 +281,8 @@ pub fn friction_factor<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/dispatch.md#friction_factor_with`.
 ///
-/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function friction_factor (docstring and code); read.
+/// - `avila2011`: Avila (2011), DOI `10.1126/science.1203223`; range; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function friction_factor (docstring and code)`; read.
 pub fn friction_factor_with<T: Float>(method: Method, re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

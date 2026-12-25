@@ -225,7 +225,7 @@ def refs_lines(reg, name):
         au = (w.get("authors") or ["?"])[0].split(",")[0]
         state = {"direct": "read", "via": f"taken from `{r.get('via')}`, not read", "none": "not read"}[r["read"]]
         doi = f", DOI `{w['doi']}`" if "doi" in w else ""
-        lines.append(f"- `{r['work']}`: {au} {'(' + str(w['year']) + ')' if 'year' in w else '(code)'}{doi}; {r['role']}; locator {r.get('locator', 'missing')}; {state}.")
+        lines.append(f"- `{r['work']}`: {au} {'(' + str(w['year']) + ')' if 'year' in w else '(code)'}{doi}; {r['role']}; locator `{r.get('locator', 'missing')}`; {state}.")
     return lines
 
 

@@ -50,9 +50,9 @@ use crate::{Error, Float};
 ///
 /// Method: `docs/methods/explicit_1947_1973.md#moody`.
 ///
-/// - `moody1947`: Moody (1947); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Moody (docstring and code); read.
+/// - `moody1947`: Moody (1947); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Moody (docstring and code)`; read.
 pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -102,8 +102,8 @@ pub fn moody<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1947_1973.md#alshul_1952`.
 ///
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Alshul_1952 (docstring and code); read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Alshul_1952 (docstring and code)`; read.
 pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -156,9 +156,9 @@ pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1947_1973.md#wood_1966`.
 ///
-/// - `wood1966`: Wood (1966); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Wood_1966 (docstring and code); read.
+/// - `wood1966`: Wood (1966); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Wood_1966 (docstring and code)`; read.
 pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -211,9 +211,9 @@ pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1947_1973.md#churchill_1973`.
 ///
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `churchill1973`: Churchill (1973), DOI `10.1002/aic.690190228`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Churchill_1973 (docstring and code); read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `churchill1973`: Churchill (1973), DOI `10.1002/aic.690190228`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Churchill_1973 (docstring and code)`; read.
 pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -264,9 +264,9 @@ pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/explicit_1947_1973.md#eck_1973`.
 ///
-/// - `eck1973`: Eck (1973); formula; locator missing; taken from `fluids`, not read.
-/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator missing; taken from `fluids`, not read.
-/// - `fluids`: Bell (code); formula; locator function Eck_1973 (docstring and code); read.
+/// - `eck1973`: Eck (1973); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Eck_1973 (docstring and code)`; read.
 pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

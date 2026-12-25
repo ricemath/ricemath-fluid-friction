@@ -184,6 +184,9 @@ fn sources_match_specs() {
         {
             let line = line.trim().trim_start_matches("- ");
             let (key, value) = line.split_once(": ").expect("citation field");
+            if key == "work" {
+                continue; // the register key of the work (tools/bibliography.py); not on the page
+            }
             assert!(
                 ["source", "locator", "read", "via"].contains(&key),
                 "unexpected citation key {key}"

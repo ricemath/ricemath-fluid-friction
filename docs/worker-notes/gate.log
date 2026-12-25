@@ -3138,3 +3138,10 @@ harness: 83 rows, 83 registered, 0 failures
 XLL step seconds: 4
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once

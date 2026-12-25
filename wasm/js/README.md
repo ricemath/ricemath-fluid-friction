@@ -1386,7 +1386,7 @@ const m = ff.f64.colebrook({ value: 1e5, stdDev: 500 }, 1e-4);
 - The inputs are treated as independent: the combined deviation is the square root of the sum of the squares of each slope times its deviation. If two of your inputs share a source of error, they are correlated, and this result is wrong for them. Use the gradient with your own correlations: the variance is the sum over all pairs of `gradient[i] * gradient[j] * correlation[i][j] * stdDev[i] * stdDev[j]`.
 - A RiceMath `Uncertain` object is refused with a `TypeError`, because it would lose its correlations here. Pass `{ value, stdDev }` records.
 - A value within two standard deviations of a limit of the function, or of a seam where the formula changes, gives `warnings` with `{ kind: "near_limit", input }`. The same text goes to `console.warn`. At a seam the deviation is `u + s`, where `u` is the largest deviation over the nearby sides and `s` is the step of the output. If `s` is more than `0.01 * u`, the result is not available and the call throws a `FrictionError` with `code` `unavailable`.
-- `rectangular_laminar_product` and `annular_laminar_product` take plain numbers only.
+- `rectangular_laminar_product` and `annular_laminar_product` take a plain number or a `{ value, stdDev }` record, like the other functions.
 
 ## Number types
 

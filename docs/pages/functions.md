@@ -18,7 +18,7 @@ This library tells you how strongly a pipe wall slows the water, oil or air that
 - Compare 34 published formulas, or repeat a published result: [friction_factor_with](#friction_factor_with), with [name](#name) for the label of each method.
 - Find the pressure drop when you know the friction factor and the speed: [darcy_weisbach](#darcy_weisbach).
 - Find the pressure drop from the flow and the fluid in one call: [one_phase_dp](#one_phase_dp).
-- Rust only: find the friction in slow flow through a rectangular duct or a ring-shaped gap: [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product).
+- Rust and JavaScript: find the friction in slow flow through a rectangular duct or a ring-shaped gap: [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product).
 
 **Who uses it:**
 
@@ -81,13 +81,13 @@ The roughness is 0 here, so the wall is smooth. The function [one_phase_dp](#one
 - **Pressure drop:** [darcy_weisbach](#darcy_weisbach) turns a friction factor and a speed into a pressure drop. [one_phase_dp](#one_phase_dp) does the whole chain from the mass flow and the fluid.
 - **Usual order of calls:** work out the Reynolds number and the relative roughness, call [friction_factor](#friction_factor), then call [darcy_weisbach](#darcy_weisbach). Or call [one_phase_dp](#one_phase_dp) once.
 - **Use instead of:** use [friction_factor](#friction_factor) instead of [colebrook](#colebrook) when the flow may be slow. Use [friction_factor_with](#friction_factor_with) instead of a single formula when you want to compare.
-- **Ducts that are not round (Rust, Go and Ada):** [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) and [annular_hydraulic_diameter](#annular_hydraulic_diameter) give the diameter for the Reynolds number. [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product) give the friction factor times the Reynolds number in slow flow.
+- **Ducts that are not round (Rust, Go, Ada and JavaScript):** [rectangular_hydraulic_diameter](#rectangular_hydraulic_diameter) and [annular_hydraulic_diameter](#annular_hydraulic_diameter) give the diameter for the Reynolds number. [rectangular_laminar_product](#rectangular_laminar_product) and [annular_laminar_product](#annular_laminar_product) give the friction factor times the Reynolds number in slow flow.
 
 ## Laminar ducts (Rust, Go, Ada)
 
 Import these functions from `ricemath_fluid_friction::duct_laminar`.
 
-Rust, Go and Ada have these functions: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter. In Go use `RectangularLaminarProduct` and the like; in Ada use `Generic_Duct_Laminar`. Ada also has the forms with an uncertainty for the two laminar products: `Flow.Rectangular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))` and `Flow.Annular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))`, with the plain call `Duct.Annular_Laminar_Product (0.5)` for comparison (`Flow` is an instance of `Generic_Uncertain_Flow`).
+Rust, Go, Ada and JavaScript have these functions: rectangular_laminar_product, annular_laminar_product, rectangular_hydraulic_diameter, annular_hydraulic_diameter. JavaScript has the forms with an uncertainty for the two laminar products: `ff.f64.rectangular_laminar_product({ value: 0.5, stdDev: 0.01 })` and `ff.f64.annular_laminar_product({ value: 0.5, stdDev: 0.01 })`, which return `value`, `stdDev`, `gradient` and `warnings`. In Go use `RectangularLaminarProduct` and the like; in Ada use `Generic_Duct_Laminar`. Ada also has the forms with an uncertainty for the two laminar products: `Flow.Rectangular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))` and `Flow.Annular_Laminar_Product ((Value => 0.5, Std_Dev => 0.01))`, with the plain call `Duct.Annular_Laminar_Product (0.5)` for comparison (`Flow` is an instance of `Generic_Uncertain_Flow`).
 
 ![The cross-section of a rectangular duct with width w and height h, and the cross-section of the ring-shaped gap between two round walls with inner radius ri and outer radius ro.](../images/duct-shapes.svg)
 

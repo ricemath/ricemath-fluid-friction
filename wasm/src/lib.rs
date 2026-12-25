@@ -284,6 +284,8 @@ fn pick_f64(op: u32) -> Option<Propagate<f64>> {
         36 => Some(capi::rm_friction_one_phase_dp_propagate),
         37 => Some(capi::rm_friction_rectangular_hydraulic_diameter_propagate),
         38 => Some(capi::rm_friction_annular_hydraulic_diameter_propagate),
+        40 => Some(capi::rm_friction_rectangular_laminar_product_propagate),
+        41 => Some(capi::rm_friction_annular_laminar_product_propagate),
         _ => None,
     }
 }
@@ -372,6 +374,8 @@ fn pick_f32(op: u32) -> Option<Propagate<f32>> {
         36 => Some(capi::rm_friction_one_phase_dp_propagate_f32),
         37 => Some(capi::rm_friction_rectangular_hydraulic_diameter_propagate_f32),
         38 => Some(capi::rm_friction_annular_hydraulic_diameter_propagate_f32),
+        40 => Some(capi::rm_friction_rectangular_laminar_product_propagate_f32),
+        41 => Some(capi::rm_friction_annular_laminar_product_propagate_f32),
         _ => None,
     }
 }
@@ -419,7 +423,7 @@ fn prop32(op: u32, method: i32, p: &mut Prop<f32>) -> i32 {
     st
 }
 /// Propagate independent deviations for operation `op` (0 to 33 as the methods, 34 `friction_factor`,
-/// 35 `darcy_weisbach`, 36 `one_phase_dp`, 37 and 38 the hydraulic diameters, 39 with `method`).
+/// 35 `darcy_weisbach`, 36 `one_phase_dp`, 37 and 38 the hydraulic diameters, 39 with `method`, 40 and 41 the laminar products).
 /// Inputs are read from the block of `rm_friction_wasm_propagate_ptr`; the block and the note change only on status 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_friction_wasm_propagate(precision: u32, op: u32, method: i32) -> i32 {

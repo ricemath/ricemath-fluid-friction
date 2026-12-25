@@ -325,7 +325,6 @@ package body Uncertain_Tests is
    --  bits, the gradient and variance follow the formulas, and the seam,
    --  near-limit and error rules hold.
    procedure Flow_Forms is
-      use type U.Note_Kind;
       Z : constant Flow.Matrix (1 .. 0, 1 .. 0) := Flow.Independent;
       D : constant Flow.Outcome_5 :=
         Flow.Darcy_Weisbach

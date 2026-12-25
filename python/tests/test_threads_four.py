@@ -45,14 +45,17 @@ def test_four_threads_equal_one_thread() -> None:
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a GIL that is off before the import, when the package loads, then it stays off."""
-    code = (
-        "import sys\n"
-        "check = hasattr(sys, '_is_gil_enabled') and not sys._is_gil_enabled()\n"
-        "import pyrmathfluidfriction\n"
-        "assert not check or not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
-    )
     result = subprocess.run(
-        [sys.executable, "-c", code],
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "check = hasattr(sys, '_is_gil_enabled') and not sys._is_gil_enabled()\n"
+                "import pyrmathfluidfriction\n"
+                "assert not check or not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
+            ),
+        ],
         check=False,
         capture_output=True,
         text=True,

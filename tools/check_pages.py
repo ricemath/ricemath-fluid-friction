@@ -82,6 +82,24 @@ def sections(text: str) -> dict:
     return found
 
 
+def cobol_forms(text: str, mine: dict) -> set:
+    """Return the `_u` and `_propagate` names that a COBOL page covers.
+
+    COBOL has the `X-U` entry of RMFFU.cpy and the C call `rm_friction_X_propagate`. The page
+    covers `X_u` when it has a section for X and the text `X-U`; it covers `X_propagate` when it
+    has a section for X and the text `rm_friction_X_propagate`.
+    """
+    done = set()
+    for base in mine:
+        for m in re.finditer(r"`(\w+)-U`", text):
+            if norm(m.group(1)) == base:
+                done.add(base + "u")
+        for m in re.finditer(r"`rm_friction_(\w+)_propagate`", text):
+            if norm(m.group(1)) == base:
+                done.add(base + "propagate")
+    return done
+
+
 def not_in_language(text: str) -> set:
     """Return the names that a page says are not in its language."""
     names = set()
@@ -129,6 +147,8 @@ def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
                 if n in ref and para is not None and para != ref[n])
     if not rel.endswith(NO_NOTES) and not rel.startswith("docs/guide/"):
         left = not_in_language(text)
+        if rel.startswith("cobol/"):
+            left |= cobol_forms(text, mine)
         errs.extend(f"{rel}: no section for {f} and no 'Not in this language' line"
                     for f in funcs if norm(f) not in mine and norm(f) not in left)
     return errs
@@ -175,10 +195,23 @@ def self_test() -> int:
     full = sec("AlphaOne", "A") + sec("Beta", "B") + sec("gamma", "G")
     no_gamma = sec("AlphaOne", "A") + sec("Beta", "B")
     go = "go/README.md"
-    FN = "docs/pages/functions.md"
+    FN = FN0 = "docs/pages/functions.md"
     RN = "## Release notes"
     tech = "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md"
+    cob = sec("alpha_one", "A") + sec("beta", "B") + sec("gamma", "G")
+    forms = "".join(f"`{n}-U` `rm_friction_{n}_propagate`\n" for n in ("alpha_one", "beta", "gamma"))
+    lib2 = lib + "pub use c::{alpha_one_u, beta_u, gamma_u, alpha_one_propagate};\n"
+    names2 = ["alpha_one", "beta", "gamma", "alpha_one_u", "beta_u", "gamma_u", "alpha_one_propagate"]
+    fx2 = f"# f\n\n{LANGUAGES}\n\n" + sec("alpha_one", "A") + sec("beta", "B") + sec("gamma", "G") + "".join(sec(n, "Z") for n in names2[3:]) + f"{FOOTER}\n"
+    b2 = {"src/lib.rs": lib2, FN0: fx2}
     cases = [
+        ("cobol forms ok", b2 | {"cobol/README.md": page(cob + forms)}, None),
+        ("cobol no propagate text", b2 | {"cobol/README.md": page(cob + forms.replace("rm_friction_alpha_one_propagate", "x"))},
+         "no section for alpha_one_propagate"),
+        ("cobol no -U text", b2 | {"cobol/README.md": page(cob + forms.replace("`beta-U`", "x"))},
+         "no section for beta_u"),
+        ("cobol missing function", base | {"cobol/README.md": page(sec("beta", "B") + sec("gamma", "G"))},
+         "no section for alpha_one"),
         ("good", base | {go: page(full)}, None),
         ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),
         ("no user-page line is skipped", base | {"README.md": "# x\nfixture\n"}, None),

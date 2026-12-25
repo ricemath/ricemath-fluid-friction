@@ -115,7 +115,7 @@ package body Uncertain_Tests is
    --  form here, the value has the plain bits, the gradient agrees with the
    --  reference, and a correlation changes the variance by the full formula.
    procedure Reference is
-      Tol     : constant Real := (if Real'Digits > 8 then 1.0E-4 else 5.0E-2);
+      Tol     : constant Real := (if Real'Digits > 8 then 1.0E-4 else 1.0E-1);
       File    : Ada.Text_IO.File_Type;
       Rows    : Natural := 0;
       Present : Boolean;

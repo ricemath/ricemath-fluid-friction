@@ -5,6 +5,11 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
+#[allow(dead_code)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -37,6 +42,9 @@ fn gate_runs_the_coverage_check_and_it_passes() {
     // Then it does not hide the exit code, and the checker exits 0 on the real excel-xll/
     assert!(!line.contains("||") && !line.contains('|') && !line.trim_start().starts_with('#'));
     assert!(gate.contains("set -euo pipefail"));
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (code, out) = checker(&root().join("excel-xll"));
     assert_eq!(code, Some(0), "missing: {out}");
 }
@@ -60,6 +68,10 @@ fn removed_form_fails_the_check_step() {
         }
     }
     // When the check runs on the copy
+    if !tool_present("python3", "--version") {
+        let _ = fs::remove_dir_all(&tmp);
+        return;
+    }
     let (code, out) = checker(&tmp);
     let _ = fs::remove_dir_all(&tmp);
     // Then it exits with a status that is not 0 and prints the name

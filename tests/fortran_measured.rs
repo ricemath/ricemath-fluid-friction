@@ -9,8 +9,12 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[allow(dead_code)]
+#[path = "tool_present/mod.rs"]
+mod tool_present;
+
 fn tool_exists(name: &str) -> bool {
-    Command::new(name).arg("--version").output().is_ok()
+    tool_present::tool_present(name, "--version")
 }
 
 #[test]

@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Coverage check: each function with a _u or _propagate form in the C header needs a _U form in excel-xll/.
+"""Coverage check: a function with a _u or _propagate form in the C header needs a _U form in XLL.
 
 Usage: check_xll_uncertain.py [--header PATH] [--xll DIR] [--exception NAME=REASON ...]
 Prints each missing name, one per line in alphabetical order. Exit 1 when a name is missing or an
@@ -15,14 +14,16 @@ EXCEPTIONS = {}
 BAD_REASONS = {"", "not written yet"}
 
 
-def header_names(text):
+def header_names(text: str) -> set[str]:
+    """Names of the functions with a _u or _propagate form; the f32 form counts with its f64 form."""
     names = set()
     for m in re.finditer(r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\(", text):
         names.add(m.group(1))
     return names
 
 
-def xll_names(xll_dir):
+def xll_names(xll_dir: str) -> set[str]:
+    """Names that excel-xll/ has as a _u worksheet function."""
     names = set()
     text = ""
     for p in sorted(Path(xll_dir).rglob("*")):
@@ -30,14 +31,15 @@ def xll_names(xll_dir):
             text += p.read_text(errors="replace") + "\n"
     for m in re.finditer(r"\bff_([a-z0-9_]+?)_u\s*\(", text):
         names.add(m.group(1))
-    # Method rows: one X(name, ...) row per method; the macros DECLU_/ROWU_ expand a _u form for each.
+    # Method rows: one X(name, ...) row per method; the DECLU_ macros make a _u form for each.
     if "ff_##n##_u" in text:
-        for m in re.finditer(r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b", text, re.M):
+        for m in re.finditer(r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b", text, re.MULTILINE):
             names.add(m.group(1))
     return names
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
+    """Run the check; return the exit status."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--header", default="capi/include/ricemath_fluid_friction_uncertain.h")
     ap.add_argument("--xll", default="excel-xll")

@@ -1,4 +1,4 @@
-//! Coverage check tools/check_xll_uncertain.py: runs it on temporary copies of the header and of
+//! Coverage check `tools/check_xll_uncertain.py`: runs it on temporary copies of the header and of
 //! excel-xll/ and checks the exit status and the printed names.
 use std::fs;
 use std::path::PathBuf;
@@ -49,7 +49,7 @@ fn the_f32_form_counts_with_its_f64_form() {
     );
     let (ok, out) = run(&h, &x, &[]);
     assert!(ok, "{out}");
-    assert!(out.is_empty());
+    assert_eq!(out, "");
 }
 
 #[test]

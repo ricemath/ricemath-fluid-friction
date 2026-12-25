@@ -40,10 +40,6 @@ static int uref_row(HMODULE xll, char *const *f) {
   double g[2] = {0.0, 0.0};
   double sum = 0.0;
   int inputs = 0;
-  size_t name_len = strlen(f[0]);
-  if (name_len > 16 && strcmp(f[0] + name_len - 16, "_laminar_product") == 0) {
-    return 0; /* no measured form */
-  }
   (void)snprintf(proc, sizeof proc, "ff_%.48s_u", f[0]);
   raw = GetProcAddress(xll, proc);
   if (raw == NULL) {

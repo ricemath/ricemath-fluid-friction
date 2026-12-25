@@ -13,7 +13,7 @@
 #include "xll_abi.h"
 
 #define MAX_CALLS 128
-#define EXPECTED_ROWS 83
+#define EXPECTED_ROWS 85
 #define JSON_IDS 83
 #define EXTRA_ROWS 0
 #define JSON_CAP 262144
@@ -202,7 +202,7 @@ int main(int argc, char **argv) {
     check_registration();
     check_udfs(xll);
     doc_run(xll, DOC_PATH);
-    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 83 rows");
+    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 85 rows");
     if (argc < 4) {
       check(0, "results file and fixtures directory given");
     } else {

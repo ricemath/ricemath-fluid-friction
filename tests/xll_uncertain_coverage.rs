@@ -79,5 +79,8 @@ fn the_real_tree_has_only_second_half_forms_missing() {
         &root.join("excel-xll"),
         &[],
     );
-    assert!(ok || out.lines().all(|l| later.contains(&l)), "missing: {out}");
+    assert!(
+        ok || out.lines().all(|l| later.contains(&l)),
+        "missing: {out}"
+    );
 }

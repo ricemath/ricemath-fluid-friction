@@ -9,7 +9,6 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-#[allow(dead_code)]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 

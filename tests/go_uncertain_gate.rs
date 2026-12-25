@@ -5,7 +5,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-#[allow(dead_code)]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 use tool_present::tool_present;

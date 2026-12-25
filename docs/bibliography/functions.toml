@@ -1,0 +1,300 @@
+# One table for each public function. Form: docs/bibliography/README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["friction_factor_with_batch"]
+kind = "same-as"
+of = "friction_factor_with"
+
+["friction_factor_batch"]
+kind = "same-as"
+of = "friction_factor"
+
+["darcy_weisbach_batch"]
+kind = "same-as"
+of = "darcy_weisbach"
+
+["colebrook"]
+kind = "published"
+method = "docs/methods/colebrook.md#colebrook"
+refs = [
+  { work = "colebrook1939", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Colebrook (docstring and code)", read = "direct", role = "formula" },
+  { work = "fritsch1973", locator = "missing", read = "none", role = "algorithm" },
+  { work = "winitzki2003", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "The code solves the equation with the Lambert W function; fluids gives the same closed form. The two Lambert W papers were not read (the spec says: written from the formula as commonly given)."
+
+["colebrook_u"]
+kind = "same-as"
+of = "colebrook"
+
+["colebrook_propagate"]
+kind = "same-as"
+of = "colebrook"
+
+["Method::name"]
+kind = "definition"
+method = "docs/methods/dispatch.md#methodname"
+
+["friction_factor"]
+kind = "published"
+method = "docs/methods/dispatch.md#friction_factor"
+refs = [
+  { work = "avila2011", locator = "missing", read = "via", via = "fluids", role = "range" },
+  { work = "fluids", locator = "function friction_factor (docstring and code)", read = "direct", role = "formula" },
+]
+note = "The switch at Reynolds number 2040 is the spec citation of Avila et al.; that paper was not read here."
+
+["friction_factor_with"]
+kind = "published"
+method = "docs/methods/dispatch.md#friction_factor_with"
+refs = [
+  { work = "avila2011", locator = "missing", read = "via", via = "fluids", role = "range" },
+  { work = "fluids", locator = "function friction_factor (docstring and code)", read = "direct", role = "formula" },
+]
+
+["friction_factor_with_u"]
+kind = "same-as"
+of = "friction_factor_with"
+
+["friction_factor_with_propagate"]
+kind = "same-as"
+of = "friction_factor_with"
+
+["friction_factor_u"]
+kind = "same-as"
+of = "friction_factor"
+
+["friction_factor_propagate"]
+kind = "same-as"
+of = "friction_factor"
+
+["rectangular_laminar_product"]
+kind = "derived"
+method = "docs/methods/duct_laminar.md#rectangular_laminar_product"
+
+["annular_laminar_product"]
+kind = "derived"
+method = "docs/methods/duct_laminar.md#annular_laminar_product"
+
+["rectangular_hydraulic_diameter"]
+kind = "derived"
+method = "docs/methods/duct_laminar.md#rectangular_hydraulic_diameter"
+
+["annular_hydraulic_diameter"]
+kind = "derived"
+method = "docs/methods/duct_laminar.md#annular_hydraulic_diameter"
+
+["rectangular_laminar_product_u"]
+kind = "same-as"
+of = "rectangular_laminar_product"
+
+["rectangular_laminar_product_propagate"]
+kind = "same-as"
+of = "rectangular_laminar_product"
+
+["annular_laminar_product_u"]
+kind = "same-as"
+of = "annular_laminar_product"
+
+["annular_laminar_product_propagate"]
+kind = "same-as"
+of = "annular_laminar_product"
+
+["rectangular_hydraulic_diameter_u"]
+kind = "same-as"
+of = "rectangular_hydraulic_diameter"
+
+["rectangular_hydraulic_diameter_propagate"]
+kind = "same-as"
+of = "rectangular_hydraulic_diameter"
+
+["annular_hydraulic_diameter_u"]
+kind = "same-as"
+of = "annular_hydraulic_diameter"
+
+["annular_hydraulic_diameter_propagate"]
+kind = "same-as"
+of = "annular_hydraulic_diameter"
+
+["moody"]
+kind = "published"
+method = "docs/methods/explicit_1947_1973.md#moody"
+refs = [
+  { work = "moody1947", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Moody (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["moody_u"]
+kind = "same-as"
+of = "moody"
+
+["moody_propagate"]
+kind = "same-as"
+of = "moody"
+
+["alshul_1952"]
+kind = "published"
+method = "docs/methods/explicit_1947_1973.md#alshul_1952"
+refs = [
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Alshul_1952 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["alshul_1952_u"]
+kind = "same-as"
+of = "alshul_1952"
+
+["alshul_1952_propagate"]
+kind = "same-as"
+of = "alshul_1952"
+
+["wood_1966"]
+kind = "published"
+method = "docs/methods/explicit_1947_1973.md#wood_1966"
+refs = [
+  { work = "wood1966", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Wood_1966 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["wood_1966_u"]
+kind = "same-as"
+of = "wood_1966"
+
+["wood_1966_propagate"]
+kind = "same-as"
+of = "wood_1966"
+
+["churchill_1973"]
+kind = "published"
+method = "docs/methods/explicit_1947_1973.md#churchill_1973"
+refs = [
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "churchill1973", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Churchill_1973 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["churchill_1973_u"]
+kind = "same-as"
+of = "churchill_1973"
+
+["churchill_1973_propagate"]
+kind = "same-as"
+of = "churchill_1973"
+
+["eck_1973"]
+kind = "published"
+method = "docs/methods/explicit_1947_1973.md#eck_1973"
+refs = [
+  { work = "eck1973", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Eck_1973 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["eck_1973_u"]
+kind = "same-as"
+of = "eck_1973"
+
+["eck_1973_propagate"]
+kind = "same-as"
+of = "eck_1973"
+
+["jain_1976"]
+kind = "published"
+method = "docs/methods/explicit_1976_1980.md#jain_1976"
+refs = [
+  { work = "jain1976", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Jain_1976 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["jain_1976_u"]
+kind = "same-as"
+of = "jain_1976"
+
+["jain_1976_propagate"]
+kind = "same-as"
+of = "jain_1976"
+
+["swamee_jain_1976"]
+kind = "published"
+method = "docs/methods/explicit_1976_1980.md#swamee_jain_1976"
+refs = [
+  { work = "swameejain1976", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Swamee_Jain_1976 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["swamee_jain_1976_u"]
+kind = "same-as"
+of = "swamee_jain_1976"
+
+["swamee_jain_1976_propagate"]
+kind = "same-as"
+of = "swamee_jain_1976"
+
+["churchill_1977"]
+kind = "published"
+method = "docs/methods/explicit_1976_1980.md#churchill_1977"
+refs = [
+  { work = "churchill1977", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Churchill_1977 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["churchill_1977_u"]
+kind = "same-as"
+of = "churchill_1977"
+
+["churchill_1977_propagate"]
+kind = "same-as"
+of = "churchill_1977"
+
+["chen_1979"]
+kind = "published"
+method = "docs/methods/explicit_1976_1980.md#chen_1979"
+refs = [
+  { work = "chen1979", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Chen_1979 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["chen_1979_u"]
+kind = "same-as"
+of = "chen_1979"
+
+["chen_1979_propagate"]
+kind = "same-as"
+of = "chen_1979"
+
+["round_1980"]
+kind = "published"
+method = "docs/methods/explicit_1976_1980.md#round_1980"
+refs = [
+  { work = "round1980", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Round_1980 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["round_1980_u"]
+kind = "same-as"
+of = "round_1980"
+
+["round_1980_propagate"]
+kind = "same-as"
+of = "round_1980"

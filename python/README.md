@@ -29,6 +29,12 @@ A wheel is a ready-made package file. It has no runtime dependency. We build whe
 
 Read the [install guide](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/python-notes.md).
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 and later) | Wheel (abi3) | On PyPI |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | Wheel (free-threaded) | Built on release runs, not on PyPI yet |
+
 ## Quick start
 
 This program gets a friction factor and a pressure drop. `re` is the Reynolds number. `ed` is the roughness divided by the pipe diameter.

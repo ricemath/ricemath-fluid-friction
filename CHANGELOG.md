@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ada has measured forms for `Rectangular_Laminar_Product` and `Annular_Laminar_Product` (`Generic_Uncertain_Flow`, `Outcome`: value, standard deviation, gradient, note). Every function with a C `_u` or `_propagate` form now has an Ada form. A new check, `tools/check_ada_uncertain_coverage.py`, runs in `tools/gate.sh` and fails when one is missing. Plain calls do not change.
 - Excel XLL: `tools/check_xll_uncertain.py` lists each function with a `_u` or `_propagate` form in the C header that has no `_U` worksheet function in `excel-xll/` (the f32 form counts with its f64 form). On this base the list is empty, so no function was added. Test: `tests/xll_uncertain_coverage.rs`.
 
 - Ada has measured overloads for `Rectangular_Hydraulic_Diameter`, `Annular_Hydraulic_Diameter`, `Darcy_Weisbach`, `One_Phase_Dp`, `Friction_Factor` and `Friction_Factor_With` (package `Generic_Uncertain_Flow`): value, standard deviation, gradient and note, with an optional correlation. The plain calls do not change.

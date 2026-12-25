@@ -433,6 +433,44 @@ package body Uncertain_Tests is
          Assert (Same.Output.Kind = U.Near_Limit, "corner is near_limit");
          Assert (Col2.Success and then Col2.Value = Pl.Value, "with bits");
       end;
+      --  Given the laminar products: bits, slope, edges, seam, errors.
+      declare
+         R  : constant U.Outcome :=
+           Flow.Rectangular_Laminar_Product ((0.5, 0.01));
+         H  : constant Real := 1.0E-4;
+         Dr : constant Real :=
+           (Duct.Rectangular_Laminar_Product (0.5 + H).Value
+            - Duct.Rectangular_Laminar_Product (0.5 - H).Value)
+           / (2.0 * H);
+         A  : constant U.Outcome :=
+           Flow.Annular_Laminar_Product ((0.5, 0.01));
+         Z  : constant U.Outcome :=
+           Flow.Annular_Laminar_Product ((0.0, 0.01));
+         S  : constant U.Outcome :=
+           Flow.Annular_Laminar_Product ((0.34, 0.01));
+         E1 : constant U.Outcome :=
+           Flow.Rectangular_Laminar_Product ((1.0, 0.0));
+      begin
+         Assert (R.Success and then R.Value
+                 = Duct.Rectangular_Laminar_Product (0.5).Value,
+                 "rect product bits");
+         Assert (abs (R.Grad (1) - Dr) < 1.0E-3 * abs Dr
+                 and then Close (R.Std_Dev, abs R.Grad (1) * 0.01),
+                 "rect product slope");
+         Assert (U.Image (R.Output) = "", "rect product no note");
+         Assert (A.Success and then A.Value
+                 = Duct.Annular_Laminar_Product (0.5).Value,
+                 "annular product bits");
+         Assert (U.Image (Z.Output) = "near_limit: radius_ratio",
+                 "annular product at 0");
+         Assert (U.Image (S.Output) = "near_limit: radius_ratio",
+                 "annular product seam");
+         Assert (E1.Success and then E1.Std_Dev = 0.0, "rect product at 1");
+         Assert (not Flow.Annular_Laminar_Product ((1.0, 0.0)).Success,
+                 "annular product at 1 is an error");
+         Assert (not Flow.Rectangular_Laminar_Product ((0.5, -1.0)).Success,
+                 "product bad deviation");
+      end;
       --  Given one_phase_dp: bits, laminar and turbulent gradients.
       declare
          X : constant U.Measured := (1.0, 0.01);

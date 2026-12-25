@@ -1,10 +1,6 @@
 //! Given / When / Then tests for the Go uncertainty coverage check, the gate wiring and the
 //! user page `docs/go.md`. They use `std` only and never change the real `go/` directory.
 
-#![expect(
-    clippy::single_char_pattern,
-    reason = "test code: the patterns are plain text on purpose"
-)]
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -66,7 +62,7 @@ fn gate_runs_the_coverage_test() {
         .expect("gate runs the checker");
     // Then the gate runs the checker and does not ignore its exit code
     assert!(!line.contains("||"), "exit code ignored: {line}");
-    assert!(!line.contains("|"), "pipe may hide the exit code: {line}");
+    assert!(!line.contains('|'), "pipe may hide the exit code: {line}");
     assert!(!line.trim_start().starts_with('#'));
     assert!(
         gate.lines()

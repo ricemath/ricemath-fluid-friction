@@ -1,0 +1,43 @@
+# Milestone FLUIDFRICTION-MS-RELEASE-fd23a198: Release: the next version
+
+- FLUIDFRICTION-CSHARP-1-BINDING-TESTS-AND-PAGE | fluidfriction: C# binding in csharp/ over the C library, with replay tests and the user page | de8c5f03076a55c818e4daa3387559e0e2cbc357
+  - FLUIDFRICTION-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | fluidfriction: Java jar with the C library for each platform, and the Maven Central workflow | 62ae60050fcc5bf05da5a96152171d162bb21430
+    - FLUIDFRICTION-JAVA-1-BINDING-TESTS-AND-PAGE | fluidfriction: Java binding in java/ over the C library, with replay tests and the user page | 54cdaf2ba5f818ad74380e5bdb325baaa824603f
+    - FLUIDFRICTION-PLATFORM-TEMPLATE | ricemath-fluid-friction: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 3a0a014c6c8427b7f8125e10f0f5bbc11b996830
+- FLUIDFRICTION-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | fluidfriction: NuGet package with the C library for each platform, and its publish workflow | e5f411f70955ff5c7d430beb97a1a04b6ec16349
+- FLUIDFRICTION-LANG-REST-EXCEL | fluidfriction: the functions that are still missing in the Excel add-in | 47607e8034922312f708647a7e093525400ebbd9
+  - FLUIDFRICTION-LANG-REST-XLL | fluidfriction: the functions that are still missing in the Excel XLL | a49fca90f21ad5c100679943e6a93c2d72c497c1
+- FLUIDFRICTION-LANG-REST-GO-ADA | fluidfriction: the functions that are still missing in Go and Ada | d3915c1f19cffbacb159942f374cc002ccf0c40a
+- FLUIDFRICTION-LANG-REST-MATLAB-FORTRAN-COBOL | fluidfriction: the functions that are still missing in MATLAB and Octave, Fortran and COBOL | cb4e977744688221b23dca356e741e0b0b11ad8b
+- FLUIDFRICTION-LANG-REST-PERL-R | fluidfriction: the functions that are still missing in Perl and R | 777bd9efda2a56b779ba75ab847c16b99a2c4381
+- FLUIDFRICTION-UNCERTAIN-03-C-ABI | fluidfriction: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | fluidfriction: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | ece8f551e66c00cff144acbe8ca13f491b9d486b
+    - FLUIDFRICTION-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | fluidfriction: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | e38d25e25952a0b63887848be3249c039b293a5d
+      - FLUIDFRICTION-UNCERTAIN-02-RUST-U-FUNCTIONS | fluidfriction: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 30073fcd431b8a27660631ad62d541caf8607fb0
+        - FLUIDFRICTION-UNCERTAIN-01-PLAIN-CALLS-PINNED | fluidfriction: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | b32fcd6b60ac6f0eb69ffd50ffe5fcacbe7f58b6
+  - FLUIDFRICTION-UNCERTAIN-03-C-ABI-1 | fluidfriction: Add the optional C uncertainty types and propagation functions | 91e8914bfef92965aa47a3285c9e3a9f93efa756
+  - FLUIDFRICTION-UNCERTAIN-03-C-ABI-2 | fluidfriction: Export measured C calls for every in-scope function in both precisions | 31c4268df211311b3b26e0af1d64c2e17f9420e1
+  - FLUIDFRICTION-UNCERTAIN-03-C-ABI-3 | fluidfriction: Package the optional C header and document and verify both uncertainty interfaces | f6db8af187ff734b802497d51f8b8efef49d6e5d
+- FLUIDFRICTION-UNCERTAIN-04-PYTHON-AND-R | fluidfriction: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-04-PYTHON-AND-R-1 | fluidfriction: Accept uncertain inputs in Python and preserve caller correlations | 61922f4a3431f5c7cb17a4615c22ac445b49bff0
+  - FLUIDFRICTION-UNCERTAIN-04-PYTHON-AND-R-2 | fluidfriction: Accept S3 uncertain inputs in R and preserve caller correlations | 8aee01fe63c19117868182310ea236181b183ba7
+  - FLUIDFRICTION-UNCERTAIN-04-PYTHON-AND-R-3 | fluidfriction: Document both call forms and verify the complete offline gate | 90d634b3b2d22051a79906d044dd1fa4a59879e9
+- FLUIDFRICTION-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | fluidfriction: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | fluidfriction: Accept measured inputs in JavaScript and export the uncertainty calculation from WASM | bc9da100ba64bd19d174878a6029686d71a0a4d3
+  - FLUIDFRICTION-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | fluidfriction: Accept measured inputs under existing Perl function names | ee6e73de96f95c4eb960dec21ef9a3a550935c9d
+  - FLUIDFRICTION-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | fluidfriction: Accept scalar measured structs through MATLAB MEX and verify all bindings | 49903f2624c7660eb478c0a48ab2b8368482b997
+- FLUIDFRICTION-UNCERTAIN-06-ADA-FORTRAN-COBOL | fluidfriction: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | fluidfriction: Add Ada measured overloads and uncertainty conformance tests | 70449fc68c546d8a40be5a5cb4db44268554e2ea
+  - FLUIDFRICTION-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | fluidfriction: Add Fortran measured generics and verify uncertainty results | 459714fdc574f6a45f059f81b62351b1f2db8277
+  - FLUIDFRICTION-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | fluidfriction: Add COBOL -U calls and verify all present bindings | 8cc14fb6e4af0693d5a1eda566d7e90522661af2
+- FLUIDFRICTION-UNCERTAIN-07-GO | fluidfriction: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-07-GO-1 | fluidfriction: Add native Go measured results and uncertainty propagation | dab938e563c99f3d9a0ecde6521cbe23f553116e
+  - FLUIDFRICTION-UNCERTAIN-07-GO-2 | fluidfriction: Port derivatives and expose U and Propagate for every scoped Go function | 6817071f8f646609dfe1e84b44efa14df2eb8be8
+  - FLUIDFRICTION-UNCERTAIN-07-GO-3 | fluidfriction: Replay the uncertainty reference table and document the Go API | 0c2f92e20dac928ea450d3d52c1beca3faebb9f5
+- FLUIDFRICTION-UNCERTAIN-08-EXCEL | fluidfriction: Excel functions with _U take values and standard deviations from cells | 14cbf159d037127e561ff6ab241e8319e668efff
+- FLUIDFRICTION-UNCERTAIN-09-JAVA | fluidfriction: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - FLUIDFRICTION-UNCERTAIN-09-JAVA-1 | fluidfriction: Add Java measured inputs, uncertainty results and error handling | 4729d19ef67fc343359eef487beabd85140e9c99
+  - FLUIDFRICTION-UNCERTAIN-09-JAVA-2 | fluidfriction: Bind every in-scope Java overload to native uncertainty propagation | e364bfd8740d07f7593ee6bf0bf607c635ce06e2
+  - FLUIDFRICTION-UNCERTAIN-09-JAVA-3 | fluidfriction: Verify Java compatibility and reference results and document measured calls | f6c690d896bdb9a8bdc0fa2d5abbfc5fba4edca1
+- FLUIDFRICTION-UNCERTAIN-10-USER-DOCUMENTATION | fluidfriction: user pages explain numbers with an uncertainty and that plain calls do not change | 00192540225241a7dfa09e5ffabd402ed9746648
+- FLUIDFRICTION-UNCERTAIN-11-CSHARP | fluidfriction: C# methods accept uncertain numbers under the same name | a7586bba93c96b06d8784625e0e2a8a92b1e94cf

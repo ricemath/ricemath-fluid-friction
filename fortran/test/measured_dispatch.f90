@@ -281,6 +281,20 @@ contains
       else
         status = one_phase_dp(m(1), m(2), m(3), m(4), m(5), m(6), out, detail=detail)
       end if
+    case ('rectangular_laminar_product')
+      plain_status = rectangular_laminar_product(x(1), plain)
+      if (use_corr) then
+        status = rectangular_laminar_product(m(1), out, correlation=corr, detail=detail)
+      else
+        status = rectangular_laminar_product(m(1), out, detail=detail)
+      end if
+    case ('annular_laminar_product')
+      plain_status = annular_laminar_product(x(1), plain)
+      if (use_corr) then
+        status = annular_laminar_product(m(1), out, correlation=corr, detail=detail)
+      else
+        status = annular_laminar_product(m(1), out, detail=detail)
+      end if
     case ('rectangular_hydraulic_diameter')
       plain_status = rectangular_hydraulic_diameter(x(1), x(2), plain)
       if (use_corr) then

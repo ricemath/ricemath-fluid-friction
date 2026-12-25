@@ -194,6 +194,16 @@
                     BY REFERENCE U-S (1) BY VALUE U-CORR-PTR BY REFERENCE U-VALUE
                     BY REFERENCE U-STD BY REFERENCE U-NOTE BY REFERENCE U-GRAD (1)
                     BY REFERENCE U-DETAIL RETURNING ST
+           WHEN "rectangular_laminar_product-U"
+               CALL STATIC "rm_friction_rectangular_laminar_product_propagate" USING BY REFERENCE U-X (1)
+                    BY REFERENCE U-S (1) BY VALUE U-CORR-PTR BY REFERENCE U-VALUE
+                    BY REFERENCE U-STD BY REFERENCE U-NOTE BY REFERENCE U-GRAD (1)
+                    BY REFERENCE U-DETAIL RETURNING ST
+           WHEN "annular_laminar_product-U"
+               CALL STATIC "rm_friction_annular_laminar_product_propagate" USING BY REFERENCE U-X (1)
+                    BY REFERENCE U-S (1) BY VALUE U-CORR-PTR BY REFERENCE U-VALUE
+                    BY REFERENCE U-STD BY REFERENCE U-NOTE BY REFERENCE U-GRAD (1)
+                    BY REFERENCE U-DETAIL RETURNING ST
            WHEN "rectangular_hydraulic_diameter-U"
                CALL STATIC "rm_friction_rectangular_hydraulic_diameter_propagate" USING BY REFERENCE U-X (1)
                     BY REFERENCE U-S (1) BY VALUE U-CORR-PTR BY REFERENCE U-VALUE

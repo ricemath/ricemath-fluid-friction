@@ -123,6 +123,12 @@ internal static partial class Native
     internal static partial int rm_friction_one_phase_dp_propagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);
 
     [LibraryImport(Lib)]
+    internal static partial int rm_friction_rectangular_laminar_product_propagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);
+
+    [LibraryImport(Lib)]
+    internal static partial int rm_friction_annular_laminar_product_propagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);
+
+    [LibraryImport(Lib)]
     internal static partial int rm_friction_rectangular_hydraulic_diameter_propagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation, out double value, out double outStdDev, out int note, [Out] double[] grad, out nint detail);
 
     [LibraryImport(Lib)]

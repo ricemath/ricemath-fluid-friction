@@ -17,17 +17,18 @@ import subprocess
 import sys
 from pathlib import Path
 
-NM = "/usr/bin/nm"
-
 
 def read_exports(library: str) -> set[str]:
     """Return the set of exported rm_ function names in a static or shared library."""
-    out = subprocess.run(
-        [NM, "-g", "--defined-only", library],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
+    # The library arrives on standard input, so every argument is a literal.
+    with Path(library).open("rb") as handle:
+        out = subprocess.run(
+            ["/usr/bin/nm", "-g", "--defined-only", "/dev/stdin"],
+            check=True,
+            stdin=handle,
+            capture_output=True,
+            text=True,
+        ).stdout
     names: set[str] = set()
     for line in out.splitlines():
         parts = line.split()

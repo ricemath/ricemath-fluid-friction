@@ -58,7 +58,9 @@ def rust_block(es: list) -> str:
 
 DEFAULTS = {"re": "1e5", "ed": "1e-4", "fd": "0.02", "l": "100.0", "d": "0.1", "rho": "1000.0",
             "v": "2.0", "m": "5.0", "mu": "0.001", "roughness": "1e-5", "width": "2.0",
-            "height": "1.0", "inner_radius": "0.5", "outer_radius": "1.0"}
+            "height": "1.0",
+            "aspect_ratio": "0.5", "radius_ratio": "0.3", "inner_radius": "0.5",
+            "outer_radius": "1.0"}
 
 
 def c_table(es: list) -> str:

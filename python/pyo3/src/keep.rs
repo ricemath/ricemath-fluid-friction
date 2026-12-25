@@ -4,7 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 252] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 260] = [
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_alshul_1952 as *mut ()),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_alshul_1952_f32 as *mut ()),
     AtomicPtr::new(
@@ -34,6 +34,19 @@ pub(crate) static KEEP: [AtomicPtr<()>; 252] = [
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_annular_laminar_product as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_friction_capi::rm_friction_annular_laminar_product_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::measured::rm_friction_annular_laminar_product_f32_u
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::rm_friction_annular_laminar_product_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::rm_friction_annular_laminar_product_propagate_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::measured::rm_friction_annular_laminar_product_u as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_avci_karagoz_2009 as *mut ()),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_avci_karagoz_2009_f32 as *mut ()),
@@ -291,6 +304,21 @@ pub(crate) static KEEP: [AtomicPtr<()>; 252] = [
     ),
     AtomicPtr::new(
         ricemath_fluid_friction_capi::rm_friction_rectangular_laminar_product_f32 as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::measured::rm_friction_rectangular_laminar_product_f32_u
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::rm_friction_rectangular_laminar_product_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::rm_friction_rectangular_laminar_product_propagate_f32
+            as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_fluid_friction_capi::measured::rm_friction_rectangular_laminar_product_u
+            as *mut (),
     ),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_romeo_2002 as *mut ()),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_romeo_2002_f32 as *mut ()),

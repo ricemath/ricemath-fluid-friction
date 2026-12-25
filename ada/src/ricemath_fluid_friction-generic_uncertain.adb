@@ -121,7 +121,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
          end;
       else
          declare
-            H : constant Number := 1.0E-4;
+            H : constant Number := 1.0E-3;
          begin
             D :=
               (-3.0 * F (X) + 4.0 * F (X + H) - F (X + 2.0 * H)) / (2.0 * H);

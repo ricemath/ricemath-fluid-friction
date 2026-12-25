@@ -293,15 +293,15 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
    --  One input in [0, 1] or [0, 1). Slope is by Richardson extrapolation;
    --  a backward formula is used when a central step would pass 1.
    function Ratio_Product
-     (Plain    : not null access function (T : Number) return Values.Result;
-      X        : U.Measured;
-      Name     : Errors.Text;
+     (Plain     : not null access function (T : Number) return Values.Result;
+      X         : U.Measured;
+      Name      : Errors.Text;
       High_Open : Boolean;
-      Seam     : Boolean) return U.Outcome
+      Seam      : Boolean) return U.Outcome
    is
-      P : constant Values.Result := Plain (X.Value);
-      D : Number := 0.0;
-      Ok : Boolean := True;
+      P   : constant Values.Result := Plain (X.Value);
+      D   : Number := 0.0;
+      Ok  : Boolean := True;
       Hit : Boolean := False;
       Sd2 : constant Number := 2.0 * X.Std_Dev;
    begin
@@ -323,9 +323,12 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
                return 0.0;
             end G;
             function Back (H : Number) return Number
-            is ((3.0 * G (X.Value) - 4.0 * G (X.Value - H)
-                 + G (X.Value - 2.0 * H)) / (2.0 * H));
-            H : constant Number := 1.0E-2 * X.Value;
+            is ((3.0
+                 * G (X.Value)
+                 - 4.0 * G (X.Value - H)
+                 + G (X.Value - 2.0 * H))
+                / (2.0 * H));
+            H   : constant Number := 1.0E-2 * X.Value;
          begin
             D := (4.0 * Back (H / 2.0) - Back (H)) / 3.0;
             Ok := not Bad and then Values.Is_Finite (D);
@@ -341,7 +344,8 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       if X.Std_Dev > 0.0 then
          Hit :=
            X.Value - Sd2 <= 0.0
-           or else (if High_Open then X.Value + Sd2 >= 1.0
+           or else (if High_Open
+                    then X.Value + Sd2 >= 1.0
                     else X.Value + Sd2 > 1.0)
            or else (Seam
                     and then abs (X.Value - 1.0 / 3.0)

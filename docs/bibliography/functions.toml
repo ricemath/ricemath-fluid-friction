@@ -298,3 +298,459 @@ of = "round_1980"
 ["round_1980_propagate"]
 kind = "same-as"
 of = "round_1980"
+
+["shacham_1980"]
+kind = "published"
+method = "docs/methods/explicit_1980_1983.md#shacham_1980"
+refs = [
+  { work = "shacham1980", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Shacham_1980 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["shacham_1980_u"]
+kind = "same-as"
+of = "shacham_1980"
+
+["shacham_1980_propagate"]
+kind = "same-as"
+of = "shacham_1980"
+
+["barr_1981"]
+kind = "published"
+method = "docs/methods/explicit_1980_1983.md#barr_1981"
+refs = [
+  { work = "barr1981", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Barr_1981 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["barr_1981_u"]
+kind = "same-as"
+of = "barr_1981"
+
+["barr_1981_propagate"]
+kind = "same-as"
+of = "barr_1981"
+
+["zigrang_sylvester_1"]
+kind = "published"
+method = "docs/methods/explicit_1980_1983.md#zigrang_sylvester_1"
+refs = [
+  { work = "zigrang1982", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Zigrang_Sylvester_1 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["zigrang_sylvester_1_u"]
+kind = "same-as"
+of = "zigrang_sylvester_1"
+
+["zigrang_sylvester_1_propagate"]
+kind = "same-as"
+of = "zigrang_sylvester_1"
+
+["zigrang_sylvester_2"]
+kind = "published"
+method = "docs/methods/explicit_1980_1983.md#zigrang_sylvester_2"
+refs = [
+  { work = "zigrang1982", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Zigrang_Sylvester_2 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["zigrang_sylvester_2_u"]
+kind = "same-as"
+of = "zigrang_sylvester_2"
+
+["zigrang_sylvester_2_propagate"]
+kind = "same-as"
+of = "zigrang_sylvester_2"
+
+["haaland"]
+kind = "published"
+method = "docs/methods/explicit_1980_1983.md#haaland"
+refs = [
+  { work = "haaland1983", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Haaland (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["haaland_u"]
+kind = "same-as"
+of = "haaland"
+
+["haaland_propagate"]
+kind = "same-as"
+of = "haaland"
+
+["serghides_1"]
+kind = "published"
+method = "docs/methods/explicit_1984_2002.md#serghides_1"
+refs = [
+  { work = "serghides1984", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Serghides_1 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["serghides_1_u"]
+kind = "same-as"
+of = "serghides_1"
+
+["serghides_1_propagate"]
+kind = "same-as"
+of = "serghides_1"
+
+["serghides_2"]
+kind = "published"
+method = "docs/methods/explicit_1984_2002.md#serghides_2"
+refs = [
+  { work = "serghides1984", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Serghides_2 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["serghides_2_u"]
+kind = "same-as"
+of = "serghides_2"
+
+["serghides_2_propagate"]
+kind = "same-as"
+of = "serghides_2"
+
+["tsal_1989"]
+kind = "published"
+method = "docs/methods/explicit_1984_2002.md#tsal_1989"
+refs = [
+  { work = "tsal1989", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Tsal_1989 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["tsal_1989_u"]
+kind = "same-as"
+of = "tsal_1989"
+
+["tsal_1989_propagate"]
+kind = "same-as"
+of = "tsal_1989"
+
+["manadilli_1997"]
+kind = "published"
+method = "docs/methods/explicit_1984_2002.md#manadilli_1997"
+refs = [
+  { work = "manadilli1997", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Manadilli_1997 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["manadilli_1997_u"]
+kind = "same-as"
+of = "manadilli_1997"
+
+["manadilli_1997_propagate"]
+kind = "same-as"
+of = "manadilli_1997"
+
+["romeo_2002"]
+kind = "published"
+method = "docs/methods/explicit_1984_2002.md#romeo_2002"
+refs = [
+  { work = "romeo2002", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Romeo_2002 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["romeo_2002_u"]
+kind = "same-as"
+of = "romeo_2002"
+
+["romeo_2002_propagate"]
+kind = "same-as"
+of = "romeo_2002"
+
+["sonnad_goudar_2006"]
+kind = "published"
+method = "docs/methods/explicit_2006_2009.md#sonnad_goudar_2006"
+refs = [
+  { work = "goudar2003", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Sonnad_Goudar_2006 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["sonnad_goudar_2006_u"]
+kind = "same-as"
+of = "sonnad_goudar_2006"
+
+["sonnad_goudar_2006_propagate"]
+kind = "same-as"
+of = "sonnad_goudar_2006"
+
+["rao_kumar_2007"]
+kind = "published"
+method = "docs/methods/explicit_2006_2009.md#rao_kumar_2007"
+refs = [
+  { work = "rao2007", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Rao_Kumar_2007 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["rao_kumar_2007_u"]
+kind = "same-as"
+of = "rao_kumar_2007"
+
+["rao_kumar_2007_propagate"]
+kind = "same-as"
+of = "rao_kumar_2007"
+
+["buzzelli_2008"]
+kind = "published"
+method = "docs/methods/explicit_2006_2009.md#buzzelli_2008"
+refs = [
+  { work = "buzzelli2008", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Buzzelli_2008 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["buzzelli_2008_u"]
+kind = "same-as"
+of = "buzzelli_2008"
+
+["buzzelli_2008_propagate"]
+kind = "same-as"
+of = "buzzelli_2008"
+
+["avci_karagoz_2009"]
+kind = "published"
+method = "docs/methods/explicit_2006_2009.md#avci_karagoz_2009"
+refs = [
+  { work = "avci2009", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Avci_Karagoz_2009 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["avci_karagoz_2009_u"]
+kind = "same-as"
+of = "avci_karagoz_2009"
+
+["avci_karagoz_2009_propagate"]
+kind = "same-as"
+of = "avci_karagoz_2009"
+
+["papaevangelo_2010"]
+kind = "published"
+method = "docs/methods/explicit_2010_2011.md#papaevangelo_2010"
+refs = [
+  { work = "papaevangelo2010", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Papaevangelo_2010 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["papaevangelo_2010_u"]
+kind = "same-as"
+of = "papaevangelo_2010"
+
+["papaevangelo_2010_propagate"]
+kind = "same-as"
+of = "papaevangelo_2010"
+
+["brkic_2011_1"]
+kind = "published"
+method = "docs/methods/explicit_2010_2011.md#brkic_2011_1"
+refs = [
+  { work = "brkic2011", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Brkic_2011_1 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["brkic_2011_1_u"]
+kind = "same-as"
+of = "brkic_2011_1"
+
+["brkic_2011_1_propagate"]
+kind = "same-as"
+of = "brkic_2011_1"
+
+["brkic_2011_2"]
+kind = "published"
+method = "docs/methods/explicit_2010_2011.md#brkic_2011_2"
+refs = [
+  { work = "brkic2011", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Brkic_2011_2 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["brkic_2011_2_u"]
+kind = "same-as"
+of = "brkic_2011_2"
+
+["brkic_2011_2_propagate"]
+kind = "same-as"
+of = "brkic_2011_2"
+
+["fang_2011"]
+kind = "published"
+method = "docs/methods/explicit_2010_2011.md#fang_2011"
+refs = [
+  { work = "fang2011", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "winning2013", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Fang_2011 (docstring and code)", read = "direct", role = "formula" },
+]
+note = "fluids function and its docstring give the formula; the paper was not read, its locator is missing."
+
+["fang_2011_u"]
+kind = "same-as"
+of = "fang_2011"
+
+["fang_2011_propagate"]
+kind = "same-as"
+of = "fang_2011"
+
+["laminar"]
+kind = "published"
+method = "docs/methods/laminar.md#laminar"
+refs = [
+  { work = "cengel2006", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "mckeon2004", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function friction_laminar (docstring and code)", read = "direct", role = "formula" },
+]
+
+["laminar_u"]
+kind = "same-as"
+of = "laminar"
+
+["laminar_propagate"]
+kind = "same-as"
+of = "laminar"
+
+["clamond"]
+kind = "published"
+method = "docs/methods/limits.md#clamond"
+refs = [
+  { work = "clamond2009", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Clamond (docstring and code)", read = "direct", role = "formula" },
+]
+
+["clamond_u"]
+kind = "same-as"
+of = "clamond"
+
+["clamond_propagate"]
+kind = "same-as"
+of = "clamond"
+
+["blasius"]
+kind = "published"
+method = "docs/methods/limits.md#blasius"
+refs = [
+  { work = "blasius1913", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "hager2003", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Blasius (docstring and code)", read = "direct", role = "formula" },
+]
+
+["blasius_u"]
+kind = "same-as"
+of = "blasius"
+
+["blasius_propagate"]
+kind = "same-as"
+of = "blasius"
+
+["prandtl_von_karman_nikuradse"]
+kind = "published"
+method = "docs/methods/limits.md#prandtl_von_karman_nikuradse"
+refs = [
+  { work = "rennels2012", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "mcgovern2011", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function Prandtl_von_Karman_Nikuradse (docstring and code)", read = "direct", role = "formula" },
+]
+
+["prandtl_von_karman_nikuradse_u"]
+kind = "same-as"
+of = "prandtl_von_karman_nikuradse"
+
+["prandtl_von_karman_nikuradse_propagate"]
+kind = "same-as"
+of = "prandtl_von_karman_nikuradse"
+
+["von_karman"]
+kind = "published"
+method = "docs/methods/limits.md#von_karman"
+refs = [
+  { work = "rennels2012", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "mcgovern2011", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function von_Karman (docstring and code)", read = "direct", role = "formula" },
+]
+
+["von_karman_u"]
+kind = "same-as"
+of = "von_karman"
+
+["von_karman_propagate"]
+kind = "same-as"
+of = "von_karman"
+
+["darcy_weisbach"]
+kind = "published"
+method = "docs/methods/pressure.md#darcy_weisbach"
+refs = [
+  { work = "crane2009", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function one_phase_dP (docstring and code)", read = "direct", role = "formula" },
+]
+
+["darcy_weisbach_u"]
+kind = "same-as"
+of = "darcy_weisbach"
+
+["darcy_weisbach_propagate"]
+kind = "same-as"
+of = "darcy_weisbach"
+
+["one_phase_dp"]
+kind = "published"
+method = "docs/methods/pressure.md#one_phase_dp"
+refs = [
+  { work = "crane2009", locator = "missing", read = "via", via = "fluids", role = "formula" },
+  { work = "fluids", locator = "function one_phase_dP (docstring and code)", read = "direct", role = "formula" },
+]
+
+["one_phase_dp_u"]
+kind = "same-as"
+of = "one_phase_dp"
+
+["one_phase_dp_propagate"]
+kind = "same-as"
+of = "one_phase_dp"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"

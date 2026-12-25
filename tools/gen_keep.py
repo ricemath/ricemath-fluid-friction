@@ -31,14 +31,28 @@ def render(names: list[str]) -> str:
     """Return the text of keep.rs for the sorted function names."""
     lines = [
         "//! Pointers to every exported C function, so the linker keeps them in the module file.",
-        "//! Made by tools/gen_keep.py from the C headers. Do not edit by hand.",
+        "//! Made by `tools/gen_keep.py` from the C headers. Do not edit by hand.",
         "use core::sync::atomic::AtomicPtr;",
         "",
         "/// One pointer for each exported C function.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{module(name)}{name} as *mut ())," for name in names]
+    for name in names:
+        one = f"    AtomicPtr::new({CRATE}::{module(name)}{name} as *mut ()),"
+        if len(one) <= 100:
+            lines.append(one)
+        else:
+            inner = f"        {CRATE}::{module(name)}{name} as *mut (),"
+            if len(inner) <= 100:
+                lines += ["    AtomicPtr::new(", inner, "    ),"]
+            else:
+                lines += [
+                    "    AtomicPtr::new(",
+                    f"        {CRATE}::{module(name)}{name}",
+                    "            as *mut (),",
+                    "    ),",
+                ]
     lines += ["];", ""]
     return "\n".join(lines)
 

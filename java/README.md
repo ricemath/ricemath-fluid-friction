@@ -13,7 +13,14 @@ The Java package `com.ricemath.fluidfriction` calls the C library of this projec
 - **How the package finds the library:** it uses the first of these that works. (1) The file named by the system property `ricemath.fluid-friction.lib`. (2) The file named by the environment variable `RICEMATH_FLUID_FRICTION_LIB`. (3) A library packed in the jar. (4) The system library path. When none works, the error message names the property, the variable and the file name to look for.
 - **Run with** `--enable-native-access=ALL-UNNAMED`, so that Java does not warn about native access.
 
-**Maven.** The jar from Maven Central holds the C library for each platform, so no C library is needed on the system.
+**Build it from the source.** Until then, build it from the source. Do these steps in a copy of this repository:
+
+1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library.
+2. Run `javac --release 22 -d out java/src/main/java/com/ricemath/fluidfriction/*.java`.
+3. Run `jar --create --file ricemath-fluid-friction.jar -C out .`.
+4. Put the jar on your class path. Run your program with `-Dricemath.fluid-friction.lib=<full path of the C library file in target/release/>`. You can set the environment variable `RICEMATH_FLUID_FRICTION_LIB` instead.
+
+**Maven (later).** When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform, so no C library is needed on the system.
 
 ```xml
 <dependency>
@@ -23,15 +30,13 @@ The Java package `com.ricemath.fluidfriction` calls the C library of this projec
 </dependency>
 ```
 
-**Gradle.**
+**Gradle (later).** When the package is on Maven Central, use this line:
 
 ```groovy
 implementation 'com.ricemath:ricemath-fluid-friction:0.1.2'
 ```
 
 **Platforms in the jar:** linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64, windows-x86_64. On another platform the loader stops with an error that names the platform and the property `ricemath.fluid-friction.lib`.
-
-To build the package from the sources, run `javac --release 22 -d out java/src/main/java/com/ricemath/fluidfriction/*.java`.
 
 ## Example
 

@@ -1,0 +1,7 @@
+clamond status=0000 f=0.01851387
+laminar status=0000 f=0.06400000
+von_karman status=0000 f=0.01197980
+friction_factor_with status=0000 f=0.01826505
+darcy_weisbach status=0000 dp=40000.0000 Pa
+rectangular_laminar_product status=0000 fRe=00062.1922
+rectangular_hydraulic_diameter status=0000 dh=00001.3333

@@ -771,7 +771,7 @@ cobc_version=$(cobc --version | sed -n '1s/.*) \([0-9][0-9]*\)\..*/\1/p')
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/cobol
 python3 tools/cobol/gen_u.py --check || fail "cobol/copy/RMFFU.cpy differs from tools/cobol/gen_u.py"
-for prog in test/replay test/duct test/uncertain example/pipe_example example/uncertain_example; do
+for prog in test/replay test/duct test/uncertain example/pipe_example example/uncertain_example example/groups_example; do
   cobc -x -free -Wall -I cobol/copy -o "target/cobol/${prog##*/}" "cobol/$prog.cob" -L"$PWD/target/release" -lricemath_fluid_friction_capi 2>target/cobol/cobc.log || { cat target/cobol/cobc.log; fail "cobc failed on cobol/$prog.cob"; }
 done
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/replay
@@ -779,6 +779,7 @@ LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEM
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/pipe_example
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/uncertain
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/uncertain_example
+LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/groups_example | cmp - cobol/example/groups_example.out || fail "cobol/example/groups_example.out differs"
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac
 require_tool java

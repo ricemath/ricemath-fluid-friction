@@ -6,7 +6,7 @@ working-storage section.
 copy RMFFCONS.
 copy RMFFARGS.
 01 shown-f   pic 9.99999999.
-01 shown-n   pic 9(4).9999.
+01 shown-n   pic 9(5).9999.
 01 shown-st  pic 9(4).
 01 w-a       comp-2.
 01 w-b       comp-2.

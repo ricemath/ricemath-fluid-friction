@@ -4,6 +4,8 @@
 
 Existing calls keep their signatures and result bits. This table identifies where a later uncertainty API can use local slopes.
 
+Excel XLL (`excel-xll/`): every function with a C `_u` or `_propagate` form has a `_U` worksheet function, including `RECTANGULAR_LAMINAR_PRODUCT_U` and `ANNULAR_LAMINAR_PRODUCT_U`; `tools/check_xll_uncertain.py` keeps it so and has no exception.
+
 Generated with `python3 tools/oracle/gen_uncertainty_scope.py`, mpmath 1.3.0 at 50 decimal digits. Inputs and branches were read directly from the repository sources; no external paper was read.
 
 All numeric scalar functions are in scope, including exact arithmetic on real inputs. Integer, text, batch and trait helpers are out of scope. C scalar wrappers share the corresponding Rust limits and seams; status and metadata functions are helpers.

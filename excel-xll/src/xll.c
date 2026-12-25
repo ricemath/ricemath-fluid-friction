@@ -246,6 +246,11 @@ XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter_u(double inner_rad
                                                                 double inner_radius_sd,
                                                                 double outer_radius_sd);
 
+XLL_EXPORT xll_result __stdcall ff_rectangular_laminar_product_u(double aspect_ratio,
+                                                                 double aspect_ratio_sd);
+XLL_EXPORT xll_result __stdcall ff_annular_laminar_product_u(double radius_ratio,
+                                                             double radius_ratio_sd);
+
 #define DECLU_RE(n) XLL_EXPORT xll_result __stdcall ff_##n##_u(double re, double re_sd);
 #define DECLU_ED(n) XLL_EXPORT xll_result __stdcall ff_##n##_u(double ed, double ed_sd);
 #define DECLU_BOTH(n) \
@@ -411,4 +416,22 @@ XLL_EXPORT xll_result __stdcall ff_annular_hydraulic_diameter_u(double inner_rad
       MEASURED(inner_radius, inner_radius_sd), MEASURED(outer_radius, outer_radius_sd), &out,
       &detail);
   return finish_u(status, &out, detail, "inner_radius,outer_radius");
+}
+
+XLL_EXPORT xll_result __stdcall ff_rectangular_laminar_product_u(double aspect_ratio,
+                                                                 double aspect_ratio_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_rectangular_laminar_product_u(MEASURED(aspect_ratio, aspect_ratio_sd),
+                                                             &out, &detail);
+  return finish_u(status, &out, detail, "aspect_ratio");
+}
+
+XLL_EXPORT xll_result __stdcall ff_annular_laminar_product_u(double radius_ratio,
+                                                             double radius_ratio_sd) {
+  rm_measured_out out = {0.0, 0.0, 0};
+  const char *detail = NULL;
+  int32_t status = rm_friction_annular_laminar_product_u(MEASURED(radius_ratio, radius_ratio_sd),
+                                                         &out, &detail);
+  return finish_u(status, &out, detail, "radius_ratio");
 }

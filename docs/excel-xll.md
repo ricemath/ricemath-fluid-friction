@@ -135,7 +135,7 @@ The result is complete in that case.
 An output that is unavailable has `#N/A` in the first two cells and the reason in the note cell.
 A refused call (a standard deviation that is negative, infinite or not a number, or an input that the plain call refuses) shows `#NUM!` or `#VALUE!` in the first two cells, as for a plain call, and the reason in the note cell; the reason names `std_dev` for a bad standard deviation.
 
-`RECTANGULAR_LAMINAR_PRODUCT`, `ANNULAR_LAMINAR_PRODUCT` and `LAMINAR_TRANSITION_PIPE` have no `_U` function.
+`LAMINAR_TRANSITION_PIPE` has no input, so it has no `_U` function.
 
 | Excel name | Procedure |
 |---|---|
@@ -179,6 +179,8 @@ A refused call (a standard deviation that is negative, infinite or not a number,
 | `FANG_2011_U` | `ff_fang_2011_u` |
 | `RECTANGULAR_HYDRAULIC_DIAMETER_U` | `ff_rectangular_hydraulic_diameter_u` |
 | `ANNULAR_HYDRAULIC_DIAMETER_U` | `ff_annular_hydraulic_diameter_u` |
+| `RECTANGULAR_LAMINAR_PRODUCT_U` | `ff_rectangular_laminar_product_u` |
+| `ANNULAR_LAMINAR_PRODUCT_U` | `ff_annular_laminar_product_u` |
 
 The harness compares value and std_dev of these functions with `tests/data/uncertain_reference.tsv`.
 
@@ -233,7 +235,7 @@ An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as
 
 ## Example
 
-The harness prints these lines for `Re = 1e5` and `e/D = 1e-4`, with 12 significant digits:
+The harness prints these lines for `Re = 1e5` and `e/D = 1e-4`, with 12 significant digits (`A3` is `0.5` and `B3`, the standard deviation of `A3`, is `0.01`):
 
 <!-- expected output of the XLL harness example -->
 
@@ -243,4 +245,6 @@ Re = 100000, e/D = 0.0001
 =FLUIDFRICTION.COLEBROOK(A2,B2) -> 0.0185138660775
 =FLUIDFRICTION.HAALAND(A2,B2) -> 0.0182650530148
 =FLUIDFRICTION.COLEBROOK(-1,0) -> #NUM!
+=FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT(A3) -> 62.1922245864
+=FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT_U(A3,B3) -> 62.1922245864, 0.273306339035
 ```

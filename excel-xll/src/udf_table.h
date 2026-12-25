@@ -105,6 +105,14 @@ static const struct udf_row udf_rows[] = {
      {"Inner radius (m)", "Outer radius (m), larger than the inner radius",
       "Standard deviation of inner_radius (m); empty counts as 0",
       "Standard deviation of outer_radius (m); empty counts as 0"}},
+    {"ff_rectangular_laminar_product_u", "QBB$", "RECTANGULAR_LAMINAR_PRODUCT_U", 2,
+     "aspect_ratio,aspect_ratio_sd",
+     "Laminar product f*Re of a rectangular duct, with std_dev: value, std_dev, note",
+     {"Aspect ratio, in [0, 1]", "Standard deviation of aspect_ratio; empty counts as 0"}},
+    {"ff_annular_laminar_product_u", "QBB$", "ANNULAR_LAMINAR_PRODUCT_U", 2,
+     "radius_ratio,radius_ratio_sd",
+     "Laminar product f*Re of an annulus, with std_dev: value, std_dev, note",
+     {"Radius ratio, in [0, 1)", "Standard deviation of radius_ratio; empty counts as 0"}},
 };
 
 #define UDF_ROW_COUNT (sizeof udf_rows / sizeof udf_rows[0])

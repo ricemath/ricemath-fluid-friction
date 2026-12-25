@@ -2,7 +2,7 @@
  * must equal what the exported UDFs give. The default path is relative to the gate's folder. */
 #define DOC_PATH "docs/excel-xll.md"
 #define DOC_MARKER "<!-- expected output of the XLL harness example -->"
-#define DOC_LINES 5
+#define DOC_LINES 7
 #define DOC_CAP 131072
 
 static void doc_cell(char *out, size_t cap, const char *formula, const XLOPER12 *r) {
@@ -14,6 +14,8 @@ static void doc_cell(char *out, size_t cap, const char *formula, const XLOPER12 
     (void)snprintf(out, cap, "%s -> unexpected result", formula);
   }
 }
+
+typedef XLOPER12 *(__stdcall *doc_udf1_fn)(double);
 
 /* Builds the example lines through the exported UDFs. */
 static void doc_example(HMODULE xll, char lines[DOC_LINES][TEXT_CAP]) {
@@ -37,6 +39,27 @@ static void doc_example(HMODULE xll, char lines[DOC_LINES][TEXT_CAP]) {
     if (p != NULL) {
       memcpy((void *)&fn, (const void *)&p, sizeof fn);
       doc_cell(lines[4], TEXT_CAP, "=FLUIDFRICTION.COLEBROOK(-1,0)", fn(-1.0, 0.0));
+    }
+  }
+  {
+    const void *p = find_proc(xll, "ff_rectangular_laminar_product");
+    const void *q = find_proc(xll, "ff_rectangular_laminar_product_u");
+    doc_udf1_fn f1 = NULL;
+    udf2_fn f2 = NULL;
+    if (p != NULL && q != NULL) {
+      const XLOPER12 *r;
+      memcpy((void *)&f1, (const void *)&p, sizeof f1);
+      memcpy((void *)&f2, (const void *)&q, sizeof f2);
+      doc_cell(lines[5], TEXT_CAP, "=FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT(A3)", f1(0.5));
+      r = f2(0.5, 0.01);
+      if (r->xltype == xltypeMulti && r->val.array.lparray[0].xltype == xltypeNum &&
+          r->val.array.lparray[1].xltype == xltypeNum) {
+        (void)snprintf(lines[6], TEXT_CAP,
+                       "=FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT_U(A3,B3) -> %.12g, %.12g",
+                       r->val.array.lparray[0].val.num, r->val.array.lparray[1].val.num);
+      } else {
+        (void)snprintf(lines[6], TEXT_CAP, "unexpected result");
+      }
     }
   }
 }

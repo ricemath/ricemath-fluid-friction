@@ -1,6 +1,7 @@
 """Tests for tools/check_ada_uncertain_coverage.py (standard library only).
 
-Each test is one Given / When / Then case. Run: python3 -I tools/test_check_ada_uncertain_coverage.py
+Each test is one Given / When / Then case.
+Run: python3 -I tools/test_check_ada_uncertain_coverage.py
 """
 
 import contextlib

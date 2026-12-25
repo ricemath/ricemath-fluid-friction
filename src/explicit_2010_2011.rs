@@ -53,6 +53,14 @@ use crate::{Error, Float};
 /// - [`fang_2011`]: a wider stated range.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2010_2011.md#papaevangelo_2010`.
+///
+/// - `papaevangelo2010`: Papaevangelou (2010); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Papaevangelo_2010 (docstring and code)`; read.
 pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -114,6 +122,14 @@ fn brkic_beta<T: Float>(re: T) -> T {
 /// - [`brkic_2011_2`]: same `beta`, another argument of the logarithm.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`clamond`](crate::clamond): an iterative solution of Colebrook.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2010_2011.md#brkic_2011_1`.
+///
+/// - `brkic2011`: Brkić (2011), DOI `10.1016/j.petrol.2011.02.006`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Brkic_2011_1 (docstring and code)`; read.
 pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -170,6 +186,14 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`brkic_2011_1`]: same `beta`, another argument of the logarithm.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`clamond`](crate::clamond): an iterative solution of Colebrook.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2010_2011.md#brkic_2011_2`.
+///
+/// - `brkic2011`: Brkić (2011), DOI `10.1016/j.petrol.2011.02.006`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Brkic_2011_2 (docstring and code)`; read.
 pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -223,6 +247,14 @@ pub fn brkic_2011_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`papaevangelo_2010`]: a narrower stated range.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2010_2011.md#fang_2011`.
+///
+/// - `fang2011`: Fang (2011), DOI `10.1016/j.nucengdes.2010.12.019`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Fang_2011 (docstring and code)`; read.
 pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

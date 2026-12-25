@@ -48,6 +48,14 @@ use crate::{Error, Float};
 /// - [`buzzelli_2008`]: a formula with a smaller band.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2006_2009.md#sonnad_goudar_2006`.
+///
+/// - `goudar2003`: Goudar (2003), DOI `10.1021/ie0300676`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Sonnad_Goudar_2006 (docstring and code)`; read.
 pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -101,6 +109,14 @@ pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`colebrook`](crate::colebrook()): the exact turbulent solution.
 /// - [`buzzelli_2008`]: an approximation close to Colebrook.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2006_2009.md#rao_kumar_2007`.
+///
+/// - `rao2007`: Rao (2007); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Rao_Kumar_2007 (docstring and code)`; read.
 pub fn rao_kumar_2007<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -155,6 +171,14 @@ pub fn rao_kumar_2007<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`serghides_1`](crate::serghides_1): another close multi-step formula.
 /// - [`sonnad_goudar_2006`]: a formula with natural logarithms and a wider band.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2006_2009.md#buzzelli_2008`.
+///
+/// - `buzzelli2008`: Buzzelli (2008); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Buzzelli_2008 (docstring and code)`; read.
 pub fn buzzelli_2008<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -208,6 +232,14 @@ pub fn buzzelli_2008<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`buzzelli_2008`]: a formula with a smaller band.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_2006_2009.md#avci_karagoz_2009`.
+///
+/// - `avci2009`: Avci (2009), DOI `10.1115/1.3129132`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Avci_Karagoz_2009 (docstring and code)`; read.
 pub fn avci_karagoz_2009<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

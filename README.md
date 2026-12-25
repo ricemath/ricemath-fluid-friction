@@ -1519,7 +1519,7 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 
 ## Sources
 
-Bibliography register: 55 of 131 public functions show a complete source and method; 76 are listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/missing-citations.txt). See [the bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md).
+Bibliography register: 135 of 135 public functions show a complete source and method; 0 are listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/missing-citations.txt). See [the bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md).
 
 - The formulas follow the Python library fluids by Caleb Bell (MIT licence). The Rust code is new: it is written from the formulas.
 - Each correlation comes from a published paper. The papers were not read for this crate. Each citation comes from fluids and says so.

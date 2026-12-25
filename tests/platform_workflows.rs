@@ -78,8 +78,10 @@ fn nuget_publishes_only_on_v_tags_with_pinned_actions() {
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("environment: nuget"));
     let (_, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(publish
-        .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(publish.contains("is not set"));
     assert!(publish.contains("already on NuGet"));
     for line in text.lines() {
@@ -102,8 +104,10 @@ fn maven_publishes_only_on_v_tags_with_pinned_actions() {
     assert!(text.contains("environment: maven-central"));
     assert!(text.contains("startsWith(github.ref, 'refs/tags/v')"));
     let (_, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(publish
-        .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"));
+    assert!(
+        publish
+            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
+    );
     assert!(text.contains("java/src/test/java/example/*.java"));
     assert!(text.contains("ReadmeTest LoaderTest; do"));
     assert_eq!(text.matches("run: bash java/select-jdk.sh").count(), 3);

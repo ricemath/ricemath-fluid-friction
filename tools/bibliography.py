@@ -307,7 +307,7 @@ def refs_lines(reg: Reg, name: str) -> list:
     if e is None:
         return []
     if e["kind"] == "same-as":
-        return [f"Same method as [`{e['of']}`]; see its references."]
+        return [f"Same method as `{e['of']}`; see its references."]
     lines = []
     if e.get("method"):
         lines += [f"Method: `{e['method']}`.", ""]

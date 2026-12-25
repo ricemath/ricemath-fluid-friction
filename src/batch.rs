@@ -168,7 +168,7 @@ fn friction_driver<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor_with`]; see its references.
+/// Same method as `friction_factor_with`; see its references.
 pub fn friction_factor_with_batch<T: Float>(
     method: Method,
     re: &[T],
@@ -216,7 +216,7 @@ pub fn friction_factor_with_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor`]; see its references.
+/// Same method as `friction_factor`; see its references.
 pub fn friction_factor_batch<T: Float>(
     re: &[T],
     ed: &[T],
@@ -259,7 +259,7 @@ pub fn friction_factor_batch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`darcy_weisbach`]; see its references.
+/// Same method as `darcy_weisbach`; see its references.
 pub fn darcy_weisbach_batch<T: Float>(
     fd: &[T],
     l: &[T],

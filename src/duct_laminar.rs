@@ -485,7 +485,7 @@ fn grad_annular(inner: f64, outer: f64) -> [f64; 2] {
 ///
 /// # References
 ///
-/// Same method as [`rectangular_hydraulic_diameter`]; see its references.
+/// Same method as `rectangular_hydraulic_diameter`; see its references.
 pub fn rectangular_hydraulic_diameter_u<T: Float>(
     width: Measured<T>,
     height: Measured<T>,
@@ -521,7 +521,7 @@ pub fn rectangular_hydraulic_diameter_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`rectangular_hydraulic_diameter`]; see its references.
+/// Same method as `rectangular_hydraulic_diameter`; see its references.
 pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],
@@ -570,7 +570,7 @@ pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`annular_hydraulic_diameter`]; see its references.
+/// Same method as `annular_hydraulic_diameter`; see its references.
 pub fn annular_hydraulic_diameter_u<T: Float>(
     inner_radius: Measured<T>,
     outer_radius: Measured<T>,
@@ -606,7 +606,7 @@ pub fn annular_hydraulic_diameter_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`annular_hydraulic_diameter`]; see its references.
+/// Same method as `annular_hydraulic_diameter`; see its references.
 pub fn annular_hydraulic_diameter_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

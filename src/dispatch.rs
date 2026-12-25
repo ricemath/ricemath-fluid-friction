@@ -566,7 +566,7 @@ fn run_dispatch<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor_with`]; see its references.
+/// Same method as `friction_factor_with`; see its references.
 pub fn friction_factor_with_u<T: Float>(
     method: Method,
     re: Measured<T>,
@@ -612,7 +612,7 @@ pub fn friction_factor_with_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor_with`]; see its references.
+/// Same method as `friction_factor_with`; see its references.
 pub fn friction_factor_with_propagate<T: Float>(
     method: Method,
     x: [T; 2],
@@ -649,7 +649,7 @@ pub fn friction_factor_with_propagate<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor`]; see its references.
+/// Same method as `friction_factor`; see its references.
 pub fn friction_factor_u<T: Float>(
     re: Measured<T>,
     ed: Measured<T>,
@@ -683,7 +683,7 @@ pub fn friction_factor_u<T: Float>(
 ///
 /// # References
 ///
-/// Same method as [`friction_factor`]; see its references.
+/// Same method as `friction_factor`; see its references.
 pub fn friction_factor_propagate<T: Float>(
     x: [T; 2],
     std_dev: [T; 2],

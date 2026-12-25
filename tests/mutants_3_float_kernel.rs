@@ -65,6 +65,9 @@ fn kernel_selection_in_fresh_processes() {
             cfg!(all(target_arch = "aarch64", target_feature = "neon"))
         }
     };
+    if cfg!(target_arch = "aarch64") && !tool_present::tool_present("qemu-aarch64", "--version") {
+        return;
+    }
     for setting in [Some("scalar"), Some("auto"), None] {
         let vector = supported && setting != Some("scalar");
         let expected = if !vector {

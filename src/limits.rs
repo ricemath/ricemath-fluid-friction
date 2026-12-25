@@ -191,7 +191,7 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 /// Method: `docs/methods/limits.md#prandtl_von_karman_nikuradse`.
 ///
 /// - `rennels2012`: Rennels (2012); formula; locator `missing`; taken from `fluids`, not read.
-/// - `mcgovern2011`: `McGovern` (2011); formula; locator `missing`; taken from `fluids`, not read.
+/// - `mcgovern2011`: McGovern (2011); formula; locator `missing`; taken from `fluids`, not read.
 /// - `fluids`: Bell (code); formula; locator `function Prandtl_von_Karman_Nikuradse (docstring and code)`; read.
 pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
@@ -253,7 +253,7 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 /// Method: `docs/methods/limits.md#von_karman`.
 ///
 /// - `rennels2012`: Rennels (2012); formula; locator `missing`; taken from `fluids`, not read.
-/// - `mcgovern2011`: `McGovern` (2011); formula; locator `missing`; taken from `fluids`, not read.
+/// - `mcgovern2011`: McGovern (2011); formula; locator `missing`; taken from `fluids`, not read.
 /// - `fluids`: Bell (code); formula; locator `function von_Karman (docstring and code)`; read.
 pub fn von_karman<T: Float>(ed: T) -> Result<T, Error> {
     check_ed(ed)?;

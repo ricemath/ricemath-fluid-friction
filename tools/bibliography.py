@@ -22,6 +22,7 @@ STATE = {
     0: "not read by anyone here",
 }
 MARK = "# References"
+BASE = "https://github.com/ricemath/ricemath-fluid-friction/blob/main/"
 
 
 def slug(text):
@@ -287,8 +288,8 @@ def readme_line(reg):
     total = len(reg.public)
     done = sum(1 for n in reg.public if reg.entry(n) is not None and reg.complete(n))
     return (f"Bibliography register: {done} of {total} public functions show a complete source and method; "
-            f"{total - done} are listed in [docs/missing-citations.txt](docs/missing-citations.txt). "
-            "See [the bibliography](docs/pages/bibliography.md).")
+            f"{total - done} are listed in [docs/missing-citations.txt](" + BASE + "docs/missing-citations.txt). "
+            "See [the bibliography](" + BASE + "docs/pages/bibliography.md).")
 
 
 def outputs(reg):

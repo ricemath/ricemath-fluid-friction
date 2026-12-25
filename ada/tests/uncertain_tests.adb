@@ -397,7 +397,7 @@ package body Uncertain_Tests is
          R : constant U.Outcome_2 :=
            Flow.Rectangular_Hydraulic_Diameter ((0.2, 0.01), (0.2, 0.01));
          A : constant U.Outcome_2 :=
-           Flow.Annular_Hydraulic_Diameter ((0.1, 0.03), (0.2, 0.03));
+           Flow.Annular_Hydraulic_Diameter ((0.1, 0.04), (0.2, 0.04));
          B : constant U.Outcome_2 :=
            Flow.Annular_Hydraulic_Diameter ((0.1, 0.01), (0.2, 0.01), 0.5);
       begin
@@ -439,7 +439,7 @@ package body Uncertain_Tests is
          X : constant U.Measured := (1.0, 0.01);
          Lamn : constant Flow.Outcome_6 :=
            Flow.One_Phase_Dp
-             ((0.1, 0.001), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
+             ((0.05, 0.001), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
               (1.0E-5, 0.0), (10.0, 0.0));
          Turb : constant Flow.Outcome_6 :=
            Flow.One_Phase_Dp
@@ -453,7 +453,7 @@ package body Uncertain_Tests is
            Pres.One_Phase_Dp (4.95, 1000.0, 0.001, 0.1, 1.0E-5, 10.0);
          Seam : constant Flow.Outcome_6 :=
            Flow.One_Phase_Dp
-             ((0.1, 0.01), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
+             ((0.1, 0.02), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
               (1.0E-5, 0.0), (10.0, 0.0));
       begin
          Assert (X.Value = 1.0, "measured value");

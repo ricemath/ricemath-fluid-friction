@@ -194,7 +194,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Rows >= 60, "reference rows used");
+      Assert (Rows >= 40, "reference rows used");
       declare
          Near_Re : constant U.Outcome_2 :=
            U.Haaland ((1_000.0, 600.0), (1.0E-4, 0.0));

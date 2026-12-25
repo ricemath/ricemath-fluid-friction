@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel XLL: `RECTANGULAR_LAMINAR_PRODUCT_U` and `ANNULAR_LAMINAR_PRODUCT_U` are new worksheet functions (value, std_dev, note). `tools/check_xll_uncertain.py` now runs in `tools/gate.sh`; the check lists no missing function and has no exception. `docs/excel-xll.md` has one plain and one `_U` example that the harness checks.
 - Go: `tools/check_go_uncertain_coverage.py` now runs in `tools/gate.sh` and fails when a function with a C `_u` or `_propagate` form has no `<Name>U` or `<Name>Propagate` in `go/`. `docs/go.md` lists the `U` and `Propagate` form of each of the 42 functions. Plain calls do not change.
 - Ada has measured forms for `Rectangular_Laminar_Product` and `Annular_Laminar_Product` (`Generic_Uncertain_Flow`, `Outcome`: value, standard deviation, gradient, note). Every function with a C `_u` or `_propagate` form now has an Ada form. A new check, `tools/check_ada_uncertain_coverage.py`, runs in `tools/gate.sh` and fails when one is missing. Plain calls do not change.
 - Excel XLL: `tools/check_xll_uncertain.py` lists each function with a `_u` or `_propagate` form in the C header that has no `_U` worksheet function in `excel-xll/` (the f32 form counts with its f64 form). On this base the list is empty, so no function was added. Test: `tests/xll_uncertain_coverage.rs`.

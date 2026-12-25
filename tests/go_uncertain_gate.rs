@@ -1,6 +1,13 @@
 //! Given / When / Then tests for the Go uncertainty coverage check, the gate wiring and the
 //! user page `docs/go.md`. They use `std` only and never change the real `go/` directory.
 
+#![expect(
+    clippy::expect_used,
+    clippy::print_stderr,
+    clippy::single_char_pattern,
+    reason = "test code: a failed set-up must stop the test with a message"
+)]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

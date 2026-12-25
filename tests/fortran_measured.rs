@@ -36,7 +36,11 @@ fn measured_program_passes() {
     let has_lib = lib.join("libricemath_fluid_friction_capi.so").exists()
         || lib.join("libricemath_fluid_friction_capi.a").exists();
     if !tool_exists("gfortran") || !has_lib {
-        eprintln!("skipped: gfortran or the built C library is missing");
+        use std::io::Write;
+        let _ = writeln!(
+            std::io::stderr(),
+            "skipped: gfortran or the built C library is missing"
+        );
         return;
     }
     let out_dir = r.join("target/fortran-measured");

@@ -140,7 +140,8 @@ fn page_examples_run() {
         .env("GOPROXY", "off")
         .output();
     let Ok(out) = out else {
-        eprintln!("go not installed: skipped");
+        use std::io::Write;
+        let _ = writeln!(std::io::stderr(), "go not installed: skipped");
         return;
     };
     // Then both exit 0 and print the results that the page shows

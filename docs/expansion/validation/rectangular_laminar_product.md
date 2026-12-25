@@ -16,8 +16,8 @@ Signature: pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Resu
 
 | type | fixture file | fixture rows | in-range rows | report values |
 |---|---|---|---|---|
-| f64 | tests/data/duct_laminar.tsv | 23 | 0 | no report entry |
-| f32 | tests/data/duct_laminar.tsv | 14 | 0 | no report entry |
+| f64 | tests/data/duct_laminar.tsv | 23 | 0 | rows=23, no_value=0, max_o_err=2.811e0, max_k=6.400e1, max_x_err=1.108e-8, band_rows=0 |
+| f32 | tests/data/duct_laminar.tsv | 14 | 0 | rows=14, no_value=0, max_o_err=2.631e-1, max_k=8.000e0, max_x_err=3.272e-8, band_rows=0 |
 
 ## Limits
 

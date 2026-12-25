@@ -122,7 +122,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
       else
          declare
             H : constant Number :=
-              (if Number'Digits > 8 then 1.0E-5 else 1.0E-4);
+              (if Number'Digits > 8 then 1.0E-7 else 1.0E-4);
 
             function Forward (S : Number) return Number
             is ((-3.0 * F (X) + 4.0 * F (X + S) - F (X + 2.0 * S))

@@ -2821,3 +2821,296 @@ f = 0.018514 +/- 0.000061
    Compiling libm v0.2.16
    Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
    Compiling ricemath-fluid-friction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi)
+   Compiling ricemath-fluid-friction-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/wasm)
+    Finished `release` profile [optimized] target(s) in 5.90s
+types check: 6 exports, 13 declarations, 82 members match
+wasm smoke: 100337 checks passed
+
+== WebAssembly: fixture replay under Node, same bits as the Rust core (f64 and f32)
+wasm replay: 18960 calls with equal bits (f64 and f32), 12 laminar values equal to 64 / re in JavaScript
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== WebAssembly: README of the npm package, example and links
+TAP version 13
+# Subtest: sections are in the order of the row
+ok 1 - sections are in the order of the row
+  ---
+  duration_ms: 2.353851
+  type: 'test'
+  ...
+# Subtest: every link is absolute https or a \# link, and no line names the old repository
+ok 2 - every link is absolute https or a \# link, and no line names the old repository
+  ---
+  duration_ms: 3.654314
+  type: 'test'
+  ...
+# Subtest: the page has two whole programs and one example for each of the 38 functions
+ok 3 - the page has two whole programs and one example for each of the 38 functions
+  ---
+  duration_ms: 0.686187
+  type: 'test'
+  ...
+# Subtest: each whole program prints the block after it
+ok 4 - each whole program prints the block after it
+  ---
+  duration_ms: 114.799939
+  type: 'test'
+  ...
+# Subtest: each function example prints the block after it
+ok 5 - each function example prints the block after it
+  ---
+  duration_ms: 26.146633
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231.189906
+
+== WebAssembly: measured inputs (value, stdDev, gradient) against the reference table
+TAP version 13
+# Subtest: plain calls keep their result bits
+ok 1 - plain calls keep their result bits
+  ---
+  duration_ms: 2.22484
+  type: 'test'
+  ...
+# Subtest: reference propagation, mixed inputs
+ok 2 - reference propagation, mixed inputs
+  ---
+  duration_ms: 11.169854
+  type: 'test'
+  ...
+# Subtest: input errors
+ok 3 - input errors
+  ---
+  duration_ms: 1.230524
+  type: 'test'
+  ...
+# Subtest: near_limit warns through both channels
+ok 4 - near_limit warns through both channels
+  ---
+  duration_ms: 0.362192
+  type: 'test'
+  ...
+# Subtest: f32 and with-method paths
+ok 5 - f32 and with-method paths
+  ---
+  duration_ms: 1.235278
+  type: 'test'
+  ...
+# Subtest: a seam with a jump leaves no available output
+ok 6 - a seam with a jump leaves no available output
+  ---
+  duration_ms: 0.323264
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 114.594786
+
+== Excel: functions.json matches the JSDoc of excel/src/functions.ts
+Excel step seconds: 0
+
+== Excel: tsc --strict --noEmit (src and tests)
+Excel step seconds: 7
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+Excel step seconds: 4
+
+== Excel: manifest checks
+Excel step seconds: 0
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given changed param text, when metadata is checked, then the function is named
+ok 1 - Given changed param text, when metadata is checked, then the function is named
+  ---
+  duration_ms: 61.019342
+  type: 'test'
+  ...
+# Subtest: Given missing JSDoc text, when generated, then the function is named
+ok 2 - Given missing JSDoc text, when generated, then the function is named
+  ---
+  duration_ms: 92.641099
+  type: 'test'
+  ...
+# Subtest: Given invalid manifest resources or namespace, when checked, then validation fails
+ok 3 - Given invalid manifest resources or namespace, when checked, then validation fails
+  ---
+  duration_ms: 181.836987
+  type: 'test'
+  ...
+# Subtest: Given metadata, when registration is read, then every one of 83 ids occurs once
+ok 4 - Given metadata, when registration is read, then every one of 83 ids occurs once
+  ---
+  duration_ms: 2.614858
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when wasm loads, then registration and error mapping work
+ok 5 - Given Office readiness, when wasm loads, then registration and error mapping work
+  ---
+  duration_ms: 127.56742
+  type: 'test'
+  ...
+# Subtest: Given the runtime page, when built, then the page and module layout are preserved
+ok 6 - Given the runtime page, when built, then the page and module layout are preserved
+  ---
+  duration_ms: 2173.535815
+  type: 'test'
+  ...
+# Subtest: Given no engine, when accessed, then a plain unloaded error is thrown
+ok 7 - Given no engine, when accessed, then a plain unloaded error is thrown
+  ---
+  duration_ms: 2.074098
+  type: 'test'
+  ...
+# Subtest: Given wasm, when Excel functions run, then f64 results have equal bits
+ok 8 - Given wasm, when Excel functions run, then f64 results have equal bits
+  ---
+  duration_ms: 8.718554
+  type: 'test'
+  ...
+# Subtest: Given bad inputs, when dispatched, then Excel errors name the failure
+ok 9 - Given bad inputs, when dispatched, then Excel errors name the failure
+  ---
+  duration_ms: 0.859253
+  type: 'test'
+  ...
+# Subtest: Given wrapper errors, when mapped, then codes and other errors survive
+ok 10 - Given wrapper errors, when mapped, then codes and other errors survive
+  ---
+  duration_ms: 0.854506
+  type: 'test'
+  ...
+# Subtest: the output of the example equals the text block of the document
+ok 11 - the output of the example equals the text block of the document
+  ---
+  duration_ms: 125.147042
+  type: 'test'
+  ...
+# Subtest: the ts block of the document equals the example source
+ok 12 - the ts block of the document equals the example source
+  ---
+  duration_ms: 0.328536
+  type: 'test'
+  ...
+# Subtest: the document names every function id and the namespace
+ok 13 - the document names every function id and the namespace
+  ---
+  duration_ms: 3.855654
+  type: 'test'
+  ...
+# equal bits: 9407 lines, 0 differences
+# friction.tsv: 4472 lines, 0 differences
+# pressure.tsv: 129 lines, 0 differences
+# duct_laminar.tsv: 57 lines, 0 differences
+# Subtest: every method has a custom function
+ok 14 - every method has a custom function
+  ---
+  duration_ms: 2.942212
+  type: 'test'
+  ...
+# Subtest: equal bits
+ok 15 - equal bits
+  ---
+  duration_ms: 112.221366
+  type: 'test'
+  ...
+# Subtest: routes: friction.tsv through route O
+ok 16 - routes: friction.tsv through route O
+  ---
+  duration_ms: 30.019357
+  type: 'test'
+  ...
+# Subtest: routes: pressure.tsv through route O
+ok 17 - routes: pressure.tsv through route O
+  ---
+  duration_ms: 1.634278
+  type: 'test'
+  ...
+# Subtest: laminar duct functions match tests/data/duct_laminar.tsv at the Rust tolerance
+ok 18 - laminar duct functions match tests/data/duct_laminar.tsv at the Rust tolerance
+  ---
+  duration_ms: 2.569219
+  type: 'test'
+  ...
+# Subtest: laminar duct functions reject one invalid input with the Excel error
+ok 19 - laminar duct functions reject one invalid input with the Excel error
+  ---
+  duration_ms: 1.159415
+  type: 'test'
+  ...
+# near_limit re
+# Subtest: Given the reference table, when the _U functions run, then value and std_dev agree
+ok 20 - Given the reference table, when the _U functions run, then value and std_dev agree
+  ---
+  duration_ms: 13.236308
+  type: 'test'
+  ...
+# Subtest: Given empty or zero deviations, when run, then std_dev is 0 and the value is plain
+ok 21 - Given empty or zero deviations, when run, then std_dev is 0 and the value is plain
+  ---
+  duration_ms: 0.276454
+  type: 'test'
+  ...
+# Subtest: Given a bad deviation, when run, then the error names std_dev
+ok 22 - Given a bad deviation, when run, then the error names std_dev
+  ---
+  duration_ms: 1.719706
+  type: 'test'
+  ...
+# Subtest: Given a bad nominal value, when run, then the error is the plain one
+ok 23 - Given a bad nominal value, when run, then the error is the plain one
+  ---
+  duration_ms: 0.249374
+  type: 'test'
+  ...
+# Subtest: Given a range limit within two deviations, when run, then the note names the input
+ok 24 - Given a range limit within two deviations, when run, then the note names the input
+  ---
+  duration_ms: 1.204409
+  type: 'test'
+  ...
+# Subtest: Given a method name, when run, then the row matches the plain function
+ok 25 - Given a method name, when run, then the row matches the plain function
+  ---
+  duration_ms: 0.718645
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2794.387544
+Excel step seconds: 3
+
+== Excel: add-in build into target/excel/dist
+Excel step seconds: 2
+
+== XLL: capi static library for x86_64-pc-windows-gnu
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+   Compiling ricemath-fluid-friction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.15s
+XLL step seconds: 5
+
+== XLL: cross build with -Wall -Wextra -Werror

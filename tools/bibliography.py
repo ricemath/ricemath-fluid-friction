@@ -292,8 +292,12 @@ def page(reg: Reg) -> str:
         out += [f"## {key}", "", cite(w) + ".", ""]
         state = STATE[best] if best is not None else "no function names it"
         out.extend((f"- Data checked: {w['checked']}.", f"- State: {state}."))
-        out.append("- Functions: " + (", ".join(f"`{n}`" for n, _ in refs) or "none") + ".")
-        out.append("")
+        out.extend(
+            (
+                "- Functions: " + (", ".join(f"`{n}`" for n, _ in refs) or "none") + ".",
+                "",
+            )
+        )
     return "\n".join(out)
 
 

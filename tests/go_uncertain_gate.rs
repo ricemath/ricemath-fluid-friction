@@ -17,7 +17,10 @@ fn checker(header_dir: &Path, go_dir: &Path) -> (Option<i32>, String) {
         .arg(go_dir)
         .output()
         .expect("python3 runs");
-    (out.status.code(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 /// Scenario: removed form fails the coverage test.
@@ -60,8 +63,14 @@ fn gate_runs_the_coverage_test() {
     assert!(!line.contains("||"), "exit code ignored: {line}");
     assert!(!line.contains("|"), "pipe may hide the exit code: {line}");
     assert!(!line.trim_start().starts_with('#'));
-    assert!(gate.lines().any(|l| l.contains("tools/test_check_go_uncertain_coverage.py")));
-    assert!(gate.contains("set -e") || gate.contains("set -euo"), "gate must stop on error");
+    assert!(
+        gate.lines()
+            .any(|l| l.contains("tools/test_check_go_uncertain_coverage.py"))
+    );
+    assert!(
+        gate.contains("set -e") || gate.contains("set -euo"),
+        "gate must stop on error"
+    );
 }
 
 fn page_and_names() -> (String, Vec<String>) {
@@ -76,7 +85,10 @@ fn page_and_names() -> (String, Vec<String>) {
         .output()
         .expect("python3 runs");
     assert!(out.status.success());
-    let names = String::from_utf8_lossy(&out.stdout).lines().map(str::to_owned).collect();
+    let names = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(str::to_owned)
+        .collect();
     (page, names)
 }
 
@@ -89,7 +101,9 @@ fn user_page_names_each_function() {
     // When the test compares them
     let missing: Vec<_> = names
         .iter()
-        .filter(|n| !page.contains(&format!("`{n}U`")) || !page.contains(&format!("`{n}Propagate`")))
+        .filter(|n| {
+            !page.contains(&format!("`{n}U`")) || !page.contains(&format!("`{n}Propagate`"))
+        })
         .collect();
     // Then each function with a Go uncertainty form is named on the page
     assert!(missing.is_empty(), "not on the page: {missing:?}");
@@ -102,7 +116,12 @@ fn page_examples_run() {
     // go/uncertain_example_test.go) and the page text check in go/uncertain_docs_test.go
     // When they compile and run offline with the local package
     let out = Command::new("go")
-        .args(["test", "-count=1", "-run", "TestDocsGoUncertaintySection|ExampleColebrookU"])
+        .args([
+            "test",
+            "-count=1",
+            "-run",
+            "TestDocsGoUncertaintySection|ExampleColebrookU",
+        ])
         .arg("./")
         .current_dir(root().join("go"))
         .env("GOPROXY", "off")

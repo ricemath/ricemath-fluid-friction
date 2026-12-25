@@ -16,7 +16,6 @@ fn scratch(tag: &str, xll_src: &str) -> (PathBuf, PathBuf) {
     (d.join("h.h"), d.join("xll"))
 }
 
-#[allow(dead_code)]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 use tool_present::tool_present;

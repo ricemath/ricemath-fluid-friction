@@ -93,7 +93,6 @@ fn kernel_selection_in_fresh_processes() {
     }
 }
 
-#[allow(dead_code)]
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 

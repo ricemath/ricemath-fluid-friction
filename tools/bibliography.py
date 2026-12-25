@@ -290,10 +290,8 @@ def page(reg: Reg) -> str:
         refs = use.get(key, [])
         best = max((READS.get(r.get("read"), 0) for _, r in refs), default=None)
         out += [f"## {key}", "", cite(w) + ".", ""]
-        out.append(f"- Data checked: {w['checked']}.")
-        out.append(
-            "- State: " + (STATE[best] if best is not None else "no function names it") + "."
-        )
+        state = STATE[best] if best is not None else "no function names it"
+        out.extend((f"- Data checked: {w['checked']}.", f"- State: {state}."))
         out.append("- Functions: " + (", ".join(f"`{n}`" for n, _ in refs) or "none") + ".")
         out.append("")
     return "\n".join(out)
@@ -302,6 +300,8 @@ def page(reg: Reg) -> str:
 def refs_lines(reg: Reg, name: str) -> list:
     """Return the rustdoc reference lines of a function."""
     e = reg.entry(name)
+    if e is None:
+        return []
     if e["kind"] == "same-as":
         return [f"Same method as [`{e['of']}`]; see its references."]
     lines = []

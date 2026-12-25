@@ -131,8 +131,7 @@ is
      (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Manadilli_1997.
 
-   function Moody
-     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
+   function Moody (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2;
    --  Same value bits as the plain Moody.
 
    function Papaevangelo_2010

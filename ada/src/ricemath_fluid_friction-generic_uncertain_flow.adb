@@ -46,10 +46,14 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       for I in 1 .. N loop
          for J in 1 .. N loop
             declare
-               A : constant Number := C (C'First (1) + I - 1, C'First (2) + J - 1);
-               B : constant Number := C (C'First (1) + J - 1, C'First (2) + I - 1);
+               A : constant Number :=
+                 C (C'First (1) + I - 1, C'First (2) + J - 1);
+               B : constant Number :=
+                 C (C'First (1) + J - 1, C'First (2) + I - 1);
             begin
-               if not Values.Is_Finite (A) or else abs A > 1.0 or else A /= B
+               if not Values.Is_Finite (A)
+                 or else abs A > 1.0
+                 or else A /= B
                  or else (I = J and then A /= 1.0)
                then
                   return False;
@@ -128,8 +132,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
    begin
       if X - Lo > 1.0E-6 * abs X and then X > 0.0 then
          declare
-            H : constant Number :=
-              Number'Min (1.0E-2 * X, 0.5 * (X - Lo));
+            H : constant Number := Number'Min (1.0E-2 * X, 0.5 * (X - Lo));
          begin
             D := (4.0 * Central (H / 2.0) - Central (H)) / 3.0;
          end;
@@ -150,21 +153,23 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
 
    --  Two inputs with closed-form slopes and a scalar correlation.
    function Two
-     (Plain         : Values.Result;
-      A, B          : U.Measured;
-      Rho           : Number;
-      Ga, Gb        : Number;
-      Names         : Name_List;
-      Open          : Bool_List;
-      Seam_Close    : Boolean;
-      Seam_Name     : Errors.Text;
-      Seam_Sd       : Number) return U.Outcome_2
+     (Plain      : Values.Result;
+      A, B       : U.Measured;
+      Rho        : Number;
+      Ga, Gb     : Number;
+      Names      : Name_List;
+      Open       : Bool_List;
+      Seam_Close : Boolean;
+      Seam_Name  : Errors.Text;
+      Seam_Sd    : Number) return U.Outcome_2
    is
-      S    : constant U.Gradient := [A.Std_Dev, B.Std_Dev];
-      Var  : constant Number :=
-        (Ga * A.Std_Dev)**2 + (Gb * B.Std_Dev)**2
+      S   : constant U.Gradient := [A.Std_Dev, B.Std_Dev];
+      Var : constant Number :=
+        (Ga * A.Std_Dev)
+        **2
+        + (Gb * B.Std_Dev)**2
         + 2.0 * Rho * Ga * Gb * A.Std_Dev * B.Std_Dev;
-      Hit  : Errors.Text := Range_Hit ([A.Value, B.Value], S, Open, Names);
+      Hit : Errors.Text := Range_Hit ([A.Value, B.Value], S, Open, Names);
    begin
       if Seam_Close and then Seam_Sd > 0.0 then
          Hit := Seam_Name;
@@ -178,7 +183,9 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
    end Two;
 
    function Early_2
-     (A, B : U.Measured; Rho : Number; Plain : Values.Result;
+     (A, B      : U.Measured;
+      Rho       : Number;
+      Plain     : Values.Result;
       Out_Error : out Boolean) return U.Outcome_2 is
    begin
       Out_Error := True;
@@ -196,7 +203,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
    function Rectangular_Hydraulic_Diameter
      (Width, Height : U.Measured; Rho : Number := 0.0) return U.Outcome_2
    is
-      Plain : constant Values.Result :=
+      Plain  : constant Values.Result :=
         Duct.Rectangular_Hydraulic_Diameter (Width.Value, Height.Value);
       Failed : Boolean;
       Early  : constant U.Outcome_2 :=
@@ -210,12 +217,19 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
          return Early;
       end if;
       Sum := W + H;
-      Diff := Width.Std_Dev**2 + Height.Std_Dev**2
+      Diff :=
+        Width.Std_Dev
+        **2
+        + Height.Std_Dev**2
         - 2.0 * Rho * Width.Std_Dev * Height.Std_Dev;
       return
         Two
-          (Plain, Width, Height, Rho,
-           2.0 * H * H / (Sum * Sum), 2.0 * W * W / (Sum * Sum),
+          (Plain,
+           Width,
+           Height,
+           Rho,
+           2.0 * H * H / (Sum * Sum),
+           2.0 * W * W / (Sum * Sum),
            [Uncertain_Texts.Width_Name'Access,
             Uncertain_Texts.Height_Name'Access],
            [True, True],
@@ -224,8 +238,9 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
            (if Diff > 0.0 then Fn.Sqrt (Diff) else 0.0));
    exception
       when Constraint_Error =>
-         return (Success => False,
-                 Error => Values.No_Value (Errors.No_Factor'Access).Error);
+         return
+           (Success => False,
+            Error   => Values.No_Value (Errors.No_Factor'Access).Error);
    end Rectangular_Hydraulic_Diameter;
 
    function Annular_Hydraulic_Diameter
@@ -245,15 +260,26 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       if Failed then
          return Early;
       end if;
-      Diff := Inner_Radius.Std_Dev**2 + Outer_Radius.Std_Dev**2
+      Diff :=
+        Inner_Radius.Std_Dev
+        **2
+        + Outer_Radius.Std_Dev**2
         - 2.0 * Rho * Inner_Radius.Std_Dev * Outer_Radius.Std_Dev;
       Sd := (if Diff > 0.0 then Fn.Sqrt (Diff) else 0.0);
       Result :=
         Two
-          (Plain, Inner_Radius, Outer_Radius, Rho, -2.0, 2.0,
+          (Plain,
+           Inner_Radius,
+           Outer_Radius,
+           Rho,
+           -2.0,
+           2.0,
            [Uncertain_Texts.Inner_Name'Access,
             Uncertain_Texts.Outer_Name'Access],
-           [False, True], False, null, 0.0);
+           [False, True],
+           False,
+           null,
+           0.0);
       if Result.Output.Kind = U.No_Note
         and then Sd > 0.0
         and then Outer_Radius.Value - Inner_Radius.Value - 2.0 * Sd <= 0.0
@@ -269,11 +295,13 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       return Outcome_5
    is
       Plain : constant Values.Result :=
-        Pressure.Darcy_Weisbach (Fd.Value, L.Value, D.Value, Rho.Value, V.Value);
-      X : constant U.Gradient := [Fd.Value, L.Value, D.Value, Rho.Value, V.Value];
-      S : constant U.Gradient :=
+        Pressure.Darcy_Weisbach
+          (Fd.Value, L.Value, D.Value, Rho.Value, V.Value);
+      X     : constant U.Gradient :=
+        [Fd.Value, L.Value, D.Value, Rho.Value, V.Value];
+      S     : constant U.Gradient :=
         [Fd.Std_Dev, L.Std_Dev, D.Std_Dev, Rho.Std_Dev, V.Std_Dev];
-      G : U.Gradient (1 .. 5);
+      G     : U.Gradient (1 .. 5);
    begin
       for T of S loop
          if Bad_Sd (T) then
@@ -286,8 +314,10 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
          return (Success => False, Error => Plain.Error);
       end if;
       G :=
-        [Plain.Value / Fd.Value, Plain.Value / L.Value,
-         -Plain.Value / D.Value, Plain.Value / Rho.Value,
+        [Plain.Value / Fd.Value,
+         Plain.Value / L.Value,
+         -Plain.Value / D.Value,
+         Plain.Value / Rho.Value,
          2.0 * Plain.Value / V.Value];
       return
         (Success => True,
@@ -297,7 +327,9 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
          Output  =>
            Note_Of
              (Range_Hit
-                (X, S, [True, True, True, True, False],
+                (X,
+                 S,
+                 [True, True, True, True, False],
                  [Uncertain_Texts.Fd_Name'Access,
                   Uncertain_Texts.L_Name'Access,
                   Uncertain_Texts.D_Name'Access,
@@ -306,8 +338,11 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
    end Darcy_Weisbach;
 
    function Unavailable_6 (Value : Number) return Outcome_6
-   is (Success => True, Value => Value, Std_Dev => 0.0,
-       Grad => [others => 0.0], Output => Unavailable_Note);
+   is (Success => True,
+       Value   => Value,
+       Std_Dev => 0.0,
+       Grad    => [others => 0.0],
+       Output  => Unavailable_Note);
 
    function One_Phase_Dp
      (M, Rho, Mu, D, Roughness, L : U.Measured; Corr : Matrix := Independent)
@@ -316,17 +351,23 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       Plain : constant Values.Result :=
         Pressure.One_Phase_Dp
           (M.Value, Rho.Value, Mu.Value, D.Value, Roughness.Value, L.Value);
-      X : constant U.Gradient :=
+      X     : constant U.Gradient :=
         [M.Value, Rho.Value, Mu.Value, D.Value, Roughness.Value, L.Value];
-      S : constant U.Gradient :=
-        [M.Std_Dev, Rho.Std_Dev, Mu.Std_Dev, D.Std_Dev, Roughness.Std_Dev,
+      S     : constant U.Gradient :=
+        [M.Std_Dev,
+         Rho.Std_Dev,
+         Mu.Std_Dev,
+         D.Std_Dev,
+         Roughness.Std_Dev,
          L.Std_Dev];
       Names : constant Name_List :=
-        [Uncertain_Texts.M_Name'Access, Uncertain_Texts.Rho_Name'Access,
-         Uncertain_Texts.Mu_Name'Access, Uncertain_Texts.D_Name'Access,
-         Uncertain_Texts.Roughness_Name'Access, Uncertain_Texts.L_Name'Access];
-      Open  : constant Bool_List :=
-        [True, True, True, True, False, True];
+        [Uncertain_Texts.M_Name'Access,
+         Uncertain_Texts.Rho_Name'Access,
+         Uncertain_Texts.Mu_Name'Access,
+         Uncertain_Texts.D_Name'Access,
+         Uncertain_Texts.Roughness_Name'Access,
+         Uncertain_Texts.L_Name'Access];
+      Open  : constant Bool_List := [True, True, True, True, False, True];
       Re    : Number;
       Ed    : Number;
       Dp    : Number;
@@ -361,7 +402,8 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       Ed := Roughness.Value / D.Value;
       Gre := [Re / M.Value, 0.0, -Re / Mu.Value, -Re / D.Value, 0.0, 0.0];
       Lam := Re < Seam_Re;
-      Near := Std_Of (Gre, S, Corr) > 0.0
+      Near :=
+        Std_Of (Gre, S, Corr) > 0.0
         and then abs (Re - Seam_Re) <= 2.0 * Std_Of (Gre, S, Corr);
       if not Lam or else Near then
          declare
@@ -379,8 +421,13 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
          end if;
       end if;
       if Lam then
-         G := [Dp / M.Value, -Dp / Rho.Value, Dp / Mu.Value,
-               -4.0 * Dp / D.Value, 0.0, Dp / L.Value];
+         G :=
+           [Dp / M.Value,
+            -Dp / Rho.Value,
+            Dp / Mu.Value,
+            -4.0 * Dp / D.Value,
+            0.0,
+            Dp / L.Value];
       else
          declare
             K : constant Number := Dp / Fv;
@@ -404,14 +451,18 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
             end if;
          end;
          return
-           (Success => True, Value => Dp,
-            Std_Dev => Std_Of (G, S, Corr), Grad => G,
+           (Success => True,
+            Value   => Dp,
+            Std_Dev => Std_Of (G, S, Corr),
+            Grad    => G,
             Output  =>
               (Kind => U.Near_Limit, Input => Uncertain_Texts.M_Name'Access));
       end if;
       return
-        (Success => True, Value => Dp,
-         Std_Dev => Std_Of (G, S, Corr), Grad => G,
+        (Success => True,
+         Value   => Dp,
+         Std_Dev => Std_Of (G, S, Corr),
+         Grad    => G,
          Output  => Note_Of (Range_Hit (X, S, Open, Names)));
    end One_Phase_Dp;
 
@@ -419,18 +470,16 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
      (Choice : Method; Re, Ed : U.Measured; Rho : Number := 0.0)
       return U.Outcome_2
    is
-      Plain : constant Values.Result :=
+      Plain  : constant Values.Result :=
         Dispatch.Friction_Factor_With (Choice, Re.Value, Ed.Value);
       Failed : Boolean;
-      Early  : constant U.Outcome_2 :=
-        Early_2 (Re, Ed, Rho, Plain, Failed);
+      Early  : constant U.Outcome_2 := Early_2 (Re, Ed, Rho, Plain, Failed);
       S      : constant U.Gradient := [Re.Std_Dev, Ed.Std_Dev];
       Lam_G  : U.Gradient (1 .. 2);
       Turb_G : U.Gradient (1 .. 2) := [0.0, 0.0];
       Ok1    : Boolean := True;
       Ok2    : Boolean := True;
-      Cm     : constant Matrix (1 .. 2, 1 .. 2) :=
-        [[1.0, Rho], [Rho, 1.0]];
+      Cm     : constant Matrix (1 .. 2, 1 .. 2) := [[1.0, Rho], [Rho, 1.0]];
       Lam    : constant Boolean := Re.Value < Seam_Re;
       Near   : constant Boolean :=
         Re.Std_Dev > 0.0 and then abs (Re.Value - Seam_Re) <= 2.0 * Re.Std_Dev;
@@ -442,27 +491,36 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       is (Evaluate (Choice, Re.Value, T));
 
       function Unavail return U.Outcome_2
-      is (Success => True, Value => Plain.Value, Std_Dev => 0.0,
-          Grad => [0.0, 0.0], Output => Unavailable_Note);
+      is (Success => True,
+          Value   => Plain.Value,
+          Std_Dev => 0.0,
+          Grad    => [0.0, 0.0],
+          Output  => Unavailable_Note);
    begin
       if Failed then
          return Early;
       end if;
       Lam_G := [-64.0 / (Re.Value * Re.Value), 0.0];
       if not Lam or else Near then
-         Slope (F_Re'Access, Re.Value, (if Lam then 0.0 else Seam_Re),
-                Turb_G (1), Ok1);
+         Slope
+           (F_Re'Access,
+            Re.Value,
+            (if Lam then 0.0 else Seam_Re),
+            Turb_G (1),
+            Ok1);
          Slope (F_Ed'Access, Ed.Value, 0.0, Turb_G (2), Ok2);
          if not (Ok1 and then Ok2) then
             return Unavail;
          end if;
       end if;
       declare
-         G : constant U.Gradient := (if Lam then Lam_G else Turb_G);
-         Sd : Number := Std_Of (G, S, Cm);
+         G   : constant U.Gradient := (if Lam then Lam_G else Turb_G);
+         Sd  : Number := Std_Of (G, S, Cm);
          Hit : Errors.Text :=
            Range_Hit
-             ([Re.Value, Ed.Value], S, [True, False],
+             ([Re.Value, Ed.Value],
+              S,
+              [True, False],
               [Uncertain_Texts.Re_Name'Access,
                Uncertain_Texts.Ed_Name'Access]);
       begin
@@ -481,7 +539,10 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
             Hit := Uncertain_Texts.Re_Name'Access;
          end if;
          return
-           (Success => True, Value => Plain.Value, Std_Dev => Sd, Grad => G,
+           (Success => True,
+            Value   => Plain.Value,
+            Std_Dev => Sd,
+            Grad    => G,
             Output  => Note_Of (Hit));
       end;
    end Friction_Factor_With;

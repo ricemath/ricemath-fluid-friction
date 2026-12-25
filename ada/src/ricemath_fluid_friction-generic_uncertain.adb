@@ -325,8 +325,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
      (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E84.Manadilli_1997'Access, Re, Ed, Rho, Number'Last));
 
-   function Moody
-     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Moody (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E47.Moody'Access, Re, Ed, Rho, Number'Last));
 
    function Papaevangelo_2010
@@ -365,12 +364,10 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain is
      (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E76.Swamee_Jain_1976'Access, Re, Ed, Rho, Number'Last));
 
-   function Tsal_1989
-     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Tsal_1989 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E84.Tsal_1989'Access, Re, Ed, Rho, Number'Last));
 
-   function Wood_1966
-     (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
+   function Wood_1966 (Re, Ed : Measured; Rho : Number := 0.0) return Outcome_2
    is (Re_Ed (E47.Wood_1966'Access, Re, Ed, Rho, Number'Last));
 
    function Zigrang_Sylvester_1

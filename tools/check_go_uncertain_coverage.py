@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that each function with a C uncertainty form has a Go uncertainty form.
 
 Usage: check_go_uncertain_coverage.py [C_HEADER_DIR] [GO_DIR]
@@ -20,7 +19,7 @@ EXEMPT: dict[str, str] = {}
 
 ROOT = Path(__file__).resolve().parent.parent
 C_FORM = re.compile(r"\brm_friction_([a-z0-9_]+?)(?:_f32)?_(u|propagate)(?:_f32)?\s*\(")
-GO_FORM = re.compile(r"^(?:func\s+|\t|var\s+)([A-Z][A-Za-z0-9]*)(U|Propagate)\b", re.M)
+GO_FORM = re.compile(r"^(?:func\s+|\t|var\s+)([A-Z][A-Za-z0-9]*)(U|Propagate)\b", re.MULTILINE)
 NUMBER_WORD = {"1": "One", "2": "Two"}
 
 
@@ -70,6 +69,7 @@ def missing(header_dir: Path, go_dir: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the check; return the exit code."""
     header_dir = Path(argv[1]) if len(argv) > 1 else ROOT / "capi" / "include"
     go_dir = Path(argv[2]) if len(argv) > 2 else ROOT / "go"
     bad = sorted(n for n, reason in EXEMPT.items() if not reason.strip())

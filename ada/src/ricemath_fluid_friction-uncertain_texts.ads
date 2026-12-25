@@ -16,6 +16,8 @@ is
    Height_Name      : aliased constant String := "height";
    Inner_Name       : aliased constant String := "inner_radius";
    Outer_Name       : aliased constant String := "outer_radius";
+   Aspect_Ratio_Name : aliased constant String := "aspect_ratio";
+   Radius_Ratio_Name : aliased constant String := "radius_ratio";
    Fd_Name          : aliased constant String := "fd";
    L_Name           : aliased constant String := "l";
    D_Name           : aliased constant String := "d";

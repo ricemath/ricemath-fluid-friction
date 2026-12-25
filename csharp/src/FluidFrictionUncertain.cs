@@ -463,6 +463,28 @@ public static partial class FluidFriction
         return Propagation.OnePhaseDpPropagate(x, s, default);
     }
 
+    /// <summary>Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct. This overload takes numbers with an uncertainty.</summary>
+    /// <param name="aspect_ratio">The measured input aspect_ratio: value and standard deviation.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="FluidFrictionException">The library rejects an input or a standard deviation, or no output is available.</exception>
+    public static UncertainResult RectangularLaminarProduct(Measured aspect_ratio)
+    {
+        ReadOnlySpan<double> x = [aspect_ratio.Value];
+        ReadOnlySpan<double> s = [aspect_ratio.StdDev];
+        return Propagation.RectangularLaminarProductPropagate(x, s, default);
+    }
+
+    /// <summary>Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls. This overload takes numbers with an uncertainty.</summary>
+    /// <param name="radius_ratio">The measured input radius_ratio: value and standard deviation.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="FluidFrictionException">The library rejects an input or a standard deviation, or no output is available.</exception>
+    public static UncertainResult AnnularLaminarProduct(Measured radius_ratio)
+    {
+        ReadOnlySpan<double> x = [radius_ratio.Value];
+        ReadOnlySpan<double> s = [radius_ratio.StdDev];
+        return Propagation.AnnularLaminarProductPropagate(x, s, default);
+    }
+
     /// <summary>Turns the width and height of a rectangular duct into its hydraulic diameter. This overload takes numbers with an uncertainty.</summary>
     /// <param name="width">The measured input width: value and standard deviation.</param>
     /// <param name="height">The measured input height: value and standard deviation.</param>
@@ -1061,6 +1083,36 @@ public static class Propagation
         double[] grad = new double[6];
         int status = Native.rm_friction_one_phase_dp_propagate(x, stdDev, correlation, out double value, out double sd, out int note, grad, out nint detail);
         return UncertainResult.From(status, value, sd, note, grad, detail, ["m", "rho", "mu", "d", "roughness", "l"]);
+    }
+
+    /// <summary>Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct. Inputs in order: aspect_ratio.</summary>
+    /// <param name="x">The nominal inputs.</param>
+    /// <param name="stdDev">The standard deviations, one for each input. 0 is an exact input.</param>
+    /// <param name="correlation">Empty (independent inputs) or an N by N row-major matrix.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="FluidFrictionException">The library rejects an input, a standard deviation or the matrix, or no output is available.</exception>
+    public static UncertainResult RectangularLaminarProductPropagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
+    {
+        Loader.EnsureReady();
+        UncertainResult.CheckLengths(x, stdDev, correlation, 1);
+        double[] grad = new double[1];
+        int status = Native.rm_friction_rectangular_laminar_product_propagate(x, stdDev, correlation, out double value, out double sd, out int note, grad, out nint detail);
+        return UncertainResult.From(status, value, sd, note, grad, detail, ["aspect_ratio"]);
+    }
+
+    /// <summary>Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls. Inputs in order: radius_ratio.</summary>
+    /// <param name="x">The nominal inputs.</param>
+    /// <param name="stdDev">The standard deviations, one for each input. 0 is an exact input.</param>
+    /// <param name="correlation">Empty (independent inputs) or an N by N row-major matrix.</param>
+    /// <returns>The value, the standard deviation, the gradient and the warnings.</returns>
+    /// <exception cref="FluidFrictionException">The library rejects an input, a standard deviation or the matrix, or no output is available.</exception>
+    public static UncertainResult AnnularLaminarProductPropagate(ReadOnlySpan<double> x, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> correlation)
+    {
+        Loader.EnsureReady();
+        UncertainResult.CheckLengths(x, stdDev, correlation, 1);
+        double[] grad = new double[1];
+        int status = Native.rm_friction_annular_laminar_product_propagate(x, stdDev, correlation, out double value, out double sd, out int note, grad, out nint detail);
+        return UncertainResult.From(status, value, sd, note, grad, detail, ["radius_ratio"]);
     }
 
     /// <summary>Turns the width and height of a rectangular duct into its hydraulic diameter. Inputs in order: width, height.</summary>

@@ -1,5 +1,7 @@
-"""Gate check: each C function that docs/uncertainty-scope.md names as in scope has a _u or
-_propagate form in the optional C uncertainty header. Standard library only.
+"""Gate check: each in-scope C function has a _u or _propagate form in the C header.
+
+The scope page is docs/uncertainty-scope.md; the header is the optional C uncertainty header.
+Standard library only.
 
 Run from the repository root: `python3 -I tools/check_scope_forms.py`. A name without such a form
 fails the check; remove a form from the header and the check fails.
@@ -22,7 +24,7 @@ def missing(names: list[str], header: str) -> list[str]:
     """Return the names with no `<name>_u` or `<base>_propagate` declaration in the header."""
     out = []
     for name in names:
-        base = name[:-4] if name.endswith("_f32") else name
+        base = name.removesuffix("_f32")
         suffix = "_f32" if name.endswith("_f32") else ""
         forms = (f"{base}{suffix}_u", f"{base}_propagate{suffix}")
         if not any(re.search(rf"\b{re.escape(f)}\s*\(", header) for f in forms):

@@ -9,14 +9,12 @@ use ricemath_fluid_friction::laminar::laminar;
 fn laminar_replays_the_f64_fixtures() {
     let report = common::replay::<f64, _>("laminar", |re, _| laminar(re));
     assert_eq!(report.rows, 12);
-    eprintln!("laminar f64: {report:?}");
 }
 
 #[test]
 fn laminar_replays_the_f32_fixtures() {
     let report = common::replay::<f32, _>("laminar", |re, _| laminar(re));
     assert_eq!(report.rows, 12);
-    eprintln!("laminar f32: {report:?}");
 }
 
 #[test]

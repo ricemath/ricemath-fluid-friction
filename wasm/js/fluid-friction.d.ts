@@ -151,7 +151,9 @@ export interface Functions {
   one_phase_dp(m: number, rho: number, mu: number, d: number, roughness: number, l: number): number;
   one_phase_dp(m: Measurable, rho: Measurable, mu: Measurable, d: Measurable, roughness: Measurable, l: Measurable): MeasuredResult;
   rectangular_laminar_product(aspect_ratio: number): number;
+  rectangular_laminar_product(aspect_ratio: Measurable): MeasuredResult;
   annular_laminar_product(radius_ratio: number): number;
+  annular_laminar_product(radius_ratio: Measurable): MeasuredResult;
   rectangular_hydraulic_diameter(width: number, height: number): number;
   rectangular_hydraulic_diameter(width: Measurable, height: Measurable): MeasuredResult;
   annular_hydraulic_diameter(inner_radius: number, outer_radius: number): number;

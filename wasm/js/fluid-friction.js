@@ -111,6 +111,8 @@ const MEASURED = (() => {
   table.rectangular_hydraulic_diameter = { op: 37, inputs: ["width", "height"] };
   table.annular_hydraulic_diameter = { op: 38, inputs: ["inner_radius", "outer_radius"] };
   table.friction_factor_with = { op: 39, inputs: ["re", "ed"] };
+  table.rectangular_laminar_product = { op: 40, inputs: ["aspect_ratio"] };
+  table.annular_laminar_product = { op: 41, inputs: ["radius_ratio"] };
   return Object.freeze(table);
 })();
 

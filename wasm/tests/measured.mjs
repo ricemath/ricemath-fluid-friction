@@ -20,7 +20,7 @@ test("reference propagation, mixed inputs", () => {
   try {
     let checked = 0;
     for (const [name, x1, x2, value, d1, d2] of rows) {
-      if (!(name in ff.f64) || name.endsWith("laminar_product")) continue;
+      if (!(name in ff.f64)) continue;
       const args = [x1, x2].filter((v) => v !== "-").map(Number);
       const grads = [d1, d2].filter((v) => v !== "-").map(Number);
       const exact = ff.f64[name](...args.map((v) => ({ value: v, stdDev: 0 })));

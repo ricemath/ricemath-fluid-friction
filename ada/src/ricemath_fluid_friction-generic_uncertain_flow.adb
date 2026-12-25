@@ -290,6 +290,100 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
       return Result;
    end Annular_Hydraulic_Diameter;
 
+   --  One input in [0, 1] or [0, 1). Slope is by Richardson extrapolation;
+   --  a backward formula is used when a central step would pass 1.
+   function Ratio_Product
+     (Plain     : not null access function (T : Number) return Values.Result;
+      X         : U.Measured;
+      Name      : Errors.Text;
+      High_Open : Boolean;
+      Seam      : Boolean) return U.Outcome
+   is
+      P   : constant Values.Result := Plain (X.Value);
+      D   : Number := 0.0;
+      Ok  : Boolean := True;
+      Hit : Boolean := False;
+      Sd2 : constant Number := 2.0 * X.Std_Dev;
+   begin
+      if Bad_Sd (X.Std_Dev) then
+         return (Success => False, Error => Sd_Error);
+      elsif not P.Success then
+         return (Success => False, Error => P.Error);
+      end if;
+      if X.Value * 1.01 >= 1.0 then
+         declare
+            Bad : Boolean := False;
+            function G (T : Number) return Number is
+               R : constant Values.Result := Plain (T);
+            begin
+               if R.Success then
+                  return R.Value;
+               end if;
+               Bad := True;
+               return 0.0;
+            end G;
+            function Back (H : Number) return Number
+            is ((3.0
+                 * G (X.Value)
+                 - 4.0 * G (X.Value - H)
+                 + G (X.Value - 2.0 * H))
+                / (2.0 * H));
+            H   : constant Number := 1.0E-2 * X.Value;
+         begin
+            D := (4.0 * Back (H / 2.0) - Back (H)) / 3.0;
+            Ok := not Bad and then Values.Is_Finite (D);
+         end;
+      else
+         Slope (Plain, X.Value, 0.0, D, Ok);
+      end if;
+      if not Ok then
+         return
+           (Success => False,
+            Error   => Values.No_Value (Errors.No_Factor'Access).Error);
+      end if;
+      if X.Std_Dev > 0.0 then
+         Hit :=
+           X.Value - Sd2 <= 0.0
+           or else (if High_Open
+                    then X.Value + Sd2 >= 1.0
+                    else X.Value + Sd2 > 1.0)
+           or else (Seam
+                    and then abs (X.Value - 1.0 / 3.0)
+                             * (2.0 / ((1.0 + X.Value) * (1.0 + X.Value)))
+                             <= Sd2);
+      end if;
+      return
+        (Success => True,
+         Value   => P.Value,
+         Std_Dev => abs D * X.Std_Dev,
+         Grad    => [1 => D],
+         Output  => Note_Of (if Hit then Name else null));
+   end Ratio_Product;
+
+   function Rectangular_Laminar_Product
+     (Aspect_Ratio : U.Measured) return U.Outcome is
+   begin
+      return
+        Ratio_Product
+          (Duct.Rectangular_Laminar_Product'Access,
+           Aspect_Ratio,
+           Uncertain_Texts.Aspect_Ratio_Name'Access,
+           False,
+           False);
+   end Rectangular_Laminar_Product;
+
+   function Annular_Laminar_Product
+     (Radius_Ratio : U.Measured) return U.Outcome is
+   begin
+      return
+        Ratio_Product
+          (Duct.Annular_Laminar_Product'Access,
+           Radius_Ratio,
+           Uncertain_Texts.Radius_Ratio_Name'Access,
+           True,
+           True);
+   end Annular_Laminar_Product;
+
    function Darcy_Weisbach
      (Fd, L, D, Rho, V : U.Measured; Corr : Matrix := Independent)
       return Outcome_5

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Excel XLL: `tools/check_xll_uncertain.py` lists each function with a `_u` or `_propagate` form in the C header that has no `_U` worksheet function in `excel-xll/` (the f32 form counts with its f64 form). On this base the list is empty, so no function was added. Test: `tests/xll_uncertain_coverage.rs`.
+
 - Python: `wheels.yml` builds a source package (no built C library inside) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that `publish` does not take. The normal abi3 wheel does not change.
 
 - C release: archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built without fused multiply-add and replayed against the normal results). Normal archives do not change.

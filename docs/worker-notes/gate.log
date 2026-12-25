@@ -3114,3 +3114,27 @@ Excel step seconds: 2
 XLL step seconds: 5
 
 == XLL: cross build with -Wall -Wextra -Werror
+XLL step seconds: 6
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/excel-xll/src/xll.c.
+81810 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/excel-xll/tests/harness.c.
+164041 warnings generated.
+XLL step seconds: 18
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/target/xll/wine'
+wine: failed to open L"C:\\windows\\syswow64\\rundll32.exe": c0000135
+wine: configuration in L"/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/target/xll/wine" has been updated.
+Re = 100000, e/D = 0.0001
+=FLUIDFRICTION.FRICTION_FACTOR(A2,B2) -> 0.0185138660775
+=FLUIDFRICTION.COLEBROOK(A2,B2) -> 0.0185138660775
+=FLUIDFRICTION.HAALAND(A2,B2) -> 0.0182650530148
+=FLUIDFRICTION.COLEBROOK(-1,0) -> #NUM!
+replay: 9407 result lines through the UDFs
+replay: 4472 friction rows, 129 pressure rows
+harness: 83 rows, 83 registered, 0 failures
+XLL step seconds: 4
+
+== Go: build, vet, standard library only (go/)

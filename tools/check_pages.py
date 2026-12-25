@@ -199,18 +199,25 @@ def self_test() -> int:
     RN = "## Release notes"
     tech = "## Release notes\n\nx\n\n## Technical notes\n\nPLAN.md"
     cob = sec("alpha_one", "A") + sec("beta", "B") + sec("gamma", "G")
-    forms = "".join(f"`{n}-U` `rm_friction_{n}_propagate`\n" for n in ("alpha_one", "beta", "gamma"))
+    forms = "".join(
+        f"`{n}-U` `rm_friction_{n}_propagate`\n" for n in ("alpha_one", "beta", "gamma")
+    )
     lib2 = lib + "pub use c::{alpha_one_u, beta_u, gamma_u, alpha_one_propagate};\n"
-    names2 = ["alpha_one", "beta", "gamma", "alpha_one_u", "beta_u", "gamma_u", "alpha_one_propagate"]
-    fx2 = f"# f\n\n{LANGUAGES}\n\n" + sec("alpha_one", "A") + sec("beta", "B") + sec("gamma", "G") + "".join(sec(n, "Z") for n in names2[3:]) + f"{FOOTER}\n"
+    names2 = [
+        "alpha_one", "beta", "gamma", "alpha_one_u", "beta_u", "gamma_u", "alpha_one_propagate",
+    ]
+    extra = "".join(sec(n, "Z") for n in names2[3:])
+    fx2 = f"# f\n\n{LANGUAGES}\n\n" + cob + extra + f"{FOOTER}\n"
     b2 = {"src/lib.rs": lib2, FN0: fx2}
     cases = [
         ("cobol forms ok", b2 | {"cobol/README.md": page(cob + forms)}, None),
-        ("cobol no propagate text", b2 | {"cobol/README.md": page(cob + forms.replace("rm_friction_alpha_one_propagate", "x"))},
+        ("cobol no propagate text",
+         b2 | {"cobol/README.md": page(cob + forms.replace("rm_friction_alpha_one_p", "x"))},
          "no section for alpha_one_propagate"),
         ("cobol no -U text", b2 | {"cobol/README.md": page(cob + forms.replace("`beta-U`", "x"))},
          "no section for beta_u"),
-        ("cobol missing function", base | {"cobol/README.md": page(sec("beta", "B") + sec("gamma", "G"))},
+        ("cobol missing function",
+         base | {"cobol/README.md": page(sec("beta", "B") + sec("gamma", "G"))},
          "no section for alpha_one"),
         ("good", base | {go: page(full)}, None),
         ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),

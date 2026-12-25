@@ -12,6 +12,10 @@ with Ricemath_Fluid_Friction.Generic_Explicit_2006_2009;
 with Ricemath_Fluid_Friction.Generic_Explicit_2010_2011;
 with Ricemath_Fluid_Friction.Generic_Laminar;
 with Ricemath_Fluid_Friction.Generic_Limits;
+with Ricemath_Fluid_Friction.Generic_Duct_Laminar;
+with Ricemath_Fluid_Friction.Generic_Pressure;
+with Ricemath_Fluid_Friction.Generic_Dispatch;
+with Ricemath_Fluid_Friction.Generic_Uncertain_Flow;
 with Ricemath_Fluid_Friction.Generic_Uncertain;
 
 package body Uncertain_Tests is
@@ -29,15 +33,33 @@ package body Uncertain_Tests is
    package E10 is new RFF.Generic_Explicit_2010_2011 (V);
    package Col is new RFF.Generic_Colebrook (V);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   function Evaluate (M : RFF.Method; Re, Ed : Real) return V.Result
+   is (if M = RFF.Laminar
+       then Lam.Laminar (Re)
+       elsif M = RFF.Colebrook
+       then Col.Colebrook (Re, Ed)
+       else Lim.Clamond (Re, Ed));
+   package Duct is new RFF.Generic_Duct_Laminar (V);
+   package Disp is new RFF.Generic_Dispatch (V, Evaluate);
+   package Pres is new RFF.Generic_Pressure (V, Disp.Friction_Factor);
+   package Flow is new RFF.Generic_Uncertain_Flow (V, U, Evaluate);
    use AUnit.Assertions;
    use type U.Note_Kind;
    use type Err.Error_Kind;
+   use type RFF.Method;
 
    function Close (A, B : Real) return Boolean
    is (abs (A - B) <= 1.0E-5 * abs B + Real'Model_Small);
 
    function Plain (Name : String; Re, Ed : Real) return V.Result is
    begin
+      if Name = "rectangular_hydraulic_diameter" then
+         return Duct.Rectangular_Hydraulic_Diameter (Re, Ed);
+      elsif Name = "annular_hydraulic_diameter" then
+         return Duct.Annular_Hydraulic_Diameter (Re, Ed);
+      elsif Name = "friction_factor" then
+         return Disp.Friction_Factor (Re, Ed);
+      end if;
       if Name = "alshul_1952" then
          return E47.Alshul_1952 (Re, Ed);
       elsif Name = "avci_karagoz_2009" then
@@ -107,6 +129,13 @@ package body Uncertain_Tests is
    function Measure
      (Name : String; Re, Ed : U.Measured; Rho : Real) return U.Outcome_2 is
    begin
+      if Name = "rectangular_hydraulic_diameter" then
+         return Flow.Rectangular_Hydraulic_Diameter (Re, Ed, Rho);
+      elsif Name = "annular_hydraulic_diameter" then
+         return Flow.Annular_Hydraulic_Diameter (Re, Ed, Rho);
+      elsif Name = "friction_factor" then
+         return Flow.Friction_Factor (Re, Ed, Rho);
+      end if;
       if Name = "alshul_1952" then
          return U.Alshul_1952 (Re, Ed, Rho);
       elsif Name = "avci_karagoz_2009" then
@@ -264,7 +293,7 @@ package body Uncertain_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Rows >= 40, "reference rows used");
+      Assert (Rows >= 45, "reference rows used");
       declare
          Near_Re : constant U.Outcome_2 :=
            U.Haaland ((1_000.0, 600.0), (1.0E-4, 0.0));
@@ -291,6 +320,154 @@ package body Uncertain_Tests is
             "bad nominal");
       end;
    end Reference;
+
+   --  Given the pressure, duct and dispatch forms, the value has the plain
+   --  bits, the gradient and variance follow the formulas, and the seam,
+   --  near-limit and error rules hold.
+   procedure Flow_Forms is
+      use type U.Note_Kind;
+      Z : constant Flow.Matrix (1 .. 0, 1 .. 0) := Flow.Independent;
+      D : constant Flow.Outcome_5 :=
+        Flow.Darcy_Weisbach
+          ((0.02, 0.0), (100.0, 1.0), (0.1, 0.001), (1000.0, 0.0), (2.0, 0.02));
+      P : constant V.Result :=
+        Pres.Darcy_Weisbach (0.02, 100.0, 0.1, 1000.0, 2.0);
+      C : constant Flow.Matrix (1 .. 5, 1 .. 5) :=
+        [[1.0, 0.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0, 0.0],
+         [0.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 1.0, 0.0],
+         [0.0, 0.0, 0.0, 0.0, 1.0]];
+      Bad_C : Flow.Matrix (1 .. 5, 1 .. 5) := C;
+   begin
+      Assert (D.Success and then P.Success and then D.Value = P.Value,
+              "darcy bits");
+      Assert (Close (D.Grad (1), P.Value / 0.02), "darcy d/dfd");
+      Assert (Close (D.Grad (3), -P.Value / 0.1), "darcy d/dd");
+      Assert (Close (D.Grad (5), 2.0 * P.Value / 2.0), "darcy d/dv");
+      declare
+         G  : constant Real := D.Grad (2) * 1.0;
+         E  : constant Real := D.Grad (3) * 0.001;
+         F  : constant Real := D.Grad (5) * 0.02;
+         I  : constant Flow.Outcome_5 :=
+           Flow.Darcy_Weisbach
+             ((0.02, 0.0), (100.0, 1.0), (0.1, 0.001), (1000.0, 0.0),
+              (2.0, 0.02), C);
+      begin
+         Assert (Close (D.Std_Dev, Fn.Sqrt (G * G + E * E + F * F)),
+                 "darcy variance");
+         Assert (I.Std_Dev = D.Std_Dev, "identity matrix is independent");
+      end;
+      --  Given a correlation of l and d, the variance has the cross term.
+      Bad_C (2, 3) := 0.5;
+      Bad_C (3, 2) := 0.5;
+      declare
+         R : constant Flow.Outcome_5 :=
+           Flow.Darcy_Weisbach
+             ((0.02, 0.0), (100.0, 1.0), (0.1, 0.001), (1000.0, 0.0),
+              (2.0, 0.02), Bad_C);
+         G : constant Real := D.Grad (2) * 1.0;
+         E : constant Real := D.Grad (3) * 0.001;
+         F : constant Real := D.Grad (5) * 0.02;
+      begin
+         Assert (Close (R.Std_Dev, Fn.Sqrt (G * G + E * E + F * F + G * E)),
+                 "darcy correlated variance");
+         Bad_C (3, 2) := 0.4;
+         Assert
+           (not Flow.Darcy_Weisbach
+                  ((0.02, 0.0), (100.0, 1.0), (0.1, 0.001), (1000.0, 0.0),
+                   (2.0, 0.02), Bad_C).Success,
+            "asymmetric matrix");
+      end;
+      Assert (Z'Length (1) = 0, "empty matrix");
+      --  Given v = 0 with a deviation, the call fails like the plain call.
+      Assert
+        (not Flow.Darcy_Weisbach
+               ((0.02, 0.0), (100.0, 0.0), (0.1, 0.0), (1000.0, 0.0),
+                (0.0, 0.1)).Success,
+         "darcy no value");
+      --  Given an input near its limit, the note names it.
+      Assert
+        (U.Image
+           (Flow.Darcy_Weisbach
+              ((0.02, 0.0), (100.0, 0.0), (0.1, 0.06), (1000.0, 0.0),
+               (2.0, 0.0)).Output)
+         = "near_limit: d",
+         "darcy near limit");
+      --  Given hydraulic diameters: bits, seam, near limit.
+      declare
+         R : constant U.Outcome_2 :=
+           Flow.Rectangular_Hydraulic_Diameter ((0.2, 0.01), (0.2, 0.01));
+         A : constant U.Outcome_2 :=
+           Flow.Annular_Hydraulic_Diameter ((0.1, 0.03), (0.2, 0.03));
+         B : constant U.Outcome_2 :=
+           Flow.Annular_Hydraulic_Diameter ((0.1, 0.01), (0.2, 0.01), 0.5);
+      begin
+         Assert (R.Success and then R.Value
+                 = Duct.Rectangular_Hydraulic_Diameter (0.2, 0.2).Value,
+                 "rect bits");
+         Assert (U.Image (R.Output) = "near_limit: width", "rect seam");
+         Assert (U.Image (A.Output) = "near_limit: inner_radius", "annular gap");
+         Assert (B.Success and then Close (B.Std_Dev, 2.0 * 0.01 * Fn.Sqrt (1.0)),
+                 "annular correlated");
+         Assert
+           (not Flow.Annular_Hydraulic_Diameter ((0.3, 0.0), (0.2, 0.0)).Success,
+            "annular order");
+      end;
+      --  Given Re at the seam of the dispatcher, the Rust seam rule holds.
+      declare
+         Jump : constant U.Outcome_2 :=
+           Flow.Friction_Factor ((2_040.0, 50.0), (1.0E-4, 0.0));
+         Lamr : constant U.Outcome_2 :=
+           Flow.Friction_Factor ((1_000.0, 10.0), (1.0E-4, 0.0));
+         Same : constant U.Outcome_2 :=
+           Flow.Friction_Factor_With
+             (RFF.Laminar, (2_040.0, 50.0), (1.0E-4, 0.0));
+         Col2 : constant U.Outcome_2 :=
+           Flow.Friction_Factor_With
+             (RFF.Colebrook, (1.0E5, 10.0), (1.0E-4, 1.0E-6), 0.5);
+         Pl   : constant V.Result :=
+           Disp.Friction_Factor_With (RFF.Colebrook, 1.0E5, 1.0E-4);
+      begin
+         Assert (Jump.Success and then Jump.Output.Kind = U.Unavailable,
+                 "jump is unavailable");
+         Assert (Lamr.Value = 0.064 and then Close (Lamr.Grad (1), -0.000064),
+                 "laminar side");
+         Assert (Same.Output.Kind = U.Near_Limit, "corner is near_limit");
+         Assert (Col2.Success and then Col2.Value = Pl.Value, "with bits");
+      end;
+      --  Given one_phase_dp: bits, laminar and turbulent gradients.
+      declare
+         X : constant U.Measured := (1.0, 0.01);
+         Lamn : constant Flow.Outcome_6 :=
+           Flow.One_Phase_Dp
+             ((0.1, 0.001), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
+              (1.0E-5, 0.0), (10.0, 0.0));
+         Turb : constant Flow.Outcome_6 :=
+           Flow.One_Phase_Dp
+             ((5.0, 0.05), (1000.0, 1.0), (0.001, 0.0), (0.1, 0.001),
+              (1.0E-5, 0.0), (10.0, 0.1));
+         PT   : constant V.Result :=
+           Pres.One_Phase_Dp (5.0, 1000.0, 0.001, 0.1, 1.0E-5, 10.0);
+         Up   : constant V.Result :=
+           Pres.One_Phase_Dp (5.05, 1000.0, 0.001, 0.1, 1.0E-5, 10.0);
+         Dn   : constant V.Result :=
+           Pres.One_Phase_Dp (4.95, 1000.0, 0.001, 0.1, 1.0E-5, 10.0);
+         Seam : constant Flow.Outcome_6 :=
+           Flow.One_Phase_Dp
+             ((0.1, 0.01), (1000.0, 0.0), (0.001, 0.0), (0.05, 0.0),
+              (1.0E-5, 0.0), (10.0, 0.0));
+      begin
+         Assert (X.Value = 1.0, "measured value");
+         Assert (Lamn.Success and then Turb.Success, "one_phase success");
+         Assert (Turb.Value = PT.Value, "one_phase bits");
+         Assert
+           (abs (Turb.Grad (1) - (Up.Value - Dn.Value) / 0.1)
+            <= 1.0E-3 * abs Turb.Grad (1),
+            "one_phase d/dm");
+         Assert (Close (Lamn.Grad (3), Lamn.Value / 0.001), "laminar d/dmu");
+         Assert (Seam.Success and then Seam.Output.Kind /= U.No_Note,
+                 "one_phase seam");
+      end;
+   end Flow_Forms;
 
    procedure Run is
       L    : constant U.Outcome := U.Laminar ((1_000.0, 10.0));
@@ -343,5 +520,6 @@ package body Uncertain_Tests is
          Assert (abs (P.Grad (1) - D) <= 1.0E-3 * abs D, "prandtl gradient");
       end;
       Reference;
+      Flow_Forms;
    end Run;
 end Uncertain_Tests;

@@ -3590,3 +3590,116 @@ warning: called from
     test_pkg at line 37 column 5
 
 test_pkg.m: 1/1 passed
+MATLAB replay: 9482 f64, 9478 f32, 18960 total, 621 errors, 0 differences
+test_replay.m: 2/2 passed
+MATLAB step seconds: 23
+
+== Fortran: fpm build and tests replay the cases (fortran/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+UNKNOWN LONG KEYWORD: --build-dir
+KEYWORD      SHORT PRESENT VALUE
+version         v  F        [F]
+verbose         V  F        [F]
+usage           u  F        [F]
+target             F        [" "]
+runner-args        F        [" "]
+runner             F        [" "]
+profile            T        ["release"]
+no-prune           F        [F]
+list               F        [F]
+link-flag          F        [" "]
+help            h  F        [F]
+flag               F        [" "]
+directory       C  F        [" "]
+cxx-flag           F        [" "]
+cxx-compiler       F        [" "]
+config-file        F        [" "]
+compiler           F        ["gfortran"]
+c-flag             F        [" "]
+c-compiler         F        [" "]
+archiver           F        [" "]
+
+UNNAMED
+000001[test                                                                                                                                                           ]
+UNKNOWN LONG KEYWORD: --build-dir
+KEYWORD      SHORT PRESENT VALUE
+version         v  F        [F]
+verbose         V  F        [F]
+usage           u  F        [F]
+target             F        [" "]
+runner-args        F        [" "]
+runner             F        [" "]
+profile            T        ["release"]
+no-prune           F        [F]
+list               F        [F]
+link-flag          F        [" "]
+help            h  F        [F]
+flag               F        [" "]
+example            F        [F]
+directory       C  F        [" "]
+cxx-flag           F        [" "]
+cxx-compiler       F        [" "]
+config-file        F        [" "]
+compiler           F        ["gfortran"]
+c-flag             F        [" "]
+c-compiler         F        [" "]
+archiver           F        [" "]
+all                F        [F]
+
+UNNAMED
+000001[run                                                                                                                                                            ]
+
+== COBOL: cobc (GnuCOBOL 3 or later) builds the tests, which replay the cases (cobol/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+friction.tsv: 000004472 rows replayed
+pressure.tsv: 000000129 rows replayed
+rejections: checked
+info: checked
+replay: all checks passed
+duct: 000000057 rows replayed, all checks passed
+colebrook status=0000 f=0.01851387
+haaland status=0000 f=0.01826505
+one_phase_dp status=0000 dp=0063.4345 Pa
+bad input status=0257 kind=1
+uncertain: 000000101 rows replayed, all checks passed
+plain colebrook f=0.01851387
+colebrook-U f=0.01851387 note=+0000000000 input=+0000000000
+  std_dev=0.00006138
+colebrook-U f=0.16944794 note=+0000000001 input=+0000000001
+  std_dev=0.07138258
+  note: near_limit (input re)
+
+== Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+CoverageTest ok: 91 functions
+DuctTest ok: 57 rows
+ReplayTest ok: 4472 4470 129 129 rows
+ErrorAndThreadTest ok
+ReadmeTest ok
+Dec 24, 2026 7:16:45 PM com.ricemath.fluidfriction.Uncertainty result
+WARNING: f: [near_limit (ed)]
+Dec 24, 2026 7:16:46 PM com.ricemath.fluidfriction.Uncertainty result
+WARNING: colebrook: [near_limit (ed)]
+PropagateTest passed
+ReferenceReplayTest ok: 101 rows
+
+== Java jar: build with the jar tool, run the replay from the jar with no library property, check pom.xml
+CoverageTest ok: 91 functions
+DuctTest ok: 57 rows
+ReplayTest ok: 4472 4470 129 129 rows
+ErrorAndThreadTest ok
+ReadmeTest ok
+LoaderTest ok
+
+== C#: build and replay from the sources, pack the NuGet package, replay from the package with no library variable
+    Finished `release` profile [optimized] target(s) in 0.01s
+ok   Coverage
+ok   Replay
+ok   Errors
+ok   Threads
+ok   Readme
+ok   Loader
+ok   PlainOverloads
+ok   UncertainReplay
+ok   UncertainEdges
+all tests passed

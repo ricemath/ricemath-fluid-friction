@@ -17,10 +17,7 @@ BAD_REASONS = {"", "not written yet"}
 
 def header_names(text: str) -> set[str]:
     """Names with a _u or _propagate form; the f32 form counts with its f64 form."""
-    names = set()
-    for m in re.finditer(r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\(", text):
-        names.add(m.group(1))
-    return names
+    return {m.group(1) for m in re.finditer(r"\brm_friction_([a-z0-9_]+?)(_f32)?_(?:u|propagate)\s*\(", text)}
 
 
 def xll_names(xll_dir: str) -> set[str]:
@@ -30,12 +27,12 @@ def xll_names(xll_dir: str) -> set[str]:
     for p in sorted(Path(xll_dir).rglob("*")):
         if p.suffix in (".c", ".h") and p.is_file():
             text += p.read_text(errors="replace") + "\n"
-    for m in re.finditer(r"\bff_([a-z0-9_]+?)_u\s*\(", text):
-        names.add(m.group(1))
+    names.update(m.group(1) for m in re.finditer(r"\bff_([a-z0-9_]+?)_u\s*\(", text))
     # Method rows: one X(name, ...) row per method; the DECLU_ macros make a _u form for each.
     if "ff_##n##_u" in text:
-        for m in re.finditer(r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b", text, re.MULTILINE):
-            names.add(m.group(1))
+        names.update(
+            m.group(1) for m in re.finditer(r"^\s*X\(([a-z0-9_]+),\s*(?:RE|ED|BOTH)\b", text, re.MULTILINE)
+        )
     return names
 
 
@@ -46,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--xll", default="excel-xll")
     ap.add_argument("--exception", action="append", default=[], help="NAME=REASON")
     a = ap.parse_args(argv)
-    exc = dict(EXCEPTIONS)
+    exc = EXCEPTIONS.copy()
     for item in a.exception:
         name, _, reason = item.partition("=")
         exc[name] = reason

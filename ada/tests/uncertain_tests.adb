@@ -67,10 +67,13 @@ package body Uncertain_Tests is
       elsif Name = "jain_1976" then
          return E76.Jain_1976 (Re, Ed);
       end if;
-      return (Success => False, Error => (Kind => Err.Invalid_Input, Name => null, Reason => null));
+      return
+        (Success => False,
+         Error   => (Kind => Err.Invalid_Input, Name => null, Reason => null));
    end Plain;
 
-   function Measure (Name : String; Re, Ed : U.Measured; Rho : Real) return U.Outcome_2 is
+   function Measure
+     (Name : String; Re, Ed : U.Measured; Rho : Real) return U.Outcome_2 is
    begin
       if Name = "alshul_1952" then
          return U.Alshul_1952 (Re, Ed, Rho);
@@ -103,7 +106,9 @@ package body Uncertain_Tests is
       elsif Name = "jain_1976" then
          return U.Jain_1976 (Re, Ed, Rho);
       end if;
-      return (Success => False, Error => (Kind => Err.Invalid_Input, Name => null, Reason => null));
+      return
+        (Success => False,
+         Error   => (Kind => Err.Invalid_Input, Name => null, Reason => null));
    end Measure;
 
    --  Given each row of the reference file for a function with a measured
@@ -121,12 +126,16 @@ package body Uncertain_Tests is
       function Near (A, B : Real) return Boolean
       is (abs (A - B) <= Tol * abs B + Real'Model_Small);
    begin
-      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             L : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if L'Length > 0 and then L (L'First) /= '#' and then F (L, 1) /= "function" then
+            if L'Length > 0
+              and then L (L'First) /= '#'
+              and then F (L, 1) /= "function"
+            then
                declare
                   Name : constant String := F (L, 1);
                   Re   : constant Real := Num (L, 2);
@@ -135,27 +144,48 @@ package body Uncertain_Tests is
                begin
                   if P.Success then
                      declare
-                        D1 : constant Real := Num (L, 5);
-                        D2 : constant Real := Num (L, 6);
-                        O  : constant U.Outcome_2 :=
+                        D1   : constant Real := Num (L, 5);
+                        D2   : constant Real := Num (L, 6);
+                        O    : constant U.Outcome_2 :=
                           Measure (Name, (Re, 0.0), (Ed, 0.0), 0.0);
-                        C  : constant U.Outcome_2 :=
-                          Measure (Name, (Re, Re * 1.0E-2), (Ed, Ed * 1.0E-2), 0.5);
-                        I  : constant U.Outcome_2 :=
-                          Measure (Name, (Re, Re * 1.0E-2), (Ed, Ed * 1.0E-2), 0.0);
-                        S1 : constant Real := abs D1 * Re * 1.0E-2;
-                        S2 : constant Real := abs D2 * Ed * 1.0E-2;
+                        C    : constant U.Outcome_2 :=
+                          Measure
+                            (Name, (Re, Re * 1.0E-2), (Ed, Ed * 1.0E-2), 0.5);
+                        I    : constant U.Outcome_2 :=
+                          Measure
+                            (Name, (Re, Re * 1.0E-2), (Ed, Ed * 1.0E-2), 0.0);
+                        S1   : constant Real := abs D1 * Re * 1.0E-2;
+                        S2   : constant Real := abs D2 * Ed * 1.0E-2;
                         Want : constant Real :=
-                          Fn.Sqrt (S1 * S1 + S2 * S2 + 2.0 * 0.5 * D1 * D2 * Re * Ed * 1.0E-4);
+                          Fn.Sqrt
+                            (S1
+                             * S1
+                             + S2 * S2
+                             + 2.0 * 0.5 * D1 * D2 * Re * Ed * 1.0E-4);
                      begin
                         Rows := Rows + 1;
-                        Assert (O.Success and then C.Success and then I.Success, Name & ": success");
+                        Assert
+                          (O.Success and then C.Success and then I.Success,
+                           Name & ": success");
                         Assert (O.Value = P.Value, Name & ": value bits");
                         Assert (O.Std_Dev = 0.0, Name & ": exact input");
                         Assert (Near (O.Grad (1), D1), Name & ": d/dre");
-                        Assert (Near (O.Grad (2), D2) or else abs (O.Grad (2) - D2) <= Tol * abs D2 + 1.0E-9, Name & ": d/ded");
-                        Assert (C.Std_Dev <= Want * (1.0 + 10.0 * Tol) + 1.0E-12 and then C.Std_Dev >= Want * (1.0 - 10.0 * Tol) - 1.0E-12, Name & ": correlated variance");
-                        Assert (I.Std_Dev <= Fn.Sqrt (S1 * S1 + S2 * S2) * (1.0 + 10.0 * Tol) + 1.0E-12, Name & ": independent variance");
+                        Assert
+                          (Near (O.Grad (2), D2)
+                           or else abs (O.Grad (2) - D2)
+                                   <= Tol * abs D2 + 1.0E-9,
+                           Name & ": d/ded");
+                        Assert
+                          (C.Std_Dev <= Want * (1.0 + 10.0 * Tol) + 1.0E-12
+                           and then C.Std_Dev
+                                    >= Want * (1.0 - 10.0 * Tol) - 1.0E-12,
+                           Name & ": correlated variance");
+                        Assert
+                          (I.Std_Dev
+                           <= Fn.Sqrt (S1 * S1 + S2 * S2)
+                              * (1.0 + 10.0 * Tol)
+                              + 1.0E-12,
+                           Name & ": independent variance");
                      end;
                   end if;
                end;
@@ -165,15 +195,29 @@ package body Uncertain_Tests is
       Ada.Text_IO.Close (File);
       Assert (Rows >= 60, "reference rows used");
       declare
-         Near_Re : constant U.Outcome_2 := U.Haaland ((1_000.0, 600.0), (1.0E-4, 0.0));
-         Bad_Rho : constant U.Outcome_2 := U.Haaland ((1.0E5, 1.0), (1.0E-4, 1.0E-6), 1.5);
-         Bad_Sd  : constant U.Outcome_2 := U.Haaland ((1.0E5, -1.0), (1.0E-4, 0.0));
-         Bad_In  : constant U.Outcome_2 := U.Haaland ((-1.0, 0.0), (1.0E-4, 0.0));
+         Near_Re : constant U.Outcome_2 :=
+           U.Haaland ((1_000.0, 600.0), (1.0E-4, 0.0));
+         Bad_Rho : constant U.Outcome_2 :=
+           U.Haaland ((1.0E5, 1.0), (1.0E-4, 1.0E-6), 1.5);
+         Bad_Sd  : constant U.Outcome_2 :=
+           U.Haaland ((1.0E5, -1.0), (1.0E-4, 0.0));
+         Bad_In  : constant U.Outcome_2 :=
+           U.Haaland ((-1.0, 0.0), (1.0E-4, 0.0));
       begin
-         Assert (Near_Re.Success and then U.Image (Near_Re.Output) = "near_limit: re", "re near limit");
-         Assert (not Bad_Rho.Success and then Bad_Rho.Error.Name.all = "correlation", "bad correlation");
-         Assert (not Bad_Sd.Success and then Bad_Sd.Error.Name.all = "std_dev", "bad std_dev");
-         Assert (not Bad_In.Success and then Bad_In.Error.Name.all = "re", "bad nominal");
+         Assert
+           (Near_Re.Success
+            and then U.Image (Near_Re.Output) = "near_limit: re",
+            "re near limit");
+         Assert
+           (not Bad_Rho.Success
+            and then Bad_Rho.Error.Name.all = "correlation",
+            "bad correlation");
+         Assert
+           (not Bad_Sd.Success and then Bad_Sd.Error.Name.all = "std_dev",
+            "bad std_dev");
+         Assert
+           (not Bad_In.Success and then Bad_In.Error.Name.all = "re",
+            "bad nominal");
       end;
    end Reference;
 
@@ -211,8 +255,7 @@ package body Uncertain_Tests is
          and then Bad.Error.Name.all = "std_dev",
          "negative std_dev");
       Assert
-        (Inf.Success or else Inf.Error.Name.all = "std_dev",
-         "huge std_dev");
+        (Inf.Success or else Inf.Error.Name.all = "std_dev", "huge std_dev");
       --  Given a bad nominal input, the plain error is returned.
       Assert
         (not Neg.Success and then Neg.Error.Name.all = "re", "bad nominal");

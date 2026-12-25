@@ -25,8 +25,8 @@ Stated range: A table of the supposed limits of each correlation is as follows. 
 
 | type | fixture file | fixture rows | in-range rows | report values |
 | --- | --- | --- | --- | --- |
-| f64 | tests/fixtures/friction.tsv | 4472 | - | no report entry |
-| f32 | tests/fixtures/friction_f32.tsv | 4470 | - | no report entry |
+| f64 | tests/fixtures/friction.tsv | 4472 | - | rows=4328, no_value=29, max_o_err=1.356e1, max_k=2.560e2, max_x_err=1.094e-14, band_rows=2891 |
+| f32 | tests/fixtures/friction_f32.tsv | 4470 | - | rows=4326, no_value=29, max_o_err=9.949e0, max_k=6.400e1, max_x_err=1.186e-6, band_rows=2540 |
 
 Report values are copied verbatim from `docs/validation-report.json`.
 

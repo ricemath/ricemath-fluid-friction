@@ -16,8 +16,8 @@ Signature: pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T
 
 | type | fixture file | fixture rows | in-range rows | report values |
 |---|---|---|---|---|
-| f64 | tests/data/duct_laminar.tsv | 22 | 0 | no report entry |
-| f32 | tests/data/duct_laminar.tsv | 13 | 0 | no report entry |
+| f64 | tests/data/duct_laminar.tsv | 22 | 0 | rows=22, no_value=0, max_o_err=2.016e0, max_k=6.400e1, max_x_err=4.476e-16, band_rows=0 |
+| f32 | tests/data/duct_laminar.tsv | 13 | 0 | rows=13, no_value=0, max_o_err=3.452e-1, max_k=8.000e0, max_x_err=4.115e-8, band_rows=0 |
 
 ## Limits
 

@@ -16,8 +16,8 @@ Signature: pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_ra
 
 | type | fixture file | fixture rows | in-range rows | report values |
 |---|---|---|---|---|
-| f64 | tests/data/duct_laminar.tsv | 6 | 0 | no report entry |
-| f32 | tests/data/duct_laminar.tsv | 4 | 0 | no report entry |
+| f64 | tests/data/duct_laminar.tsv | 6 | 0 | rows=6, no_value=0, max_o_err=0.000e0, max_k=6.400e1, max_x_err=0.000e0, band_rows=0 |
+| f32 | tests/data/duct_laminar.tsv | 4 | 0 | rows=4, no_value=0, max_o_err=0.000e0, max_k=8.000e0, max_x_err=0.000e0, band_rows=0 |
 
 ## Limits
 

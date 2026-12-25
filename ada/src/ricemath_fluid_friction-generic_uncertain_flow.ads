@@ -20,7 +20,7 @@ is
    --  (the default) means independent inputs. Else it must be N by N with
    --  a diagonal of 1, symmetric, and finite values in -1 .. 1.
    type Matrix is array (Positive range <>, Positive range <>) of Number;
-   Independent : constant Matrix (1 .. 0, 1 .. 0) := (others => (others => 0.0));
+   Independent : constant Matrix (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
 
    type Outcome_5 (Success : Boolean := True) is record
       case Success is

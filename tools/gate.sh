@@ -103,7 +103,13 @@ def check(text):
     tag_list = [t.strip().strip("\"'") for t in tags[0].split(",")] if len(tags) == 1 else None
     needs = re.search(r"^    needs: \[(.*)\]$", pub, re.M)
     needed = [item.strip() for item in needs.group(1).split(",")] if needs else []
-    builds = [name for name in jobs if name != "publish"]
+    # A job whose artifacts are all named extra-* is never published: publish need not wait for it.
+    artifact_names = {n: re.findall(r"^          name: (\S+)$", j, re.M) for n, j in jobs.items()}
+    builds = [
+        name for name in jobs
+        if name != "publish"
+        and not (artifact_names[name] and all(a.startswith("extra-") for a in artifact_names[name]))
+    ]
     checks = {
         "the only tag trigger must be py-v*": tag_list == ["py-v*"],
         "workflow_dispatch trigger missing": bool(re.search(r"^  workflow_dispatch:", head, re.M)),
@@ -637,6 +643,38 @@ step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
   python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
   PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 )
+step "Python: keep.rs lists every exported C function (tools/gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
+CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
+step "Python: source package holds the Rust sources and no built file; install it with no C library and replay"
+python3 -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+(cd python && maturin sdist --out ../target/sdist-out)
+python3 -I - target/sdist-out <<'PYSDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmathfluidfriction-*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"gate: ERROR: expected one source package, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if m.isfile() and "/" in m.name]
+errors = []
+for needed in ("src/lib.rs", "Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE",
+               "capi/Cargo.toml", "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock",
+               "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"):
+    if needed not in names:
+        errors.append("missing " + needed)
+for prefix in ("capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(prefix) and n.endswith(".rs") for n in names):
+        errors.append("no Rust source under " + prefix)
+built = (".so", ".dylib", ".dll", ".a", ".lib", ".pyd")
+errors += ["built file " + n for n in names if n.endswith(built) or ".so." in n]
+if errors:
+    sys.exit("gate: ERROR: source package: " + "; ".join(errors))
+PYSDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name 'Makefile.PL' \) | sort)
 step "Perl: perl -c and podchecker (perl/)"
 for f in $PERL_FILES; do

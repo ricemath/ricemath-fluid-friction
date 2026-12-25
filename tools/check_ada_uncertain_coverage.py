@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_go_uncertain_coverage import c_functions  # noqa: E402  # shared C header reader
+from check_go_uncertain_coverage import c_functions  # shared C header reader
 
 # Function (C name without the rm_friction_ prefix) -> reason it has no Ada form.
 # "Not written yet" is not a reason. Empty by design today: every function has a form.

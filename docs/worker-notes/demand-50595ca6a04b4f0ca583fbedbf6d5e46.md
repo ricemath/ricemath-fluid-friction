@@ -1,3 +1,4 @@
 Plan: write tools/check_xll_uncertain.py, BDD tests, add first half of missing _U funcs in excel-xll.
 Check finds 0 missing (40/40); wrote tools/check_xll_uncertain.py + tests/xll_uncertain_coverage.rs; running gate.
 - 2026-12-25T06:51:55Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-50595ca6a04b4f0ca583fbedbf6d5e46.md, tests/xll_uncertain_coverage.rs, tools/check_xll_uncertain.py.
+- 2026-12-25T06:52:56Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-50595ca6a04b4f0ca583fbedbf6d5e46.md, tests/xll_uncertain_coverage.rs, tools/check_xll_uncertain.py.

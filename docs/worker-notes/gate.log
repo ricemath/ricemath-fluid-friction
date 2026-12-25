@@ -2577,3 +2577,247 @@ test row_counts_match_fixtures ... ok
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
 
    Doc-tests ricemath_fluid_friction
+
+running 136 tests
+test src/batch.rs - batch::friction_factor_with_batch (line 150) ... ok
+test src/batch.rs - batch::batch_kernel (line 64) ... ok
+test src/batch.rs - batch::friction_factor_batch (line 195) ... ok
+test src/colebrook.rs - colebrook::colebrook (line 55) ... ok
+test src/dispatch.rs - dispatch::friction_factor (line 212) ... ok
+test src/dispatch.rs - dispatch::Method::name (line 138) ... ok
+test src/dispatch.rs - dispatch::friction_factor_u (line 611) ... ok
+test src/dispatch.rs - dispatch::friction_factor_with (line 253) ... ok
+test src/dispatch.rs - dispatch::friction_factor_with_propagate (line 578) ... ok
+test src/batch.rs - batch::darcy_weisbach_batch (line 234) ... ok
+test src/dispatch.rs - dispatch::friction_factor_with_u (line 535) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_hydraulic_diameter (line 198) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_hydraulic_diameter_propagate (line 562) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_laminar_product (line 108) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_hydraulic_diameter_u (line 529) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_laminar_product_propagate (line 356) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_hydraulic_diameter (line 159) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_hydraulic_diameter_propagate (line 485) ... ok
+test src/duct_laminar.rs - duct_laminar::annular_laminar_product_u (line 337) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_laminar_product (line 54) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_hydraulic_diameter_u (line 452) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_laminar_product_propagate (line 356) ... ok
+test src/duct_laminar.rs - duct_laminar::rectangular_laminar_product_u (line 337) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::churchill_1973 (line 172) ... ok
+test src/dispatch.rs - dispatch::friction_factor_propagate (line 642) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::wood_1966 (line 125) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::alshul_1952 (line 78) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::eck_1973 (line 217) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::chen_1979 (line 179) ... ok
+test src/explicit_1947_1973.rs - explicit_1947_1973::moody (line 34) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::swamee_jain_1976 (line 79) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::jain_1976 (line 32) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::round_1980 (line 228) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::haaland (line 243) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::barr_1981 (line 82) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::shacham_1980 (line 32) ... ok
+test src/explicit_1976_1980.rs - explicit_1976_1980::churchill_1977 (line 126) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::zigrang_sylvester_2 (line 190) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::manadilli_1997 (line 198) ... ok
+test src/explicit_1980_1983.rs - explicit_1980_1983::zigrang_sylvester_1 (line 137) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::serghides_1 (line 33) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::romeo_2002 (line 251) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::buzzelli_2008 (line 140) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::rao_kumar_2007 (line 85) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::tsal_1989 (line 144) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::avci_karagoz_2009 (line 192) ... ok
+test src/explicit_1984_2002.rs - explicit_1984_2002::serghides_2 (line 89) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::fang_2011 (line 207) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::brkic_2011_1 (line 98) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::brkic_2011_2 (line 154) ... ok
+test src/laminar.rs - laminar::laminar (line 28) ... ok
+test src/explicit_2006_2009.rs - explicit_2006_2009::sonnad_goudar_2006 (line 33) ... ok
+test src/lib.rs - (line 15) ... ok
+test src/explicit_2010_2011.rs - explicit_2010_2011::papaevangelo_2010 (line 36) ... ok
+test src/limits.rs - limits::prandtl_von_karman_nikuradse (line 155) ... ok
+test src/limits.rs - limits::blasius (line 104) ... ok
+test src/limits.rs - limits::clamond (line 35) ... ok
+test src/limits.rs - limits::von_karman (line 209) ... ok
+test src/pressure.rs - pressure::darcy_weisbach (line 34) ... ok
+test src/pressure.rs - pressure::darcy_weisbach_propagate (line 213) ... ok
+test src/pressure.rs - pressure::darcy_weisbach_u (line 167) ... ok
+test src/uncertain.rs - colebrook::colebrook_propagate (line 745) ... ok
+test src/pressure.rs - pressure::one_phase_dp (line 87) ... ok
+test src/pressure.rs - pressure::one_phase_dp_u (line 328) ... ok
+test src/uncertain.rs - colebrook::colebrook_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::alshul_1952_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1947_1973::alshul_1952_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::churchill_1973_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::churchill_1973_propagate (line 745) ... ok
+test src/pressure.rs - pressure::one_phase_dp_propagate (line 384) ... ok
+test src/uncertain.rs - explicit_1947_1973::eck_1973_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1947_1973::moody_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1947_1973::wood_1966_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::eck_1973_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::wood_1966_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::churchill_1977_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::chen_1979_u (line 711) ... ok
+test src/uncertain.rs - explicit_1947_1973::moody_u (line 711) ... ok
+test src/uncertain.rs - explicit_1976_1980::jain_1976_u (line 711) ... ok
+test src/uncertain.rs - explicit_1976_1980::chen_1979_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::churchill_1977_u (line 711) ... ok
+test src/uncertain.rs - explicit_1976_1980::jain_1976_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::swamee_jain_1976_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1980_1983::barr_1981_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::swamee_jain_1976_u (line 711) ... ok
+test src/uncertain.rs - explicit_1976_1980::round_1980_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1976_1980::round_1980_u (line 711) ... ok
+test src/uncertain.rs - explicit_1980_1983::haaland_u (line 711) ... ok
+test src/uncertain.rs - explicit_1980_1983::barr_1981_u (line 711) ... ok
+test src/uncertain.rs - explicit_1980_1983::haaland_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1980_1983::shacham_1980_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1980_1983::shacham_1980_u (line 711) ... ok
+test src/uncertain.rs - explicit_1980_1983::zigrang_sylvester_1_u (line 711) ... ok
+test src/uncertain.rs - explicit_1980_1983::zigrang_sylvester_1_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1980_1983::zigrang_sylvester_2_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::manadilli_1997_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1980_1983::zigrang_sylvester_2_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1984_2002::manadilli_1997_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::romeo_2002_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::serghides_1_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::serghides_1_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1984_2002::serghides_2_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_1984_2002::serghides_2_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::tsal_1989_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::romeo_2002_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2006_2009::avci_karagoz_2009_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2006_2009::buzzelli_2008_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2006_2009::buzzelli_2008_u (line 711) ... ok
+test src/uncertain.rs - explicit_1984_2002::tsal_1989_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2006_2009::sonnad_goudar_2006_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2006_2009::rao_kumar_2007_u (line 711) ... ok
+test src/uncertain.rs - explicit_2006_2009::sonnad_goudar_2006_u (line 711) ... ok
+test src/uncertain.rs - explicit_2006_2009::avci_karagoz_2009_u (line 711) ... ok
+test src/uncertain.rs - explicit_2010_2011::brkic_2011_2_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2010_2011::brkic_2011_2_u (line 711) ... ok
+test src/uncertain.rs - explicit_2010_2011::brkic_2011_1_u (line 711) ... ok
+test src/uncertain.rs - explicit_2006_2009::rao_kumar_2007_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2010_2011::brkic_2011_1_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2010_2011::papaevangelo_2010_propagate (line 745) ... ok
+test src/uncertain.rs - explicit_2010_2011::papaevangelo_2010_u (line 711) ... ok
+test src/uncertain.rs - laminar::laminar_propagate (line 833) ... ok
+test src/uncertain.rs - laminar::laminar_u (line 802) ... ok
+test src/uncertain.rs - explicit_2010_2011::fang_2011_u (line 711) ... ok
+test src/uncertain.rs - explicit_2010_2011::fang_2011_propagate (line 745) ... ok
+test src/uncertain.rs - limits::blasius_propagate (line 833) ... ok
+test src/uncertain.rs - limits::clamond_u (line 711) ... ok
+test src/uncertain.rs - limits::prandtl_von_karman_nikuradse_u (line 802) ... ok
+test src/uncertain.rs - limits::blasius_u (line 802) ... ok
+test src/uncertain.rs - limits::clamond_propagate (line 745) ... ok
+test src/uncertain.rs - limits::prandtl_von_karman_nikuradse_propagate (line 833) ... ok
+test src/uncertain.rs - limits::von_karman_propagate (line 833) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 54) ... ok
+test src/uncertain.rs - limits::von_karman_u (line 802) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 97) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 78) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 32) ... ok
+
+test result: ok. 136 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+all doctests ran in 1.14s; merged doctests compilation took 0.97s
+   Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-friction/bf05b89e147890e5/out/batch-bf05b89e147890e5)
+
+running 8 tests
+test edge_lanes ... ok
+test chunk_edges ... ok
+test kernel_name ... ok
+test length_mismatch ... ok
+test pressure_lanes_equal_scalar ... ok
+test common::shared_replay_entry_points ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-fluid-friction/812a276cc7dadc89/out/batch_kernels-812a276cc7dadc89)
+
+running 5 tests
+test common::shared_replay_entry_points ... ok
+test special_values ... ok
+test batch_paths_have_identical_bits ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+   Compiling libm v0.2.16
+    Checking ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.25s
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.97s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.18s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-friction/f0c90351a99d81a7/out/batch-f0c90351a99d81a7)
+
+running 8 tests
+test edge_lanes ... ok
+test common::shared_replay_entry_points ... ok
+test kernel_name ... ok
+test length_mismatch ... ok
+test pressure_lanes_equal_scalar ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.94s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-fluid-friction/25dc07a8da4ef172/out/batch_kernels-25dc07a8da4ef172)
+
+running 5 tests
+test common::shared_replay_entry_points ... ok
+test special_values ... ok
+test batch_paths_have_identical_bits ... ok
+test odd_lane_counts ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.34s
+
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+== C library: header equals exports
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.215s
+
+OK
+exported, not in the header: rm_friction_colebrook
+header equals exports: 252 functions
+
+== C library: C99 smoke test
+c smoke: 7 checks passed
+
+== C library: header is valid C++11
+
+== C library: C test of every exported function
+c functions: 541 checks passed, 83 functions called
+
+== C library: optional uncertainty header, C99 test and C++11 header order
+uncertain ok
+
+== C library: measured calls (_u, _f32_u), generated files current, C99 harness
+measured: 40 functions, both precisions, ok
+f = 0.018514 +/- 0.000061
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; wrapper smoke test and types check under Node
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
+   Compiling ricemath-fluid-friction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi)

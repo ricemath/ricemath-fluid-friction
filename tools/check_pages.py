@@ -17,12 +17,12 @@ _LANGS = [
     ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
     ("R", "r/README.md"), ("Perl", "docs/perl.md"),
-    ("Java", "java/README.md"), ("Ada (under construction)", UC + "ada"),
+    ("Java", "java/README.md"), ("Ada", "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", "fortran/README.md"), ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"), ("Excel", "docs/excel.md"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("Visual Basic (under construction)", UC + "vb"), ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in _LANGS)
 FOOTER = (

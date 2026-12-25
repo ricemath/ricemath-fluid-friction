@@ -190,7 +190,7 @@ package body Ricemath_Fluid_Friction.Generic_Uncertain_Flow is
          return (Success => False, Error => Plain.Error);
       end if;
       Out_Error := False;
-      return (Success => False, Error => Plain.Error);
+      return (Success => False, Error => Sd_Error);  --  unused
    end Early_2;
 
    function Rectangular_Hydraulic_Diameter

@@ -33,6 +33,7 @@ package body Uncertain_Tests is
    package E10 is new RFF.Generic_Explicit_2010_2011 (V);
    package Col is new RFF.Generic_Colebrook (V);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   use type RFF.Method;
    function Evaluate (M : RFF.Method; Re, Ed : Real) return V.Result
    is (if M = RFF.Laminar
        then Lam.Laminar (Re)
@@ -46,7 +47,6 @@ package body Uncertain_Tests is
    use AUnit.Assertions;
    use type U.Note_Kind;
    use type Err.Error_Kind;
-   use type RFF.Method;
 
    function Close (A, B : Real) return Boolean
    is (abs (A - B) <= 1.0E-5 * abs B + Real'Model_Small);

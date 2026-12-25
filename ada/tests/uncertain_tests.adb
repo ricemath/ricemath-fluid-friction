@@ -175,7 +175,7 @@ package body Uncertain_Tests is
                         Assert
                           (Near (O.Grad (2), D2)
                            or else (Ed = 0.0 and then Real'Digits <= 8),
-                           Name & ": d/ded");
+                           Name & ": d/ded " & Real'Image (Re) & Real'Image (Ed) & Real'Image (O.Grad (2)) & Real'Image (D2));
                         Assert
                           (C.Std_Dev <= Want * (1.0 + 10.0 * Tol) + 1.0E-12
                            and then C.Std_Dev

@@ -25,20 +25,24 @@ class DeclaredNamesTest(unittest.TestCase):
     """The header reader takes only file-level rm_ declarations."""
 
     def test_name_in_comment_is_not_a_declaration(self) -> None:
+        """One header-reader or check case."""
         text = (
             "/* int32_t rm_hidden(double x); */\n// rm_also_hidden(\nint32_t rm_shown(double x);\n"
         )
         assert cce.declared_names(text) == {"rm_shown"}
 
     def test_callback_parameter_is_not_a_declaration(self) -> None:
+        """One header-reader or check case."""
         text = "int32_t rm_run(int32_t (*rm_cb)(double), double x);\n"
         assert cce.declared_names(text) == {"rm_run"}
 
     def test_declaration_across_three_lines(self) -> None:
+        """One header-reader or check case."""
         text = "int32_t\nrm_split_across(\n    double re,\n    double *out);\n"
         assert cce.declared_names(text) == {"rm_split_across"}
 
     def test_macro_is_not_a_declaration(self) -> None:
+        """One header-reader or check case."""
         text = (
             "#define rm_macro(x) ((x) + 1)\n"
             "#define RM_MULTI(a) \\\n    rm_multi_line(a)\n"
@@ -47,6 +51,7 @@ class DeclaredNamesTest(unittest.TestCase):
         assert cce.declared_names(text) == {"rm_real"}
 
     def test_typedef_and_struct_field_are_not_declarations(self) -> None:
+        """One header-reader or check case."""
         text = (
             "typedef int32_t (*rm_fn_t)(double);\n"
             "typedef struct { int32_t (*rm_field)(double); } rm_box;\n"
@@ -55,6 +60,7 @@ class DeclaredNamesTest(unittest.TestCase):
         assert cce.declared_names(text) == {"rm_kept"}
 
     def test_static_inline_function_is_not_a_declaration(self) -> None:
+        """One header-reader or check case."""
         text = (
             "static inline int32_t rm_inline_helper(double x) { return (int32_t)x; }\n"
             "int32_t rm_api(void);\n"
@@ -62,10 +68,12 @@ class DeclaredNamesTest(unittest.TestCase):
         assert cce.declared_names(text) == {"rm_api"}
 
     def test_extern_c_block_contents_are_file_level(self) -> None:
+        """One header-reader or check case."""
         text = 'extern "C" {\nint32_t rm_in_block(void);\n}\n'
         assert cce.declared_names(text) == {"rm_in_block"}
 
     def test_non_rm_names_are_ignored(self) -> None:
+        """One header-reader or check case."""
         text = "int32_t helper(void);\nint32_t rm_only(void);\n"
         assert cce.declared_names(text) == {"rm_only"}
 
@@ -74,6 +82,7 @@ class MainTest(unittest.TestCase):
     """A header copy with one declaration removed makes the check exit 1."""
 
     def test_removed_declaration_makes_check_fail(self) -> None:
+        """One header-reader or check case."""
         lib = REPO / "target" / "release" / "libricemath_fluid_friction_capi.a"
         if not lib.exists():
             self.skipTest("release library not built")

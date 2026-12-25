@@ -4,415 +4,415 @@ TAP version 13
 # Subtest: missing tool aarch64-linux-gnu-gcc fails before any cargo command
 ok 1 - missing tool aarch64-linux-gnu-gcc fails before any cargo command
   ---
-  duration_ms: 17.355956
+  duration_ms: 12.954037
   type: 'test'
   ...
 # Subtest: missing tool c++ fails before any cargo command
 ok 2 - missing tool c++ fails before any cargo command
   ---
-  duration_ms: 8.437371
+  duration_ms: 3.766187
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before any cargo command
 ok 3 - missing tool cargo fails before any cargo command
   ---
-  duration_ms: 7.57078
+  duration_ms: 4.285925
   type: 'test'
   ...
 # Subtest: missing tool cc fails before any cargo command
 ok 4 - missing tool cc fails before any cargo command
   ---
-  duration_ms: 8.056743
+  duration_ms: 4.623721
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before any cargo command
 ok 5 - missing tool clang-tidy fails before any cargo command
   ---
-  duration_ms: 5.932362
+  duration_ms: 5.383512
   type: 'test'
   ...
 # Subtest: missing tool cobc fails before any cargo command
 ok 6 - missing tool cobc fails before any cargo command
   ---
-  duration_ms: 7.819404
+  duration_ms: 6.691164
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before any cargo command
 ok 7 - missing tool cppcheck fails before any cargo command
   ---
-  duration_ms: 5.942797
+  duration_ms: 7.83753
   type: 'test'
   ...
 # Subtest: missing tool fpm fails before any cargo command
 ok 8 - missing tool fpm fails before any cargo command
   ---
-  duration_ms: 5.116476
+  duration_ms: 6.884001
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before any cargo command
 ok 9 - missing tool g++ fails before any cargo command
   ---
-  duration_ms: 5.886395
+  duration_ms: 11.06613
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before any cargo command
 ok 10 - missing tool gcc fails before any cargo command
   ---
-  duration_ms: 12.634393
+  duration_ms: 5.25057
   type: 'test'
   ...
 # Subtest: missing tool gfortran fails before any cargo command
 ok 11 - missing tool gfortran fails before any cargo command
   ---
-  duration_ms: 5.335174
+  duration_ms: 4.862221
   type: 'test'
   ...
 # Subtest: missing tool go fails before any cargo command
 ok 12 - missing tool go fails before any cargo command
   ---
-  duration_ms: 7.014791
+  duration_ms: 5.239818
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before any cargo command
 ok 13 - missing tool gofumpt fails before any cargo command
   ---
-  duration_ms: 5.004157
+  duration_ms: 4.877384
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before any cargo command
 ok 14 - missing tool goimports fails before any cargo command
   ---
-  duration_ms: 4.566386
+  duration_ms: 6.641507
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before any cargo command
 ok 15 - missing tool golangci-lint fails before any cargo command
   ---
-  duration_ms: 5.424412
+  duration_ms: 5.36073
   type: 'test'
   ...
 # Subtest: missing tool maturin fails before any cargo command
 ok 16 - missing tool maturin fails before any cargo command
   ---
-  duration_ms: 5.038217
+  duration_ms: 4.848872
   type: 'test'
   ...
 # Subtest: missing tool node fails before any cargo command
 ok 17 - missing tool node fails before any cargo command
   ---
-  duration_ms: 5.330545
+  duration_ms: 4.71623
   type: 'test'
   ...
 # Subtest: missing tool perl fails before any cargo command
 ok 18 - missing tool perl fails before any cargo command
   ---
-  duration_ms: 4.870576
+  duration_ms: 3.947769
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before any cargo command
 ok 19 - missing tool perlcritic fails before any cargo command
   ---
-  duration_ms: 6.494295
+  duration_ms: 7.123994
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before any cargo command
 ok 20 - missing tool perltidy fails before any cargo command
   ---
-  duration_ms: 5.140207
+  duration_ms: 3.850696
   type: 'test'
   ...
 # Subtest: missing tool prove fails before any cargo command
 ok 21 - missing tool prove fails before any cargo command
   ---
-  duration_ms: 6.037624
+  duration_ms: 3.794949
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before any cargo command
 ok 22 - missing tool python3 fails before any cargo command
   ---
-  duration_ms: 6.465103
+  duration_ms: 5.194031
   type: 'test'
   ...
 # Subtest: missing tool qemu-aarch64 fails before any cargo command
 ok 23 - missing tool qemu-aarch64 fails before any cargo command
   ---
-  duration_ms: 5.567762
+  duration_ms: 6.159187
   type: 'test'
   ...
 # Subtest: missing tool R fails before any cargo command
 ok 24 - missing tool R fails before any cargo command
   ---
-  duration_ms: 4.177082
+  duration_ms: 9.482017
   type: 'test'
   ...
 # Subtest: missing tool Rscript fails before any cargo command
 ok 25 - missing tool Rscript fails before any cargo command
   ---
-  duration_ms: 5.637255
+  duration_ms: 7.028087
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before any cargo command
 ok 26 - missing tool ruff fails before any cargo command
   ---
-  duration_ms: 5.150263
+  duration_ms: 5.782473
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before any cargo command
 ok 27 - missing tool rustup fails before any cargo command
   ---
-  duration_ms: 5.870335
+  duration_ms: 7.598704
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before any cargo command
 ok 28 - missing tool staticcheck fails before any cargo command
   ---
-  duration_ms: 7.654186
+  duration_ms: 6.488133
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before any cargo command
 ok 29 - missing tool tsc fails before any cargo command
   ---
-  duration_ms: 5.547347
+  duration_ms: 5.969839
   type: 'test'
   ...
 # Subtest: missing tool wine fails before any cargo command
 ok 30 - missing tool wine fails before any cargo command
   ---
-  duration_ms: 5.832866
+  duration_ms: 7.377287
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc fails before any cargo command
 ok 31 - missing tool x86_64-w64-mingw32-gcc fails before any cargo command
   ---
-  duration_ms: 8.54243
+  duration_ms: 16.803117
   type: 'test'
   ...
 # Subtest: missing Rust target aarch64-unknown-linux-gnu fails before any cargo command
 ok 32 - missing Rust target aarch64-unknown-linux-gnu fails before any cargo command
   ---
-  duration_ms: 7.09349
+  duration_ms: 8.324653
   type: 'test'
   ...
 # Subtest: missing Rust target thumbv7em-none-eabihf fails before any cargo command
 ok 33 - missing Rust target thumbv7em-none-eabihf fails before any cargo command
   ---
-  duration_ms: 9.805913
+  duration_ms: 9.786566
   type: 'test'
   ...
 # Subtest: missing Rust target wasm32-unknown-unknown fails before any cargo command
 ok 34 - missing Rust target wasm32-unknown-unknown fails before any cargo command
   ---
-  duration_ms: 13.28681
+  duration_ms: 10.144985
   type: 'test'
   ...
 # Subtest: missing Rust target x86_64-pc-windows-gnu fails before any cargo command
 ok 35 - missing Rust target x86_64-pc-windows-gnu fails before any cargo command
   ---
-  duration_ms: 14.22245
+  duration_ms: 12.097337
   type: 'test'
   ...
 # Subtest: a failing rustup reports that installed targets cannot be listed
 ok 36 - a failing rustup reports that installed targets cannot be listed
   ---
-  duration_ms: 8.297494
+  duration_ms: 13.286419
   type: 'test'
   ...
 # Subtest: only repository file guards still print SKIPPED
 ok 37 - only repository file guards still print SKIPPED
   ---
-  duration_ms: 1.892788
+  duration_ms: 1.757481
   type: 'test'
   ...
 # Subtest: release files: real release files pass
 ok 38 - release files: real release files pass
   ---
-  duration_ms: 47.63606
+  duration_ms: 44.29922
   type: 'test'
   ...
 # Subtest: release files: filled CFF doi fails
 ok 39 - release files: filled CFF doi fails
   ---
-  duration_ms: 45.070162
+  duration_ms: 43.466974
   type: 'test'
   ...
 # Subtest: release files: filled Zenodo doi fails
 ok 40 - release files: filled Zenodo doi fails
   ---
-  duration_ms: 45.488475
+  duration_ms: 44.721702
   type: 'test'
   ...
 # Subtest: release files: filled CFF orcid fails
 ok 41 - release files: filled CFF orcid fails
   ---
-  duration_ms: 42.609864
+  duration_ms: 48.036932
   type: 'test'
   ...
 # Subtest: release files: filled CFF release date fails
 ok 42 - release files: filled CFF release date fails
   ---
-  duration_ms: 44.29189
+  duration_ms: 47.290159
   type: 'test'
   ...
 # Subtest: release files: filled Zenodo publication date fails
 ok 43 - release files: filled Zenodo publication date fails
   ---
-  duration_ms: 46.39375
+  duration_ms: 42.670405
   type: 'test'
   ...
 # Subtest: release files: filled second creator orcid fails
 ok 44 - release files: filled second creator orcid fails
   ---
-  duration_ms: 45.304988
+  duration_ms: 47.77395
   type: 'test'
   ...
 # Subtest: release files: mismatched titles fail
 ok 45 - release files: mismatched titles fail
   ---
-  duration_ms: 38.997974
+  duration_ms: 44.117314
   type: 'test'
   ...
 # Subtest: release files: wrong Zenodo license fails
 ok 46 - release files: wrong Zenodo license fails
   ---
-  duration_ms: 43.366586
+  duration_ms: 51.984215
   type: 'test'
   ...
 # Subtest: release files: wrong CFF license fails
 ok 47 - release files: wrong CFF license fails
   ---
-  duration_ms: 48.519945
+  duration_ms: 42.513643
   type: 'test'
   ...
 # Subtest: release files: wrong CFF version fails
 ok 48 - release files: wrong CFF version fails
   ---
-  duration_ms: 42.274377
+  duration_ms: 45.623729
   type: 'test'
   ...
 # Subtest: release files: explicit empty CFF owner fields pass
 ok 49 - release files: explicit empty CFF owner fields pass
   ---
-  duration_ms: 43.014462
+  duration_ms: 42.395671
   type: 'test'
   ...
 # Subtest: release files: malformed Zenodo JSON fails
 ok 50 - release files: malformed Zenodo JSON fails
   ---
-  duration_ms: 73.52414
+  duration_ms: 67.429623
   type: 'test'
   ...
 # Subtest: ci runs the gate on push and pull request with pinned actions
 ok 51 - ci runs the gate on push and pull request with pinned actions
   ---
-  duration_ms: 3.124305
+  duration_ms: 3.024343
   type: 'test'
   ...
 # Subtest: an unpinned uses line fails the workflow pin check
 ok 52 - an unpinned uses line fails the workflow pin check
   ---
-  duration_ms: 57.087649
+  duration_ms: 62.290985
   type: 'test'
   ...
 # Subtest: a pinned uses line passes the workflow pin check
 ok 53 - a pinned uses line passes the workflow pin check
   ---
-  duration_ms: 53.689962
+  duration_ms: 63.460918
   type: 'test'
   ...
 # Subtest: a folder with no workflow passes the workflow pin check
 ok 54 - a folder with no workflow passes the workflow pin check
   ---
-  duration_ms: 56.414794
+  duration_ms: 47.252856
   type: 'test'
   ...
 # Subtest: crates.io package: the list of this repository passes
 ok 55 - crates.io package: the list of this repository passes
   ---
-  duration_ms: 140.456444
+  duration_ms: 135.790579
   type: 'test'
   ...
 # Subtest: crates.io package: an extra path fails
 ok 56 - crates.io package: an extra path fails
   ---
-  duration_ms: 58.283946
+  duration_ms: 61.908332
   type: 'test'
   ...
 # Subtest: crates.io package: a list without LICENSE-MIT fails
 ok 57 - crates.io package: a list without LICENSE-MIT fails
   ---
-  duration_ms: 66.791815
+  duration_ms: 62.553626
   type: 'test'
   ...
 # Subtest: crates.io package: a failing cargo fails
 ok 58 - crates.io package: a failing cargo fails
   ---
-  duration_ms: 63.65534
+  duration_ms: 63.158135
   type: 'test'
   ...
 # Subtest: release workflow publishes on a v tag with trusted publishing and no stored token
 ok 59 - release workflow publishes on a v tag with trusted publishing and no stored token
   ---
-  duration_ms: 1.563832
+  duration_ms: 1.588809
   type: 'test'
   ...
 # Subtest: release workflow check fails on a secret, id-token in the check job, or a kept environment
 ok 60 - release workflow check fails on a secret, id-token in the check job, or a kept environment
   ---
-  duration_ms: 3.434778
+  duration_ms: 2.777709
   type: 'test'
   ...
 # Subtest: repository and c-release select the same Rust toolchain
 ok 61 - repository and c-release select the same Rust toolchain
   ---
-  duration_ms: 0.439509
+  duration_ms: 0.396035
   type: 'test'
   ...
 # Subtest: release-ci calls no workflow of another repository
 ok 62 - release-ci calls no workflow of another repository
   ---
-  duration_ms: 1.265485
+  duration_ms: 1.219251
   type: 'test'
   ...
 # Subtest: shared JavaScript tools precede system tools (override=false)
 ok 63 - shared JavaScript tools precede system tools (override=false)
   ---
-  duration_ms: 5.05048
+  duration_ms: 6.574668
   type: 'test'
   ...
 # Subtest: shared JavaScript tools precede system tools (override=true)
 ok 64 - shared JavaScript tools precede system tools (override=true)
   ---
-  duration_ms: 4.729051
+  duration_ms: 5.499489
   type: 'test'
   ...
 # Subtest: XLL sources compile with the gate warning flags
 ok 65 - XLL sources compile with the gate warning flags
   ---
-  duration_ms: 2804.707332
+  duration_ms: 2978.744108
   type: 'test'
   ...
 # Subtest: Wine receives an absolute Windows path for LoadLibraryW
 ok 66 - Wine receives an absolute Windows path for LoadLibraryW
   ---
-  duration_ms: 3.817317
+  duration_ms: 4.893468
   type: 'test'
   ...
 # Subtest: XLL linker flags include compiler runtime support in the binary
 ok 67 - XLL linker flags include compiler runtime support in the binary
   ---
-  duration_ms: 36.653304
+  duration_ms: 41.987691
   type: 'test'
   ...
 # Subtest: local Rust toolchain matches the release CI pin
 ok 68 - local Rust toolchain matches the release CI pin
   ---
-  duration_ms: 0.523041
+  duration_ms: 0.515669
   type: 'test'
   ...
 # Subtest: the workflow check rejects retired macOS runners and accepts current ones
 ok 69 - the workflow check rejects retired macOS runners and accepts current ones
   ---
-  duration_ms: 0.678384
+  duration_ms: 1.489995
   type: 'test'
   ...
 1..69
@@ -423,7 +423,7 @@ ok 69 - the workflow check rejects retired macOS runners and accepts current one
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4432.869978
+# duration_ms 4560.755998
 
 == no tracked scratch, build or object file (git ls-files; a copy without git uses its own file list, not target/)
 
@@ -459,33 +459,23 @@ check_pages: ok
 == cargo fmt --check
 
 == cargo clippy -D warnings
-   Compiling libm v0.2.16
-    Checking ricemath-fluid-friction v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work)
-    Checking ricemath-fluid-friction-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi)
-    Checking ricemath-fluid-friction-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/wasm)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.38s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
 
 == lint standard v1
-check_lints: tools/test_check_c_exports.py: a noqa comment is not permitted
-check_lints: tools/check_c_exports.py: ANN001 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: ANN201 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: D103 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: EXE001 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: FURB167 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: PLW2901 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: PTH123 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: RET504 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: S603 not in tools/lint/ruff-baseline.toml
-check_lints: tools/check_c_exports.py: S607 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: ANN201 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: D101 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: D102 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: E501 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: EXE001 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PT009 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PTH100 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PTH110 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PTH118 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PTH120 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: PTH123 not in tools/lint/ruff-baseline.toml
-check_lints: tools/test_check_c_exports.py: RUF100 not in tools/lint/ruff-baseline.toml
+lint standard v1: ok, 0 baseline exceptions
+lint standard v1: ok, 0 baseline exceptions
+check_lints: self-test: ok
+
+== public functions keep their rustdoc sections (standard-library check)
+check_fn_docs: every public function has its rustdoc sections
+check_fn_docs self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.05s
+[1/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi/examples/example.c.
+1384 warnings generated.
+[2/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi/examples/measured.c.
+2768 warnings generated.
+[3/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi/tests/functions.c.
+6469 warnings generated.
+[4/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-159915-764acf2ecea04ea6a62782efcc96414d/demand-c695b86719094514bd000a3374046eae-20261224-190550/work/capi/tests/measured.c.

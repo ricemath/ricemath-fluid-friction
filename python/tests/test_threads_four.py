@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Kevin J. Rice
+# Copyright (c) 2026 Kevin J. Rice  # noqa: INP001
 """Replay rows on four threads give the same bits as one thread; the import keeps the GIL state."""
 
 import subprocess

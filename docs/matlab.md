@@ -24,7 +24,7 @@ The package is in this repository. It is in no package registry, so you build it
 
 ### Build with Octave
 
-From the repository root, with Rust, Cargo, Octave >= 8.0.0, its development headers, a C compiler and Python 3 (for package indexing) installed, run the same Linux build commands as the gate:
+From the repository root, with Rust, Cargo, Octave >= 8.0.0, its development headers, a C compiler and Python 3 (for package indexing) installed, run these Linux build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-friction-capi
@@ -62,7 +62,7 @@ mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     '-output', 'ricemath_fluidfriction_mex');
 ```
 
-Create `target/matlab` first. Adapt the static library name and system link flags on other platforms. Add `matlab/src`, `matlab/generated` and `target/matlab` to the MATLAB path, using the absolute `addpath` form above. This command is not run by the gate; it needs the owner's MATLAB licence and compiler setup. The owner also runs `checkcode` (D54). Octave's `build_pkg` and `pkg` are for Octave only; MATLAB uses the directories directly.
+Create `target/matlab` first. Adapt the static library name and system link flags on other platforms. Add `matlab/src`, `matlab/generated` and `target/matlab` to the MATLAB path, using the absolute `addpath` form above. This command needs your MATLAB licence and compiler setup. You can also run `checkcode`. Octave's `build_pkg` and `pkg` are for Octave only; MATLAB uses the directories directly.
 
 ## Quick start
 

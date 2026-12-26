@@ -61,7 +61,7 @@ step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
 step "no tracked scratch, build or object file (git ls-files; a copy without git uses its own file list, not target/)"
-SCRATCH_RE='(\.orig|\.tmp|\.o|\.so|\.a|\.dll|\.exe|\.class|\.pyc)$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib$|^perl/MYMETA\.|^python/build/|(^|/)obj/'
+SCRATCH_RE='(\.orig|\.tmp|\.o|\.so|\.a|\.dll|\.exe|\.class|\.pyc)$|^fortran/.*\.s?mod$|(^|/)\.grok-write-|(^|/)\.scratch[^/]*/|^perl/blib/|^perl/pm_to_blib$|^perl/MYMETA\.|^python/build/|(^|/)obj/'
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   TRACKED=$(git ls-files)
 else

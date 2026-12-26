@@ -4,6 +4,8 @@
 
 Existing calls keep their signatures and result bits. This table identifies where a later uncertainty API can use local slopes.
 
+Excel XLL (`excel-xll/`): every function with a C `_u` or `_propagate` form has a `_U` worksheet function, including `RECTANGULAR_LAMINAR_PRODUCT_U` and `ANNULAR_LAMINAR_PRODUCT_U`; `tools/check_xll_uncertain.py` keeps it so and has no exception.
+
 Generated with `python3 tools/oracle/gen_uncertainty_scope.py`, mpmath 1.3.0 at 50 decimal digits. Inputs and branches were read directly from the repository sources; no external paper was read.
 
 All numeric scalar functions are in scope, including exact arithmetic on real inputs. Integer, text, batch and trait helpers are out of scope. C scalar wrappers share the corresponding Rust limits and seams; status and metadata functions are helpers.
@@ -101,6 +103,12 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `c:rm_friction_zigrang_sylvester_1_f32` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `c:rm_friction_zigrang_sylvester_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `c:rm_friction_zigrang_sylvester_2_f32` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:uncertain::exact` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::new` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::std_dev` | out: trait, integer or text helper | — | — |
+| `rust:uncertain::value` | out: trait, integer or text helper | — | — |
+| `rust:whole_task::pipe_pressure_drop` | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
+| `rust:whole_task::pipe_pressure_drop_u` | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
 | `rust:Float::abs` | out: trait, integer or text helper | — | — |
 | `rust:Float::cbrt` | out: trait, integer or text helper | — | — |
 | `rust:Float::exp` | out: trait, integer or text helper | — | — |
@@ -119,126 +127,80 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `rust:batch::friction_factor_batch` | out: batch/array or kernel helper | — | — |
 | `rust:batch::friction_factor_with_batch` | out: batch/array or kernel helper | — | — |
 | `rust:colebrook::colebrook` | in scope | finite re > 0, 0 <= ed < 3.7; ed*re must not overflow | C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations |
-| `rust:colebrook::colebrook_propagate` | out: uncertainty form of colebrook, not a plain input | finite re > 0, 0 <= ed < 3.7; ed*re must not overflow | C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations |
-| `rust:colebrook::colebrook_u` | out: uncertainty form of colebrook, not a plain input | finite re > 0, 0 <= ed < 3.7; ed*re must not overflow | C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations |
 | `rust:dispatch::friction_factor` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
-| `rust:dispatch::friction_factor_propagate` | out: uncertainty form of friction_factor, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
-| `rust:dispatch::friction_factor_u` | out: uncertainty form of friction_factor, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
+| `rust:dispatch::friction_factor_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
+| `rust:dispatch::friction_factor_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D:Clamond Re=2040 |
 | `rust:dispatch::friction_factor_with` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
-| `rust:dispatch::friction_factor_with_propagate` | out: uncertainty form of friction_factor_with, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
-| `rust:dispatch::friction_factor_with_u` | out: uncertainty form of friction_factor_with, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
+| `rust:dispatch::friction_factor_with_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
+| `rust:dispatch::friction_factor_with_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | D: every method at Re=2040; selected method's seams also apply |
 | `rust:dispatch::name` | out: trait, integer or text helper | — | — |
 | `rust:duct_laminar::annular_hydraulic_diameter` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
-| `rust:duct_laminar::annular_hydraulic_diameter_propagate` | out: uncertainty form of annular_hydraulic_diameter, not a plain input | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
-| `rust:duct_laminar::annular_hydraulic_diameter_u` | out: uncertainty form of annular_hydraulic_diameter, not a plain input | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
+| `rust:duct_laminar::annular_hydraulic_diameter_u` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
+| `rust:duct_laminar::annular_hydraulic_diameter_propagate` | in scope | finite 0 <= inner_radius < outer_radius, outer_radius > 0 | none inside the valid formula domain; domain edges below |
 | `rust:duct_laminar::annular_laminar_product` | in scope | finite radius_ratio in [0,1) | A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3) |
-| `rust:duct_laminar::annular_laminar_product_propagate` | out: uncertainty form of annular_laminar_product, not a plain input | finite radius_ratio in [0,1) | A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3) |
-| `rust:duct_laminar::annular_laminar_product_u` | out: uncertainty form of annular_laminar_product, not a plain input | finite radius_ratio in [0,1) | A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3) |
 | `rust:duct_laminar::rectangular_hydraulic_diameter` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
-| `rust:duct_laminar::rectangular_hydraulic_diameter_propagate` | out: uncertainty form of rectangular_hydraulic_diameter, not a plain input | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
-| `rust:duct_laminar::rectangular_hydraulic_diameter_u` | out: uncertainty form of rectangular_hydraulic_diameter, not a plain input | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
+| `rust:duct_laminar::rectangular_hydraulic_diameter_u` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
+| `rust:duct_laminar::rectangular_hydraulic_diameter_propagate` | in scope | finite width,height > 0; positive representable result | H1 width=height, min/max branch |
 | `rust:duct_laminar::rectangular_laminar_product` | in scope | finite aspect_ratio in [0,1] | R1 aspect_ratio=0 endpoint |
-| `rust:duct_laminar::rectangular_laminar_product_propagate` | out: uncertainty form of rectangular_laminar_product, not a plain input | finite aspect_ratio in [0,1] | R1 aspect_ratio=0 endpoint |
-| `rust:duct_laminar::rectangular_laminar_product_u` | out: uncertainty form of rectangular_laminar_product, not a plain input | finite aspect_ratio in [0,1] | R1 aspect_ratio=0 endpoint |
 | `rust:explicit_1947_1973::alshul_1952` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::alshul_1952_propagate` | out: uncertainty form of alshul_1952, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::alshul_1952_u` | out: uncertainty form of alshul_1952, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1947_1973::churchill_1973` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::churchill_1973_propagate` | out: uncertainty form of churchill_1973, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::churchill_1973_u` | out: uncertainty form of churchill_1973, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1947_1973::eck_1973` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::eck_1973_propagate` | out: uncertainty form of eck_1973, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::eck_1973_u` | out: uncertainty form of eck_1973, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1947_1973::moody` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::moody_propagate` | out: uncertainty form of moody, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::moody_u` | out: uncertainty form of moody, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1947_1973::wood_1966` | in scope | finite re > 0, ed > 0 (ed=0 gives NoValue) | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::wood_1966_propagate` | out: uncertainty form of wood_1966, not a plain input | finite re > 0, ed > 0 (ed=0 gives NoValue) | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1947_1973::wood_1966_u` | out: uncertainty form of wood_1966, not a plain input | finite re > 0, ed > 0 (ed=0 gives NoValue) | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1976_1980::chen_1979` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::chen_1979_propagate` | out: uncertainty form of chen_1979, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::chen_1979_u` | out: uncertainty form of chen_1979, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1976_1980::churchill_1977` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::churchill_1977_propagate` | out: uncertainty form of churchill_1977, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::churchill_1977_u` | out: uncertainty form of churchill_1977, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1976_1980::jain_1976` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::jain_1976_propagate` | out: uncertainty form of jain_1976, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::jain_1976_u` | out: uncertainty form of jain_1976, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1976_1980::round_1980` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::round_1980_propagate` | out: uncertainty form of round_1980, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::round_1980_u` | out: uncertainty form of round_1980, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1976_1980::swamee_jain_1976` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::swamee_jain_1976_propagate` | out: uncertainty form of swamee_jain_1976, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1976_1980::swamee_jain_1976_u` | out: uncertainty form of swamee_jain_1976, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1980_1983::barr_1981` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::barr_1981_propagate` | out: uncertainty form of barr_1981, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::barr_1981_u` | out: uncertainty form of barr_1981, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1980_1983::haaland` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::haaland_propagate` | out: uncertainty form of haaland, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::haaland_u` | out: uncertainty form of haaland, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1980_1983::shacham_1980` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::shacham_1980_propagate` | out: uncertainty form of shacham_1980, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::shacham_1980_u` | out: uncertainty form of shacham_1980, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1980_1983::zigrang_sylvester_1` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::zigrang_sylvester_1_propagate` | out: uncertainty form of zigrang_sylvester_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::zigrang_sylvester_1_u` | out: uncertainty form of zigrang_sylvester_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1980_1983::zigrang_sylvester_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::zigrang_sylvester_2_propagate` | out: uncertainty form of zigrang_sylvester_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1980_1983::zigrang_sylvester_2_u` | out: uncertainty form of zigrang_sylvester_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::manadilli_1997` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::manadilli_1997_propagate` | out: uncertainty form of manadilli_1997, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::manadilli_1997_u` | out: uncertainty form of manadilli_1997, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::romeo_2002` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::romeo_2002_propagate` | out: uncertainty form of romeo_2002, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::romeo_2002_u` | out: uncertainty form of romeo_2002, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::serghides_1` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::serghides_1_propagate` | out: uncertainty form of serghides_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::serghides_1_u` | out: uncertainty form of serghides_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::serghides_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::serghides_2_propagate` | out: uncertainty form of serghides_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_1984_2002::serghides_2_u` | out: uncertainty form of serghides_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_1984_2002::tsal_1989` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | T1 A=0.018; Re or roughness can cross the same surface |
-| `rust:explicit_1984_2002::tsal_1989_propagate` | out: uncertainty form of tsal_1989, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | T1 A=0.018; Re or roughness can cross the same surface |
-| `rust:explicit_1984_2002::tsal_1989_u` | out: uncertainty form of tsal_1989, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | T1 A=0.018; Re or roughness can cross the same surface |
 | `rust:explicit_2006_2009::avci_karagoz_2009` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::avci_karagoz_2009_propagate` | out: uncertainty form of avci_karagoz_2009, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::avci_karagoz_2009_u` | out: uncertainty form of avci_karagoz_2009, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2006_2009::avci_karagoz_2009_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2006_2009::avci_karagoz_2009_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::buzzelli_2008` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::buzzelli_2008_propagate` | out: uncertainty form of buzzelli_2008, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::buzzelli_2008_u` | out: uncertainty form of buzzelli_2008, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::rao_kumar_2007` | in scope | finite re > 0, ed > 0; inverse log denominator nonzero | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::rao_kumar_2007_propagate` | out: uncertainty form of rao_kumar_2007, not a plain input | finite re > 0, ed > 0; inverse log denominator nonzero | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::rao_kumar_2007_u` | out: uncertainty form of rao_kumar_2007, not a plain input | finite re > 0, ed > 0; inverse log denominator nonzero | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2006_2009::sonnad_goudar_2006` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::sonnad_goudar_2006_propagate` | out: uncertainty form of sonnad_goudar_2006, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2006_2009::sonnad_goudar_2006_u` | out: uncertainty form of sonnad_goudar_2006, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::brkic_2011_1` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::brkic_2011_1_propagate` | out: uncertainty form of brkic_2011_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::brkic_2011_1_u` | out: uncertainty form of brkic_2011_1, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_1_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_1_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::brkic_2011_2` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::brkic_2011_2_propagate` | out: uncertainty form of brkic_2011_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::brkic_2011_2_u` | out: uncertainty form of brkic_2011_2, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_2_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::brkic_2011_2_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::fang_2011` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::fang_2011_propagate` | out: uncertainty form of fang_2011, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::fang_2011_u` | out: uncertainty form of fang_2011, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::fang_2011_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::fang_2011_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:explicit_2010_2011::papaevangelo_2010` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::papaevangelo_2010_propagate` | out: uncertainty form of papaevangelo_2010, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:explicit_2010_2011::papaevangelo_2010_u` | out: uncertainty form of papaevangelo_2010, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::papaevangelo_2010_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:explicit_2010_2011::papaevangelo_2010_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:laminar::laminar` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
+| `rust:laminar::laminar_u` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
+| `rust:laminar::laminar_propagate` | in scope | finite re > 0; representable positive 64/re | none inside the valid formula domain; domain edges below |
 | `rust:limits::blasius` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
+| `rust:limits::blasius_u` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
+| `rust:limits::blasius_propagate` | in scope | finite re > 0; representable positive result | none inside the valid formula domain; domain edges below |
 | `rust:limits::clamond` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:limits::clamond_propagate` | out: uncertainty form of clamond, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
-| `rust:limits::clamond_u` | out: uncertainty form of clamond, not a plain input | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:limits::clamond_u` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
+| `rust:limits::clamond_propagate` | in scope | finite re > 0, ed >= 0; every log argument > 0, real power defined, divisors nonzero, final value finite and > 0 | none inside the valid formula domain; domain edges below |
 | `rust:limits::prandtl_von_karman_nikuradse` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
+| `rust:limits::prandtl_von_karman_nikuradse_u` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
+| `rust:limits::prandtl_von_karman_nikuradse_propagate` | in scope | finite re > 0; positive finite Lambert result | L2 Lambert start l=1; adaptive iterations |
 | `rust:limits::von_karman` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
+| `rust:limits::von_karman_u` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
+| `rust:limits::von_karman_propagate` | in scope | finite ed >= 0; ed=0 yields NoValue; ed != 3.7; positive finite result | none inside the valid formula domain; domain edges below |
 | `rust:pressure::darcy_weisbach` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
-| `rust:pressure::darcy_weisbach_propagate` | out: uncertainty form of darcy_weisbach, not a plain input | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
-| `rust:pressure::darcy_weisbach_u` | out: uncertainty form of darcy_weisbach, not a plain input | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
+| `rust:pressure::darcy_weisbach_u` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
+| `rust:pressure::darcy_weisbach_propagate` | in scope | finite fd,l,d,rho > 0, v >= 0; v=0 yields NoValue | none inside the valid formula domain; domain edges below |
 | `rust:pressure::one_phase_dp` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
-| `rust:pressure::one_phase_dp_propagate` | out: uncertainty form of one_phase_dp, not a plain input | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
-| `rust:pressure::one_phase_dp_u` | out: uncertainty form of one_phase_dp, not a plain input | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
-| `rust:whole_task::pipe_pressure_drop` | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
-| `rust:whole_task::pipe_pressure_drop_u` | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
+| `rust:pressure::one_phase_dp_u` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
+| `rust:pressure::one_phase_dp_propagate` | in scope | finite m,rho,mu,d,l > 0, roughness >= 0; derived re,ed and pressure must be valid | P1 derived Re=2040; default Clamond branch |
 
 ## How to read seams
 
@@ -480,310 +442,6 @@ The formula domain also excludes logarithm arguments at or below zero, zero divi
 
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 
-### alshul_1952_propagate
-
-**In plain words:** Tells you the same result as [alshul_1952_u](#alshul_1952_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### alshul_1952_u
-
-**In plain words:** Tells you the same result as [alshul_1952](#alshul_1952), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### barr_1981_propagate
-
-**In plain words:** Tells you the same result as [barr_1981_u](#barr_1981_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### barr_1981_u
-
-**In plain words:** Tells you the same result as [barr_1981](#barr_1981), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### buzzelli_2008_propagate
-
-**In plain words:** Tells you the same result as [buzzelli_2008_u](#buzzelli_2008_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### buzzelli_2008_u
-
-**In plain words:** Tells you the same result as [buzzelli_2008](#buzzelli_2008), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### chen_1979_propagate
-
-**In plain words:** Tells you the same result as [chen_1979_u](#chen_1979_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### chen_1979_u
-
-**In plain words:** Tells you the same result as [chen_1979](#chen_1979), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### churchill_1973_propagate
-
-**In plain words:** Tells you the same result as [churchill_1973_u](#churchill_1973_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### churchill_1973_u
-
-**In plain words:** Tells you the same result as [churchill_1973](#churchill_1973), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### churchill_1977_propagate
-
-**In plain words:** Tells you the same result as [churchill_1977_u](#churchill_1977_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### churchill_1977_u
-
-**In plain words:** Tells you the same result as [churchill_1977](#churchill_1977), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### colebrook_propagate
-
-**In plain words:** Tells you the same result as [colebrook_u](#colebrook_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### colebrook_u
-
-**In plain words:** Tells you the same result as [colebrook](#colebrook), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### eck_1973_propagate
-
-**In plain words:** Tells you the same result as [eck_1973_u](#eck_1973_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### eck_1973_u
-
-**In plain words:** Tells you the same result as [eck_1973](#eck_1973), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### haaland_propagate
-
-**In plain words:** Tells you the same result as [haaland_u](#haaland_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### haaland_u
-
-**In plain words:** Tells you the same result as [haaland](#haaland), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### jain_1976_propagate
-
-**In plain words:** Tells you the same result as [jain_1976_u](#jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### jain_1976_u
-
-**In plain words:** Tells you the same result as [jain_1976](#jain_1976), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### manadilli_1997_propagate
-
-**In plain words:** Tells you the same result as [manadilli_1997_u](#manadilli_1997_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### manadilli_1997_u
-
-**In plain words:** Tells you the same result as [manadilli_1997](#manadilli_1997), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### moody_propagate
-
-**In plain words:** Tells you the same result as [moody_u](#moody_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### moody_u
-
-**In plain words:** Tells you the same result as [moody](#moody), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### rao_kumar_2007_propagate
-
-**In plain words:** Tells you the same result as [rao_kumar_2007_u](#rao_kumar_2007_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### rao_kumar_2007_u
-
-**In plain words:** Tells you the same result as [rao_kumar_2007](#rao_kumar_2007), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### romeo_2002_propagate
-
-**In plain words:** Tells you the same result as [romeo_2002_u](#romeo_2002_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### romeo_2002_u
-
-**In plain words:** Tells you the same result as [romeo_2002](#romeo_2002), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### round_1980_propagate
-
-**In plain words:** Tells you the same result as [round_1980_u](#round_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### round_1980_u
-
-**In plain words:** Tells you the same result as [round_1980](#round_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### serghides_1_propagate
-
-**In plain words:** Tells you the same result as [serghides_1_u](#serghides_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### serghides_1_u
-
-**In plain words:** Tells you the same result as [serghides_1](#serghides_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### serghides_2_propagate
-
-**In plain words:** Tells you the same result as [serghides_2_u](#serghides_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### serghides_2_u
-
-**In plain words:** Tells you the same result as [serghides_2](#serghides_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### shacham_1980_propagate
-
-**In plain words:** Tells you the same result as [shacham_1980_u](#shacham_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### shacham_1980_u
-
-**In plain words:** Tells you the same result as [shacham_1980](#shacham_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### sonnad_goudar_2006_propagate
-
-**In plain words:** Tells you the same result as [sonnad_goudar_2006_u](#sonnad_goudar_2006_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### sonnad_goudar_2006_u
-
-**In plain words:** Tells you the same result as [sonnad_goudar_2006](#sonnad_goudar_2006), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### swamee_jain_1976_propagate
-
-**In plain words:** Tells you the same result as [swamee_jain_1976_u](#swamee_jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### swamee_jain_1976_u
-
-**In plain words:** Tells you the same result as [swamee_jain_1976](#swamee_jain_1976), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### tsal_1989_propagate
-
-**In plain words:** Tells you the same result as [tsal_1989_u](#tsal_1989_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### tsal_1989_u
-
-**In plain words:** Tells you the same result as [tsal_1989](#tsal_1989), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### wood_1966_propagate
-
-**In plain words:** Tells you the same result as [wood_1966_u](#wood_1966_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### wood_1966_u
-
-**In plain words:** Tells you the same result as [wood_1966](#wood_1966), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### zigrang_sylvester_1_propagate
-
-**In plain words:** Tells you the same result as [zigrang_sylvester_1_u](#zigrang_sylvester_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### zigrang_sylvester_1_u
-
-**In plain words:** Tells you the same result as [zigrang_sylvester_1](#zigrang_sylvester_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### zigrang_sylvester_2_propagate
-
-**In plain words:** Tells you the same result as [zigrang_sylvester_2_u](#zigrang_sylvester_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### zigrang_sylvester_2_u
-
-**In plain words:** Tells you the same result as [zigrang_sylvester_2](#zigrang_sylvester_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### avci_karagoz_2009_propagate
-
-**In plain words:** Tells you the same result as [avci_karagoz_2009_u](#avci_karagoz_2009_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### avci_karagoz_2009_u
-
-**In plain words:** Tells you the same result as [avci_karagoz_2009](#avci_karagoz_2009), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### blasius_propagate
-
-**In plain words:** Tells you the same result as [blasius_u](#blasius_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### blasius_u
-
-**In plain words:** Tells you the same result as [blasius](#blasius), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### brkic_2011_1_propagate
-
-**In plain words:** Tells you the same result as [brkic_2011_1_u](#brkic_2011_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### brkic_2011_1_u
-
-**In plain words:** Tells you the same result as [brkic_2011_1](#brkic_2011_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### brkic_2011_2_propagate
-
-**In plain words:** Tells you the same result as [brkic_2011_2_u](#brkic_2011_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### brkic_2011_2_u
-
-**In plain words:** Tells you the same result as [brkic_2011_2](#brkic_2011_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### clamond_propagate
-
-**In plain words:** Tells you the same result as [clamond_u](#clamond_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### clamond_u
-
-**In plain words:** Tells you the same result as [clamond](#clamond), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### darcy_weisbach_propagate
-
-**In plain words:** Tells you the same result as [darcy_weisbach_u](#darcy_weisbach_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### darcy_weisbach_u
-
-**In plain words:** Tells you the same result as [darcy_weisbach](#darcy_weisbach), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### fang_2011_propagate
-
-**In plain words:** Tells you the same result as [fang_2011_u](#fang_2011_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### fang_2011_u
-
-**In plain words:** Tells you the same result as [fang_2011](#fang_2011), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### friction_factor_propagate
-
-**In plain words:** Tells you the same result as [friction_factor_u](#friction_factor_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### friction_factor_u
-
-**In plain words:** Tells you the same result as [friction_factor](#friction_factor), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### friction_factor_with_propagate
-
-**In plain words:** Tells you the same result as [friction_factor_with_u](#friction_factor_with_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### friction_factor_with_u
-
-**In plain words:** Tells you the same result as [friction_factor_with](#friction_factor_with), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### laminar_propagate
-
-**In plain words:** Tells you the same result as [laminar_u](#laminar_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### laminar_u
-
-**In plain words:** Tells you the same result as [laminar](#laminar), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### one_phase_dp_propagate
-
-**In plain words:** Tells you the same result as [one_phase_dp_u](#one_phase_dp_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### one_phase_dp_u
-
-**In plain words:** Tells you the same result as [one_phase_dp](#one_phase_dp), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### papaevangelo_2010_propagate
-
-**In plain words:** Tells you the same result as [papaevangelo_2010_u](#papaevangelo_2010_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### papaevangelo_2010_u
-
-**In plain words:** Tells you the same result as [papaevangelo_2010](#papaevangelo_2010), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### prandtl_von_karman_nikuradse_propagate
-
-**In plain words:** Tells you the same result as [prandtl_von_karman_nikuradse_u](#prandtl_von_karman_nikuradse_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### prandtl_von_karman_nikuradse_u
-
-**In plain words:** Tells you the same result as [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
-### von_karman_propagate
-
-**In plain words:** Tells you the same result as [von_karman_u](#von_karman_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
-
-### von_karman_u
-
-**In plain words:** Tells you the same result as [von_karman](#von_karman), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
-
 ## Release notes
 
 This inventory prepares uncertainty support; plain scalar behavior is unchanged.
@@ -792,11 +450,11 @@ This inventory prepares uncertainty support; plain scalar behavior is unchanged.
 
 Source locators: src/dispatch.rs (Re=2040), src/explicit_1984_2002.rs (Tsal), src/colebrook.rs (ed=3.3 and denominator selection), src/lambert.rs (start and iteration stopping), src/duct_laminar.rs (duct branches), src/pressure.rs (derived flow). Read: direct. Exact equations and decimal constants come from these sources and tools/oracle/formulas.py. Rebuild the report rather than editing numeric cells.
 
+Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_propagate, avci_karagoz_2009_u, barr_1981_propagate, barr_1981_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, buzzelli_2008_propagate, buzzelli_2008_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, clamond_propagate, clamond_u, colebrook_propagate, colebrook_u, darcy_weisbach_propagate, darcy_weisbach_u, eck_1973_propagate, eck_1973_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, haaland_propagate, haaland_u, jain_1976_propagate, jain_1976_u, laminar_propagate, laminar_u, manadilli_1997_propagate, manadilli_1997_u, moody_propagate, moody_u, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, swamee_jain_1976_propagate, swamee_jain_1976_u, tsal_1989_propagate, tsal_1989_u, von_karman_propagate, von_karman_u, wood_1966_propagate, wood_1966_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-**Sources:** same method as `von_karman`

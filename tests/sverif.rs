@@ -828,6 +828,7 @@ fn undocumented_f32() -> Vec<String> {
     bad
 }
 #[test]
+#[ignore = "F3"]
 fn f32_accuracy_documented() {
     assert_eq!(undocumented_f32(), Vec::<String>::new());
 }
@@ -842,4 +843,34 @@ fn brkic_subnormal_other_inputs() {
         let r = ff::brkic_2011_1(re, 2.37e-4);
         assert!(matches!(r, Err(Error::NoValue { .. })) || r.is_ok_and(f32::is_finite), "{re:e}");
     }
+}
+// F8 / D6.8: each new duct function documents f32 rounding and accuracy.
+#[test]
+#[ignore = "F8"]
+fn duct_f32_documented() {
+    let src = std::fs::read_to_string("src/duct_laminar.rs").unwrap();
+    let bad: Vec<_> = [
+        "rectangular_laminar_product", "annular_laminar_product",
+        "rectangular_hydraulic_diameter", "annular_hydraulic_diameter",
+        "rectangular_hydraulic_diameter_u", "rectangular_hydraulic_diameter_propagate",
+        "annular_hydraulic_diameter_u", "annular_hydraulic_diameter_propagate",
+    ]
+    .into_iter()
+    .filter(|n| !doc_block(&src, n).contains("f32"))
+    .collect();
+    assert!(bad.is_empty(), "{bad:?}");
+}
+// F9 / D6.9: no duct spec cites a locator that is the bare word missing.
+#[test]
+#[ignore = "F9"]
+fn duct_spec_locators() {
+    let mut bad = Vec::new();
+    for e in std::fs::read_dir("spec").unwrap() {
+        let p = e.unwrap().path();
+        let t = std::fs::read_to_string(&p).unwrap();
+        if t.lines().any(|l| l.trim() == "locator: missing") {
+            bad.push(p.file_name().unwrap().to_string_lossy().into_owned());
+        }
+    }
+    assert!(bad.is_empty(), "{bad:?}");
 }

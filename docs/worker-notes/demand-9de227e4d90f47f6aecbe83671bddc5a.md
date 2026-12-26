@@ -2,3 +2,4 @@ Plan: list new pub fns, add dod section, fresh points, tests, report, followups.
 gen written, rows appended
 tests written; compiling
 committed tests+tsv; next dod/report/followups
+ignored tests F3 F8 F9 added; now docs

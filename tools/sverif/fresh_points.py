@@ -386,28 +386,28 @@ def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
     for kind in ("f64", "f32"):
         for a in ratios:
             x = _round(kind, a)
-            rows.append("\t".join(["rectangular_laminar_product", kind, repr(x), "-",
-                format(float(_rect_product(mp, mp.mpf(x))), ".17g"), "-"]))
-            rows.append(_uncertain_row(mp, "rectangular_laminar_product_u", kind,
-                partial(_rect_product, mp), (a,)))
+            rows.extend(("\t".join(["rectangular_laminar_product", kind, repr(x), "-",
+                format(float(_rect_product(mp, mp.mpf(x))), ".17g"), "-"]),
+                _uncertain_row(mp, "rectangular_laminar_product_u", kind,
+                partial(_rect_product, mp), (a,))))
         for k in ann:
             x = _round(kind, k)
-            rows.append("\t".join(["annular_laminar_product", kind, repr(x), "-",
-                format(float(_ann_product(mp, mp.mpf(x))), ".17g"), "-"]))
-            rows.append(_uncertain_row(mp, "annular_laminar_product_u", kind,
-                partial(_ann_product, mp), (k,)))
+            rows.extend(("\t".join(["annular_laminar_product", kind, repr(x), "-",
+                format(float(_ann_product(mp, mp.mpf(x))), ".17g"), "-"]),
+                _uncertain_row(mp, "annular_laminar_product_u", kind,
+                partial(_ann_product, mp), (k,))))
         for w, h in rect_pairs:
             xw, xh = _round(kind, w), _round(kind, h)
-            rows.append("\t".join(["rectangular_hydraulic_diameter", kind, f"{xw!r},{xh!r}", "-",
-                format(float(_dh_rect(mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]))
-            rows.append(_uncertain_row(mp, "rectangular_hydraulic_diameter_u", kind,
-                _dh_rect, (w, h)))
+            rows.extend(("\t".join(["rectangular_hydraulic_diameter", kind, f"{xw!r},{xh!r}", "-",
+                format(float(_dh_rect(mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]),
+                _uncertain_row(mp, "rectangular_hydraulic_diameter_u", kind,
+                _dh_rect, (w, h))))
         for ri, ro in ann_pairs:
             xi, xo = _round(kind, ri), _round(kind, ro)
-            rows.append("\t".join(["annular_hydraulic_diameter", kind, f"{xi!r},{xo!r}", "-",
-                format(float(_dh_ann(mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]))
-            rows.append(_uncertain_row(mp, "annular_hydraulic_diameter_u", kind,
-                _dh_ann, (ri, ro)))
+            rows.extend(("\t".join(["annular_hydraulic_diameter", kind, f"{xi!r},{xo!r}", "-",
+                format(float(_dh_ann(mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]),
+                _uncertain_row(mp, "annular_hydraulic_diameter_u", kind,
+                _dh_ann, (ri, ro))))
         rows.append(_uncertain_row(mp, "darcy_weisbach_u", kind,
             _darcy, darcy_in))
         for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):

@@ -151,6 +151,27 @@ int32_t rm_friction_darcy_weisbach_f32(float fd, float l, float d, float rho, fl
 int32_t rm_friction_one_phase_dp(double m, double rho, double mu, double d, double roughness, double l, double *out);
 int32_t rm_friction_one_phase_dp_f32(float m, float rho, float mu, float d, float roughness, float l, float *out);
 
+/*
+ * Whole pipe in one call (SI: m^3/s, kg/m^3, Pa s, m, m, m, m/s^2). The record holds velocity,
+ * Reynolds number, relative roughness, Darcy friction factor, pressure drop (Pa), head loss (m),
+ * pressure gradient (Pa/m), pumping power (W) and regime. A null out returns 3. Invalid input
+ * names the argument by position (volume_flow is 0). Measured inputs: use the _u functions.
+ */
+#define RM_FRICTION_REGIME_LAMINAR 0
+#define RM_FRICTION_REGIME_TURBULENT 1
+typedef struct {
+  double velocity, reynolds, relative_roughness, friction_factor, pressure_drop, head_loss,
+      pressure_gradient, pumping_power;
+  int32_t regime;
+} rm_pipe_pressure_drop;
+typedef struct {
+  float velocity, reynolds, relative_roughness, friction_factor, pressure_drop, head_loss,
+      pressure_gradient, pumping_power;
+  int32_t regime;
+} rm_pipe_pressure_drop_f32;
+int32_t rm_friction_pipe_pressure_drop(double volume_flow, double density, double viscosity, double diameter, double roughness, double length, double gravity, rm_pipe_pressure_drop *out);
+int32_t rm_friction_pipe_pressure_drop_f32(float volume_flow, float density, float viscosity, float diameter, float roughness, float length, float gravity, rm_pipe_pressure_drop_f32 *out);
+
 /* Laminar flow in ducts: friction factor times Reynolds number, and hydraulic diameter (m). */
 int32_t rm_friction_rectangular_laminar_product(double aspect_ratio, double *out);
 int32_t rm_friction_rectangular_laminar_product_f32(float aspect_ratio, float *out);

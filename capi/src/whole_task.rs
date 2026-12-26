@@ -6,8 +6,8 @@ use crate::{
     RM_FRICTION_INVALID_INPUT, RM_FRICTION_NO_VALUE, RM_FRICTION_NULL_POINTER, RM_FRICTION_OK,
     RM_FRICTION_PANIC, RM_FRICTION_UNKNOWN_ERROR,
 };
+use ricemath_fluid_friction::Error;
 use ricemath_fluid_friction::whole_task::{FlowRegime, PipePressureDrop};
-use ricemath_fluid_friction::{Error, Float};
 
 /// The flow regime is laminar.
 pub const RM_FRICTION_REGIME_LAMINAR: i32 = 0;
@@ -143,6 +143,3 @@ mod f32_record {
 }
 pub use f32_record::*;
 pub use f64_record::*;
-
-#[allow(dead_code)]
-fn _bound<T: Float>() {}

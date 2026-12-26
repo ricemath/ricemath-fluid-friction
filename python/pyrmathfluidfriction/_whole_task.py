@@ -95,7 +95,9 @@ def _evaluate(
         "laminar" if output.regime == 0 else "turbulent"
     )
     return PipePressureDrop(
-        regime=regime, pressure_gradient=output.pressure_gradient, **values
+        regime=regime,
+        pressure_gradient=output.pressure_gradient,
+        **values,
     )
 
 

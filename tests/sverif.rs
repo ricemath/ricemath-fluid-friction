@@ -102,6 +102,19 @@ fn fresh_result<T: Float>(
         (direct(f[0], T::from_f64(re), T::from_f64(ed)), k)
     }
 }
+// Rows of the section "Scope added since 2026-12-07"; `scope_added` checks them.
+const SCOPE_ADDED: [&str; 10] = [
+    "rectangular_laminar_product",
+    "annular_laminar_product",
+    "rectangular_hydraulic_diameter",
+    "annular_hydraulic_diameter",
+    "rectangular_laminar_product_u",
+    "annular_laminar_product_u",
+    "rectangular_hydraulic_diameter_u",
+    "annular_hydraulic_diameter_u",
+    "darcy_weisbach_u",
+    "friction_factor_u",
+];
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
@@ -115,7 +128,7 @@ fn fresh<T: Float>(kind: &str) {
     let mut count = 0;
     for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind {
+        if f[1] != kind || SCOPE_ADDED.contains(&f[0]) {
             continue;
         }
         inventory
@@ -586,4 +599,175 @@ fn strict_extreme_agreement() {
     let mut bad = strict_extremes::<f64>("f64");
     bad.extend(strict_extremes::<f32>("f32"));
     assert!(bad.is_empty(), "{bad:#?}");
+}
+
+// ---- Scope added since 2026-12-07 ----
+use ricemath_fluid_friction::duct_laminar as dl;
+use ricemath_fluid_friction::uncertain::{Measured, UncertainError};
+fn nums<T: Float>(s: &str) -> Vec<T> {
+    s.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect()
+}
+fn close(label: &str, got: f64, want: f64, tol: f64) {
+    assert!(
+        (got - want).abs() <= tol * want.abs().max(f64::MIN_POSITIVE),
+        "{label}: got {got:e}, want {want:e}"
+    );
+}
+fn plain_value<T: Float>(name: &str, x: &[T]) -> Result<T, Error> {
+    match name {
+        "rectangular_laminar_product" => dl::rectangular_laminar_product(x[0]),
+        "annular_laminar_product" => dl::annular_laminar_product(x[0]),
+        "rectangular_hydraulic_diameter" => dl::rectangular_hydraulic_diameter(x[0], x[1]),
+        _ => dl::annular_hydraulic_diameter(x[0], x[1]),
+    }
+}
+// Returns (value, std_dev, gradient) of the `_u` and `_propagate` forms; the `_u` bits must equal.
+fn unc<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
+    let m = |i: usize| Measured::new(x[i], s[i]).unwrap();
+    macro_rules! both {
+        ($u:expr, $p:expr) => {{
+            let u = $u.unwrap();
+            let p = $p.unwrap();
+            assert_eq!(u.value.to_f64().to_bits(), p.output.value.to_f64().to_bits(), "{name}");
+            assert_eq!(u.std_dev.to_f64().to_bits(), p.output.std_dev.to_f64().to_bits(), "{name}");
+            (p.output.value, p.output.std_dev, p.gradient.to_vec())
+        }};
+    }
+    let a1 = |i: usize| [x[i]];
+    let s1 = |i: usize| [s[i]];
+    match name {
+        "rectangular_laminar_product_u" => both!(
+            dl::rectangular_laminar_product_u(m(0)),
+            dl::rectangular_laminar_product_propagate(a1(0), s1(0), None)
+        ),
+        "annular_laminar_product_u" => both!(
+            dl::annular_laminar_product_u(m(0)),
+            dl::annular_laminar_product_propagate(a1(0), s1(0), None)
+        ),
+        "rectangular_hydraulic_diameter_u" => both!(
+            dl::rectangular_hydraulic_diameter_u(m(0), m(1)),
+            dl::rectangular_hydraulic_diameter_propagate([x[0], x[1]], [s[0], s[1]], None)
+        ),
+        "annular_hydraulic_diameter_u" => both!(
+            dl::annular_hydraulic_diameter_u(m(0), m(1)),
+            dl::annular_hydraulic_diameter_propagate([x[0], x[1]], [s[0], s[1]], None)
+        ),
+        "darcy_weisbach_u" => both!(
+            ff::darcy_weisbach_u(m(0), m(1), m(2), m(3), m(4)),
+            ff::darcy_weisbach_propagate(
+                [x[0], x[1], x[2], x[3], x[4]],
+                [s[0], s[1], s[2], s[3], s[4]],
+                None
+            )
+        ),
+        "friction_factor_u" => both!(
+            ff::friction_factor_u(m(0), m(1)),
+            ff::friction_factor_propagate([x[0], x[1]], [s[0], s[1]], None)
+        ),
+        _ => panic!("unknown {name}"),
+    }
+}
+fn scope_added<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
+    let eps = T::EPSILON.to_f64();
+    let (vtol, gtol) = if kind == "f32" { (4.0 * eps, 1e-5) } else { (64.0 * eps, 1e-9) };
+    let mut seen = std::collections::BTreeSet::new();
+    for line in text.lines().filter(|s| !s.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind || !SCOPE_ADDED.contains(&f[0]) {
+            continue;
+        }
+        seen.insert(f[0].to_owned());
+        let x = nums::<T>(f[2]);
+        if f[0].ends_with("_u") {
+            let o: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
+            let (v, sd, g) = unc(f[0], &x, &nums::<T>(f[3]));
+            close(&format!("{line} value"), v.to_f64(), o[0], vtol);
+            close(&format!("{line} std_dev"), sd.to_f64(), o[1], gtol);
+            for (i, gi) in g.iter().enumerate() {
+                close(&format!("{line} gradient {i}"), gi.to_f64(), o[2 + i], gtol);
+            }
+        } else {
+            let o: f64 = f[4].parse().unwrap();
+            close(line, plain_value(f[0], &x).unwrap().to_f64(), o, vtol);
+        }
+    }
+    assert_eq!(seen.len(), SCOPE_ADDED.len(), "{seen:?}");
+}
+#[test]
+fn scope_added_fresh_points() {
+    scope_added::<f64>("f64");
+    scope_added::<f32>("f32");
+}
+fn scope_edges<T: Float>() {
+    let t = T::from_f64;
+    // D3: range ends and invalid inputs of the product and hydraulic-diameter functions.
+    assert_eq!(dl::rectangular_laminar_product(t(0.0)).unwrap().to_f64(), 96.0);
+    close("a=1", dl::rectangular_laminar_product(t(1.0)).unwrap().to_f64(), 56.908, 1e-4);
+    assert_eq!(dl::annular_laminar_product(t(0.0)).unwrap().to_f64(), 64.0);
+    for bad in [-1.0, 1.0000001, f64::NAN, f64::INFINITY] {
+        assert!(dl::rectangular_laminar_product(t(bad)).is_err(), "rect {bad}");
+    }
+    for bad in [-1.0, 1.0, 2.0, f64::NAN, f64::INFINITY] {
+        assert!(dl::annular_laminar_product(t(bad)).is_err(), "annulus {bad}");
+    }
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        assert!(dl::rectangular_hydraulic_diameter(t(bad), t(1.0)).is_err(), "w {bad}");
+        assert!(dl::rectangular_hydraulic_diameter(t(1.0), t(bad)).is_err(), "h {bad}");
+        assert!(dl::annular_hydraulic_diameter(t(0.5), t(bad)).is_err(), "ro {bad}");
+    }
+    assert!(dl::annular_hydraulic_diameter(t(-1.0), t(1.0)).is_err());
+    assert!(dl::annular_hydraulic_diameter(t(1.0), t(1.0)).is_err());
+    assert_eq!(dl::annular_hydraulic_diameter(t(0.0), t(0.5)).unwrap().to_f64(), 1.0);
+    // D4: symmetry, monotone continuity across the annulus seam (k = 1/3), bounds.
+    let (w, h) = (t(0.3137), t(1.7131));
+    assert_eq!(
+        dl::rectangular_hydraulic_diameter(w, h).unwrap().to_f64().to_bits(),
+        dl::rectangular_hydraulic_diameter(h, w).unwrap().to_f64().to_bits()
+    );
+    let (lo, hi) = (t(0.33329), t(0.33337));
+    let (p, q) = (dl::annular_laminar_product(lo).unwrap(), dl::annular_laminar_product(hi).unwrap());
+    assert!(p < q && (q.to_f64() - p.to_f64()) < 1e-3, "seam {p:?} {q:?}");
+    let mut last = 0.0;
+    for i in 0..=20 {
+        let r = dl::rectangular_laminar_product(t(f64::from(i) / 20.0)).unwrap().to_f64();
+        assert!(r > 0.0 && r <= 96.0 && (i == 0 || r < last), "monotone at {i}");
+        last = r;
+    }
+    // D3: subnormal and largest finite inputs give a finite value or an error, never NaN.
+    for v in [T::MIN_POSITIVE, t(1.0), T::MAX] {
+        for r in [
+            dl::rectangular_hydraulic_diameter(v, v),
+            dl::annular_hydraulic_diameter(t(0.0), v),
+        ] {
+            assert!(r.map_or(true, |y| y.to_f64().is_finite()), "{v:?}");
+        }
+    }
+    // D5/D4: Measured accessors and invalid deviations.
+    let m = Measured::new(t(2.5), t(0.25)).unwrap();
+    assert_eq!((m.value().to_f64(), m.std_dev().to_f64()), (2.5, 0.25));
+    assert_eq!(Measured::exact(t(2.5)).std_dev().to_f64(), 0.0);
+    for bad in [-1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(Measured::new(t(1.0), t(bad)), Err(UncertainError::BadStdDev { .. })), "{bad}");
+    }
+    // Zero deviations give a zero standard deviation and the plain value bits.
+    let x = [t(0.2713), t(0.5)];
+    let (v, sd, _) = unc("rectangular_hydraulic_diameter_u", &x, &[t(0.0), t(0.0)]);
+    assert_eq!(sd.to_f64(), 0.0);
+    assert_eq!(
+        v.to_f64().to_bits(),
+        dl::rectangular_hydraulic_diameter(x[0], x[1]).unwrap().to_f64().to_bits()
+    );
+    // Invalid nominal input is an error of the uncertain form too.
+    assert!(dl::annular_laminar_product_u(Measured::exact(t(1.0))).is_err());
+    assert!(ff::darcy_weisbach_u(
+        Measured::exact(t(0.02)), Measured::exact(t(1.0)), Measured::exact(t(0.0)),
+        Measured::exact(t(1000.0)), Measured::exact(t(1.0))
+    )
+    .is_err());
+}
+#[test]
+fn scope_added_edges_and_properties() {
+    scope_edges::<f64>();
+    scope_edges::<f32>();
 }

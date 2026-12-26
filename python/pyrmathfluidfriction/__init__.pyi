@@ -11,6 +11,7 @@ from ._errors import NoValueError as NoValueError
 from ._errors import UnavailableError as UnavailableError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
+from ._whole_task import PipePressureDrop as PipePressureDrop
 
 _Result = typing.Any  # noqa: PYI026 (a plain alias keeps the stub name check simple)
 
@@ -19,6 +20,25 @@ class _Measured(typing.Protocol):
     def nominal(self) -> float: ...
     @property
     def std_dev(self) -> float: ...
+
+def pipe_pressure_drop(
+    volume_flow: float,
+    density: float,
+    viscosity: float,
+    diameter: float,
+    roughness: float,
+    length: float,
+    gravity: float,
+) -> PipePressureDrop: ...
+def pipe_pressure_drop_f32(
+    volume_flow: float,
+    density: float,
+    viscosity: float,
+    diameter: float,
+    roughness: float,
+    length: float,
+    gravity: float,
+) -> PipePressureDrop: ...
 
 LAMINAR_TRANSITION_PIPE: float
 __version__: str

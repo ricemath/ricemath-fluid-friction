@@ -75,8 +75,7 @@ def _evaluate(suffix: str, record: type[ct.Structure], *args: float) -> PipePres
     return PipePressureDrop(regime=regime, **values)
 
 
-def pipe_pressure_drop(  # noqa: PLR0913
-    *,
+def pipe_pressure_drop(  # noqa: PLR0913, PLR0917
     volume_flow: float,
     density: float,
     viscosity: float,
@@ -110,8 +109,7 @@ def pipe_pressure_drop(  # noqa: PLR0913
     )
 
 
-def pipe_pressure_drop_f32(  # noqa: PLR0913
-    *,
+def pipe_pressure_drop_f32(  # noqa: PLR0913, PLR0917
     volume_flow: float,
     density: float,
     viscosity: float,

@@ -23,3 +23,6 @@ perl/pm_to_blib
 perl/MYMETA.*
 python/build/
 obj/
+# Fortran module files a compile leaves below fortran/ (go/go.mod is a source file and stays tracked)
+/fortran/**/*.mod
+/fortran/**/*.smod

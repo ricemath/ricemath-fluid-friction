@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repository: the two compiled Fortran module files `fortran/ricemath_fluid_friction.mod` and `fortran/ricemath_fluid_friction_c.mod` are no longer tracked. `tools/gate.sh` now fails on any tracked `fortran/**/*.mod` or `*.smod` file (its `SCRATCH_RE` check), and `.gitignore` ignores them. The Fortran build writes module files to `target/` through `-J` and `fpm --build-dir`, so no step needs the in-place files.
 - CI: the GitHub `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated locally before merge, so they no longer queue GitHub runs.
 - `brkic_2011_1` (Rust, Go, Ada) returns NoValue, not a wrong finite value, where `re` is so small (the largest subnormal) that beta is lost in rounding; other results keep their bits. Test: `strict_extreme_agreement` in `tests/sverif.rs`, no longer ignored.
 - JavaScript (WebAssembly): `rectangular_laminar_product` and `annular_laminar_product` take a `{ value, stdDev }` record and return the uncertain result (value, stdDev, gradient, warnings), as the other functions do. Plain calls do not change. New test: `wasm/tests/laminar_uncertain.mjs`, which checks the C uncertain header against the JavaScript functions.

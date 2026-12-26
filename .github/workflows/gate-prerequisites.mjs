@@ -174,7 +174,7 @@ for (const [name, mutate, status] of [
 test('ci runs the gate on push and pull request with pinned actions', () => {
   const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   assert.match(text, /^name: gate$/m);
-  assert.match(text, /^on: \[push, pull_request\]$/m);
+  assert.match(text, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
   assert.match(text, /^permissions:\n  contents: read$/m);
   assert.match(text, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
   assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);

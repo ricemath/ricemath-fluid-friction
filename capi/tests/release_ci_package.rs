@@ -6,7 +6,11 @@ use std::path::Path;
 fn jobs() -> std::io::Result<Vec<(String, String)>> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
     let text = std::fs::read_to_string(path)?;
-    let text = text.split("\njobs:\n").nth(1).unwrap_or_default().to_owned();
+    let text = text
+        .split("\njobs:\n")
+        .nth(1)
+        .unwrap_or_default()
+        .to_owned();
     let mut jobs: Vec<(String, String)> = Vec::new();
     for line in text.lines() {
         let is_name = line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':');
@@ -31,10 +35,16 @@ fn job(name: &str) -> std::io::Result<String> {
 fn each_job_tests_the_unpacked_package() -> std::io::Result<()> {
     for name in ["native", "musl", "emulated"] {
         let body = job(name)?;
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}: no unpack");
         assert!(body.contains("unpacked"), "{name}: no unpacked folder");
-        assert!(body.contains("cargo test --release") || body.contains("cross test --release"), "{name}");
+        assert!(
+            body.contains("cargo test --release") || body.contains("cross test --release"),
+            "{name}"
+        );
     }
     assert!(job("emulated")?.contains("CROSS_CONFIG"));
     Ok(())

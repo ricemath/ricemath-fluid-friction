@@ -24,6 +24,10 @@ ERROR_TYPES = {
 }
 
 
+# A record result has no single-value replay line; test_whole_task.py compares its bits.
+RECORD_FUNCTIONS = {"pipe_pressure_drop", "pipe_pressure_drop_f32"}
+
+
 class Row(NamedTuple):
     """One validated replay call and its original line number."""
 
@@ -146,7 +150,7 @@ def test_every_function_is_replayed(replay_results: tuple[list[Row], int]) -> No
     }
     exports = {
         name for name in vars(friction)["__all__"] if inspect.isroutine(getattr(friction, name))
-    }
+    } - RECORD_FUNCTIONS
     check(seen == exports, f"Missing functions: {exports - seen}; unexpected: {seen - exports}")
     for precision in FORMATS:
         kinds = {row.kind for row in rows if row.precision == precision}

@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -364,7 +365,7 @@ def _uncertain_row(mp: ModuleType, name: str, kind: str, fn: Callable[..., Any],
     mx = [mp.mpf(x) for x in xr]
     grads = []
     for i in range(len(mx)):
-        def one(t: Any, i: int = i) -> Any:
+        def one(t: MpF, i: int = i) -> MpF:
             return fn(*(t if j == i else mx[j] for j in range(len(mx))))
         grads.append(mp.diff(one, mx[i]))
     var = sum((g * mp.mpf(s)) ** 2 for g, s in zip(grads, sd, strict=True))
@@ -388,27 +389,27 @@ def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
             rows.append("\t".join(["rectangular_laminar_product", kind, repr(x), "-",
                 format(float(_rect_product(mp, mp.mpf(x))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "rectangular_laminar_product_u", kind,
-                lambda t: _rect_product(mp, t), (a,)))
+                partial(_rect_product, mp), (a,)))
         for k in ann:
             x = _round(kind, k)
             rows.append("\t".join(["annular_laminar_product", kind, repr(x), "-",
                 format(float(_ann_product(mp, mp.mpf(x))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "annular_laminar_product_u", kind,
-                lambda t: _ann_product(mp, t), (k,)))
+                partial(_ann_product, mp), (k,)))
         for w, h in rect_pairs:
             xw, xh = _round(kind, w), _round(kind, h)
             rows.append("\t".join(["rectangular_hydraulic_diameter", kind, f"{xw!r},{xh!r}", "-",
                 format(float(_dh_rect(mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "rectangular_hydraulic_diameter_u", kind,
-                lambda a, b: _dh_rect(a, b), (w, h)))
+                _dh_rect, (w, h)))
         for ri, ro in ann_pairs:
             xi, xo = _round(kind, ri), _round(kind, ro)
             rows.append("\t".join(["annular_hydraulic_diameter", kind, f"{xi!r},{xo!r}", "-",
                 format(float(_dh_ann(mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "annular_hydraulic_diameter_u", kind,
-                lambda a, b: _dh_ann(a, b), (ri, ro)))
+                _dh_ann, (ri, ro)))
         rows.append(_uncertain_row(mp, "darcy_weisbach_u", kind,
-            lambda *a: _darcy(*a), darcy_in))
+            _darcy, darcy_in))
         for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):
             rows.append(_uncertain_row(mp, "friction_factor_u", kind,
                 lambda r, e: clam(formulas.MP, r, e), (re0, ed0)))

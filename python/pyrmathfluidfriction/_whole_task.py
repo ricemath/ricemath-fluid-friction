@@ -1,4 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
+# ruff: noqa: PLR0913, PLR0917, RUF100
 """The whole pressure drop of a straight round pipe in one call."""
 
 import ctypes as ct

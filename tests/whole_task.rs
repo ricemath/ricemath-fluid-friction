@@ -1,9 +1,7 @@
 //! Tests of `whole_task::pipe_pressure_drop` and its `_u` form.
 
 use ricemath_fluid_friction::uncertain::Measured;
-use ricemath_fluid_friction::whole_task::{
-    FlowRegime, pipe_pressure_drop, pipe_pressure_drop_u,
-};
+use ricemath_fluid_friction::whole_task::{FlowRegime, pipe_pressure_drop, pipe_pressure_drop_u};
 use ricemath_fluid_friction::{Error, darcy_weisbach, friction_factor, one_phase_dp};
 
 const G: f64 = 9.80665;
@@ -93,7 +91,13 @@ fn bad_inputs_name_the_argument() {
     }
     let mut a = ok;
     a[4] = a[3];
-    assert!(matches!(call(a), Err(Error::InvalidInput { name: "roughness", .. })));
+    assert!(matches!(
+        call(a),
+        Err(Error::InvalidInput {
+            name: "roughness",
+            ..
+        })
+    ));
     a[4] = 0.0;
     assert!(call(a).is_ok());
 }
@@ -128,15 +132,31 @@ fn measured_values_match_plain_and_have_spread() {
     assert_eq!(r.velocity.value.to_bits(), p.velocity.to_bits());
     assert!(r.pressure_drop.std_dev > 0.0);
     // Velocity ~ q / d^2: relative variance = 0.01^2 (1 + 4).
-    close(r.velocity.std_dev / r.velocity.value, 0.01 * 5f64.sqrt(), 1e-9);
+    close(
+        r.velocity.std_dev / r.velocity.value,
+        0.01 * 5f64.sqrt(),
+        1e-9,
+    );
     // Power = dp q: dp depends on q too, so the chain matters; compare with finite difference.
-    let f = |q: f64| pipe_pressure_drop(q, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, G).unwrap().pumping_power;
+    let f = |q: f64| {
+        pipe_pressure_drop(q, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, G)
+            .unwrap()
+            .pumping_power
+    };
     let h = 1e-6;
     let slope = (f(0.005 + h) - f(0.005 - h)) / (2.0 * h);
     let only_q = Measured::new(0.005, 1e-4).unwrap();
     let x = |a: f64| Measured::new(a, 0.0).unwrap();
-    let r2 = pipe_pressure_drop_u(only_q, x(998.2), x(1.002e-3), x(0.08), x(4.5e-5), x(100.0), x(G))
-        .unwrap();
+    let r2 = pipe_pressure_drop_u(
+        only_q,
+        x(998.2),
+        x(1.002e-3),
+        x(0.08),
+        x(4.5e-5),
+        x(100.0),
+        x(G),
+    )
+    .unwrap();
     close(r2.pumping_power.std_dev, slope.abs() * 1e-4, 1e-5);
 }
 

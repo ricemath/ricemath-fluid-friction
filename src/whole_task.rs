@@ -225,8 +225,7 @@ pub fn pipe_pressure_drop_u<T: Float>(
     ];
     check_sd(&sd, &names)?;
     let plain = pipe_pressure_drop(x[0], x[1], x[2], x[3], x[4], x[5], x[6])?;
-    let var: [D7; 7] =
-        core::array::from_fn(|i| Dual::var(x.get(i).map_or(0.0, |a| a.to_f64()), i));
+    let var: [D7; 7] = core::array::from_fn(|i| Dual::var(x.get(i).map_or(0.0, |a| a.to_f64()), i));
     let [q, rho, mu, d, rough, l, g] = var;
     let pi = core::f64::consts::PI;
     let v = q / (D7::c(pi) * d * d / D7::c(4.0));
@@ -287,7 +286,11 @@ pub fn pipe_pressure_drop_u<T: Float>(
             (true, Some(t)) => Some([(t[k].v, t[k].g), (lam[k].v, lam[k].g)]),
             _ => None,
         };
-        *slot = Some(one(plain_vals[k], active[k].g, sides_arr.as_ref().map(|a| &a[..]))?);
+        *slot = Some(one(
+            plain_vals[k],
+            active[k].g,
+            sides_arr.as_ref().map(|a| &a[..]),
+        )?);
     }
     let [Some(ff), Some(dp), Some(hl), Some(gr), Some(pw)] = outs else {
         return Err(jump());

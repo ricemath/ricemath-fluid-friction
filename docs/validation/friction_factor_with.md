@@ -8,7 +8,7 @@ Calculates the Darcy friction factor using the selected method, with laminar flo
 fd = the function of `method` (laminar below Re = 2040 for every method, as fluids friction_factor does)
 ```
 
-Stated range: A table of the supposed limits of each correlation is as follows. Note that the spaces in the method names are replaced by underscores in the actual function names and when provided as the `Method` argument. The default method is likely to be sufficient.
+Stated range: Inputs: Re > 0 and eD >= 0. The range is that of the chosen Method: laminar below Re 2040, then the range of that method.
 
 ## Sources
 

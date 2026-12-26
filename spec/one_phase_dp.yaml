@@ -9,7 +9,7 @@ fluids_function: "one_phase_dP"
 fixture: pressure
 formula_tex: |
   V = m / (pi/4 D^2 rho); Re = rho V D / mu; fd = friction_factor(Re, roughness/D); dP = fd L / D * rho V^2 / 2
-range_note: "Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.43447321097365"
+range_note: "Inputs: m, rho, mu, d and l > 0; roughness >= 0. No other range of validity is specified for this equation."
 citations:
   - source: "Crane Co. Flow of Fluids Through Valves, Fittings, and Pipe. Crane, 2009."
     locator: "not read: no locator"

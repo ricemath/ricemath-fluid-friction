@@ -9,7 +9,7 @@ fluids_function: "friction_factor"
 fixture: friction_factor
 formula_tex: |
   fd = 64/Re for Re < 2040 (LAMINAR_TRANSITION_PIPE), else Clamond(Re, eD)
-range_note: "A table of the supposed limits of each correlation is as follows. Note that the spaces in the method names are replaced by underscores in the actual function names and when provided as the `Method` argument. The default method is likely to be sufficient."
+range_note: "Inputs: Re > 0 and eD >= 0. The range is that of the method the call uses: laminar below Re 2040, Clamond at and above it."
 citations:
   - source: "Avila, Kerstin, David Moxey, Alberto de Lozar, Marc Avila, Dwight Barkley, and Björn Hof. 'The Onset of Turbulence in Pipe Flow.' Science 333, no. 6039 (July 8, 2011): 192-96. doi:10.1126/science.1203223."
     work: avila2011

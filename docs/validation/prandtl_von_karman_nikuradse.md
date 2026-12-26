@@ -8,7 +8,7 @@ Calculates Darcy friction factor for smooth pipes as a function of Reynolds numb
 \frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{2.51}{Re\sqrt{f}}\right) ; \frac{1}{\sqrt{f}}\approx 2\log_{10}(\text{Re}\sqrt{f})-0.8 ; f_d = \frac{\frac{1}{4}\log_{10}^2}{\left(\text{lambertW}\left(\frac{ \log(10)Re}{2(2.51)}\right)\right)^2}
 ```
 
-Stated range: This equation is often stated as follows; the correct constant is not 0.8, but 2log10(2.51) or approximately 0.7993474:
+Stated range: Inputs: Re > 0. The law is for smooth pipes, for turbulent flow.
 
 ## Sources
 

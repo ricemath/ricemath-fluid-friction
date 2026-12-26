@@ -5,12 +5,6 @@
 `excel-xll/` holds a native Excel add-in, an XLL, in C over the C library of `capi/`.
 The XLL has no formula of its own: every function calls the C library and returns the double that it gives.
 
-## Status
-
-XLL parts 1 to 3 are done: the 38 functions, the replay of the fixtures under wine, and this document.
-The XLL is for 64-bit Excel for Windows only.
-It is not code-signed and it is not published.
-
 ## Which route
 
 | | Office.js add-in (`docs/excel.md`) | XLL (this document) |
@@ -186,21 +180,24 @@ The harness compares value and std_dev of these functions with `tests/data/uncer
 
 ## Build
 
-The gate builds the XLL on a host with mingw-w64, the Rust windows-gnu target and wine:
+Build the XLL on a host with mingw-w64, the Rust windows-gnu target and wine:
 
 1. The capi static library for the Rust target `x86_64-pc-windows-gnu`:
    `cargo build --offline --locked --release --target x86_64-pc-windows-gnu -p ricemath-fluid-friction-capi`.
 2. The native libraries that the static library needs are read with `cargo rustc ... -- --print native-static-libs`.
-3. `x86_64-w64-mingw32-gcc -shared excel-xll/src/xll.c`, the static library and the native libraries, with the warning flags of the gate and `-Werror`.
+3. `x86_64-w64-mingw32-gcc -shared excel-xll/src/xll.c`, the static library and the native libraries, with strict warning flags and `-Werror`.
 4. The output is `target/xll/ricemath_fluid_friction.xll`.
    The harness `target/xll/harness.exe` is built the same way from `excel-xll/tests/harness.c`.
 
 ## Install
 
-These are owner steps. The gate does not run them.
+The XLL is for 64-bit Excel for Windows only.
+It is not code-signed and it is not published.
+
+Do these steps by hand on your computer.
 
 1. Copy `ricemath_fluid_friction.xll` to a trusted folder.
-2. The XLL is never code-signed (owner decision of 2026-12-02), and the build has no signing step.
+2. The XLL is never code-signed, and the build has no signing step.
    Windows SmartScreen or Excel may warn about an unsigned add-in.
 3. A file that was downloaded carries the Mark of the Web, and Excel blocks such an XLL.
    Unblock it: right-click the file, choose Properties, tick Unblock on the General tab, and choose OK.
@@ -215,23 +212,6 @@ It holds interface facts only: type codes, error codes, function numbers and the
 No Microsoft SDK file is in the tree, and none is fetched.
 Only the members that the XLL uses are declared.
 The size checks (`_Static_assert` on the size of `XLOPER12` and the offset of `xltype`) pin the 64-bit layout.
-
-## Lint and tests
-
-The gate runs these XLL steps:
-
-- the cross build with `-Wall -Wextra -Wpedantic -Werror` and more warning flags;
-- clang-tidy with `excel-xll/.clang-tidy`;
-- cppcheck with `--platform=win64`;
-- the wine harness `excel-xll/tests/harness.c`.
-
-The harness plays the Excel host.
-It checks the registration, the equal-bits replay of the fixture results, the replay of the route O fixtures, and this document.
-The document check compares the example below with what the exported UDFs give, and checks that the document names every Excel id and every procedure name.
-It prints the first differing line on a failure.
-The wine prefix is `target/xll/wine`, with the DLL overrides `mscoree,mshtml=`.
-
-An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as `// cppcheck-suppress <id> ; <reason>` for cppcheck.
 
 ## Example
 
@@ -248,3 +228,22 @@ Re = 100000, e/D = 0.0001
 =FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT(A3) -> 62.1922245864
 =FLUIDFRICTION.RECTANGULAR_LAMINAR_PRODUCT_U(A3,B3) -> 62.1922245864, 0.273306339035
 ```
+
+## Technical notes
+
+### Lint and tests
+
+The gate runs these XLL steps:
+
+- the cross build with `-Wall -Wextra -Wpedantic -Werror` and more warning flags;
+- clang-tidy with `excel-xll/.clang-tidy`;
+- cppcheck with `--platform=win64`;
+- the wine harness `excel-xll/tests/harness.c`.
+
+The harness plays the Excel host.
+It checks the registration, the equal-bits replay of the fixture results, the replay of the route O fixtures, and this document.
+The document check compares the example below with what the exported UDFs give, and checks that the document names every Excel id and every procedure name.
+It prints the first differing line on a failure.
+The wine prefix is `target/xll/wine`, with the DLL overrides `mscoree,mshtml=`.
+
+An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as `// cppcheck-suppress <id> ; <reason>` for cppcheck.

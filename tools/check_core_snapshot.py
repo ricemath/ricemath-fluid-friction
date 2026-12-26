@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored copy of the shared number crate against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]      (default: vendor/generated/num-core)

@@ -49,6 +49,7 @@ pub mod laminar;
 pub mod limits;
 pub mod pressure;
 pub mod uncertain;
+pub mod whole_task;
 
 pub use float::Float;
 pub use input::Error;

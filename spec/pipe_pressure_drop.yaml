@@ -1,0 +1,27 @@
+# Spec of one public function; checked by tools/check_specs.py.
+name: pipe_pressure_drop
+module: whole_task
+status: implemented
+row: FLUIDFRICTION-WHOLE-PIPE-PRESSURE-DROP-1-RS
+signature: "pub fn pipe_pressure_drop<T: Float>(volume_flow: T, density: T, viscosity: T, diameter: T, roughness: T, length: T, gravity: T) -> Result<PipePressureDrop<T>, Error>"
+summary: "Calculates velocity, Reynolds number, friction factor, pressure drop, head loss and pumping power of a straight round pipe in one call."
+fluids_function: "one_phase_dP"
+fixture: pressure
+formula_tex: |
+  v = q / (pi/4 d^2); Re = rho v d / mu; fd = friction_factor(Re, e/d); dP = fd L / d * rho v^2 / 2; h = dP / (rho g); P = dP q
+range_note: "Inputs: q, rho, mu, d, l and g > 0; 0 <= roughness < d. A straight pipe with no fittings and constant density."
+citations:
+  - source: "fluids (Caleb Bell, MIT), fluids/friction.py, commit 7737f7051109d4de62cfccfc38af37a9214c3103"
+    locator: "function one_phase_dP (docstring and code)"
+    read: direct
+validation:
+  - route: O
+    what: "worked examples calculated apart from this crate (tests/whole_task.rs, relative tolerance 1e-9 and 1e-8)"
+    test: tests/whole_task.rs
+  - route: X
+    what: "each field equals the direct call of the crate function that makes it (same bits); pressure_drop agrees with one_phase_dp within 1e-12"
+    test: tests/whole_task.rs
+  - route: P
+    what: "InvalidInput that names the argument, for NaN, infinity and each limit"
+    test: tests/whole_task.rs
+types: [f32, f64]

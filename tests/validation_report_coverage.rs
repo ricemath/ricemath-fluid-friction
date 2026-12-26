@@ -8,10 +8,16 @@ use std::path::Path;
 /// Functions with a section but no entry in `docs/validation-report.json`, each with its reason.
 /// A name here that is also in the report is an error. Any open fault is written here with the
 /// words "open fault" and its numbers; there is none now.
-const NOT_IN_REPORT: &[(&str, &str)] = &[(
-    "name",
-    "Method::name returns the text name of a method; it has no reference rows, only a property test",
-)];
+const NOT_IN_REPORT: &[(&str, &str)] = &[
+    (
+        "name",
+        "Method::name returns the text name of a method; it has no reference rows, only a property test",
+    ),
+    (
+        "pipe_pressure_drop",
+        "composite record of existing functions; its parts are in the report, its own checks are the worked examples and bit-equality tests in tests/whole_task.rs",
+    ),
+];
 
 /// A `_u` or `_propagate` function wraps its plain function; it has no reference rows of its own.
 const WRAPPER_SUFFIXES: [&str; 2] = ["_u", "_propagate"];

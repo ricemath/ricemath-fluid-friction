@@ -149,6 +149,19 @@ def seam_names(name: str) -> str:
     }.get(name, "none inside the valid formula domain; domain edges below")
 
 
+def whole_task_rows(lines: list[str]) -> list[str]:
+    """Mark the rows of the whole-task record functions: no C form, each part has its own."""
+    text = (
+        "| out: not in scope for the C forms: the result is a record; each part has its own form "
+        "for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity "
+        "> 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |"
+    )
+    return [
+        line.split("` |", 1)[0] + "` " + text if line.startswith("| `rust:whole_task::") else line
+        for line in lines
+    ]
+
+
 def build() -> str:
     """Produce the complete source inventory and calculated seam report."""
     lines = [
@@ -201,6 +214,7 @@ def build() -> str:
             )
         else:
             lines.append(f"| `{key}` | in scope | {limits(name)} | {seam_names(name)} |")
+    lines = whole_task_rows(lines)
     lines += [
         "",
         "## How to read seams",

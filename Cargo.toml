@@ -18,6 +18,14 @@ include = [
     "/docs/excel.md", "/docs/go.md", "/docs/guide/**", "/docs/matlab.md", "/docs/metadata.toml",
     "/docs/perl.md", "/docs/python.md", "/docs/validation/**", "/docs/validation-report.json",
     "/docs/wasm.md", "/spec/**", "/docs/expansion/validation/**",
+    # Tests of the repository itself (documents, workflows, generators, other languages) read files
+    # outside the package or start python3, node, git or a compiler. They run in tools/gate.sh.
+    "!/tests/bibliography/**", "!/tests/c_release_uncertain.rs", "!/tests/fortran_measured.rs",
+    "!/tests/go_uncertain_gate.rs", "!/tests/java_compat.rs", "!/tests/matlab_measured.rs",
+    "!/tests/perl_measured.rs", "!/tests/platform_workflows.rs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt", "!/tests/repo_doc_links.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/xll_uncertain_coverage.rs",
+    "!/tests/xll_uncertain_gate.rs", "!/tests/features/**", "!/tests/test_bdd_*.py",
 ]
 
 [features]

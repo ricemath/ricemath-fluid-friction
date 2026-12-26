@@ -262,6 +262,9 @@ if size > LIMIT:
 print("crates.io package: " + str(len(files)) + " files, archive " + str(size) + " bytes")
 PYPACKAGE
 
+step "crates.io package: cargo test in the unpacked package, with no python3, node or git"
+python3 -I tools/package_test.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

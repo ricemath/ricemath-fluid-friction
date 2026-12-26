@@ -11,7 +11,7 @@ This crate is for engineers and scientists who model single-phase flow in round 
 - It allocates no memory.
 - The default build has no unsafe code.
 - Results have the same bits on every platform, because all transcendental math uses `libm`.
-- It has one dependency: `libm`.
+- It has two dependencies: `libm` and the shared number crate `ricemath-core` (alias `num_core`). The measured-value type (`Measured`) comes from that crate, so one value can go into any ricemath library.
 
 ## Install
 

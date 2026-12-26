@@ -4,6 +4,11 @@
 //! `Measured` inputs and give an [`Uncertain`] result; the `_propagate` functions take arrays and
 //! give the gradient too. The value of a result has the same bits as the plain result.
 //! The plain calls do not use this module.
+//!
+//! The types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are
+//! shared by the ricemath libraries: they come from `ricemath-core` (alias `num_core`), so a
+//! `Measured` value of one library goes into another with no conversion. `Measured::new` gives
+//! the shared error, which changes into [`UncertainError`] with `?`.
 
 use core::fmt;
 

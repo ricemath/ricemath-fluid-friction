@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 public final class CoverageTest {
     /** Functions with no public Java method, each with the reason that java/README.md gives. */
     private static final List<String> EXCEPTIONS =
-        List.of("status_kind", "status_input", "status_name");
+        List.of("status_kind", "status_input", "status_name", "pipe_pressure_drop", "pipe_pressure_drop_f32");
 
     private CoverageTest() {
     }
@@ -51,7 +51,7 @@ public final class CoverageTest {
                         || x.getParameterTypes()[0] == Method.class));
             Check.that(found, "rm_friction_" + name + " has no Java method " + java + " and no exception entry");
         }
-        Check.that(count == 91, "the header has " + count + " functions, the test expects 91");
+        Check.that(count == 93, "the header has " + count + " functions, the test expects 93");
         System.out.println("CoverageTest ok: " + count + " functions");
     }
 }

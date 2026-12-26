@@ -161,6 +161,7 @@ Each example below is the body of a `main` function that has `double out`, `floa
 | [`friction_factor_with`](#friction_factor_with) | Tells you the friction factor with the method that you pick. |
 | [`darcy_weisbach`](#darcy_weisbach) | Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed. |
 | [`one_phase_dp`](#one_phase_dp) | Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is. |
+| [`pipe_pressure_drop`](#pipe_pressure_drop) | Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now. |
 
 Helper functions return their value directly:
 
@@ -1623,6 +1624,47 @@ status=0 value=6343.44824
 ```
 
 - **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
+
+### `pipe_pressure_drop`
+
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
+
+- **Call:** double precision, then single precision (the `_f32` form takes `float` and the record `rm_pipe_pressure_drop_f32`):
+  ```c
+  int32_t rm_friction_pipe_pressure_drop(double volume_flow, double density, double viscosity, double diameter, double roughness, double length, double gravity, rm_pipe_pressure_drop *out);
+  int32_t rm_friction_pipe_pressure_drop_f32(float volume_flow, float density, float viscosity, float diameter, float roughness, float length, float gravity, rm_pipe_pressure_drop_f32 *out);
+  ```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `volume_flow` | `double` (`float` for `_f32`) | m³/s | the volume flow | finite and greater than 0. |
+| `density` | `double` (`float` for `_f32`) | kg/m³ | the fluid density | finite and greater than 0. |
+| `viscosity` | `double` (`float` for `_f32`) | Pa·s | the dynamic viscosity | finite and greater than 0. |
+| `diameter` | `double` (`float` for `_f32`) | m | the inside diameter | finite and greater than 0. |
+| `roughness` | `double` (`float` for `_f32`) | m | the absolute wall roughness | finite, 0 or more, and less than the diameter. |
+| `length` | `double` (`float` for `_f32`) | m | the pipe length | finite and greater than 0. |
+| `gravity` | `double` (`float` for `_f32`) | m/s² | the gravity | finite and greater than 0. Give 9.80665 for standard gravity. |
+| `out` | `rm_pipe_pressure_drop *` | record | where the record goes | may be null (the status is then `RM_FRICTION_NULL_POINTER` and nothing is written); if not null, aligned and writable for one record |
+
+- **Result:** `int32_t` status. The record goes to `*out`: `velocity` (m/s), `reynolds`, `relative_roughness`, `friction_factor`, `pressure_drop` (Pa), `head_loss` (m), `pressure_gradient` (Pa/m), `pumping_power` (W) and `regime` (`int32_t`: `RM_FRICTION_REGIME_LAMINAR` is 0, `RM_FRICTION_REGIME_TURBULENT` is 1). Success writes `*out` once. An error leaves `*out` as it was. For measured inputs (a value with an uncertainty) a caller uses `one_phase_dp_u`, `friction_factor_u` and `darcy_weisbach_u`; this function takes plain numbers.
+- **Errors:** An input is outside its range (status `RM_FRICTION_INVALID_INPUT`, 1 plus the input position; `volume_flow` is position 0). A result that is not finite gives `RM_FRICTION_NO_VALUE`. A null `out` gives `RM_FRICTION_NULL_POINTER`. Read the position with `rm_friction_status_input`.
+- **Example:**
+
+```c
+rm_pipe_pressure_drop rec;
+status = rm_friction_pipe_pressure_drop(0.005, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.80665, &rec);
+printf("status=%d regime=%d pressure_drop=%.9g\n", (int)status, (int)rec.regime, rec.pressure_drop);
+```
+
+Prints:
+
+```text
+status=0 regime=1 pressure_drop=13098.2035
+```
+
+- **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, uses `darcy_weisbach` for the pressure drop, and adds the head loss, the gradient and the hydraulic pumping power.
 
 ## Errors
 

@@ -113,6 +113,8 @@ ricemath:fluidfriction:invalid_input
 
 All functions are in `ricemath.fluidfriction`. Click a name to go to its section. `ricemath.fluidfriction.version()` gives the version text. `ricemath.fluidfriction.functions()` gives a cell row of the 38 function names.
 
+The C function `rm_friction_pipe_pressure_drop` has no form in MATLAB and Octave. It gives a record of several results; the single functions that it joins are in this language.
+
 Not in this language: avci_karagoz_2009_propagate, avci_karagoz_2009_u, barr_1981_propagate, barr_1981_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, buzzelli_2008_propagate, buzzelli_2008_u, clamond_propagate, clamond_u, darcy_weisbach_propagate, darcy_weisbach_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, haaland_propagate, haaland_u, laminar_propagate, laminar_u, manadilli_1997_propagate, manadilli_1997_u, name, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, tsal_1989_propagate, tsal_1989_u, von_karman_propagate, von_karman_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 
 | Function | Group | What it gives |

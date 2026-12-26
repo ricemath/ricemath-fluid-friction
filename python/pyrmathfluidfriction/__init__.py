@@ -18,6 +18,9 @@ from ._errors import NoValueError as NoValueError
 from ._errors import UnavailableError as UnavailableError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
+from ._whole_task import PipePressureDrop as PipePressureDrop
+from ._whole_task import pipe_pressure_drop as pipe_pressure_drop
+from ._whole_task import pipe_pressure_drop_f32 as pipe_pressure_drop_f32
 
 # A pyo3 build of python/pyo3 alone holds only pyrmathfluidfriction/_native_pyo3: search it too.
 __path__ = extend_path(__path__, __name__)
@@ -129,6 +132,7 @@ __all__ = [
     "Method",
     "NearLimitWarning",
     "NoValueError",
+    "PipePressureDrop",
     "UnavailableError",
     "UnknownMethodError",
     "__version__",
@@ -184,6 +188,8 @@ __all__ = [
     "one_phase_dp_f32",
     "papaevangelo_2010",
     "papaevangelo_2010_f32",
+    "pipe_pressure_drop",
+    "pipe_pressure_drop_f32",
     "prandtl_von_karman_nikuradse",
     "prandtl_von_karman_nikuradse_f32",
     "rao_kumar_2007",

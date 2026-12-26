@@ -49,9 +49,9 @@ const examples = [...lines.join("\n").matchAll(/```js\n((?:(?!```)[\s\S])*?)\n``
 const whole = examples.filter((e) => e.code.includes("import "));
 const snippets = examples.filter((e) => !e.code.includes("import "));
 
-test("the page has two whole programs and one example for each of the 38 functions", () => {
+test("the page has two whole programs and one example for each of the 39 functions", () => {
   assert.equal(whole.length, 2);
-  assert.equal(snippets.length, 38);
+  assert.equal(snippets.length, 39);
 });
 
 function setup() {

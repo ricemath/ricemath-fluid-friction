@@ -12,7 +12,7 @@ public static partial class Program
     private static readonly double Eps32 = Math.Pow(2, -23);
 
     // The functions of the header that have no C# method, each with its reason (also named in csharp/README.md).
-    private static readonly string[] NoMethod = ["status_kind", "status_input", "status_name"];
+    private static readonly string[] NoMethod = ["status_kind", "status_input", "status_name", "pipe_pressure_drop"];
 
     public static int Main()
     {

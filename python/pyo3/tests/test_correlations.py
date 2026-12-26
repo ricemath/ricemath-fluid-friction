@@ -31,7 +31,13 @@ def test_correlations(suffix: str) -> None:
                     (index - VALID_COUNT) // len(args) % 4
                 ]
             compare(name + suffix, tuple(args))
-    expected = sum(inspect.isroutine(getattr(reference, name)) for name in reference.__all__)
+    # The two record functions are joined in Python from the single functions: no native twin.
+    records = {"pipe_pressure_drop", "pipe_pressure_drop_f32"}
+    expected = sum(
+        inspect.isroutine(getattr(reference, name))
+        for name in reference.__all__
+        if name not in records
+    )
     actual = sum(
         inspect.isbuiltin(getattr(native, name)) and "batch" not in name for name in dir(native)
     )

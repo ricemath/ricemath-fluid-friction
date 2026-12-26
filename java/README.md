@@ -115,6 +115,12 @@ Also in `FluidFriction`:
 
 **Not in Java:** `rm_friction_status_kind`, `rm_friction_status_input` and `rm_friction_status_name` of the C library have no Java method. The package reads a status code and turns it into an exception, so that a status code never reaches your code. Read the error kind and the input position from the exception.
 
+### pipePressureDrop
+
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
+
+**Not in Java:** `rm_friction_pipe_pressure_drop` and `rm_friction_pipe_pressure_drop_f32` of the C library have no Java method. It gives a record of several results; the single functions that it joins are in this language. Use `onePhaseDp`, `frictionFactor` and `darcyWeisbach`.
+
 ### laminar
 
 

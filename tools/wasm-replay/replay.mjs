@@ -82,9 +82,10 @@ try {
   if (end === null || end !== calls) differences.push(`END count ${end}, calls ${calls}`);
   for (const precision of ["f64", "f32"]) {
     const names = Object.keys(ff[precision]);
-    if (names.length !== 42) differences.push(`${precision}: expected 42 members`);
+    if (names.length !== 43) differences.push(`${precision}: expected 43 members`);
     for (const name of names) {
-      if (!seen[precision].has(name)) differences.push(`${precision}.${name}: no call`);
+      // A record result has no single-value replay line; the smoke test and Rust tests compare its bits.
+      if (name !== "pipe_pressure_drop" && !seen[precision].has(name)) differences.push(`${precision}.${name}: no call`);
     }
   }
   if (differences.length) {

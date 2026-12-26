@@ -12,8 +12,10 @@
 use core::ffi::c_char;
 pub mod measured;
 mod uncertain;
+pub mod whole_task;
 use ricemath_fluid_friction::{Error, Float, Method};
 pub use uncertain::*;
+pub use whole_task::*;
 /// Successful evaluation.
 pub const RM_FRICTION_OK: i32 = 0;
 /// Invalid input; higher bytes may identify the parameter.

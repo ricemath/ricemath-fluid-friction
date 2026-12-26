@@ -119,6 +119,7 @@ Both have the same 38 functions. The examples below use the object `ff` of the N
 | [`friction_factor_with`](#friction_factor_with) | Tells you the friction factor with the method that you pick. |
 | [`darcy_weisbach`](#darcy_weisbach) | Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed. |
 | [`one_phase_dp`](#one_phase_dp) | Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is. |
+| [`pipe_pressure_drop`](#pipe_pressure_drop) | Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now. |
 
 Other exports:
 
@@ -1346,6 +1347,44 @@ Prints:
 ```
 
 - **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
+
+### `pipe_pressure_drop`
+
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
+
+- **Call:** `ff.f64.pipe_pressure_drop({ volume_flow, density, viscosity, diameter, roughness, length, gravity })` in double precision, `ff.f32.pipe_pressure_drop(...)` in single precision. It takes one object with named inputs.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `volume_flow` | `number` | m³/s | the volume flow | finite and greater than 0. |
+| `density` | `number` | kg/m³ | the fluid density | finite and greater than 0. |
+| `viscosity` | `number` | Pa·s | the dynamic viscosity | finite and greater than 0. |
+| `diameter` | `number` | m | the inside diameter | finite and greater than 0. |
+| `roughness` | `number` | m | the absolute wall roughness | finite, 0 or more, and less than the diameter. |
+| `length` | `number` | m | the pipe length | finite and greater than 0. |
+| `gravity` | `number` | m/s² | the gravity | finite and greater than 0. Give 9.80665 for standard gravity. |
+
+- **Result:** `PipePressureDrop`, a plain object with `velocity` (m/s), `reynolds`, `relative_roughness`, `regime` (`"laminar"` or `"turbulent"`), `friction_factor`, `pressure_drop` (Pa), `head_loss` (m), `pressure_gradient` (Pa/m) and `pumping_power` (W). For measured inputs (a value with an uncertainty) a caller uses `one_phase_dp_u`, `friction_factor_u` and `darcy_weisbach_u`; this function takes plain numbers.
+- **Errors:** An input is outside its range (`FrictionError`, code `invalid_input`), or a result is not finite (`FrictionError`, code `no_value`). `error.input` names the argument.
+- **Example:**
+
+```js
+const r = ff.f64.pipe_pressure_drop({
+  volume_flow: 0.005, density: 998.2, viscosity: 1.002e-3, diameter: 0.08,
+  roughness: 4.5e-5, length: 100, gravity: 9.80665,
+});
+console.log(r.regime, r.pressure_drop);
+```
+
+Prints:
+
+```text
+turbulent 13098.203484334586
+```
+
+- **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, uses `darcy_weisbach` for the pressure drop, and adds the head loss, the gradient and the hydraulic pumping power.
 
 ## Errors
 

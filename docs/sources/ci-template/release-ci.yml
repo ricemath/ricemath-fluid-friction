@@ -49,7 +49,18 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
-      - run: cargo test --release --locked --workspace
+      - name: Test the core crate from the unpacked package
+        run: |
+          cargo package --no-verify --allow-dirty --locked
+          crates=(target/package/${LIB_CRATE}-*.crate)
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          pkg_dir="$RUNNER_TEMP/unpacked"
+          if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
+          mkdir -p "$pkg_dir"
+          tar -xzf "${crates[0]}" -C "$pkg_dir"
+          (cd "$pkg_dir"/${LIB_CRATE}-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
+      - name: Test the other crates (function tests only)
+        run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib
       - name: Build the C library
         if: hashFiles('capi/tests/smoke.c') != ''
         run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"

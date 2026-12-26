@@ -154,6 +154,10 @@ def check_core_safety(root: Path, faults: Faults) -> None:
             faults.append((name, "core source must contain no scoped unsafe exceptions"))
 
 
+CARGO_CONFIG_LINE_1 = "[env]"
+CARGO_CONFIG_LINE_2 = 'CLIPPY_CONF_DIR = { value = "tools/lint", relative = true }'
+
+
 def check_tables(root: Path, faults: Faults) -> None:
     """R1 and R2: the lint tables, the manifests, src/lib.rs and the configuration files."""
     for name, path in files(root):
@@ -175,6 +179,15 @@ def check_tables(root: Path, faults: Faults) -> None:
     gate = (root / "tools/gate.sh").read_text()
     if 'export CLIPPY_CONF_DIR="$(pwd)/tools/lint"' not in gate:
         faults.append(("tools/gate.sh", "missing CLIPPY_CONF_DIR export to tools/lint"))
+    cargo_config = root / ".cargo/config.toml"
+    wanted_config = [CARGO_CONFIG_LINE_1, CARGO_CONFIG_LINE_2]
+    got_config = (
+        [s.strip() for s in cargo_config.read_text().splitlines() if s.strip()]
+        if cargo_config.is_file()
+        else []
+    )
+    if got_config != wanted_config:
+        faults.append((".cargo/config.toml", "missing or differs: CLIPPY_CONF_DIR for plain cargo clippy"))
     for name, expected in TEXTS.items():
         path = root / name
         actual = path.read_text() if path.is_file() else ""
@@ -323,6 +336,17 @@ def self_test() -> int:
                 print(f"check_lints: self-test: not detected: {label}")
                 return 1
         if not core_safety_self_test(copy):
+            return 1
+        # A copy without .cargo/config.toml fails and the output names the file.
+        config = copy / ".cargo/config.toml"
+        saved = config.read_text()
+        config.unlink()
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = check(copy)
+        config.write_text(saved)
+        if status != 1 or ".cargo/config.toml" not in output.getvalue():
+            print("check_lints: self-test: missing .cargo/config.toml not detected")
             return 1
         # The generator's lint-only mode updates source hashes and rejects fixture edits.
         generator = copy / "tools/oracle/gen_fixtures.py"

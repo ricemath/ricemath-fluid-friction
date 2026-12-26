@@ -134,3 +134,5 @@ Commands: `cargo test --offline --test sverif`: 9 passed, 0 failed, 1 ignored. `
 Statement changes: D6.3 is now yes. D3.8 is now no (F7). D6.4 and D6.7 stay no. The rows listed under F4 stay SKIPPED. Grade is the lowest open grade: C.
 
 SVERIF: C 2026-12-07 42b48799b212e8ebac83bce03af613fa48d35b1d
+
+2026-12-25: finding F7 is closed. `brkic_2011_1` returns NoValue where beta is lost at the largest subnormal Reynolds number (Rust, Go, Ada); the test `strict_extreme_agreement` in `tests/sverif.rs` runs without `#[ignore]` and passes.

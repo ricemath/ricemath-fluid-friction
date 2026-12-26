@@ -554,7 +554,7 @@ fn specification_contracts() {
 
 // F7 (D3.8): given every generated largest-subnormal input, when the direct function runs, then
 // NoValue is accepted, and a finite result needs a finite positive O and agrees with it within route
-// k, even where the floating reference has no value. Ignored: Brkic 2011-1 still fails.
+// k, even where the floating reference has no value.
 fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
     let text = std::fs::read_to_string("tests/sverif/generated/fresh_points.tsv").unwrap();
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -582,7 +582,6 @@ fn strict_extremes<T: Float>(kind: &str) -> Vec<String> {
     bad
 }
 #[test]
-#[ignore = "open finding F7 (D3.8): strict subnormal-input O agreement fails"]
 fn strict_extreme_agreement() {
     let mut bad = strict_extremes::<f64>("f64");
     bad.extend(strict_extremes::<f32>("f32"));

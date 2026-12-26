@@ -152,7 +152,7 @@ def seam_names(name: str) -> str:
 def whole_task_rows(lines: list[str]) -> list[str]:
     """Mark the rows of the whole-task record functions: no C form, each part has its own."""
     text = (
-        "| not in scope for the C forms: the result is a record; each part has its own form "
+        "| out: not in scope for the C forms: the result is a record; each part has its own form "
         "for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity "
         "> 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |"
     )

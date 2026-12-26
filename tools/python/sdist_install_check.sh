@@ -17,17 +17,17 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/sdist-check.XXXXXX")
 trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$WORK"' EXIT
 python3 -m venv --system-site-packages "$WORK/venv"
 if [ -x "$WORK/venv/bin/python" ]; then PY="$WORK/venv/bin/python"; else PY="$WORK/venv/Scripts/python"; fi
+# Unpack the archive: the package keeps vendor/ out, and [patch.crates-io] needs the checked copy of
+# ricemath-core until version 0.1.3 is published, so put it in the unpacked tree before any build.
+mkdir "$WORK/src" "$WORK/wheels"
+python3 -I -m tarfile -e "$ARCHIVE" "$WORK/src"
+PKG=$(find "$WORK/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+mkdir -p "$PKG/vendor/generated"
+cp -R "$ROOT/vendor/generated/num-core" "$PKG/vendor/generated/num-core"
 if "$PY" -c 'import maturin' >/dev/null 2>&1; then
-  "$PY" -m pip install --quiet --no-deps --no-build-isolation "$ARCHIVE"
+  "$PY" -m pip install --quiet --no-deps --no-build-isolation "$PKG"
 else
   # maturin is a program only: build the wheel from the unpacked archive and install that.
-  mkdir "$WORK/src" "$WORK/wheels"
-  python3 -I -m tarfile -e "$ARCHIVE" "$WORK/src"
-  PKG=$(find "$WORK/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-  # The package keeps vendor/ out; [patch.crates-io] needs the checked copy of ricemath-core
-  # until version 0.1.3 is published, so put it in the unpacked tree.
-  mkdir -p "$PKG/vendor/generated"
-  cp -R "$ROOT/vendor/generated/num-core" "$PKG/vendor/generated/num-core"
   (cd "$PKG" && maturin build --release --offline -i "$PY" --out "$WORK/wheels")
   "$PY" -m pip install --quiet --no-deps --no-index --find-links "$WORK/wheels" pyrmathfluidfriction
 fi

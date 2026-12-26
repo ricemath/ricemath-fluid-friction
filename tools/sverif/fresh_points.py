@@ -318,42 +318,49 @@ NEW_FUNCTIONS = (
 )
 
 
+MpF = Any  # an mpmath number
+REL_SD = 0.01
+
+
 def _round(kind: str, x: float) -> float:
     return x if kind == "f64" else struct.unpack("f", struct.pack("f", x))[0]
 
 
-def _rect_product(mp: ModuleType, a: Any) -> Any:
-    """Exact series with tanh, summed by mpmath (independent of the crate's loop)."""
+def _rect_product(mp: ModuleType, a: MpF) -> MpF:
+    """Sum the exact series with tanh, summed by mpmath (independent of the crate's loop)."""
     if a == 0:
         return mp.mpf(96)
     s = mp.nsum(lambda j: mp.tanh((2 * j + 1) * mp.pi / (2 * a)) / (2 * j + 1) ** 5, [0, mp.inf])
     return 96 / ((1 + a) ** 2 * (1 - 192 * a * s / mp.pi**5))
 
 
-def _ann_product(mp: ModuleType, k: Any) -> Any:
-    """Closed form of the laminar annulus, valid on the whole range."""
+def _ann_product(mp: ModuleType, k: MpF) -> MpF:
+    """Evaluate the closed form of the laminar annulus, valid on the whole range."""
     if k == 0:
         return mp.mpf(64)
     return 64 * (1 - k) ** 2 / (1 + k**2 + (1 - k**2) / mp.log(k))
 
 
-def _dh_rect(mp: ModuleType, w: Any, h: Any) -> Any:
+def _dh_rect(w: MpF, h: MpF) -> MpF:
+    """Return the rectangular hydraulic diameter."""
     return 2 * w * h / (w + h)
 
 
-def _dh_ann(mp: ModuleType, ri: Any, ro: Any) -> Any:
+def _dh_ann(ri: MpF, ro: MpF) -> MpF:
+    """Return the annular hydraulic diameter."""
     return 2 * (ro - ri)
 
 
-def _darcy(mp: ModuleType, fd: Any, ln: Any, d: Any, rho: Any, v: Any) -> Any:
+def _darcy(fd: MpF, ln: MpF, d: MpF, rho: MpF, v: MpF) -> MpF:
+    """Return the Darcy-Weisbach pressure drop."""
     return fd * ln / d * rho * v * v / 2
 
 
 def _uncertain_row(mp: ModuleType, name: str, kind: str, fn: Callable[..., Any],
-                   xs: tuple[float, ...], rel: float) -> str:
-    """Value, standard deviation and gradient from mpmath numeric derivatives."""
+                   xs: tuple[float, ...]) -> str:
+    """Return value, standard deviation and gradient from mpmath numeric derivatives."""
     xr = [_round(kind, x) for x in xs]
-    sd = [_round(kind, abs(x) * rel) for x in xr]
+    sd = [_round(kind, abs(x) * REL_SD) for x in xr]
     mx = [mp.mpf(x) for x in xr]
     grads = []
     for i in range(len(mx)):
@@ -367,44 +374,44 @@ def _uncertain_row(mp: ModuleType, name: str, kind: str, fn: Callable[..., Any],
 
 
 def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
-    """Fresh points for the functions added since 2026-12-07; no crate call."""
+    """Return fresh points for the functions added since 2026-12-07; no crate call."""
     rows: list[str] = []
     ratios = (0.0371, 0.2713, 0.4937, 0.7313, 0.99731)
     ann = (0.0137, 0.2713, 0.3329, 0.3337, 0.7313, 0.99731)
     rect_pairs = ((0.0371, 1.7313), (0.2713, 0.2731), (3.1371, 0.0137), (1.2371, 1.3713))
     ann_pairs = ((0.0137, 0.4713), (0.2371, 0.3137), (1.3731, 3.7131), (0.3137, 0.31371))
     darcy_in = (0.0237, 17.31, 0.0731, 997.25, 2.371)
-    clam = dict((n, f) for n, f, *_ in formulas.FUNCTIONS)["clamond"]
+    clam = {n: f for n, f, *_ in formulas.FUNCTIONS}["clamond"]
     for kind in ("f64", "f32"):
         for a in ratios:
             x = _round(kind, a)
             rows.append("\t".join(["rectangular_laminar_product", kind, repr(x), "-",
                 format(float(_rect_product(mp, mp.mpf(x))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "rectangular_laminar_product_u", kind,
-                lambda t: _rect_product(mp, t), (a,), 0.01))
+                lambda t: _rect_product(mp, t), (a,)))
         for k in ann:
             x = _round(kind, k)
             rows.append("\t".join(["annular_laminar_product", kind, repr(x), "-",
                 format(float(_ann_product(mp, mp.mpf(x))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "annular_laminar_product_u", kind,
-                lambda t: _ann_product(mp, t), (k,), 0.01))
+                lambda t: _ann_product(mp, t), (k,)))
         for w, h in rect_pairs:
             xw, xh = _round(kind, w), _round(kind, h)
             rows.append("\t".join(["rectangular_hydraulic_diameter", kind, f"{xw!r},{xh!r}", "-",
-                format(float(_dh_rect(mp, mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]))
+                format(float(_dh_rect(mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "rectangular_hydraulic_diameter_u", kind,
-                lambda a, b: _dh_rect(mp, a, b), (w, h), 0.01))
+                lambda a, b: _dh_rect(a, b), (w, h)))
         for ri, ro in ann_pairs:
             xi, xo = _round(kind, ri), _round(kind, ro)
             rows.append("\t".join(["annular_hydraulic_diameter", kind, f"{xi!r},{xo!r}", "-",
-                format(float(_dh_ann(mp, mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]))
+                format(float(_dh_ann(mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]))
             rows.append(_uncertain_row(mp, "annular_hydraulic_diameter_u", kind,
-                lambda a, b: _dh_ann(mp, a, b), (ri, ro), 0.01))
+                lambda a, b: _dh_ann(a, b), (ri, ro)))
         rows.append(_uncertain_row(mp, "darcy_weisbach_u", kind,
-            lambda *a: _darcy(mp, *a), darcy_in, 0.01))
+            lambda *a: _darcy(*a), darcy_in))
         for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):
             rows.append(_uncertain_row(mp, "friction_factor_u", kind,
-                lambda r, e: clam(formulas.MP, r, e), (re0, ed0), 0.01))
+                lambda r, e: clam(formulas.MP, r, e), (re0, ed0)))
     return rows
 
 

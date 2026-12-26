@@ -1,6 +1,0 @@
-FLUIDFRICTION-GITHUB-GATE-RUNS-ONLY-FOR-SHARED-BRANCHES: point the workflow test at the new gate trigger
-
-The gate-prerequisites test still asserted the old line `on: [push, pull_request]`.
-It now asserts the branch and tag filter of ci.yml. No new test is added.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

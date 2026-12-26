@@ -25,4 +25,6 @@ python/build/
 obj/
 # Fortran module files a compile leaves below fortran/ (go/go.mod is a source file and stays tracked)
 /fortran/**/*.mod
+# Texts of old commit messages; not part of the library
+.git-msg/
 /fortran/**/*.smod

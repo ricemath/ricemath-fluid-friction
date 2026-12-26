@@ -59,7 +59,7 @@ def main():
         env["PATH"] = bin_dir
         env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
         # cargo and rustc are rustup links; they need the toolchain home of the caller.
-        result = subprocess.run([os.path.join(bin_dir, "cargo"), "test", "--offline", "--config", patch],
+        result = subprocess.run([os.path.join(bin_dir, "cargo"), "test", "--offline", "--no-fail-fast", "--config", patch],
                                 cwd=folders[0], env=env, capture_output=True, text=True, check=False)
         if result.returncode != 0:
             sys.stdout.write(result.stdout)

@@ -136,3 +136,54 @@ Statement changes: D6.3 is now yes. D3.8 is now no (F7). D6.4 and D6.7 stay no. 
 SVERIF: C 2026-12-07 42b48799b212e8ebac83bce03af613fa48d35b1d
 
 2026-12-25: finding F7 is closed. `brkic_2011_1` returns NoValue where beta is lost at the largest subnormal Reynolds number (Rust, Go, Ada); the test `strict_extreme_agreement` in `tests/sverif.rs` runs without `#[ignore]` and passes.
+
+## Recheck 5, after repair rows SVERIF-FIX-R4-* and the new duct and uncertainty functions (2026-12-26; base 535e4b1a35731c9ef24877961e8dbc88007eebb9)
+
+Commands: `cargo test --offline --test sverif`: 13 passed, 0 failed, 4 ignored. `cargo test --offline --test sverif -- --ignored`: 4 failed, 0 passed (`f32_accuracy_documented` F3, `duct_f32_documented` F8, `duct_spec_locators` F9, `duct_binding_statement_true` F10), as required. `python3 -I -c 'import mpmath'` works (mpmath 1.3.0). Public function names: 43 at 42b48799b212, 63 now (20 new, listed in docs/sverif/dod.md). Definitions D1.46 to D7.13 (30 statements) were written before any new function body was read. No line outside docs/sverif, tests/sverif.rs, tools/sverif/fresh_points.py and tests/sverif/generated/fresh_points.tsv is changed.
+
+Fresh points: `python3 -I tools/sverif/fresh_points.py --scope-added` replaces the rows of the 10 new families in tests/sverif/generated/fresh_points.tsv (84 rows, both types, mpmath at 60 digits; uncertainty rows use mpmath numeric derivatives). The old 489 rows are kept, so the file has 573 rows; the limit of 400 rows was not met because shrinking the old rows needs the pinned fluids source, which is not on this box. None of the new inputs is in tests/fixtures/ (those files hold only friction and pressure rows with other inputs). The old `fresh` test skips the new families; `scope_added_fresh_points` checks them.
+
+Closed findings re-read:
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F7 (D3.8) | closed | `strict_extreme_agreement` passes without ignore. Two more inputs of the same kind pass in `brkic_subnormal_other_inputs`: f64 1e-310, 4.9e-324, 1e-315 and f32 1e-40, 1.4e-45, 5e-39 give NoValue or a finite value. |
+| F1, F2, F5, F6 | closed | Unchanged; `colebrook_below_domain_limit`, `colebrook_below_domain_limit_f32`, `core_safety_contract` and `specification_contracts` pass. |
+| F3 (D6.4) | open, B | R4-2 did not land. `f32_accuracy_documented` (now `#[ignore = "F3"]`) finds no f32 statement in the rustdoc of colebrook, friction_factor, moody, wood_1966, eck_1973, jain_1976, swamee_jain_1976, churchill_1977, chen_1979, round_1980, laminar, clamond, prandtl_von_karman_nikuradse, von_karman, darcy_weisbach, one_phase_dp. blasius now passes. |
+| F3 (D6.7) | open, B | Unchanged: PLAN.md still defers other languages and Python. |
+| F4 | open, B | Not re-proved here: D1.43 stays yes; D2.12, D2.15, D3.1, D3.2, D3.7, D3.12, D3.14, D3.18, D4.2 to D4.6, D5.1 to D5.6 (fresh points are not replayed in any binding) and D7.4 to D7.6 stay SKIPPED, reason "not checked in this row". |
+
+New findings:
+
+F8 (B, D6.8): the rustdoc of the eight duct functions (plain, `_u`, `_propagate`) in src/duct_laminar.rs has no f32 statement. Input: the doc block. Expected: f32 rounding and accuracy. Found: none. Ignored test `duct_f32_documented`.
+F9 (B, D6.9): the 12 duct spec files (spec/rectangular_*.yaml, spec/annular_*.yaml) have `locator: missing`; the 38 older specs were repaired by R3-1. Ignored test `duct_spec_locators`.
+F10 (B, D5.13): src/lib.rs:10 says bindings for the duct functions are deferred, but capi/include/ricemath_fluid_friction.h declares `rm_friction_rectangular_laminar_product` and the other duct functions. Ignored test `duct_binding_statement_true`.
+
+| Statement IDs | Verdict | Evidence |
+|---|---|---|
+| D1.1 to D1.45 (old) | unchanged from Recheck 4 | D1.43 yes; D1.45 yes after F5 closed; all others as in the tables above. |
+| D2.1 to D2.15, D3.1 to D3.18, D4.1 to D4.12 (old) | as in Recheck 4 | `cargo test --offline --test sverif`: all not ignored tests pass; D3.8 is yes (F7 closed). D2.12, D2.15, D3.1, D3.2, D3.7, D3.12, D3.14, D3.18, D4.2 to D4.6 are SKIPPED: not checked in this row. |
+| D5.1 to D5.12 (old) | SKIPPED | Not checked in this row; the fresh points are not replayed in a binding. |
+| D6.1 to D6.3, D6.5, D6.6 | yes | As in Recheck 4. |
+| D6.4, D6.7 | no | F3. |
+| D7.1 to D7.3, D7.7 to D7.10 (old) | yes | `cargo test --offline --test sverif` passes; no whole-board read. D7.4 to D7.6 SKIPPED as above. |
+| D1.46, D1.47, D1.48, D1.49 | yes | `scope_added_fresh_points` and `scope_added_edges_and_properties` call every plain and `_u` and `_propagate` form of the duct functions, Measured::new, exact, value and std_dev, friction_factor_u/_propagate, darcy_weisbach_u/_propagate. friction_factor_with_u, friction_factor_with_propagate, one_phase_dp_u and one_phase_dp_propagate are only named in src/pressure.rs and src/dispatch.rs; calling them is in D2.22 and D2.23. |
+| D2.16, D2.17, D2.18, D2.19 | yes | `scope_added_fresh_points`: 5 or 6 fresh points per family in f32 and f64 agree with mpmath within 4 f32 ulp or 64 f64 ulp. |
+| D2.20, D2.21 | yes | Same test: value bits equal the plain call (asserted in `unc`), std_dev and gradient within 1e-9 (f64) and 1e-5 (f32) of mpmath derivatives for the duct `_u` forms, darcy_weisbach_u and friction_factor_u. |
+| D2.22 | SKIPPED | friction_factor_u and friction_factor_propagate pass at 3 fresh points per type. friction_factor_with_u and friction_factor_with_propagate: not checked in this row. |
+| D2.23 | SKIPPED | one_phase_dp_u and one_phase_dp_propagate: not checked in this row. |
+| D3.19, D3.20, D3.21, D3.22 | yes | `scope_added_edges_and_properties`: ends 0 and 1, 96, 64, 56.908, invalid values, subnormal and largest finite inputs, both types. |
+| D3.23 | yes | Same test (k = 0.33329 and 0.33337 step below 1e-3) and fresh points at 0.3329 and 0.3337. |
+| D3.24 | yes | Same test: BadStdDev for -1, NaN, infinity; zero deviations give std_dev 0 for rectangular_hydraulic_diameter_u. |
+| D3.25 | SKIPPED | near_limit warnings: not checked in this row. |
+| D3.26 | SKIPPED | Only annular_laminar_product_u and darcy_weisbach_u are shown to fail on an invalid nominal input; the other families: not checked in this row. |
+| D4.13, D4.14, D4.15 | yes | Same test (swap bits, 21 ratios decreasing in (0, 96], u/propagate bit equality at every fresh point). |
+| D4.16 | SKIPPED | std_dev 0 is checked for one family; the gradient with exact inputs: not checked in this row. |
+| D5.13 | no | F10. |
+| D6.8 | no | F8. |
+| D6.9 | no | F9. |
+| D7.11, D7.12, D7.13 | yes | tests/sverif.rs tests named above; header line 1 of the TSV names the generator, 2026-12-26 and mpmath 1.3.0; `cargo test --offline --test sverif` runs in 0.24 s. |
+
+Statement changes: D3.8 is yes. D6.4 and D6.7 stay no. D6.8, D6.9 and D5.13 are no. SKIPPED statements of class D2 and D3 exist ("not checked in this row"), so grade A is not possible. The lowest open grade is B.
+
+SVERIF: B 2026-12-26 535e4b1a35731c9ef24877961e8dbc88007eebb9

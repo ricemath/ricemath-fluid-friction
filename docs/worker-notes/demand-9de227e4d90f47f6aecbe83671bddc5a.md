@@ -5,3 +5,4 @@ committed tests+tsv; next dod/report/followups
 ignored tests F3 F8 F9 added; now docs
 - 2026-12-26T13:26:47Z launcher: no commit for 60 s; 402 s elapsed. Files changed so far: docs/sverif/dod.md, docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9de227e4d90f47f6aecbe83671bddc5a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-26T13:31:13Z launcher: no commit for 60 s; 669 s elapsed. Files changed so far: docs/sverif/dod.md, docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9de227e4d90f47f6aecbe83671bddc5a.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+lint fixed, gate running

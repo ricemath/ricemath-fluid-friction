@@ -14,7 +14,7 @@ from pathlib import Path
 DEFAULT = "vendor/generated/num-core"
 
 
-def read_expected(snap):
+def read_expected(snap: Path) -> dict[str, str]:
     """Map path to digest from the `file <sha256> <path>` lines."""
     expected = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
@@ -24,7 +24,7 @@ def read_expected(snap):
     return expected
 
 
-def scan(root):
+def scan(root: Path) -> tuple[set[str], list[str]]:
     """Return (regular file names, linked names) below root."""
     found, linked = set(), []
     for path in sorted(root.rglob("*")):
@@ -36,7 +36,7 @@ def scan(root):
     return found, linked
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
     """Return a list of problem texts for the folder."""
     root = Path(folder)
     snap = root / "SNAPSHOT"
@@ -53,12 +53,14 @@ def check(folder):
     return problems
 
 
-def _link(d):
+def _link(d: Path) -> None:
+    """Replace NOTICE with a link."""
     (d / "NOTICE").unlink()
     (d / "NOTICE").symlink_to("README.md")
 
 
-def _append(d):
+def _append(d: Path) -> None:
+    """Change one byte of measured.rs."""
     with (d / "src/measured.rs").open("ab") as fh:
         fh.write(b"x")
 
@@ -71,7 +73,8 @@ CASES = {
 }
 
 
-def self_test():
+def self_test() -> int:
+    """Mutate copies of the folder; each change must be named."""
     base = Path("target") / "core-snapshot-selftest"
     shutil.rmtree(base, ignore_errors=True)
     base.mkdir(parents=True)
@@ -91,7 +94,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the check or the self test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     problems = check(argv[1] if len(argv) > 1 else DEFAULT)

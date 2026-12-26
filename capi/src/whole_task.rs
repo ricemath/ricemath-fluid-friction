@@ -124,7 +124,10 @@ fn status_of(names: &[&str], e: Error) -> i32 {
 }
 
 mod f64_record {
-    use super::*;
+    use super::{
+        FlowRegime, PipePressureDrop, RM_FRICTION_NULL_POINTER, RM_FRICTION_OK, RM_FRICTION_PANIC,
+        RM_FRICTION_REGIME_LAMINAR, RM_FRICTION_REGIME_TURBULENT, status_of,
+    };
     record!(
         RmPipePressureDrop,
         f64,
@@ -133,7 +136,10 @@ mod f64_record {
     );
 }
 mod f32_record {
-    use super::*;
+    use super::{
+        FlowRegime, PipePressureDrop, RM_FRICTION_NULL_POINTER, RM_FRICTION_OK, RM_FRICTION_PANIC,
+        RM_FRICTION_REGIME_LAMINAR, RM_FRICTION_REGIME_TURBULENT, status_of,
+    };
     record!(
         RmPipePressureDropF32,
         f32,

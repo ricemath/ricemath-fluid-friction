@@ -1079,7 +1079,7 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 ### pipe_pressure_drop
 
-**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust now.
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
 
 **More detail:** You give the volume flow, the fluid and the pipe. The function works out the speed v = q / (pi d^2 / 4), the Reynolds number and the relative roughness. It gets the friction factor with [friction_factor](#friction_factor) and the pressure drop with [darcy_weisbach](#darcy_weisbach), and it adds the head loss, the pressure gradient and the hydraulic pumping power in one record. Example: `pipe_pressure_drop(0.005, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.80665)` gives a pressure drop of about 13098.2 Pa, a head loss of about 1.338 m and a turbulent regime. The pipe is straight and has no fittings, and the density is constant. Near the Reynolds number 2040 the real flow can be either regime. Common mistakes: the ratio roughness/diameter for the roughness, the kinematic viscosity for the dynamic viscosity, and mm for m.
 

@@ -1577,6 +1577,58 @@ The program prints this:
 
 **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
 
+### `pipe_pressure_drop`
+
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
+
+**Call:** `pipe_pressure_drop(volume_flow: float, density: float, viscosity: float, diameter: float, roughness: float, length: float, gravity: float) -> PipePressureDrop`
+
+**32-bit form:** `pipe_pressure_drop_f32(volume_flow: float, density: float, viscosity: float, diameter: float, roughness: float, length: float, gravity: float) -> PipePressureDrop`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume_flow` | float | m³/s | volume flow | It must be finite and greater than 0. |
+| `density` | float | kg/m³ | fluid density | It must be finite and greater than 0. |
+| `viscosity` | float | Pa·s | dynamic viscosity | It must be finite and greater than 0. |
+| `diameter` | float | m | inside diameter of the pipe | It must be finite and greater than 0. |
+| `roughness` | float | m | absolute wall roughness | It must be finite, 0 or more, and less than the diameter. |
+| `length` | float | m | pipe length | It must be finite and greater than 0. |
+| `gravity` | float | m/s² | gravity | It must be finite and greater than 0. Give 9.80665 for standard gravity. |
+
+**Result:** `PipePressureDrop`, a frozen record with `velocity` (m/s), `reynolds`, `relative_roughness`, `regime` (`"laminar"` or `"turbulent"`), `friction_factor`, `pressure_drop` (Pa), `head_loss` (m), `pressure_gradient` (Pa/m) and `pumping_power` (W). For measured inputs (a value with an uncertainty) a caller uses `one_phase_dp_u`, `friction_factor_u` and `darcy_weisbach_u`; this function takes plain numbers.
+
+**Errors:**
+
+- `InvalidInputError` (also a `ValueError`). Cause: An input is outside its range; `error.input` names the argument. Fix: Give each input inside the limits in the table above.
+- `NoValueError` (also an `ArithmeticError`). Cause: a result is not finite. Fix: Change the inputs.
+
+**Example:**
+
+```python
+from pyrmathfluidfriction import pipe_pressure_drop
+
+r = pipe_pressure_drop(
+    volume_flow=0.005,
+    density=998.2,
+    viscosity=1.002e-3,
+    diameter=0.08,
+    roughness=4.5e-5,
+    length=100.0,
+    gravity=9.80665,
+)
+print(r.regime, f"{r.pressure_drop:.3f}")
+```
+
+The program prints this:
+
+```text
+turbulent 13098.203
+```
+
+**Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, uses `darcy_weisbach` for the pressure drop, and adds the head loss, the gradient and the hydraulic pumping power.
+
 ### `Method`
 
 `Method` is an integer enumeration (`IntEnum`). It has 34 members, numbered 0 to 33. Each member names one way to find the friction factor, for example `Method.COLEBROOK`. Pass a member to `friction_factor_with`. The attribute `name` of a member holds its name, and `value` holds its number.

@@ -17,10 +17,9 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/sdist-check.XXXXXX")
 trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$WORK"' EXIT
 python3 -m venv --system-site-packages "$WORK/venv"
 if [ -x "$WORK/venv/bin/python" ]; then PY="$WORK/venv/bin/python"; else PY="$WORK/venv/Scripts/python"; fi
-if "$PY" -c 'import maturin' >/dev/null 2>&1; then
-  "$PY" -m pip install --quiet --no-deps --no-build-isolation "$ARCHIVE"
-else
-  # maturin is a program only: build the wheel from the unpacked archive and install that.
+if true; then
+  # Always build the wheel from the unpacked archive: a pip build of the archive has no vendor/
+  # folder, so the offline cargo build fails inside the pip build backend.
   mkdir "$WORK/src" "$WORK/wheels"
   python3 -I -m tarfile -e "$ARCHIVE" "$WORK/src"
   PKG=$(find "$WORK/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)

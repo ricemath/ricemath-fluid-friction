@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gate (Ada): `ada/gate.sh` puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when it exists, so gnatcheck runs there. `ada/gnatcheck.rules` now uses the rule name `Metrics_Cyclomatic_Complexity:20` (the old name `Cyclomatic_Complexity` is not known). A gnatcheck exit code other than 0 fails the gate and prints the findings. When gprbuild is found, a missing AUnit (`aunit.gpr`) is an error that names AUnit, not a skip. The skip lines stay for a machine with no gprbuild or no gnatcheck.
+
 - Repository: the two compiled Fortran module files `fortran/ricemath_fluid_friction.mod` and `fortran/ricemath_fluid_friction_c.mod` are no longer tracked. `tools/gate.sh` now fails on any tracked `fortran/**/*.mod` or `*.smod` file (its `SCRATCH_RE` check), and `.gitignore` ignores them. The Fortran build writes module files to `target/` through `-J` and `fpm --build-dir`, so no step needs the in-place files.
 - CI: the GitHub `gate` workflow runs on push only for `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated locally before merge, so they no longer queue GitHub runs.
 - `brkic_2011_1` (Rust, Go, Ada) returns NoValue, not a wrong finite value, where `re` is so small (the largest subnormal) that beta is lost in rounding; other results keep their bits. Test: `strict_extreme_agreement` in `tests/sverif.rs`, no longer ignored.

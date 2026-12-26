@@ -1,0 +1,13 @@
+FLUIDFRICTION-GNATCHECK-RUNS-IN-THE-GATE: gnatcheck runs in the Ada gate step
+
+- ada/gate.sh: gate-bin goes first on PATH when it exists; a gnatcheck exit code
+  other than 0 fails the gate and prints gnatcheck.out; a missing AUnit with
+  gprbuild present is an error naming AUnit.
+- ada/gnatcheck.rules: Cyclomatic_Complexity -> Metrics_Cyclomatic_Complexity:20.
+
+Manual proof (goto planted in ada/src/ricemath_fluid_friction.adb, then removed):
+  non-exempted violations : 1
+  ricemath_fluid_friction.adb:11:07: goto statement
+  gate: ERROR: gnatcheck exit 1
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

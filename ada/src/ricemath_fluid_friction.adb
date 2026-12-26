@@ -8,8 +8,6 @@ is
    function Img (N : Natural) return String is
       S : constant String := Natural'Image (N);
    begin
-      goto Done;
-      <<Done>>
       return S (S'First + 1 .. S'Last);
    end Img;
 

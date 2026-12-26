@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 public final class CoverageTest {
     /** Functions with no public Java method, each with the reason that java/README.md gives. */
     private static final List<String> EXCEPTIONS =
-        List.of("status_kind", "status_input", "status_name");
+        List.of("status_kind", "status_input", "status_name", "pipe_pressure_drop", "pipe_pressure_drop_f32");
 
     private CoverageTest() {
     }

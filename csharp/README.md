@@ -94,6 +94,8 @@ Also in `FluidFriction`:
 
 **Not in C#:** `rm_friction_status_kind`, `rm_friction_status_input` and `rm_friction_status_name` of the C library have no C# method. The assembly reads a status code and turns it into a `FluidFrictionException`, so that a status code never reaches your code. Read the error kind and the input position from the exception.
 
+**Not in C# either:** `rm_friction_pipe_pressure_drop` (and `rm_friction_pipe_pressure_drop_f32`) of the C library. It gives a record of several results; the single functions that it joins are in this language.
+
 ### Version
 
 **In plain words:** Tells you the version text of the C library inside the package.

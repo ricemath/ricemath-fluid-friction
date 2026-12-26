@@ -115,6 +115,8 @@ Also in `FluidFriction`:
 
 **Not in Java:** `rm_friction_status_kind`, `rm_friction_status_input` and `rm_friction_status_name` of the C library have no Java method. The package reads a status code and turns it into an exception, so that a status code never reaches your code. Read the error kind and the input position from the exception.
 
+**Not in Java either:** `rm_friction_pipe_pressure_drop` (and `rm_friction_pipe_pressure_drop_f32`) of the C library. It gives a record of several results; the single functions that it joins are in this language.
+
 ### laminar
 
 

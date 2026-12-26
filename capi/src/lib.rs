@@ -470,6 +470,7 @@ mod tests {
             assert_eq!(rm_friction_status_kind(status), kind);
             assert_eq!(rm_friction_status_input(status), input);
             // Compare the text, not the address: a compiler may keep two copies of one constant.
+            // SAFETY: rm_friction_status_name returns a pointer to a static NUL-terminated string.
             let got = unsafe { std::ffi::CStr::from_ptr(rm_friction_status_name(status)) };
             assert_eq!(got, name);
             // The header says the text is static: two calls give the same address.
@@ -479,6 +480,7 @@ mod tests {
             );
         }
         // Compare the version as text, not the address.
+        // SAFETY: rm_friction_version returns a pointer to a static NUL-terminated string.
         let version = unsafe { std::ffi::CStr::from_ptr(rm_friction_version()) };
         assert_eq!(version.to_bytes(), core_api::VERSION.as_bytes());
         assert_eq!(

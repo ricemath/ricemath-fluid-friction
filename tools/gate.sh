@@ -48,6 +48,8 @@ for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing under $JS_TOOLS"
 done
+python3 -I tools/check_core_snapshot.py || fail "vendored ricemath-core differs from its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test || fail "check_core_snapshot self-test failed"
 cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 export CARGO_NET_OFFLINE=true

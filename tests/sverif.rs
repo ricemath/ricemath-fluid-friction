@@ -603,7 +603,7 @@ fn strict_extreme_agreement() {
 
 // ---- Scope added since 2026-12-07 ----
 use ricemath_fluid_friction::duct_laminar as dl;
-use ricemath_fluid_friction::uncertain::{Measured, UncertainError};
+use ricemath_fluid_friction::uncertain::Measured;
 fn nums<T: Float>(s: &str) -> Vec<T> {
     s.split(',')
         .map(|v| T::from_f64(v.parse().unwrap()))
@@ -825,7 +825,7 @@ fn scope_measured<T: Float>() {
         assert!(
             matches!(
                 Measured::new(t(1.0), t(bad)),
-                Err(UncertainError::BadStdDev { .. })
+                Err(num_core::measured::UncertainError::BadStdDev { .. })
             ),
             "{bad}"
         );

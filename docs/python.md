@@ -159,6 +159,7 @@ uses Clamond and `friction_factor_with` uses its selected method.
 
 | Other public name | Meaning / C counterpart |
 |---|---|
+| `PipePressureDrop` | Frozen dataclass: the record of `pipe_pressure_drop` (`velocity`, `reynolds`, `relative_roughness`, `regime`, `friction_factor`, `pressure_drop`, `head_loss`, `pressure_gradient`, `pumping_power`). |
 | `Method` | `IntEnum` with 34 stable method IDs, 0 through 33; member names are uppercase correlation names such as `Method.COLEBROOK`. Iterate with `for method in Method`. Corresponds to the C method constants and method helpers. |
 | `LAMINAR_TRANSITION_PIPE` | `2040.0`, from `rm_friction_laminar_transition_pipe`. |
 | `__version__` | Core version string from `rm_friction_version`. |

@@ -48,6 +48,13 @@ use crate::input::{Error, check_non_negative, check_positive, value};
 ///
 /// - [`one_phase_dp`]: computes pressure drop from mass flow and fluid properties.
 /// - [`crate::friction_factor`]: supplies the Darcy factor from Reynolds number and roughness.
+///
+/// # References
+///
+/// Method: `docs/methods/pressure.md#darcy_weisbach`.
+///
+/// - `crane2009`: Crane Co. (2009); formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function one_phase_dP (docstring and code)`; read.
 pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Error> {
     check_positive("fd", fd)?;
     check_positive("l", l)?;
@@ -101,6 +108,13 @@ pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Er
 ///
 /// - [`darcy_weisbach`]: takes a Darcy factor and velocity directly.
 /// - [`crate::friction_factor`]: selects the laminar or turbulent friction factor used here.
+///
+/// # References
+///
+/// Method: `docs/methods/pressure.md#one_phase_dp`.
+///
+/// - `crane2009`: Crane Co. (2009); formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function one_phase_dP (docstring and code)`; read.
 pub fn one_phase_dp<T: Float>(m: T, rho: T, mu: T, d: T, roughness: T, l: T) -> Result<T, Error> {
     check_positive("m", m)?;
     check_positive("rho", rho)?;
@@ -175,6 +189,10 @@ fn run_darcy<T: Float>(
 ///
 /// - [`darcy_weisbach`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `darcy_weisbach`; see its references.
 pub fn darcy_weisbach_u<T: Float>(
     fd: Measured<T>,
     l: Measured<T>,
@@ -220,6 +238,10 @@ pub fn darcy_weisbach_u<T: Float>(
 ///
 /// - [`darcy_weisbach`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `darcy_weisbach`; see its references.
 pub fn darcy_weisbach_propagate<T: Float>(
     x: [T; 5],
     std_dev: [T; 5],
@@ -336,6 +358,10 @@ fn run_one_phase<T: Float>(
 ///
 /// - [`one_phase_dp`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `one_phase_dp`; see its references.
 pub fn one_phase_dp_u<T: Float>(
     m: Measured<T>,
     rho: Measured<T>,
@@ -392,6 +418,10 @@ pub fn one_phase_dp_u<T: Float>(
 ///
 /// - [`one_phase_dp`]: the plain call.
 /// - [`Measured`]: one measured number.
+///
+/// # References
+///
+/// Same method as `one_phase_dp`; see its references.
 pub fn one_phase_dp_propagate<T: Float>(
     x: [T; 6],
     std_dev: [T; 6],

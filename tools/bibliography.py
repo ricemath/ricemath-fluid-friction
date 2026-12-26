@@ -34,7 +34,7 @@ def scan_file(path: pathlib.Path, names: set, where: dict) -> None:
     """Add the public functions of one source file to names and where."""
     typ = None
     for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
-        m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)\s*\{", line)
+        m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*\{", line)
         if m:
             typ = m.group(1)
         elif re.match(r"\S", line) and not line.startswith(("//", "#", "}")):
@@ -314,6 +314,8 @@ def refs_lines(reg: Reg, name: str) -> list:
     for r in e.get("refs", []):
         w = reg.works[r["work"]]
         au = (w.get("authors") or ["?"])[0].split(",")[0]
+        if re.search(r"[a-z][A-Z]|[A-Z][a-z]+[A-Z]", au):
+            au = f"`{au}`"
         state = {
             "direct": "read",
             "via": f"taken from `{r.get('via')}`, not read",

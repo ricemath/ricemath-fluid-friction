@@ -49,6 +49,14 @@ use crate::input::{Error, check_ed, check_re, value};
 /// - [`serghides_2`]: the shorter form with a fixed constant.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1984_2002.md#serghides_1`.
+///
+/// - `serghides1984`: Serghides (1984); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Serghides_1 (docstring and code)`; read.
 pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -105,6 +113,14 @@ pub fn serghides_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`serghides_1`]: the full three-step form.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1984_2002.md#serghides_2`.
+///
+/// - `serghides1984`: Serghides (1984); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Serghides_2 (docstring and code)`; read.
 pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -160,6 +176,14 @@ pub fn serghides_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`alshul_1952`](crate::alshul_1952): another power-law formula.
 /// - [`moody`](crate::moody): another estimate without logarithms.
 /// - [`colebrook`](crate::colebrook()): the exact turbulent solution.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1984_2002.md#tsal_1989`.
+///
+/// - `tsal1989`: Tsal (1989); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Tsal_1989 (docstring and code)`; read.
 pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -214,6 +238,14 @@ pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`haaland`](crate::haaland): another single-logarithm formula.
 /// - [`romeo_2002`]: a nested formula with a smaller band.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1984_2002.md#manadilli_1997`.
+///
+/// - `manadilli1997`: Manadilli (1997); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Manadilli_1997 (docstring and code)`; read.
 pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -267,6 +299,14 @@ pub fn manadilli_1997<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`serghides_1`]: a multi-step formula with a smaller band.
 /// - [`manadilli_1997`]: a single-logarithm formula.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1984_2002.md#romeo_2002`.
+///
+/// - `romeo2002`: Romeo (2002), DOI `10.1016/s1385-8947(01)00254-6`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Romeo_2002 (docstring and code)`; read.
 pub fn romeo_2002<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

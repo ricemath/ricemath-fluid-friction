@@ -36,6 +36,11 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     /// [`Measured`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measurednew`.
+    ///
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -59,6 +64,11 @@ impl<T: Float> Measured<T> {
     ///
     /// # See also
     /// [`Measured`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
+    ///
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -83,6 +93,11 @@ impl<T: Copy> Measured<T> {
     ///
     /// # See also
     /// [`Measured`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredvalue`.
+    ///
     pub fn value(&self) -> T {
         self.value
     }
@@ -102,6 +117,11 @@ impl<T: Copy> Measured<T> {
     ///
     /// # See also
     /// [`Measured`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredstd_dev`.
+    ///
     pub fn std_dev(&self) -> T {
         self.std_dev
     }

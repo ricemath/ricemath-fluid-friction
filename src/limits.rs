@@ -50,6 +50,13 @@ use crate::{Error, Float};
 /// - [`crate::colebrook()`]: solves the same equation using Lambert W.
 /// - [`crate::friction_factor`]: also handles laminar flow.
 /// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#clamond`.
+///
+/// - `clamond2009`: Clamond (2009), DOI `10.1021/ie801626g`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Clamond (docstring and code)`; read.
 pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -119,6 +126,14 @@ pub fn clamond<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`prandtl_von_karman_nikuradse`]: the implicit smooth-pipe law.
 /// - [`clamond`]: accounts for roughness in turbulent flow.
 /// - [`crate::laminar()`]: the laminar-flow formula.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#blasius`.
+///
+/// - `blasius1913`: Blasius (1913), DOI `10.1007/978-3-662-02239-9_1`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `hager2003`: Hager (2003); formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Blasius (docstring and code)`; read.
 pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     value(T::from_f64(0.3164) / re.sqrt().sqrt())
@@ -170,6 +185,14 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
 /// - [`blasius`]: a simple smooth-pipe approximation with a stated range.
 /// - [`clamond`]: includes nonzero relative roughness.
 /// - [`von_karman`]: the rough-pipe limit at infinite Reynolds number.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#prandtl_von_karman_nikuradse`.
+///
+/// - `rennels2012`: Rennels (2012); formula; locator `missing`; taken from `fluids`, not read.
+/// - `mcgovern2011`: `McGovern` (2011); formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Prandtl_von_Karman_Nikuradse (docstring and code)`; read.
 pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
     check_re(re)?;
     let c = T::from_f64(core::f64::consts::LN_10 / 2.0);
@@ -224,6 +247,14 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
 ///
 /// - [`clamond`]: includes finite Reynolds number.
 /// - [`prandtl_von_karman_nikuradse`]: the smooth-pipe law.
+///
+/// # References
+///
+/// Method: `docs/methods/limits.md#von_karman`.
+///
+/// - `rennels2012`: Rennels (2012); formula; locator `missing`; taken from `fluids`, not read.
+/// - `mcgovern2011`: `McGovern` (2011); formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function von_Karman (docstring and code)`; read.
 pub fn von_karman<T: Float>(ed: T) -> Result<T, Error> {
     check_ed(ed)?;
     let den = T::from_f64(-2.0) * (ed / T::from_f64(3.7)).log10();

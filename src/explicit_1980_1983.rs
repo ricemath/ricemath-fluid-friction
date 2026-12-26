@@ -47,6 +47,14 @@ use crate::{Error, Float};
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`zigrang_sylvester_1`]: same nested form with other constants.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1980_1983.md#shacham_1980`.
+///
+/// - `shacham1980`: Schorle (1980), DOI `10.1021/i160074a019`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Shacham_1980 (docstring and code)`; read.
 pub fn shacham_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -97,6 +105,14 @@ pub fn shacham_1980<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`haaland`]: a shorter formula of the same period.
 /// - [`friction_factor_with`](crate::friction_factor_with): selects a method, handles laminar flow.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1980_1983.md#barr_1981`.
+///
+/// - `barr1981`: Barr (1981); formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Barr_1981 (docstring and code)`; read.
 pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -152,6 +168,14 @@ pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`zigrang_sylvester_2`]: the second, more nested approximation.
 /// - [`shacham_1980`]: same nested form with other constants.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1980_1983.md#zigrang_sylvester_1`.
+///
+/// - `zigrang1982`: Zigrang (1982), DOI `10.1002/aic.690280323`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Zigrang_Sylvester_1 (docstring and code)`; read.
 pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -205,6 +229,14 @@ pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`zigrang_sylvester_1`]: the first, shorter approximation.
 /// - [`serghides_1`](crate::serghides_1): another multi-step approximation.
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1980_1983.md#zigrang_sylvester_2`.
+///
+/// - `zigrang1982`: Zigrang (1982), DOI `10.1002/aic.690280323`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Zigrang_Sylvester_2 (docstring and code)`; read.
 pub fn zigrang_sylvester_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
@@ -258,6 +290,14 @@ pub fn zigrang_sylvester_2<T: Float>(re: T, ed: T) -> Result<T, Error> {
 /// - [`colebrook`](crate::colebrook()): the exact equation this approximates.
 /// - [`swamee_jain_1976`](crate::swamee_jain_1976): another single-logarithm formula.
 /// - [`friction_factor_with_batch`](crate::batch::friction_factor_with_batch): many inputs at once.
+///
+/// # References
+///
+/// Method: `docs/methods/explicit_1980_1983.md#haaland`.
+///
+/// - `haaland1983`: Haaland (1983), DOI `10.1115/1.3240948`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `winning2013`: Winning (2012), DOI `10.1007/s10494-012-9419-7`; formula; locator `missing`; taken from `fluids`, not read.
+/// - `fluids`: Bell (code); formula; locator `function Haaland (docstring and code)`; read.
 pub fn haaland<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;

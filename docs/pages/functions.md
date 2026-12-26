@@ -169,6 +169,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Uncertain form:** `laminar_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** cengel2006 (not read by us; taken from another work that was read); mckeon2004 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/laminar.md#laminar](../methods/laminar.md#laminar)
+
 ### colebrook
 
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
@@ -213,6 +215,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Uncertain form:** `clamond_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** clamond2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#clamond](../methods/limits.md#clamond)
+
 ### blasius
 
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
@@ -232,6 +236,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 **Method:** It divides 0.3164 by the fourth root of the Reynolds number.
 
 **Uncertain form:** `blasius_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** blasius1913 (not read by us; taken from another work that was read); hager2003 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#blasius](../methods/limits.md#blasius)
 
 ### prandtl_von_karman_nikuradse
 
@@ -253,6 +259,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Uncertain form:** `prandtl_von_karman_nikuradse_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). Corners and jumps (L2 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
+**Sources:** rennels2012 (not read by us; taken from another work that was read); mcgovern2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#prandtl_von_karman_nikuradse](../methods/limits.md#prandtl_von_karman_nikuradse)
+
 ### von_karman
 
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
@@ -272,6 +280,8 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 **Method:** It uses the von Karman equation, which depends only on the relative roughness.
 
 **Uncertain form:** `von_karman_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** rennels2012 (not read by us; taken from another work that was read); mcgovern2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#von_karman](../methods/limits.md#von_karman)
 
 ## Explicit formulas, 1947 to 1973
 
@@ -536,6 +546,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `shacham_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** shacham1980 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#shacham_1980](../methods/explicit_1980_1983.md#shacham_1980)
+
 ### barr_1981
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -556,6 +568,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Barr (1981), written as one expression.
 
 **Uncertain form:** `barr_1981_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** barr1981 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#barr_1981](../methods/explicit_1980_1983.md#barr_1981)
 
 ### zigrang_sylvester_1
 
@@ -578,6 +592,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `zigrang_sylvester_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** zigrang1982 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#zigrang_sylvester_1](../methods/explicit_1980_1983.md#zigrang_sylvester_1)
+
 ### zigrang_sylvester_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -599,6 +615,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `zigrang_sylvester_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** zigrang1982 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#zigrang_sylvester_2](../methods/explicit_1980_1983.md#zigrang_sylvester_2)
+
 ### haaland
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -619,6 +637,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Haaland (1983), written as one expression.
 
 **Uncertain form:** `haaland_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** haaland1983 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#haaland](../methods/explicit_1980_1983.md#haaland)
 
 ## Explicit formulas, 1984 to 2002
 
@@ -645,6 +665,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `serghides_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** serghides1984 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#serghides_1](../methods/explicit_1984_2002.md#serghides_1)
+
 ### serghides_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -665,6 +687,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Serghides (1984), second formula, written as one expression.
 
 **Uncertain form:** `serghides_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** serghides1984 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#serghides_2](../methods/explicit_1984_2002.md#serghides_2)
 
 ### tsal_1989
 
@@ -687,6 +711,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `tsal_1989_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (T1 A=0.018; Re or roughness can cross the same surface): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
+**Sources:** tsal1989 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#tsal_1989](../methods/explicit_1984_2002.md#tsal_1989)
+
 ### manadilli_1997
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -708,6 +734,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `manadilli_1997_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** manadilli1997 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#manadilli_1997](../methods/explicit_1984_2002.md#manadilli_1997)
+
 ### romeo_2002
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -728,6 +756,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Romeo (2002), written as one expression.
 
 **Uncertain form:** `romeo_2002_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** romeo2002 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#romeo_2002](../methods/explicit_1984_2002.md#romeo_2002)
 
 ## Explicit formulas, 2006 to 2009
 
@@ -754,6 +784,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `sonnad_goudar_2006_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** goudar2003 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#sonnad_goudar_2006](../methods/explicit_2006_2009.md#sonnad_goudar_2006)
+
 ### rao_kumar_2007
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -774,6 +806,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Rao and Kumar (2007), written as one expression.
 
 **Uncertain form:** `rao_kumar_2007_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** rao2007 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#rao_kumar_2007](../methods/explicit_2006_2009.md#rao_kumar_2007)
 
 ### buzzelli_2008
 
@@ -796,6 +830,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `buzzelli_2008_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** buzzelli2008 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#buzzelli_2008](../methods/explicit_2006_2009.md#buzzelli_2008)
+
 ### avci_karagoz_2009
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -816,6 +852,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Avci and Karagoz (2009), written as one expression.
 
 **Uncertain form:** `avci_karagoz_2009_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** avci2009 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#avci_karagoz_2009](../methods/explicit_2006_2009.md#avci_karagoz_2009)
 
 ## Explicit formulas, 2010 to 2011
 
@@ -842,6 +880,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `papaevangelo_2010_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** papaevangelo2010 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#papaevangelo_2010](../methods/explicit_2010_2011.md#papaevangelo_2010)
+
 ### brkic_2011_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
@@ -862,6 +902,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
 
 **Uncertain form:** `brkic_2011_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** brkic2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#brkic_2011_1](../methods/explicit_2010_2011.md#brkic_2011_1)
 
 ### brkic_2011_2
 
@@ -884,6 +926,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `brkic_2011_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** brkic2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#brkic_2011_2](../methods/explicit_2010_2011.md#brkic_2011_2)
+
 ### fang_2011
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
@@ -904,6 +948,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 **Method:** It uses the formula of Fang (2011), written as one expression.
 
 **Uncertain form:** `fang_2011_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
+
+**Sources:** fang2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#fang_2011](../methods/explicit_2010_2011.md#fang_2011)
 
 ## Choosing a method
 
@@ -1002,6 +1048,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `darcy_weisbach_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite fd,l,d,rho > 0, v >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
+**Sources:** crane2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/pressure.md#darcy_weisbach](../methods/pressure.md#darcy_weisbach)
+
 ### one_phase_dp
 
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
@@ -1027,6 +1075,8 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Uncertain form:** `one_phase_dp_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite m,rho,mu,d,l > 0, roughness >= 0). Corners and jumps (P1 derived Re=2040; default Clamond branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
+**Sources:** crane2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/pressure.md#one_phase_dp](../methods/pressure.md#one_phase_dp)
+
 ### alshul_1952_propagate
 
 **In plain words:** Tells you the same result as [alshul_1952_u](#alshul_1952_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
@@ -1049,11 +1099,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `barr_1981`
+
 ### barr_1981_u
 
 **In plain words:** Tells you the same result as [barr_1981](#barr_1981), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `barr_1981`
 
 ### buzzelli_2008_propagate
 
@@ -1061,11 +1115,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `buzzelli_2008`
+
 ### buzzelli_2008_u
 
 **In plain words:** Tells you the same result as [buzzelli_2008](#buzzelli_2008), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `buzzelli_2008`
 
 ### chen_1979_propagate
 
@@ -1153,11 +1211,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `haaland`
+
 ### haaland_u
 
 **In plain words:** Tells you the same result as [haaland](#haaland), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `haaland`
 
 ### jain_1976_propagate
 
@@ -1181,11 +1243,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `manadilli_1997`
+
 ### manadilli_1997_u
 
 **In plain words:** Tells you the same result as [manadilli_1997](#manadilli_1997), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `manadilli_1997`
 
 ### moody_propagate
 
@@ -1209,11 +1275,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `rao_kumar_2007`
+
 ### rao_kumar_2007_u
 
 **In plain words:** Tells you the same result as [rao_kumar_2007](#rao_kumar_2007), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `rao_kumar_2007`
 
 ### romeo_2002_propagate
 
@@ -1221,11 +1291,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `romeo_2002`
+
 ### romeo_2002_u
 
 **In plain words:** Tells you the same result as [romeo_2002](#romeo_2002), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `romeo_2002`
 
 ### round_1980_propagate
 
@@ -1249,11 +1323,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `serghides_1`
+
 ### serghides_1_u
 
 **In plain words:** Tells you the same result as [serghides_1](#serghides_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `serghides_1`
 
 ### serghides_2_propagate
 
@@ -1261,11 +1339,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `serghides_2`
+
 ### serghides_2_u
 
 **In plain words:** Tells you the same result as [serghides_2](#serghides_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `serghides_2`
 
 ### shacham_1980_propagate
 
@@ -1273,11 +1355,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `shacham_1980`
+
 ### shacham_1980_u
 
 **In plain words:** Tells you the same result as [shacham_1980](#shacham_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `shacham_1980`
 
 ### sonnad_goudar_2006_propagate
 
@@ -1285,11 +1371,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `sonnad_goudar_2006`
+
 ### sonnad_goudar_2006_u
 
 **In plain words:** Tells you the same result as [sonnad_goudar_2006](#sonnad_goudar_2006), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `sonnad_goudar_2006`
 
 ### swamee_jain_1976_propagate
 
@@ -1313,11 +1403,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `tsal_1989`
+
 ### tsal_1989_u
 
 **In plain words:** Tells you the same result as [tsal_1989](#tsal_1989), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `tsal_1989`
 
 ### wood_1966_propagate
 
@@ -1341,11 +1435,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `zigrang_sylvester_1`
+
 ### zigrang_sylvester_1_u
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_1](#zigrang_sylvester_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `zigrang_sylvester_1`
 
 ### zigrang_sylvester_2_propagate
 
@@ -1353,11 +1451,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `zigrang_sylvester_2`
+
 ### zigrang_sylvester_2_u
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_2](#zigrang_sylvester_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `zigrang_sylvester_2`
 
 ### avci_karagoz_2009_propagate
 
@@ -1365,11 +1467,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `avci_karagoz_2009`
+
 ### avci_karagoz_2009_u
 
 **In plain words:** Tells you the same result as [avci_karagoz_2009](#avci_karagoz_2009), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `avci_karagoz_2009`
 
 ### blasius_propagate
 
@@ -1377,11 +1483,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. It has no jump. The warning near_limit shows when re is within 2 standard deviations of 0.
 
+**Sources:** same method as `blasius`
+
 ### blasius_u
 
 **In plain words:** Tells you the same result as [blasius](#blasius), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error. It has no jump. The warning near_limit shows when re is within 2 standard deviations of 0.
+
+**Sources:** same method as `blasius`
 
 ### brkic_2011_1_propagate
 
@@ -1389,11 +1499,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `brkic_2011_1`
+
 ### brkic_2011_1_u
 
 **In plain words:** Tells you the same result as [brkic_2011_1](#brkic_2011_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `brkic_2011_1`
 
 ### brkic_2011_2_propagate
 
@@ -1401,11 +1515,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `brkic_2011_2`
+
 ### brkic_2011_2_u
 
 **In plain words:** Tells you the same result as [brkic_2011_2](#brkic_2011_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `brkic_2011_2`
 
 ### clamond_propagate
 
@@ -1413,11 +1531,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. It has no jump. The slope is the implicit derivative of the Colebrook equation that the function approximates.
 
+**Sources:** same method as `clamond`
+
 ### clamond_u
 
 **In plain words:** Tells you the same result as [clamond](#clamond), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error. It has no jump. The slope is the implicit derivative of the Colebrook equation that the function approximates.
+
+**Sources:** same method as `clamond`
 
 ### darcy_weisbach_propagate
 
@@ -1425,11 +1547,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `darcy_weisbach`
+
 ### darcy_weisbach_u
 
 **In plain words:** Tells you the same result as [darcy_weisbach](#darcy_weisbach), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `darcy_weisbach`
 
 ### fang_2011_propagate
 
@@ -1437,11 +1563,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `fang_2011`
+
 ### fang_2011_u
 
 **In plain words:** Tells you the same result as [fang_2011](#fang_2011), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `fang_2011`
 
 ### friction_factor_propagate
 
@@ -1481,11 +1611,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. It has no jump. The warning near_limit shows when re is within 2 standard deviations of 0.
 
+**Sources:** same method as `laminar`
+
 ### laminar_u
 
 **In plain words:** Tells you the same result as [laminar](#laminar), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error. It has no jump. The warning near_limit shows when re is within 2 standard deviations of 0.
+
+**Sources:** same method as `laminar`
 
 ### one_phase_dp_propagate
 
@@ -1493,11 +1627,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. Where the Reynolds number that the function derives is within 2 standard deviations of 2040, the formula changes from laminar to turbulent. At a jump the output is unavailable and the call gives an error.
 
+**Sources:** same method as `one_phase_dp`
+
 ### one_phase_dp_u
 
 **In plain words:** Tells you the same result as [one_phase_dp](#one_phase_dp), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error. Where the Reynolds number that the function derives is within 2 standard deviations of 2040, the formula changes from laminar to turbulent. At a jump the output is unavailable and the call gives an error.
+
+**Sources:** same method as `one_phase_dp`
 
 ### papaevangelo_2010_propagate
 
@@ -1505,11 +1643,15 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused.
 
+**Sources:** same method as `papaevangelo_2010`
+
 ### papaevangelo_2010_u
 
 **In plain words:** Tells you the same result as [papaevangelo_2010](#papaevangelo_2010), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error.
+
+**Sources:** same method as `papaevangelo_2010`
 
 ### prandtl_von_karman_nikuradse_propagate
 
@@ -1517,17 +1659,23 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. It has no jump. The slope comes from the implicit derivative of the equation that the function solves.
 
+**Sources:** same method as `prandtl_von_karman_nikuradse`
+
 ### prandtl_von_karman_nikuradse_u
 
 **In plain words:** Tells you the same result as [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
 **More detail:** Each real input is one measured number (value and standard deviation), in the order of the plain call. The result has the value, the standard deviation and a warning. The warning near_limit shows when an input is within 2 standard deviations of the edge of its range. At a jump of the formula an output is unavailable, with a reason, and a function with one output gives an error. It has no jump. The slope comes from the implicit derivative of the equation that the function solves.
 
+**Sources:** same method as `prandtl_von_karman_nikuradse`
+
 ### von_karman_propagate
 
 **In plain words:** Tells you the same result as [von_karman_u](#von_karman_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
 **More detail:** The gradient holds the partial derivative of the result for every input, also for an exact input. A correlation matrix that is not symmetric, has a diagonal other than 1, or is not positive semidefinite is refused. It has no jump. The warning near_limit shows when ed is within 2 standard deviations of 0.
+
+**Sources:** same method as `von_karman`
 
 ### von_karman_u
 
@@ -1541,3 +1689,5 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** same method as `von_karman`

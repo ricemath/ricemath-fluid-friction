@@ -151,3 +151,252 @@ authors = ["Winitzki, S."]
 title = "(title not recorded in the spec; the spec cites the 2003 start value of the Lambert W)"
 year = 2003
 checked = "no"
+
+[haaland1983]
+kind = "paper"
+authors = ["Haaland, S. E."]
+title = "Simple and Explicit Formulas for the Friction Factor in Turbulent Pipe Flow"
+year = 1983
+container = "Journal of Fluids Engineering"
+volume = 105
+issue = 1
+pages = "89-90"
+doi = "10.1115/1.3240948"
+checked = "Crossref register, 2026-12-25"
+
+[shacham1980]
+kind = "paper"
+authors = ["Schorle, B. J.", "Churchill, S. W.", "Shacham, M."]
+title = "Comments on: \"An Explicit Equation for Friction Factor in Pipe\""
+year = 1980
+container = "Industrial & Engineering Chemistry Fundamentals"
+volume = 19
+issue = 2
+pages = "228-228"
+doi = "10.1021/i160074a019"
+checked = "Crossref register, 2026-12-25"
+
+[zigrang1982]
+kind = "paper"
+authors = ["Zigrang, D. J.", "Sylvester, N. D."]
+title = "Explicit approximations to the solution of Colebrook's friction factor equation"
+year = 1982
+container = "AIChE Journal"
+volume = 28
+issue = 3
+pages = "514-515"
+doi = "10.1002/aic.690280323"
+checked = "Crossref register, 2026-12-25"
+
+[romeo2002]
+kind = "paper"
+authors = ["Romeo, E.", "Royo, C.", "Monzón, A."]
+title = "Improved explicit equations for estimation of the friction factor in rough and smooth pipes"
+year = 2002
+container = "Chemical Engineering Journal"
+volume = 86
+issue = 3
+pages = "369-374"
+doi = "10.1016/s1385-8947(01)00254-6"
+checked = "Crossref register, 2026-12-25"
+
+[avci2009]
+kind = "paper"
+authors = ["Avci, A.", "Karagoz, I."]
+title = "A Novel Explicit Equation for Friction Factor in Smooth and Rough Pipes"
+year = 2009
+container = "Journal of Fluids Engineering"
+volume = 131
+issue = 6
+doi = "10.1115/1.3129132"
+checked = "Crossref register, 2026-12-25"
+
+[goudar2003]
+kind = "paper"
+authors = ["Goudar, C. T.", "Sonnad, J. R."]
+title = "Explicit Friction Factor Correlation for Turbulent Flow in Smooth Pipes"
+year = 2003
+container = "Industrial & Engineering Chemistry Research"
+volume = 42
+issue = 12
+pages = "2878-2880"
+doi = "10.1021/ie0300676"
+checked = "Crossref register, 2026-12-25"
+
+[brkic2011]
+kind = "paper"
+authors = ["Brkić, D."]
+title = "Review of explicit approximations to the Colebrook relation for flow friction"
+year = 2011
+container = "Journal of Petroleum Science and Engineering"
+volume = 77
+issue = 1
+pages = "34-48"
+doi = "10.1016/j.petrol.2011.02.006"
+checked = "Crossref register, 2026-12-25"
+
+[fang2011]
+kind = "paper"
+authors = ["Fang, X.", "Xu, Y.", "Zhou, Z."]
+title = "New correlations of single-phase friction factor for turbulent pipe flow and evaluation of existing single-phase friction factor correlations"
+year = 2011
+container = "Nuclear Engineering and Design"
+volume = 241
+issue = 3
+pages = "897-902"
+doi = "10.1016/j.nucengdes.2010.12.019"
+checked = "Crossref register, 2026-12-25"
+
+[mckeon2004]
+kind = "paper"
+authors = ["McKEON, B. J.", "SWANSON, C. J.", "ZAGAROLA, M. V.", "DONNELLY, R. J.", "et al."]
+title = "Friction factors for smooth pipe flow"
+year = 2004
+container = "Journal of Fluid Mechanics"
+volume = 511
+pages = "41-44"
+doi = "10.1017/s0022112004009796"
+checked = "Crossref register, 2026-12-25"
+
+[blasius1913]
+kind = "paper"
+authors = ["Blasius, H."]
+title = "Das Aehnlichkeitsgesetz bei Reibungsvorgängen in Flüssigkeiten"
+year = 1913
+container = "Mitteilungen über Forschungsarbeiten auf dem Gebiete des Ingenieurwesens"
+pages = "1-41"
+doi = "10.1007/978-3-662-02239-9_1"
+checked = "Crossref register, 2026-12-25"
+
+[clamond2009]
+kind = "paper"
+authors = ["Clamond, D."]
+title = "Efficient Resolution of the Colebrook Equation"
+year = 2009
+container = "Industrial & Engineering Chemistry Research"
+volume = 48
+issue = 7
+pages = "3665-3671"
+doi = "10.1021/ie801626g"
+checked = "Crossref register, 2026-12-25"
+
+[barr1981]
+kind = "paper"
+authors = ["Barr, Dih", "Colebrook White"]
+title = "Technical Note. Solutions Of The Colebrook-White Function For Resistance To Uniform Turbulent Flow"
+year = 1981
+container = "ICE Proceedings"
+volume = 71
+issue = 2
+pages = "529-535"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[serghides1984]
+kind = "paper"
+authors = ["Serghides, T. K."]
+title = "Estimate friction factor accurately"
+year = 1984
+container = "Chemical Engineering"
+volume = 91
+issue = 5
+pages = "63-64"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[tsal1989]
+kind = "paper"
+authors = ["Tsal, R. J."]
+title = "Altshul-Tsal friction factor equation"
+year = 1989
+container = "Heat-Piping-Air Cond."
+volume = 8
+pages = "30-45"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[manadilli1997]
+kind = "paper"
+authors = ["Manadilli, G."]
+title = "Replace implicit equations with signomial functions"
+year = 1997
+container = "Chem. Eng."
+volume = 104
+pages = "129"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[rao2007]
+kind = "report"
+authors = ["Rao, A. R.", "Kumar, B."]
+title = "Friction factor for turbulent pipe flow"
+year = 2007
+publisher = "Division of Mechanical Sciences, Civil Engineering, Indian Institute of Science Bangalore, ID Code 9587"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[buzzelli2008]
+kind = "paper"
+authors = ["Buzzelli, D."]
+title = "Calculating friction in one step"
+year = 2008
+container = "Mach. Des."
+volume = 80
+pages = "54-55"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[papaevangelo2010]
+kind = "paper"
+authors = ["Papaevangelou, G.", "Evangelides, C.", "Tzimopoulos, C."]
+title = "A New Explicit Relation for the Friction Factor Coefficient in the Darcy-Weisbach Equation"
+year = 2010
+container = "Protection and Restoration of the Environment, Corfu, Greece"
+pages = "166-172"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[cengel2006]
+kind = "book"
+authors = ["Cengel, Y.", "Cimbala, J."]
+title = "Fluid Mechanics: Fundamentals and Applications"
+year = 2006
+publisher = "McGraw Hill Higher Education, Boston"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[rennels2012]
+kind = "book"
+authors = ["Rennels, D. C.", "Hudson, H. M."]
+title = "Pipe Flow: A Practical and Comprehensive Guide"
+year = 2012
+publisher = "Wiley, Hoboken, N.J."
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[mcgovern2011]
+kind = "report"
+authors = ["McGovern, J."]
+title = "Technical Note: Friction Factor Diagrams for Pipe Flow"
+year = 2011
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[hager2003]
+kind = "paper"
+authors = ["Hager, W. H."]
+title = "Blasius: A Life in Research and Education"
+year = 2003
+container = "Experiments in Fluids"
+pages = "566-571"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"
+
+[crane2009]
+kind = "book"
+authors = ["Crane Co."]
+title = "Flow of Fluids Through Valves, Fittings, and Pipe"
+year = 2009
+publisher = "Crane"
+note = "Publication data as the fluids reference text gives them (spec citation); not checked in a register."
+checked = "no"

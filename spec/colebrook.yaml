@@ -4,7 +4,7 @@ module: colebrook
 status: implemented
 row: seed
 signature: "pub fn colebrook<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the Colebrook equation originally published in [1]_. Normally, this function uses an exact solution to the Colebrook equation, derived with a CAS. A numerical solution can also be used."
+summary: "Calculates Darcy friction factor using the Colebrook equation originally published in Colebrook (1939). Normally, this function uses an exact solution to the Colebrook equation, derived with a CAS. A numerical solution can also be used."
 fluids_function: "Colebrook"
 fixture: colebrook
 formula_tex: |

@@ -4,7 +4,7 @@ module: explicit_1984_2002
 status: implemented
 row: EXPLICIT-CORRELATIONS-1984-TO-2002
 signature: "pub fn tsal_1989<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Tsal (1989) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Tsal (1989)."
 fluids_function: "Tsal_1989"
 fixture: tsal_1989
 formula_tex: |

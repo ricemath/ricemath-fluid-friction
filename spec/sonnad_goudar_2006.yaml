@@ -4,7 +4,7 @@ module: explicit_2006_2009
 status: implemented
 row: EXPLICIT-CORRELATIONS-2006-TO-2009
 signature: "pub fn sonnad_goudar_2006<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Sonnad and Goudar (2006) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Sonnad and Goudar (2006)."
 fluids_function: "Sonnad_Goudar_2006"
 fixture: sonnad_goudar_2006
 formula_tex: |

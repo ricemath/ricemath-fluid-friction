@@ -4,7 +4,7 @@ module: explicit_1980_1983
 status: implemented
 row: EXPLICIT-CORRELATIONS-1980-TO-1983
 signature: "pub fn barr_1981<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Barr (1981) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Barr (1981)."
 fluids_function: "Barr_1981"
 fixture: barr_1981
 formula_tex: |

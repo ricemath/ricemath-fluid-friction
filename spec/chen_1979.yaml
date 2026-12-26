@@ -4,7 +4,7 @@ module: explicit_1976_1980
 status: implemented
 row: EXPLICIT-CORRELATIONS-1976-TO-1980
 signature: "pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Chen (1979) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Chen (1979)."
 fluids_function: "Chen_1979"
 fixture: chen_1979
 formula_tex: |

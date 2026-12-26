@@ -4,7 +4,7 @@ module: explicit_1976_1980
 status: implemented
 row: EXPLICIT-CORRELATIONS-1976-TO-1980
 signature: "pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Jain (1976) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Jain (1976)."
 fluids_function: "Jain_1976"
 fixture: jain_1976
 formula_tex: |

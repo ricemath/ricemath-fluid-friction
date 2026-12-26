@@ -4,7 +4,7 @@ module: explicit_1980_1983
 status: implemented
 row: EXPLICIT-CORRELATIONS-1980-TO-1983
 signature: "pub fn haaland<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Haaland (1983) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Haaland (1983)."
 fluids_function: "Haaland"
 fixture: haaland
 formula_tex: |

@@ -4,7 +4,7 @@ module: explicit_2006_2009
 status: implemented
 row: EXPLICIT-CORRELATIONS-2006-TO-2009
 signature: "pub fn buzzelli_2008<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Buzzelli (2008) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Buzzelli (2008)."
 fluids_function: "Buzzelli_2008"
 fixture: buzzelli_2008
 formula_tex: |

@@ -4,7 +4,7 @@ module: explicit_2006_2009
 status: implemented
 row: EXPLICIT-CORRELATIONS-2006-TO-2009
 signature: "pub fn rao_kumar_2007<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Rao and Kumar (2007) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Rao and Kumar (2007)."
 fluids_function: "Rao_Kumar_2007"
 fixture: rao_kumar_2007
 formula_tex: |

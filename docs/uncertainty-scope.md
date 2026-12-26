@@ -107,6 +107,8 @@ All numeric scalar functions are in scope, including exact arithmetic on real in
 | `rust:uncertain::new` | out: trait, integer or text helper | — | — |
 | `rust:uncertain::std_dev` | out: trait, integer or text helper | — | — |
 | `rust:uncertain::value` | out: trait, integer or text helper | — | — |
+| `c:rm_friction_pipe_pressure_drop` | out: not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
+| `c:rm_friction_pipe_pressure_drop_f32` | out: not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
 | `rust:whole_task::pipe_pressure_drop` | out: not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
 | `rust:whole_task::pipe_pressure_drop_u` | out: not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | finite volume_flow,density,viscosity,diameter,length,gravity > 0, 0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |
 | `rust:Float::abs` | out: trait, integer or text helper | — | — |

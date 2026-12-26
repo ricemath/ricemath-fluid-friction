@@ -50,9 +50,7 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
             }
             cases.append(tuple(values[p] for p in parameters))
     for position, parameter in enumerate(parameters):
-        bad_values = (
-            (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
-        )
+        bad_values = (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
         for bad in bad_values:
             args = list(cases[51])
             args[position] = bad
@@ -61,7 +59,8 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
 
 
 def outcomes(
-    function: Callable[..., float], cases: list[tuple[float, ...]]
+    function: Callable[..., float],
+    cases: list[tuple[float, ...]],
 ) -> list[object]:
     """Capture exact native result bits or the complete structured error."""
     results = []

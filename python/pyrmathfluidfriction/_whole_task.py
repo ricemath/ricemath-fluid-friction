@@ -71,11 +71,14 @@ class PipePressureDrop:
 
 
 def _evaluate(
-    suffix: str, record: type[ct.Structure], *args: float
+    suffix: str,
+    record: type[ct.Structure],
+    *args: float,
 ) -> PipePressureDrop:
     output = record()
     status = getattr(LIB, "rm_friction_pipe_pressure_drop" + suffix)(
-        *args, ct.byref(output)
+        *args,
+        ct.byref(output),
     )
     if status:
         position = LIB.rm_friction_status_input(status)
@@ -86,9 +89,7 @@ def _evaluate(
         )
         raise error(status, LIB.rm_friction_status_name(status).decode(), name)
     values = {name: getattr(output, name) for name in _FIELDS}
-    regime: Literal["laminar", "turbulent"] = (
-        "laminar" if output.regime == 0 else "turbulent"
-    )
+    regime: Literal["laminar", "turbulent"] = "laminar" if output.regime == 0 else "turbulent"
     return PipePressureDrop(regime=regime, **values)
 
 
@@ -101,7 +102,10 @@ def pipe_pressure_drop(
     length: float,
     gravity: float,
 ) -> PipePressureDrop:
-    """Return the whole answer for a straight round pipe: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power.
+    """Return the whole answer for a straight round pipe.
+
+    The record holds speed, Reynolds number, friction factor, pressure drop, head loss
+    and pumping power.
 
     Units: ``volume_flow`` m³/s, ``density`` kg/m³, ``viscosity`` Pa s (dynamic), ``diameter`` m,
     ``roughness`` m (absolute, less than ``diameter``), ``length`` m, ``gravity`` m/s².

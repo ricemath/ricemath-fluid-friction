@@ -51,7 +51,7 @@ public final class CoverageTest {
                         || x.getParameterTypes()[0] == Method.class));
             Check.that(found, "rm_friction_" + name + " has no Java method " + java + " and no exception entry");
         }
-        Check.that(count == 91, "the header has " + count + " functions, the test expects 91");
+        Check.that(count == 93, "the header has " + count + " functions, the test expects 93");
         System.out.println("CoverageTest ok: " + count + " functions");
     }
 }

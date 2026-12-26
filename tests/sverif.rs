@@ -776,3 +776,70 @@ fn scope_added_edges_and_properties() {
     scope_edges::<f64>();
     scope_edges::<f32>();
 }
+// F3 / D6.4: each listed public function has an f32 statement in its `///` block.
+fn doc_block(src: &str, name: &str) -> String {
+    let head = format!("pub fn {name}<");
+    let at = src.find(&head).unwrap_or_else(|| panic!("{name} not found"));
+    let mut lines: Vec<&str> = src[..at].lines().collect();
+    lines.pop();
+    let mut doc = Vec::new();
+    while let Some(l) = lines.pop() {
+        if !l.trim_start().starts_with("///") && !l.trim_start().starts_with("#[") {
+            break;
+        }
+        doc.push(l);
+    }
+    doc.join("\n")
+}
+fn undocumented_f32() -> Vec<String> {
+    let list = [
+        ("colebrook", "colebrook"), ("dispatch", "friction_factor"), ("limits", "moody"),
+        ("explicit_1947_1973", "wood_1966"), ("explicit_1947_1973", "eck_1973"),
+        ("explicit_1976_1980", "jain_1976"), ("explicit_1976_1980", "swamee_jain_1976"),
+        ("explicit_1976_1980", "churchill_1977"), ("explicit_1976_1980", "chen_1979"),
+        ("explicit_1976_1980", "round_1980"), ("laminar", "laminar"), ("limits", "clamond"),
+        ("limits", "prandtl_von_karman_nikuradse"), ("limits", "von_karman"),
+        ("pressure", "darcy_weisbach"), ("pressure", "one_phase_dp"), ("limits", "blasius"),
+    ];
+    let mut bad = Vec::new();
+    for (module, name) in list {
+        let path = format!("src/{module}.rs");
+        let src = std::fs::read_to_string(&path).unwrap();
+        let doc = if src.contains(&format!("pub fn {name}<")) {
+            doc_block(&src, name)
+        } else {
+            // the function lives in another module; search all of src/
+            let mut found = String::new();
+            for e in std::fs::read_dir("src").unwrap() {
+                let p = e.unwrap().path();
+                if p.extension().is_some_and(|x| x == "rs") {
+                    let s = std::fs::read_to_string(&p).unwrap();
+                    if s.contains(&format!("pub fn {name}<")) {
+                        found = doc_block(&s, name);
+                    }
+                }
+            }
+            found
+        };
+        if !doc.contains("f32") {
+            bad.push(name.to_owned());
+        }
+    }
+    bad
+}
+#[test]
+fn f32_accuracy_documented() {
+    assert_eq!(undocumented_f32(), Vec::<String>::new());
+}
+// F7: two more subnormal inputs of the same kind as the closed finding.
+#[test]
+fn brkic_subnormal_other_inputs() {
+    for re in [1e-310_f64, 4.9e-324, 1e-315] {
+        let r = ff::brkic_2011_1(re, 2.37e-4);
+        assert!(matches!(r, Err(Error::NoValue { .. })) || r.is_ok_and(f64::is_finite), "{re:e}");
+    }
+    for re in [1e-40_f32, 1.4e-45, 5e-39] {
+        let r = ff::brkic_2011_1(re, 2.37e-4);
+        assert!(matches!(r, Err(Error::NoValue { .. })) || r.is_ok_and(f32::is_finite), "{re:e}");
+    }
+}

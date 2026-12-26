@@ -193,6 +193,13 @@ def build() -> str:
                 else "trait, integer or text helper"
             )
             lines.append(f"| `{key}` | out: {reason} | — | — |")
+        elif module == "whole_task":
+            lines.append(
+                f"| `{key}` | not in scope for the C forms: the result is a record; "
+                "each part has its own form for uncertain numbers | "
+                "finite volume_flow,density,viscosity,diameter,length,gravity > 0, "
+                "0 <= roughness < diameter | P1 derived Re=2040; default Clamond branch |"
+            )
         elif name.endswith(("_u", "_propagate")):
             base = name.removesuffix("_u").removesuffix("_propagate")
             lines.append(

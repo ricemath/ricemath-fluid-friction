@@ -4,7 +4,7 @@ module: laminar
 status: implemented
 row: seed
 signature: "pub fn laminar<T: Float>(re: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor for laminar flow, as shown in [1]_ or anywhere else."
+summary: "Calculates Darcy friction factor for laminar flow, as shown in Cengel and Cimbala (2006) or anywhere else."
 fluids_function: "friction_laminar"
 fixture: laminar
 formula_tex: |

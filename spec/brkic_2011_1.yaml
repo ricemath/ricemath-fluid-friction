@@ -4,7 +4,7 @@ module: explicit_2010_2011
 status: implemented
 row: EXPLICIT-CORRELATIONS-2010-TO-2011
 signature: "pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Brkic (2011) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Brkic (2011)."
 fluids_function: "Brkic_2011_1"
 fixture: brkic_2011_1
 formula_tex: |

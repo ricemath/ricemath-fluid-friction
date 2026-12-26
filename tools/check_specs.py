@@ -121,6 +121,8 @@ def _check_spec(spec: pathlib.Path, fixture_names: set, fns: dict, errors: list)
     if spec.stem != top["name"]:
         errors.append(f"{where}: file name differs from name {top['name']}")
     _check_header(where, top, fixture_names, errors)
+    if re.search(r"\[[0-9]+\]_", top.get("summary", "")):
+        errors.append(f"{where}: summary has a reference mark such as [1]_; name the source in words")
     _check_citations(where, text, errors)
     _check_status(where, text, top, fns, errors)
     return top["name"]

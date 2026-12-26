@@ -4,7 +4,7 @@ module: explicit_1980_1983
 status: implemented
 row: EXPLICIT-CORRELATIONS-1980-TO-1983
 signature: "pub fn zigrang_sylvester_1<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Zigrang and Sylvester (1982) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Zigrang and Sylvester (1982)."
 fluids_function: "Zigrang_Sylvester_1"
 fixture: zigrang_sylvester_1
 formula_tex: |

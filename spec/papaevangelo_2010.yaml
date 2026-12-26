@@ -4,7 +4,7 @@ module: explicit_2010_2011
 status: implemented
 row: EXPLICIT-CORRELATIONS-2010-TO-2011
 signature: "pub fn papaevangelo_2010<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Papaevangelo (2010) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Papaevangelo (2010)."
 fluids_function: "Papaevangelo_2010"
 fixture: papaevangelo_2010
 formula_tex: |

@@ -4,7 +4,7 @@ module: explicit_1980_1983
 status: implemented
 row: EXPLICIT-CORRELATIONS-1980-TO-1983
 signature: "pub fn shacham_1980<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Shacham (1980) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Shacham (1980)."
 fluids_function: "Shacham_1980"
 fixture: shacham_1980
 formula_tex: |

@@ -4,7 +4,7 @@ module: explicit_1947_1973
 status: implemented
 row: EXPLICIT-CORRELATIONS-1947-TO-1973
 signature: "pub fn eck_1973<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Eck (1973) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Eck (1973)."
 fluids_function: "Eck_1973"
 fixture: eck_1973
 formula_tex: |

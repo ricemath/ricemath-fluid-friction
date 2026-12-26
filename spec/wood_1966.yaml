@@ -4,7 +4,7 @@ module: explicit_1947_1973
 status: implemented
 row: EXPLICIT-CORRELATIONS-1947-TO-1973
 signature: "pub fn wood_1966<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Wood (1966) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Wood (1966)."
 fluids_function: "Wood_1966"
 fixture: wood_1966
 formula_tex: |

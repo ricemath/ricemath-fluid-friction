@@ -4,7 +4,7 @@ module: limits
 status: implemented
 row: LIMITS-CLAMOND-BLASIUS-SMOOTH-AND-ROUGH-PIPE
 signature: "pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor for smooth pipes as a function of Reynolds number from the Prandtl-von Karman Nikuradse equation as given in [1]_ and [2]_:"
+summary: "Calculates Darcy friction factor for smooth pipes as a function of Reynolds number from the Prandtl-von Karman Nikuradse equation as given in Rennels and Hudson (2012) and McGovern (2011):"
 fluids_function: "Prandtl_von_Karman_Nikuradse"
 fixture: prandtl_von_karman_nikuradse
 formula_tex: |

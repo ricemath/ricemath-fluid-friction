@@ -4,7 +4,7 @@ module: explicit_2010_2011
 status: implemented
 row: EXPLICIT-CORRELATIONS-2010-TO-2011
 signature: "pub fn fang_2011<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method in Fang (2011) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method in Fang (2011)."
 fluids_function: "Fang_2011"
 fixture: fang_2011
 formula_tex: |

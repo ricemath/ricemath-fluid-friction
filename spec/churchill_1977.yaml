@@ -4,7 +4,7 @@ module: explicit_1976_1980
 status: implemented
 row: EXPLICIT-CORRELATIONS-1976-TO-1980
 signature: "pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error>"
-summary: "Calculates Darcy friction factor using the method of Churchill (1977) [2]_ as shown in [1]_."
+summary: "Calculates Darcy friction factor using the method of Churchill (1977)."
 fluids_function: "Churchill_1977"
 fixture: churchill_1977
 formula_tex: |

@@ -51,10 +51,10 @@ fn examples_have_the_bits_of_the_rust_result() {
 #[test]
 fn examples_agree_with_the_worked_numbers() {
     let (_, c) = call(TURB);
-    assert!((c.pressure_drop / 13098.2034843 - 1.0).abs() < 1e-9);
-    assert!((c.friction_factor / 0.0212184596 - 1.0).abs() < 1e-8);
+    assert!((c.pressure_drop / 13_098.203_484_3 - 1.0).abs() < 1e-9);
+    assert!((c.friction_factor / 0.021_218_459_6 - 1.0).abs() < 1e-8);
     let (_, l) = call(LAM);
-    assert!((l.pressure_drop / 2546.47908947 - 1.0).abs() < 1e-8);
+    assert!((l.pressure_drop / 2_546.479_089_47 - 1.0).abs() < 1e-8);
 }
 
 #[test]

@@ -262,6 +262,73 @@ if size > LIMIT:
 print("crates.io package: " + str(len(files)) + " files, archive " + str(size) + " bytes")
 PYPACKAGE
 
+step "crates.io package: cargo test in the unpacked package, with no python3, node or git"
+python3 -I - <<'PYPACKAGETEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+
+def fail(message):
+    sys.exit("gate: ERROR: package test: " + message)
+
+
+repo = os.getcwd()
+crate_glob = os.path.join(repo, "target", "package", "ricemath-fluid-friction-*.crate")
+for old in glob.glob(crate_glob):
+    os.unlink(old)
+# Test binaries hold the unpack path (CARGO_MANIFEST_DIR); an older build would name a deleted folder.
+shutil.rmtree(os.path.join(repo, "target", "package-test"), ignore_errors=True)
+# ricemath-core 0.1.3 is not on the registry; the workspace patch is not part of the package.
+patch = "patch.crates-io.ricemath-core.path='" + os.path.join(repo, "vendor", "generated", "num-core") + "'"
+packed = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],
+                        capture_output=True, text=True, check=False)
+if packed.returncode != 0:
+    fail("cargo package failed: " + packed.stderr.strip())
+crates = glob.glob(crate_glob)
+if len(crates) != 1:
+    fail("expected exactly one .crate file, found " + str(len(crates)))
+work = tempfile.mkdtemp(prefix="ff-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work, filter="data")
+    folders = glob.glob(os.path.join(work, "ricemath-fluid-friction-*"))
+    if len(folders) != 1:
+        fail("expected one unpacked folder")
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found is None:
+            fail("tool not found: " + name)
+        os.symlink(found, os.path.join(bin_dir, name))
+    for name in ("python3", "node", "git"):
+        stub = os.path.join(bin_dir, name)
+        with open(stub, "w", encoding="utf-8") as handle:
+            handle.write("#!/bin/sh\necho 'package test: " + name + " is not available' >&2\nexit 127\n")
+        os.chmod(stub, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bin_dir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    result = subprocess.run([os.path.join(bin_dir, "cargo"), "test", "--offline", "--no-fail-fast", "--config", patch],
+                            cwd=folders[0], env=env, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        fail("cargo test failed in the unpacked package (exit " + str(result.returncode) + ")")
+    counts = [int(n) for n in re.findall(r"^test result: ok\. (\d+) passed", result.stdout, re.M)]
+    if sum(counts) == 0:
+        fail("no test ran in the unpacked package")
+    print("package test: " + str(sum(counts)) + " tests passed in " + str(len(counts)) + " test binaries")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYPACKAGETEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

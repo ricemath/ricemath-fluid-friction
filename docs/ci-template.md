@@ -29,6 +29,10 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Package test
+
+Each job of `release-ci.yml` runs `cargo package`, unpacks the one `.crate` file and runs `cargo test` there, so the tests see only the files of the package. The emulated job needs `.github/cross.toml` (one table for each target; `runner = "native"` for `s390x-unknown-linux-gnu` and `powerpc64le-unknown-linux-gnu`). `include` in `Cargo.toml` leaves out the tests that read files outside the package or start another program.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.

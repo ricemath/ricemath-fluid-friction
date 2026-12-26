@@ -62,7 +62,7 @@ func TestExplicit2010To2011Example(t *testing.T) {
 }
 
 func TestBrkic2011OneTinyRe(t *testing.T) {
-	if _, err := Brkic2011One(math.SmallestNonzeroFloat64*0+2.225073858507201e-308, 0.000237); err == nil {
+	if _, err := Brkic2011One(2.225073858507201e-308, 0.000237); err == nil {
 		t.Fatal("f64: want NoValue at the largest subnormal re")
 	}
 	if _, err := Brkic2011One(float32(1.1754942106924411e-38), float32(0.000237)); err == nil {

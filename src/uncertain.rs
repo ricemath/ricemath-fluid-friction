@@ -10,185 +10,8 @@ use core::fmt;
 use crate::float::Float;
 use crate::input::Error;
 
-/// A value with a standard deviation (0 means an exact input).
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// Makes a measured number. `new` does not check the value: the function that receives it does.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Usage
-    ///
-    /// Use a standard deviation in the same unit as the value.
-    ///
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_friction::uncertain::Measured;
-    /// let x = Measured::new(1.0_f64, 0.1).unwrap();
-    /// ```
-    ///
-    /// # See also
-    /// [`Measured`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measurednew`.
-    ///
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// An exact number: `std_dev` is 0.
-    #[must_use]
-    ///
-    /// # Usage
-    ///
-    /// Use a standard deviation in the same unit as the value.
-    ///
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_friction::uncertain::Measured;
-    /// let x = Measured::exact(1.0_f64);
-    /// ```
-    ///
-    /// # See also
-    /// [`Measured`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredexact`.
-    ///
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-}
-
-impl<T: Copy> Measured<T> {
-    /// The value.
-    #[must_use]
-    ///
-    /// # Usage
-    ///
-    /// Use a standard deviation in the same unit as the value.
-    ///
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_friction::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).value(), 1.0);
-    /// ```
-    ///
-    /// # See also
-    /// [`Measured`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredvalue`.
-    ///
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    #[must_use]
-    ///
-    /// # Usage
-    ///
-    /// Use a standard deviation in the same unit as the value.
-    ///
-    /// # Examples
-    /// ```
-    /// use ricemath_fluid_friction::uncertain::Measured;
-    /// assert_eq!(Measured::exact(1.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    /// [`Measured`].
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredstd_dev`.
-    ///
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// Why a result has a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value +/- 2 standard deviations leaves the range of an input, or crosses a corner.
-    NearLimit,
-}
-
-/// A warning that names an input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The input that is near a limit.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// A result with its standard deviation and an optional warning.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value; the same bits as the plain result.
-    pub value: T,
-    /// The standard deviation.
-    pub std_dev: T,
-    /// A warning, when there is one.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that has no correct standard deviation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-
-/// One output of a function with more outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
 
 /// Why an uncertain call gave no result.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -227,6 +50,21 @@ impl fmt::Display for UncertainError {
 }
 
 impl core::error::Error for UncertainError {}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as Shared;
+        match e {
+            Shared::BadStdDev { input } => Self::BadStdDev { input },
+            Shared::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            Shared::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non_exhaustive; a future variant has no local text yet.
+            _ => Self::BadCorrelation {
+                reason: "is not valid",
+            },
+        }
+    }
+}
 
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
@@ -873,9 +711,10 @@ mod tests {
     #[test]
     fn measured_checks() {
         assert!(Measured::new(1.0_f64, 0.1).is_ok());
+        let e = Measured::new(1.0_f64, -1.0).unwrap_err();
         assert_eq!(
-            Measured::new(1.0_f64, -1.0),
-            Err(UncertainError::BadStdDev { input: "" })
+            UncertainError::from(e),
+            UncertainError::BadStdDev { input: "" }
         );
         assert!(Measured::new(1.0_f32, f32::NAN).is_err());
         assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);

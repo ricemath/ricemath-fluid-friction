@@ -27,7 +27,9 @@ def main():
     repo = os.getcwd()
     for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-fluid-friction-*.crate")):
         os.unlink(old)
-    packed = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    # ricemath-core 0.1.3 is not on the registry; the workspace patch is not part of the package.
+    patch = "patch.crates-io.ricemath-core.path='" + os.path.join(repo, "vendor", "generated", "num-core") + "'"
+    packed = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],
                             capture_output=True, text=True, check=False)
     if packed.returncode != 0:
         fail("cargo package failed: " + packed.stderr.strip())
@@ -57,7 +59,7 @@ def main():
         env["PATH"] = bin_dir
         env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
         # cargo and rustc are rustup links; they need the toolchain home of the caller.
-        result = subprocess.run([os.path.join(bin_dir, "cargo"), "test", "--offline"],
+        result = subprocess.run([os.path.join(bin_dir, "cargo"), "test", "--offline", "--config", patch],
                                 cwd=folders[0], env=env, capture_output=True, text=True, check=False)
         if result.returncode != 0:
             sys.stdout.write(result.stdout)

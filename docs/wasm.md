@@ -44,6 +44,10 @@ No wasm-bindgen, wasm-pack or npm is needed.
 | `rm_friction_wasm_darcy_weisbach_f32` | fd, l, d, rho, v: f32 | status: i32 |
 | `rm_friction_wasm_one_phase_dp` | m, rho, mu, d, roughness, l: f64 | status: i32 |
 | `rm_friction_wasm_one_phase_dp_f32` | m, rho, mu, d, roughness, l: f32 | status: i32 |
+| `rm_friction_wasm_pipe_pressure_drop` | volume_flow, density, viscosity, diameter, roughness, length, gravity: f64 | status: i32 |
+| `rm_friction_wasm_pipe_pressure_drop_f32` | volume_flow, density, viscosity, diameter, roughness, length, gravity: f32 | status: i32 |
+| `rm_friction_wasm_record_ptr` | none | f64 record address: u32 (8 f64, then the regime as i32) |
+| `rm_friction_wasm_record_ptr_f32` | none | f32 record address: u32 (8 f32, then the regime as i32) |
 | `rm_friction_wasm_out_ptr` | none | f64 buffer address: u32 |
 | `rm_friction_wasm_out_ptr_f32` | none | f32 buffer address: u32 |
 | `rm_friction_wasm_method_count` | none | 34: u32 |
@@ -84,6 +88,7 @@ except `method`, which accepts a method name or an integer from 0 through 33.
 | `friction_factor_with` | `method, re, ed` |
 | `darcy_weisbach` | `fd, l, d, rho, v` |
 | `one_phase_dp` | `m, rho, mu, d, roughness, l` |
+| `pipe_pressure_drop` | one object: `volume_flow, density, viscosity, diameter, roughness, length, gravity` |
 | `rectangular_laminar_product` | `aspect_ratio` |
 | `annular_laminar_product` | `radius_ratio` |
 | `rectangular_hydraulic_diameter` | `width, height` |

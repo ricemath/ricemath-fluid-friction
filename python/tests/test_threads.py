@@ -41,10 +41,18 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
                 "height": 0.1 + j * 0.01,
                 "inner_radius": i * 0.01,
                 "outer_radius": 1.0 + j * 0.01,
+                "volume_flow": re * 1e-8,
+                "density": 1000.0,
+                "viscosity": 1e-3,
+                "diameter": 0.1,
+                "length": 10.0,
+                "gravity": 9.80665,
             }
             cases.append(tuple(values[p] for p in parameters))
     for position, parameter in enumerate(parameters):
-        bad_values = (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
+        bad_values = (
+            (-1,) if parameter == "method" else (-1.0, float("nan"), float("inf"))
+        )
         for bad in bad_values:
             args = list(cases[51])
             args[position] = bad
@@ -52,7 +60,9 @@ def inputs(function: Callable[..., float]) -> list[tuple[float, ...]]:
     return cases
 
 
-def outcomes(function: Callable[..., float], cases: list[tuple[float, ...]]) -> list[object]:
+def outcomes(
+    function: Callable[..., float], cases: list[tuple[float, ...]]
+) -> list[object]:
     """Capture exact native result bits or the complete structured error."""
     results = []
     for args in cases:
@@ -61,7 +71,12 @@ def outcomes(function: Callable[..., float], cases: list[tuple[float, ...]]) -> 
         except friction.FrictionError as error:
             results.append((type(error), error.status, error.code, error.input))
         else:
-            results.append(struct.pack(">d", value))
+            numbers = (
+                [v for v in vars(value).values() if isinstance(v, float)]
+                if hasattr(value, "__dict__")
+                else [value]
+            )
+            results.append(b"".join(struct.pack(">d", v) for v in numbers))
     return results
 
 

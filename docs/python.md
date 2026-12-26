@@ -132,6 +132,7 @@ Pressure results are in Pa.
 | `manadilli_1997` | `manadilli_1997_f32` | `re, ed` | `rm_friction_manadilli_1997` / `rm_friction_manadilli_1997_f32` |
 | `moody` | `moody_f32` | `re, ed` | `rm_friction_moody` / `rm_friction_moody_f32` |
 | `one_phase_dp` | `one_phase_dp_f32` | `m, rho, mu, d, roughness, l` | `rm_friction_one_phase_dp` / `rm_friction_one_phase_dp_f32` |
+| `pipe_pressure_drop` | `pipe_pressure_drop_f32` | `volume_flow, density, viscosity, diameter, roughness, length, gravity` | `rm_friction_pipe_pressure_drop` / `rm_friction_pipe_pressure_drop_f32` |
 | `papaevangelo_2010` | `papaevangelo_2010_f32` | `re, ed` | `rm_friction_papaevangelo_2010` / `rm_friction_papaevangelo_2010_f32` |
 | `prandtl_von_karman_nikuradse` | `prandtl_von_karman_nikuradse_f32` | `re` | `rm_friction_prandtl_von_karman_nikuradse` / `rm_friction_prandtl_von_karman_nikuradse_f32` |
 | `rao_kumar_2007` | `rao_kumar_2007_f32` | `re, ed` | `rm_friction_rao_kumar_2007` / `rm_friction_rao_kumar_2007_f32` |

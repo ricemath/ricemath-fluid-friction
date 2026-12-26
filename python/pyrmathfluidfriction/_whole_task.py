@@ -44,8 +44,10 @@ for _suffix, _scalar, _type in (
     ("_f32", ct.c_float, _RECORD32),
 ):
     _function = getattr(LIB, "rm_friction_pipe_pressure_drop" + _suffix)
-    _function.argtypes = [_scalar] * len(_NAMES) + [ct.POINTER(_type)]
-    _function.restype = ct.c_int32
+    _function.argtypes, _function.restype = (
+        [_scalar] * len(_NAMES) + [ct.POINTER(_type)],
+        ct.c_int32,
+    )
 
 
 @dataclass(frozen=True)

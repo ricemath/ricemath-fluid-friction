@@ -4,7 +4,7 @@
 
 ## In plain words
 
-Each function below has a line **Uncertain form:** on its uncertain call, the limits that give a warning, and the corners and jumps. A function that is not in scope takes plain numbers only. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+Each function below has a line **Uncertain form:** on its uncertain call, the limits that give a warning, and the corners and jumps. A function that is not in scope takes plain numbers only. See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/guide/numbers-with-an-uncertainty.md). The measured number type is shared by the ricemath libraries (`ricemath-core`), so one value can go into any of them.
 
 This library tells you how strongly a pipe wall slows the water, oil or air that flows in it. It gives you one number, the [Darcy friction factor](https://en.wikipedia.org/wiki/Darcy_friction_factor_formulae), and it turns that number into the [pressure drop](https://en.wikipedia.org/wiki/Pressure_drop): the pressure that the fluid loses along the pipe.
 

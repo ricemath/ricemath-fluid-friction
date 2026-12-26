@@ -24,6 +24,10 @@ else
   mkdir "$WORK/src" "$WORK/wheels"
   python3 -I -m tarfile -e "$ARCHIVE" "$WORK/src"
   PKG=$(find "$WORK/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+  # The package keeps vendor/ out; [patch.crates-io] needs the checked copy of ricemath-core
+  # until version 0.1.3 is published, so put it in the unpacked tree.
+  mkdir -p "$PKG/vendor/generated"
+  cp -R "$ROOT/vendor/generated/num-core" "$PKG/vendor/generated/num-core"
   (cd "$PKG" && maturin build --release --offline -i "$PY" --out "$WORK/wheels")
   "$PY" -m pip install --quiet --no-deps --no-index --find-links "$WORK/wheels" pyrmathfluidfriction
 fi

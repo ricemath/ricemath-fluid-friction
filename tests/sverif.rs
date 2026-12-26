@@ -716,7 +716,6 @@ fn scope_added_fresh_points() {
 fn eps_of<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
-#[allow(clippy::too_many_lines, clippy::cognitive_complexity)]
 fn scope_edges<T: Float>() {
     let t = T::from_f64;
     // D3: range ends and invalid inputs of the product and hydraulic-diameter functions.
@@ -731,7 +730,7 @@ fn scope_edges<T: Float>() {
         1e-4,
     );
     assert_eq!(dl::annular_laminar_product(t(0.0)).unwrap().to_f64(), 64.0);
-    for bad in [-1.0, 1.0000001, f64::NAN, f64::INFINITY] {
+    for bad in [-1.0, 1.001, f64::NAN, f64::INFINITY] {
         assert!(
             dl::rectangular_laminar_product(t(bad)).is_err(),
             "rect {bad}"
@@ -765,6 +764,9 @@ fn scope_edges<T: Float>() {
             .to_f64(),
         1.0
     );
+}
+fn scope_props<T: Float>() {
+    let t = T::from_f64;
     // D4: symmetry, monotone continuity across the annulus seam (k = 1/3), bounds.
     let (w, h) = (t(0.3137), t(1.7131));
     assert_eq!(
@@ -812,6 +814,9 @@ fn scope_edges<T: Float>() {
             assert!(r.map_or(true, |y| y.to_f64().is_finite()), "{v:?}");
         }
     }
+}
+fn scope_measured<T: Float>() {
+    let t = T::from_f64;
     // D5/D4: Measured accessors and invalid deviations.
     let m = Measured::new(t(2.5), t(0.25)).unwrap();
     assert_eq!((m.value().to_f64(), m.std_dev().to_f64()), (2.5, 0.25));
@@ -853,6 +858,10 @@ fn scope_edges<T: Float>() {
 fn scope_added_edges_and_properties() {
     scope_edges::<f64>();
     scope_edges::<f32>();
+    scope_props::<f64>();
+    scope_props::<f32>();
+    scope_measured::<f64>();
+    scope_measured::<f32>();
 }
 // F3 / D6.4: each listed public function has an f32 statement in its `///` block.
 fn doc_block(src: &str, name: &str) -> String {

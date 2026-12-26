@@ -39,15 +39,15 @@ def _record(scalar: type) -> type[ct.Structure]:
 
 _RECORD64 = _record(ct.c_double)
 _RECORD32 = _record(ct.c_float)
-for _suffix, _scalar, _type in (
-    ("", ct.c_double, _RECORD64),
-    ("_f32", ct.c_float, _RECORD32),
-):
-    _function = getattr(LIB, "rm_friction_pipe_pressure_drop" + _suffix)
-    _function.argtypes, _function.restype = (
-        [_scalar] * len(_NAMES) + [ct.POINTER(_type)],
-        ct.c_int32,
+_PROTOTYPES = {
+    suffix: ct.CFUNCTYPE(ct.c_int32, *[scalar] * len(_NAMES), ct.POINTER(record))(
+        ("rm_friction_pipe_pressure_drop" + suffix, LIB),
     )
+    for suffix, scalar, record in (
+        ("", ct.c_double, _RECORD64),
+        ("_f32", ct.c_float, _RECORD32),
+    )
+}
 
 
 @dataclass(frozen=True)
@@ -79,10 +79,7 @@ def _evaluate(
     *args: float,
 ) -> PipePressureDrop:
     output = record()
-    status = getattr(LIB, "rm_friction_pipe_pressure_drop" + suffix)(
-        *args,
-        ct.byref(output),
-    )
+    status = _PROTOTYPES[suffix](*args, ct.byref(output))
     if status:
         position = LIB.rm_friction_status_input(status)
         name = _NAMES[position] if 0 <= position < len(_NAMES) else None
@@ -91,9 +88,15 @@ def _evaluate(
             FrictionError,
         )
         raise error(status, LIB.rm_friction_status_name(status).decode(), name)
-    values = {name: getattr(output, name) for name in _FIELDS}
-    regime: Literal["laminar", "turbulent"] = "laminar" if output.regime == 0 else "turbulent"
-    return PipePressureDrop(regime=regime, **values)
+    values = {
+        name: getattr(output, name) for name in _FIELDS if name != "pressure_gradient"
+    }
+    regime: Literal["laminar", "turbulent"] = (
+        "laminar" if output.regime == 0 else "turbulent"
+    )
+    return PipePressureDrop(
+        regime=regime, pressure_gradient=output.pressure_gradient, **values
+    )
 
 
 def pipe_pressure_drop(

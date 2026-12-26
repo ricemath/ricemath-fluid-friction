@@ -12,7 +12,7 @@ from time import monotonic
 import pyrmathfluidfriction as friction
 from test_package import require
 
-FUNCTION_COUNT = 84
+FUNCTION_COUNT = 86
 TIME_LIMIT = 20.0
 
 

@@ -8,7 +8,15 @@ from typing import Literal
 from ._errors import FrictionError, InvalidInputError, NoValueError
 from ._native import LIB
 
-_NAMES = ("volume_flow", "density", "viscosity", "diameter", "roughness", "length", "gravity")
+_NAMES = (
+    "volume_flow",
+    "density",
+    "viscosity",
+    "diameter",
+    "roughness",
+    "length",
+    "gravity",
+)
 _FIELDS = (
     "velocity",
     "reynolds",
@@ -30,7 +38,10 @@ def _record(scalar: type) -> type[ct.Structure]:
 
 _RECORD64 = _record(ct.c_double)
 _RECORD32 = _record(ct.c_float)
-for _suffix, _scalar, _type in (("", ct.c_double, _RECORD64), ("_f32", ct.c_float, _RECORD32)):
+for _suffix, _scalar, _type in (
+    ("", ct.c_double, _RECORD64),
+    ("_f32", ct.c_float, _RECORD32),
+):
     _function = getattr(LIB, "rm_friction_pipe_pressure_drop" + _suffix)
     _function.argtypes = [_scalar] * len(_NAMES) + [ct.POINTER(_type)]
     _function.restype = ct.c_int32
@@ -59,9 +70,13 @@ class PipePressureDrop:
     pumping_power: float
 
 
-def _evaluate(suffix: str, record: type[ct.Structure], *args: float) -> PipePressureDrop:
+def _evaluate(
+    suffix: str, record: type[ct.Structure], *args: float
+) -> PipePressureDrop:
     output = record()
-    status = getattr(LIB, "rm_friction_pipe_pressure_drop" + suffix)(*args, ct.byref(output))
+    status = getattr(LIB, "rm_friction_pipe_pressure_drop" + suffix)(
+        *args, ct.byref(output)
+    )
     if status:
         position = LIB.rm_friction_status_input(status)
         name = _NAMES[position] if 0 <= position < len(_NAMES) else None
@@ -71,7 +86,9 @@ def _evaluate(suffix: str, record: type[ct.Structure], *args: float) -> PipePres
         )
         raise error(status, LIB.rm_friction_status_name(status).decode(), name)
     values = {name: getattr(output, name) for name in _FIELDS}
-    regime: Literal["laminar", "turbulent"] = "laminar" if output.regime == 0 else "turbulent"
+    regime: Literal["laminar", "turbulent"] = (
+        "laminar" if output.regime == 0 else "turbulent"
+    )
     return PipePressureDrop(regime=regime, **values)
 
 

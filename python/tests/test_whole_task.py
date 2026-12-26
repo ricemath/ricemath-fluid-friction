@@ -52,7 +52,9 @@ def test_same_bits_as_the_single_functions() -> None:
     r = friction.pipe_pressure_drop(**TURBULENT)
     fd = friction.friction_factor(r.reynolds, r.relative_roughness)
     assert r.friction_factor == fd
-    assert r.pressure_drop == friction.darcy_weisbach(fd, 100.0, 0.08, 998.2, r.velocity)
+    assert r.pressure_drop == friction.darcy_weisbach(
+        fd, 100.0, 0.08, 998.2, r.velocity
+    )
 
 
 def test_record_is_frozen() -> None:

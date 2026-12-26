@@ -124,6 +124,95 @@ value_exports! {
     rm_friction_wasm_rectangular_hydraulic_diameter_f32 [f32, f32_out] = capi::rm_friction_rectangular_hydraulic_diameter_f32, (width: f32, height: f32);
     rm_friction_wasm_annular_hydraulic_diameter_f32 [f32, f32_out] = capi::rm_friction_annular_hydraulic_diameter_f32, (inner_radius: f32, outer_radius: f32);
 }
+struct Records {
+    r64: capi::RmPipePressureDrop,
+    r32: capi::RmPipePressureDropF32,
+}
+struct SharedRecords(UnsafeCell<Records>);
+// SAFETY: each WebAssembly instance is used by one thread; native tests serialize access.
+unsafe impl Sync for SharedRecords {}
+static RECORDS: SharedRecords = SharedRecords(UnsafeCell::new(Records {
+    r64: capi::RmPipePressureDrop {
+        velocity: 0.0,
+        reynolds: 0.0,
+        relative_roughness: 0.0,
+        friction_factor: 0.0,
+        pressure_drop: 0.0,
+        head_loss: 0.0,
+        pressure_gradient: 0.0,
+        pumping_power: 0.0,
+        regime: 0,
+    },
+    r32: capi::RmPipePressureDropF32 {
+        velocity: 0.0,
+        reynolds: 0.0,
+        relative_roughness: 0.0,
+        friction_factor: 0.0,
+        pressure_drop: 0.0,
+        head_loss: 0.0,
+        pressure_gradient: 0.0,
+        pumping_power: 0.0,
+        regime: 0,
+    },
+}));
+fn record64_ptr() -> *mut capi::RmPipePressureDrop {
+    // SAFETY: the static allocation lives forever; no reference or value access is made.
+    unsafe { core::ptr::addr_of_mut!((*RECORDS.0.get()).r64) }
+}
+fn record32_ptr() -> *mut capi::RmPipePressureDropF32 {
+    // SAFETY: the static allocation lives forever; no reference or value access is made.
+    unsafe { core::ptr::addr_of_mut!((*RECORDS.0.get()).r32) }
+}
+/// Evaluate `pipe_pressure_drop` in f64; the record buffer changes only on success.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_wasm_pipe_pressure_drop(
+    volume_flow: f64,
+    density: f64,
+    viscosity: f64,
+    diameter: f64,
+    roughness: f64,
+    length: f64,
+    gravity: f64,
+) -> i32 {
+    // SAFETY: the record pointer is aligned and writable; one thread owns the instance.
+    unsafe {
+        capi::rm_friction_pipe_pressure_drop(
+            volume_flow,
+            density,
+            viscosity,
+            diameter,
+            roughness,
+            length,
+            gravity,
+            record64_ptr(),
+        )
+    }
+}
+/// Evaluate `pipe_pressure_drop` in f32; the record buffer changes only on success.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_friction_wasm_pipe_pressure_drop_f32(
+    volume_flow: f32,
+    density: f32,
+    viscosity: f32,
+    diameter: f32,
+    roughness: f32,
+    length: f32,
+    gravity: f32,
+) -> i32 {
+    // SAFETY: the record pointer is aligned and writable; one thread owns the instance.
+    unsafe {
+        capi::rm_friction_pipe_pressure_drop_f32(
+            volume_flow,
+            density,
+            viscosity,
+            diameter,
+            roughness,
+            length,
+            gravity,
+            record32_ptr(),
+        )
+    }
+}
 fn method_text(method: u32) -> *const c_char {
     capi::rm_friction_method_name(i32::try_from(method).unwrap_or(-1))
 }
@@ -149,6 +238,8 @@ macro_rules! pointer_exports {
 pointer_exports! {
     rm_friction_wasm_out_ptr() = f64_ptr;
     rm_friction_wasm_out_ptr_f32() = f32_ptr;
+    rm_friction_wasm_record_ptr() = record64_ptr;
+    rm_friction_wasm_record_ptr_f32() = record32_ptr;
     rm_friction_wasm_method_name(method: u32) = method_text;
     rm_friction_wasm_status_name(status: i32) = status_text;
     rm_friction_wasm_version() = version_text;

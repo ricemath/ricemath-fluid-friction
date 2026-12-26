@@ -73,6 +73,28 @@ export interface MeasuredResult {
   warnings: MeasuredWarning[];
 }
 
+export interface PipePressureDropInput {
+  volume_flow: number;
+  density: number;
+  viscosity: number;
+  diameter: number;
+  roughness: number;
+  length: number;
+  gravity: number;
+}
+
+export interface PipePressureDrop {
+  velocity: number;
+  reynolds: number;
+  relative_roughness: number;
+  regime: "laminar" | "turbulent";
+  friction_factor: number;
+  pressure_drop: number;
+  head_loss: number;
+  pressure_gradient: number;
+  pumping_power: number;
+}
+
 export interface Functions {
   laminar(re: number): number;
   laminar(re: Measurable): MeasuredResult;
@@ -150,6 +172,7 @@ export interface Functions {
   darcy_weisbach(fd: Measurable, l: Measurable, d: Measurable, rho: Measurable, v: Measurable): MeasuredResult;
   one_phase_dp(m: number, rho: number, mu: number, d: number, roughness: number, l: number): number;
   one_phase_dp(m: Measurable, rho: Measurable, mu: Measurable, d: Measurable, roughness: Measurable, l: Measurable): MeasuredResult;
+  pipe_pressure_drop(input: PipePressureDropInput): PipePressureDrop;
   rectangular_laminar_product(aspect_ratio: number): number;
   rectangular_laminar_product(aspect_ratio: Measurable): MeasuredResult;
   annular_laminar_product(radius_ratio: number): number;

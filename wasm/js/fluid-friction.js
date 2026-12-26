@@ -1,3 +1,23 @@
+/** @typedef {Object} PipePressureDropInput
+ * @property {number} volume_flow m^3/s
+ * @property {number} density kg/m^3
+ * @property {number} viscosity Pa s (dynamic)
+ * @property {number} diameter m
+ * @property {number} roughness m (absolute)
+ * @property {number} length m
+ * @property {number} gravity m/s^2
+ */
+/** @typedef {Object} PipePressureDrop
+ * @property {number} velocity m/s
+ * @property {number} reynolds
+ * @property {number} relative_roughness
+ * @property {"laminar" | "turbulent"} regime
+ * @property {number} friction_factor
+ * @property {number} pressure_drop Pa
+ * @property {number} head_loss m
+ * @property {number} pressure_gradient Pa/m
+ * @property {number} pumping_power W
+ */
 /** @typedef {Object} Functions
  * @property {(re: number) => number} laminar
  * @property {(re: number, ed: number) => number} colebrook
@@ -37,6 +57,7 @@
  * @property {(method: string | number, re: number, ed: number) => number} friction_factor_with
  * @property {(fd: number, l: number, d: number, rho: number, v: number) => number} darcy_weisbach
  * @property {(m: number, rho: number, mu: number, d: number, roughness: number, l: number) => number} one_phase_dp
+ * @property {(args: PipePressureDropInput) => PipePressureDrop} pipe_pressure_drop
  * @property {(aspect_ratio: number) => number} rectangular_laminar_product
  * @property {(radius_ratio: number) => number} annular_laminar_product
  * @property {(width: number, height: number) => number} rectangular_hydraulic_diameter
@@ -296,6 +317,24 @@ export async function load(source) {
       call("darcy_weisbach", ["fd", "l", "d", "rho", "v"], [fd, l, d, rho, v]);
     functions.one_phase_dp = (m, rho, mu, d, roughness, l) =>
       call("one_phase_dp", ["m", "rho", "mu", "d", "roughness", "l"], [m, rho, mu, d, roughness, l]);
+    const recordPointer = exports[`rm_friction_wasm_record_ptr${suffix}`]();
+    const pipeNames = ["volume_flow", "density", "viscosity", "diameter", "roughness", "length", "gravity"];
+    functions.pipe_pressure_drop = (args) => {
+      const values = pipeNames.map((name) => /** @type {Record<string, number>} */ (args)[name]);
+      const status = exports[`rm_friction_wasm_pipe_pressure_drop${suffix}`](...values);
+      if (status !== STATUS.OK) {
+        const input = status >= 256 ? (pipeNames[(status >> 8) - 1] ?? null) : null;
+        throw new FrictionError(status, text(exports.rm_friction_wasm_status_name(status)), input);
+      }
+      const record = new ArrayType(exports.memory.buffer, recordPointer, 8);
+      const regime = new Int32Array(exports.memory.buffer, recordPointer + 8 * ArrayType.BYTES_PER_ELEMENT, 1)[0];
+      return {
+        velocity: record[0], reynolds: record[1], relative_roughness: record[2],
+        regime: regime === 0 ? "laminar" : "turbulent",
+        friction_factor: record[3], pressure_drop: record[4], head_loss: record[5],
+        pressure_gradient: record[6], pumping_power: record[7],
+      };
+    };
     functions.rectangular_laminar_product = (aspect_ratio) =>
       call("rectangular_laminar_product", ["aspect_ratio"], [aspect_ratio]);
     functions.annular_laminar_product = (radius_ratio) =>

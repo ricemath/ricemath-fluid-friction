@@ -8,69 +8,80 @@ Each `file <sha256> <path>` line of SNAPSHOT must match one regular file. A miss
 changed or linked file fails and the file is named. Standard library only.
 """
 import hashlib
-import os
 import shutil
 import sys
+from pathlib import Path
 
 DEFAULT = "vendor/generated/num-core"
 
 
+def read_expected(snap):
+    """Map path to digest from the `file <sha256> <path>` lines."""
+    expected = {}
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if len(parts) == 3 and parts[0] == "file":
+            expected[parts[2]] = parts[1]
+    return expected
+
+
+def scan(root):
+    """Return (regular file names, linked names) below root."""
+    found, linked = set(), []
+    for path in sorted(root.rglob("*")):
+        rel = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            linked.append(f"{rel}: linked file")
+        elif path.is_file() and rel != "SNAPSHOT":
+            found.add(rel)
+    return found, linked
+
+
 def check(folder):
     """Return a list of problem texts for the folder."""
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if os.path.islink(snap) or not os.path.isfile(snap):
+    root = Path(folder)
+    snap = root / "SNAPSHOT"
+    if snap.is_symlink() or not snap.is_file():
         return [f"{snap}: missing or linked"]
-    expected = {}
-    with open(snap, encoding="utf-8") as fh:
-        for line in fh:
-            parts = line.rstrip("\n").split(" ", 2)
-            if len(parts) == 3 and parts[0] == "file":
-                expected[parts[2]] = parts[1]
-    found = set()
-    for root, dirs, files in os.walk(folder, followlinks=False):
-        for name in dirs + files:
-            full = os.path.join(root, name)
-            if os.path.islink(full):
-                problems.append(f"{os.path.relpath(full, folder)}: linked file")
-        for name in files:
-            full = os.path.join(root, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if rel != "SNAPSHOT" and not os.path.islink(full):
-                found.add(rel)
+    expected = read_expected(snap)
+    found, problems = scan(root)
     for rel, digest in sorted(expected.items()):
-        full = os.path.join(folder, rel)
         if rel not in found:
             problems.append(f"{rel}: missing")
-            continue
-        with open(full, "rb") as fh:
-            actual = hashlib.sha256(fh.read()).hexdigest()
-        if actual != digest:
+        elif hashlib.sha256((root / rel).read_bytes()).hexdigest() != digest:
             problems.append(f"{rel}: changed")
-    for rel in sorted(found - set(expected)):
-        problems.append(f"{rel}: extra")
+    problems.extend(f"{rel}: extra" for rel in sorted(found - set(expected)))
     return problems
 
 
+def _link(d):
+    (d / "NOTICE").unlink()
+    (d / "NOTICE").symlink_to("README.md")
+
+
+def _append(d):
+    with (d / "src/measured.rs").open("ab") as fh:
+        fh.write(b"x")
+
+
+CASES = {
+    "changed": (_append, "src/measured.rs"),
+    "missing": (lambda d: (d / "src/lib.rs").unlink(), "src/lib.rs"),
+    "extra": (lambda d: (d / "extra.txt").write_text("x"), "extra.txt"),
+    "linked": (_link, "NOTICE"),
+}
+
+
 def self_test():
-    base = os.path.join("target", "core-snapshot-selftest")
+    base = Path("target") / "core-snapshot-selftest"
     shutil.rmtree(base, ignore_errors=True)
-    os.makedirs(base)
-    cases = {
-        "changed": lambda d: open(os.path.join(d, "src/measured.rs"), "ab").write(b"x"),
-        "missing": lambda d: os.remove(os.path.join(d, "src/lib.rs")),
-        "extra": lambda d: open(os.path.join(d, "extra.txt"), "w").write("x"),
-        "linked": lambda d: (os.remove(os.path.join(d, "NOTICE")),
-                             os.symlink("README.md", os.path.join(d, "NOTICE"))),
-    }
-    names = {"changed": "src/measured.rs", "missing": "src/lib.rs",
-             "extra": "extra.txt", "linked": "NOTICE"}
-    for case, mutate in cases.items():
-        copy = os.path.join(base, case)
-        shutil.copytree(DEFAULT, copy)
+    base.mkdir(parents=True)
+    for case, (mutate, name) in CASES.items():
+        copy = base / case
+        shutil.copytree(DEFAULT, copy, symlinks=True)
         mutate(copy)
         out = check(copy)
-        if not any(names[case] in p for p in out):
+        if not any(name in p for p in out):
             print(f"self-test {case}: not detected: {out}")
             return 1
     shutil.rmtree(base, ignore_errors=True)
@@ -84,8 +95,7 @@ def self_test():
 def main(argv):
     if argv[1:] == ["--self-test"]:
         return self_test()
-    folder = argv[1] if len(argv) > 1 else DEFAULT
-    problems = check(folder)
+    problems = check(argv[1] if len(argv) > 1 else DEFAULT)
     for p in problems:
         print(f"check_core_snapshot: {p}")
     if problems:

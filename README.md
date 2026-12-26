@@ -11,7 +11,7 @@ This crate is for engineers and scientists who model single-phase flow in round 
 - It allocates no memory.
 - The default build has no unsafe code.
 - Results have the same bits on every platform, because all transcendental math uses `libm`.
-- It has one dependency: `libm`.
+- It has two dependencies: `libm` and the shared number crate `ricemath-core` (alias `num_core`). The measured-value type (`Measured`) comes from that crate, so one value can go into any ricemath library.
 
 ## Install
 
@@ -1519,7 +1519,7 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 
 ## Sources
 
-Bibliography register: 135 of 135 public functions show a complete source and method; 0 are listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/missing-citations.txt). See [the bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md).
+Bibliography register: 131 of 131 public functions show a complete source and method; 0 are listed in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/missing-citations.txt). See [the bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md).
 
 - The formulas follow the Python library fluids by Caleb Bell (MIT licence). The Rust code is new: it is written from the formulas.
 - Each correlation comes from a published paper. The papers were not read for this crate. Each citation comes from fluids and says so.

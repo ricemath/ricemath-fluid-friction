@@ -5,6 +5,8 @@
 Use this page when you know how far each input can be wrong and you want to know how far the result can be wrong.
 If you do not, you do not need this page: the plain calls in the other guides do the whole job.
 
+`Measured` is the type of the shared crate `ricemath-core` (`num_core::measured`), so a value with a standard deviation goes into any ricemath library with no conversion. `Measured::new` gives the shared error; `?` changes it into `UncertainError` of this library. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+
 ## Without uncertainty nothing changes
 
 - The plain call keeps its name, its arguments, its error messages and its result type.

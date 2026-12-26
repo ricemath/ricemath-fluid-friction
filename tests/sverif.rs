@@ -874,3 +874,15 @@ fn duct_spec_locators() {
     }
     assert!(bad.is_empty(), "{bad:?}");
 }
+// F10 / D5.13: the crate documentation must not say bindings are deferred while the C header declares them.
+#[test]
+#[ignore = "F10"]
+fn duct_binding_statement_true() {
+    let lib = std::fs::read_to_string("src/lib.rs").unwrap();
+    let header = std::fs::read_to_string("capi/include/ricemath_fluid_friction.h").unwrap();
+    assert!(
+        !(lib.contains("bindings for them are deferred")
+            && header.contains("rm_friction_rectangular_laminar_product")),
+        "src/lib.rs:10 says deferred; the C header declares the duct functions"
+    );
+}

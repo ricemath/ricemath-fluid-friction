@@ -699,6 +699,9 @@ fn scope_added_fresh_points() {
     scope_added::<f64>("f64");
     scope_added::<f32>("f32");
 }
+fn eps_of<T: Float>() -> f64 {
+    T::EPSILON.to_f64()
+}
 fn scope_edges<T: Float>() {
     let t = T::from_f64;
     // D3: range ends and invalid inputs of the product and hydraulic-diameter functions.
@@ -735,7 +738,9 @@ fn scope_edges<T: Float>() {
         last = r;
     }
     // D3: subnormal and largest finite inputs give a finite value or an error, never NaN.
-    for v in [T::MIN_POSITIVE, t(1.0), T::MAX] {
+    let big = if eps_of::<T>() > 1e-10 { f64::from(f32::MAX) } else { f64::MAX };
+    let tiny = if eps_of::<T>() > 1e-10 { 1e-40 } else { 5e-324 };
+    for v in [t(tiny), t(1.0), t(big)] {
         for r in [
             dl::rectangular_hydraulic_diameter(v, v),
             dl::annular_hydraulic_diameter(t(0.0), v),

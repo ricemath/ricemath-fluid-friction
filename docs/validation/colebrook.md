@@ -8,7 +8,7 @@ Calculates the Darcy friction factor from the Colebrook equation using an exact 
 \frac{1}{\sqrt{f}}=-2\log_{10}\left(\frac{\epsilon/D}{3.7} +\frac{2.51}{\text{Re}\sqrt{f}}\right) ; f_d = \frac{\ln(10)^2\cdot {3.7}^2\cdot{2.51}^2} {\left(\ln(10)\epsilon/D\cdot\text{Re} - 2\cdot 2.51\cdot 3.7\cdot \text{lambertW}\left[\ln(\sqrt{10})\sqrt{ 10^{\left(\frac{\epsilon \text{Re}}{2.51\cdot 3.7D}\right)} \cdot \text{Re}^2/{2.51}^2}\right]\right)} ; y = x\exp(x)
 ```
 
-Stated range: The solution is as follows:
+Stated range: Inputs: Re > 0 and 0 <= eD < 3.7. The equation is for turbulent flow: use it for Re above approximately 4000.
 
 ## Sources
 

@@ -8,7 +8,7 @@ Calculates Darcy friction factor using a solution accurate to almost machine pre
 missing
 ```
 
-Stated range: This is a highly optimized function, 4 times faster than the solution using the LambertW function, and faster than many other approximations which are much less accurate.
+Stated range: Inputs: Re > 0 and eD >= 0. The equation is for turbulent flow.
 
 ## Sources
 

@@ -12,7 +12,7 @@ The C library is in this repository. It is in no package registry. Build it from
 cargo build --release -p ricemath-fluid-friction-capi
 ```
 
-- It needs the Rust toolchain (`cargo`) and a C99 compiler. The gate builds and tests it on Linux with `cc`.
+- It needs the Rust toolchain (`cargo`) and a C99 compiler. It is built and tested on Linux with `cc`.
 - The build makes a static library (`target/release/libricemath_fluid_friction_capi.a`) and a shared library (`target/release/libricemath_fluid_friction_capi.so`).
 - Include line: `#include "ricemath_fluid_friction.h"`. The header is `capi/include/ricemath_fluid_friction.h`.
 - The header also works in C++ (it is checked as C++11).
@@ -1783,7 +1783,7 @@ result bit to the baseline (577600 concurrent calls).
 ### Example program
 
 Source: [capi/examples/example.c](https://github.com/ricemath/ricemath-fluid-friction/blob/main/capi/examples/example.c). It prints two friction results, all method names and results, a pressure drop and an input error.
-The gate compares both linked versions (static and shared) with this block.
+Both linked versions (static and shared) give this output.
 
 <!-- expected output of capi/examples/example.c -->
 ```text

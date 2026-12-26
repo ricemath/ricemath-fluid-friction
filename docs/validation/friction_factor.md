@@ -8,7 +8,7 @@ Calculates the Darcy friction factor: laminar flow below Re = 2040, otherwise Cl
 fd = 64/Re for Re < 2040 (LAMINAR_TRANSITION_PIPE), else Clamond(Re, eD)
 ```
 
-Stated range: A table of the supposed limits of each correlation is as follows. Note that the spaces in the method names are replaced by underscores in the actual function names and when provided as the `Method` argument. The default method is likely to be sufficient.
+Stated range: Inputs: Re > 0 and eD >= 0. The range is that of the method the call uses: laminar below Re 2040, Clamond at and above it.
 
 ## Sources
 

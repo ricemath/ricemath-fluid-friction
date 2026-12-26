@@ -8,7 +8,7 @@ Calculates the Darcy-Weisbach pressure drop from friction factor, pipe length, d
 dP = fd L / D * rho V^2 / 2
 ```
 
-Stated range: Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.43447321097365
+Stated range: Inputs: fd, l, d and rho > 0; v >= 0. No other range of validity is specified for this equation.
 
 ## Sources
 

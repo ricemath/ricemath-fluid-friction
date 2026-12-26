@@ -8,7 +8,7 @@ Calculates single-phase pipe pressure drop from mass flow, fluid properties, pip
 V = m / (pi/4 D^2 rho); Re = rho V D / mu; fd = friction_factor(Re, roughness/D); dP = fd L / D * rho V^2 / 2
 ```
 
-Stated range: Examples -------- >>> one_phase_dP(10.0, 1000, 1E-5, .1, L=1) 63.43447321097365
+Stated range: Inputs: m, rho, mu, d and l > 0; roughness >= 0. No other range of validity is specified for this equation.
 
 ## Sources
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `brkic_2011_1` (Rust, Go, Ada) returns NoValue, not a wrong finite value, where `re` is so small (the largest subnormal) that beta is lost in rounding; other results keep their bits. Test: `strict_extreme_agreement` in `tests/sverif.rs`, no longer ignored.
 - JavaScript (WebAssembly): `rectangular_laminar_product` and `annular_laminar_product` take a `{ value, stdDev }` record and return the uncertain result (value, stdDev, gradient, warnings), as the other functions do. Plain calls do not change. New test: `wasm/tests/laminar_uncertain.mjs`, which checks the C uncertain header against the JavaScript functions.
 - Excel XLL: `RECTANGULAR_LAMINAR_PRODUCT_U` and `ANNULAR_LAMINAR_PRODUCT_U` are new worksheet functions (value, std_dev, note). `tools/check_xll_uncertain.py` now runs in `tools/gate.sh`; the check lists no missing function and has no exception. `docs/excel-xll.md` has one plain and one `_U` example that the harness checks.
 - Go: `tools/check_go_uncertain_coverage.py` now runs in `tools/gate.sh` and fails when a function with a C `_u` or `_propagate` form has no `<Name>U` or `<Name>Propagate` in `go/`. `docs/go.md` lists the `U` and `Propagate` form of each of the 42 functions. Plain calls do not change.

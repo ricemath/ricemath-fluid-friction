@@ -4,7 +4,7 @@ use ricemath_fluid_friction::uncertain::Measured;
 use ricemath_fluid_friction::whole_task::{FlowRegime, pipe_pressure_drop, pipe_pressure_drop_u};
 use ricemath_fluid_friction::{Error, darcy_weisbach, friction_factor, one_phase_dp};
 
-const G: f64 = 9.80665;
+const G: f64 = 9.806_65;
 
 fn close(a: f64, b: f64, tol: f64) {
     assert!(((a - b) / b).abs() <= tol, "{a} vs {b}");
@@ -14,27 +14,27 @@ fn close(a: f64, b: f64, tol: f64) {
 fn turbulent_example() {
     let r = pipe_pressure_drop(0.005, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, G).unwrap();
     let t = 1e-9;
-    close(r.velocity, 0.9947183943, t);
-    close(r.reynolds, 79275.6807357, t);
+    close(r.velocity, 0.994_718_394_3, t);
+    close(r.reynolds, 79_275.680_735_7, t);
     close(r.relative_roughness, 5.625e-4, t);
     assert_eq!(r.regime, FlowRegime::Turbulent);
-    close(r.friction_factor, 0.0212184596, t);
-    close(r.pressure_drop, 13098.2034843, t);
-    close(r.head_loss, 1.3380535418, t);
-    close(r.pressure_gradient, 130.982034843, t);
-    close(r.pumping_power, 65.4910174217, t);
+    close(r.friction_factor, 0.021_218_459_6, t);
+    close(r.pressure_drop, 13_098.203_484_3, t);
+    close(r.head_loss, 1.338_053_541_8, t);
+    close(r.pressure_gradient, 130.982_034_843, t);
+    close(r.pumping_power, 65.491_017_421_7, t);
 }
 
 #[test]
 fn laminar_example() {
     let r = pipe_pressure_drop(2e-5, 870.0, 0.05, 0.02, 0.0, 10.0, G).unwrap();
     let t = 1e-8;
-    close(r.velocity, 0.0636619772, t);
-    close(r.reynolds, 22.1543680784, t);
+    close(r.velocity, 0.063_661_977_2, t);
+    close(r.reynolds, 22.154_368_078_4, t);
     assert_eq!(r.regime, FlowRegime::Laminar);
-    close(r.friction_factor, 2.8888208309, t);
-    close(r.pressure_drop, 2546.47908947, t);
-    close(r.head_loss, 0.2984696567, t);
+    close(r.friction_factor, 2.888_820_830_9, t);
+    close(r.pressure_drop, 2_546.479_089_47, t);
+    close(r.head_loss, 0.298_469_656_7, t);
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn overflow_gives_error_not_panic() {
 
 #[test]
 fn f32_works() {
-    let r = pipe_pressure_drop(0.005_f32, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.80665).unwrap();
+    let r = pipe_pressure_drop(0.005_f32, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.806_65).unwrap();
     assert_eq!(r.regime, FlowRegime::Turbulent);
 }
 
@@ -170,11 +170,10 @@ fn measured_bad_std_dev_and_input() {
 #[test]
 fn measured_near_transition_warns_or_errors() {
     // Re near 2040 with a wide spread: either a warning or an unavailable error, no panic.
-    let q = 2040.0 * 1e-3 * std::f64::consts::PI * 0.1 / 4.0 / 1000.0;
+    let q = 2040.0 * 1e-3 * core::f64::consts::PI * 0.1 / 4.0 / 1000.0;
     let m = |a: f64| Measured::new(a, a * 0.05).unwrap();
     let r = pipe_pressure_drop_u(m(q), m(1000.0), m(1e-3), m(0.1), m(0.0), m(1.0), m(G));
-    match r {
-        Ok(o) => assert!(o.friction_factor.warning.is_some()),
-        Err(_) => {}
+    if let Ok(o) = r {
+        assert!(o.friction_factor.warning.is_some());
     }
 }

@@ -134,6 +134,8 @@ pub fn brkic_2011_1<T: Float>(re: T, ed: T) -> Result<T, Error> {
     check_re(re)?;
     check_ed(ed)?;
     let beta = brkic_beta(re);
+    // At a tiny `re` the inner logarithm rounds to zero and beta is lost: no value, not a wrong one.
+    value(beta.abs())?;
     // The specified decimal coefficient is not the exact constant log10(e).
     let coefficient = T::from_f64(4343.0 / 10000.0);
     let a = -T::from_f64(2.0)

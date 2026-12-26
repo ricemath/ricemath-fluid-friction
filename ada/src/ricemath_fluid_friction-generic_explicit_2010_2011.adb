@@ -53,6 +53,10 @@ package body Ricemath_Fluid_Friction.Generic_Explicit_2010_2011 is
          return Check;
       end if;
       Beta := Brkic_Beta (Re);
+      --  At a tiny Re the inner logarithm rounds to zero and Beta is lost.
+      if Beta - Beta /= C (0.0) then
+         return Values.No_Value (Errors.No_Factor'Access);
+      end if;
       A :=
         -C (2.0)
         * Math.Log

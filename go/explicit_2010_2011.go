@@ -29,7 +29,8 @@ func brkicBeta[T Float](re T) T {
 // No validity range is specified.
 // Source: fluids (MIT), fluids/friction.py, Brkic_2011_1; paper read via fluids (locator: missing).
 // It returns an InvalidInputError (ErrInvalidInput) for nonfinite inputs, re <= 0
-// or ed < 0, and a NoValueError (ErrNoValue) if no positive finite value results.
+// or ed < 0, and a NoValueError (ErrNoValue) if no positive finite value results,
+// also when re is so small that beta is lost in rounding (the largest subnormal re).
 func Brkic2011One[T Float](re, ed T) (T, error) {
 	if err := checkRe(re); err != nil {
 		return 0, err
@@ -38,6 +39,11 @@ func Brkic2011One[T Float](re, ed T) (T, error) {
 		return 0, err
 	}
 	beta := brkicBeta(re)
+	// At a tiny re the inner logarithm rounds to zero and beta is lost: no value, not a wrong one.
+	if !isFinite(beta) {
+		var zero T
+		return zero, &NoValueError{Reason: "the formula gives no positive finite value for these inputs"}
+	}
 	// The specified decimal coefficient is not the exact constant log10(e).
 	coefficient := fromF64[T](4343.0 / 10000.0)
 	a := -fromF64[T](2.0) * log10(powf(fromF64[T](10.0), -coefficient*beta)+ed/fromF64[T](3.71))

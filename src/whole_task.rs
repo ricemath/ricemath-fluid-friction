@@ -212,18 +212,9 @@ pub fn pipe_pressure_drop_u<T: Float>(
         length,
         gravity,
     ];
-    let x: [T; 7] = core::array::from_fn(|i| ms.get(i).map_or(T::ZERO, |m| m.value()));
-    let sd: [T; 7] = core::array::from_fn(|i| ms.get(i).map_or(T::ZERO, |m| m.std_dev()));
-    let names = [
-        "volume_flow",
-        "density",
-        "viscosity",
-        "diameter",
-        "roughness",
-        "length",
-        "gravity",
-    ];
-    check_sd(&sd, &names)?;
+    let x: [T; 7] = ms.each_ref().map(Measured::value);
+    let sd: [T; 7] = ms.each_ref().map(Measured::std_dev);
+    check_sd(&sd, &NAMES)?;
     let plain = pipe_pressure_drop(x[0], x[1], x[2], x[3], x[4], x[5], x[6])?;
     let var: [D7; 7] = core::array::from_fn(|i| Dual::var(x.get(i).map_or(0.0, |a| a.to_f64()), i));
     let [q, rho, mu, d, rough, l, g] = var;
@@ -239,40 +230,21 @@ pub fn pipe_pressure_drop_u<T: Float>(
         });
         from_fd(Dual { v: fd_v, g: gr }, rho, d, l, g, q, v)
     });
-    let u: [f64; 7] = core::array::from_fn(|i| sd.get(i).map_or(0.0, |s| s.to_f64()));
+    let u: [f64; 7] = sd.map(Float::to_f64);
     let ident: [[f64; 7]; 7] =
         core::array::from_fn(|i| core::array::from_fn(|j| f64::from(u8::from(i == j))));
     let transition = crate::dispatch::LAMINAR_TRANSITION_PIPE;
     let near = (re.v - transition).abs() <= 2.0 * std_of(&re.g, &u, &ident);
-    let laminar_side = re.v < transition;
     let jump = || {
         UncertainError::Unavailable(Unavailable {
             reason: "the method has no value on the other side of Re = 2040",
         })
     };
-    let active = if laminar_side { Some(lam) } else { turb };
+    let active = if re.v < transition { Some(lam) } else { turb };
     let active = active.ok_or_else(jump)?;
     if near && turb.is_none() {
         return Err(jump());
     }
-    let ranges = [
-        Range::new("volume_flow", 0.0, true, f64::INFINITY, true),
-        Range::new("density", 0.0, true, f64::INFINITY, true),
-        Range::new("viscosity", 0.0, true, f64::INFINITY, true),
-        Range::new("diameter", 0.0, true, f64::INFINITY, true),
-        Range::new("roughness", 0.0, false, f64::INFINITY, true),
-        Range::new("length", 0.0, true, f64::INFINITY, true),
-        Range::new("gravity", 0.0, true, f64::INFINITY, true),
-    ];
-    let one = |p: T, grad: [f64; 7], sides: Option<&[Side7]>| {
-        let spec = Spec {
-            names: &names,
-            ranges: &ranges,
-            seam: sides.map(|s| ("volume_flow", s)),
-            strict: false,
-        };
-        finish(p, &x, &sd, None, grad, &spec).map(|r| r.output)
-    };
     let plain_vals = [
         plain.friction_factor,
         plain.pressure_drop,
@@ -280,25 +252,24 @@ pub fn pipe_pressure_drop_u<T: Float>(
         plain.pressure_gradient,
         plain.pumping_power,
     ];
+    let seam_turb = if near { turb } else { None };
     let mut outs = [None; 5];
     for (k, slot) in outs.iter_mut().enumerate() {
-        let sides_arr: Option<[Side7; 2]> = match (near, turb) {
-            (true, Some(t)) => Some([(t[k].v, t[k].g), (lam[k].v, lam[k].g)]),
-            _ => None,
+        let (Some(p), Some(a), Some(l_k)) = (plain_vals.get(k), active.get(k), lam.get(k)) else {
+            return Err(jump());
         };
-        *slot = Some(one(
-            plain_vals[k],
-            active[k].g,
-            sides_arr.as_ref().map(|a| &a[..]),
-        )?);
+        let sides = seam_turb
+            .and_then(|t| t.get(k).copied())
+            .map(|t_k| [(t_k.v, t_k.g), (l_k.v, l_k.g)]);
+        *slot = Some(spread(*p, &x, &sd, a.g, sides.as_ref().map(|a| &a[..]))?);
     }
     let [Some(ff), Some(dp), Some(hl), Some(gr), Some(pw)] = outs else {
         return Err(jump());
     };
     Ok(PipePressureDropU {
-        velocity: one(plain.velocity, v.g, None)?,
-        reynolds: one(plain.reynolds, re.g, None)?,
-        relative_roughness: one(plain.relative_roughness, ed.g, None)?,
+        velocity: spread(plain.velocity, &x, &sd, v.g, None)?,
+        reynolds: spread(plain.reynolds, &x, &sd, re.g, None)?,
+        relative_roughness: spread(plain.relative_roughness, &x, &sd, ed.g, None)?,
         regime: plain.regime,
         friction_factor: ff,
         pressure_drop: dp,
@@ -306,4 +277,41 @@ pub fn pipe_pressure_drop_u<T: Float>(
         pressure_gradient: gr,
         pumping_power: pw,
     })
+}
+
+const NAMES: [&str; 7] = [
+    "volume_flow",
+    "density",
+    "viscosity",
+    "diameter",
+    "roughness",
+    "length",
+    "gravity",
+];
+
+const RANGES: [Range; 7] = [
+    Range::new("volume_flow", 0.0, true, f64::INFINITY, true),
+    Range::new("density", 0.0, true, f64::INFINITY, true),
+    Range::new("viscosity", 0.0, true, f64::INFINITY, true),
+    Range::new("diameter", 0.0, true, f64::INFINITY, true),
+    Range::new("roughness", 0.0, false, f64::INFINITY, true),
+    Range::new("length", 0.0, true, f64::INFINITY, true),
+    Range::new("gravity", 0.0, true, f64::INFINITY, true),
+];
+
+/// One output: the plain value, with the spread from the gradient `grad` and the seam sides.
+fn spread<T: Float>(
+    plain: T,
+    x: &[T; 7],
+    sd: &[T; 7],
+    grad: [f64; 7],
+    sides: Option<&[Side7]>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let spec = Spec {
+        names: &NAMES,
+        ranges: &RANGES,
+        seam: sides.map(|s| ("volume_flow", s)),
+        strict: false,
+    };
+    finish(plain, x, sd, None, grad, &spec).map(|r| r.output)
 }

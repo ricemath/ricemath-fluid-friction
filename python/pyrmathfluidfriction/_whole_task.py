@@ -88,12 +88,8 @@ def _evaluate(
             FrictionError,
         )
         raise error(status, LIB.rm_friction_status_name(status).decode(), name)
-    values = {
-        name: getattr(output, name) for name in _FIELDS if name != "pressure_gradient"
-    }
-    regime: Literal["laminar", "turbulent"] = (
-        "laminar" if output.regime == 0 else "turbulent"
-    )
+    values = {name: getattr(output, name) for name in _FIELDS if name != "pressure_gradient"}
+    regime: Literal["laminar", "turbulent"] = "laminar" if output.regime == 0 else "turbulent"
     return PipePressureDrop(
         regime=regime,
         pressure_gradient=output.pressure_gradient,

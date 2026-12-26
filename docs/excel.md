@@ -1074,54 +1074,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 To report a fault or ask a question, use the [issues page](https://github.com/ricemath/ricemath-fluid-friction/issues).
 
-## Technical notes
-
-> **Scope.** PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
-
-`excel/` holds Office.js custom functions in TypeScript over the WebAssembly module of `wasm/`. The add-in has no formula of its own: every function calls the module and returns the bits of the Rust result.
-
-### Status
-
-Office.js parts 1 to 4 are done: the functions, the replay against the test results, `functions.json`, the manifest, the runtime page, the build and this document. The XLL is described in [the XLL page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel-xll.md). Nothing is published.
-
-### How it works
-
-The shared runtime page loads the wasm module once, then associates the functions with their ids.
-`excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts` by `excel/tools/gen-functions-json.mjs`.
-The official generator is an npm package that the offline gate cannot install.
-The results are the Rust bits, as the replay test shows: it compares every function with the fixture results bit for bit.
-
-### Lint and tests
-
-The gate runs these Excel steps:
-
-- `tsc --strict --noEmit` (the options are in `excel/tsconfig.json`);
-- eslint with `typescript-eslint` `strictTypeChecked`;
-- `prettier --check`;
-- the check that `excel/generated/functions.json` matches the JSDoc;
-- the offline manifest check;
-- the Node tests, `excel/tests/*.test.ts`.
-
-The host tool set is in one npm prefix:
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-Use the versions with which the row was tested; the gate prints the tool versions it finds.
-A lint exception is written as `// eslint-disable-next-line <rule> -- <reason>`.
-
-The test `excel/tests/docs.test.ts` also reads every example line of the function sections above. It calls the same function through the binding code and compares the printed value with the page.
-
-Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_propagate, avci_karagoz_2009_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, clamond_propagate, clamond_u, colebrook_propagate, colebrook_u, darcy_weisbach_propagate, darcy_weisbach_u, eck_1973_propagate, eck_1973_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, jain_1976_propagate, jain_1976_u, laminar_propagate, laminar_u, moody_propagate, moody_u, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, swamee_jain_1976_propagate, swamee_jain_1976_u, von_karman_propagate, von_karman_u, wood_1966_propagate, wood_1966_u
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### `RECTANGULAR_LAMINAR_PRODUCT`
 
 - **In plain words:** Gives the laminar friction factor times the Reynolds number for a rectangular duct.
@@ -1214,3 +1166,51 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   ```text
   =FLUIDFRICTION.LAMINAR_TRANSITION_PIPE() -> 2040
   ```
+
+## Technical notes
+
+> **Scope.** PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
+
+`excel/` holds Office.js custom functions in TypeScript over the WebAssembly module of `wasm/`. The add-in has no formula of its own: every function calls the module and returns the bits of the Rust result.
+
+### Status
+
+Office.js parts 1 to 4 are done: the functions, the replay against the test results, `functions.json`, the manifest, the runtime page, the build and this document. The XLL is described in [the XLL page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel-xll.md). Nothing is published.
+
+### How it works
+
+The shared runtime page loads the wasm module once, then associates the functions with their ids.
+`excel/generated/functions.json` is generated from the JSDoc of `excel/src/functions.ts` by `excel/tools/gen-functions-json.mjs`.
+The official generator is an npm package that the offline gate cannot install.
+The results are the Rust bits, as the replay test shows: it compares every function with the fixture results bit for bit.
+
+### Lint and tests
+
+The gate runs these Excel steps:
+
+- `tsc --strict --noEmit` (the options are in `excel/tsconfig.json`);
+- eslint with `typescript-eslint` `strictTypeChecked`;
+- `prettier --check`;
+- the check that `excel/generated/functions.json` matches the JSDoc;
+- the offline manifest check;
+- the Node tests, `excel/tests/*.test.ts`.
+
+The host tool set is in one npm prefix:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+Use the versions with which the row was tested; the gate prints the tool versions it finds.
+A lint exception is written as `// eslint-disable-next-line <rule> -- <reason>`.
+
+The test `excel/tests/docs.test.ts` also reads every example line of the function sections above. It calls the same function through the binding code and compares the printed value with the page.
+
+Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_propagate, avci_karagoz_2009_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, clamond_propagate, clamond_u, colebrook_propagate, colebrook_u, darcy_weisbach_propagate, darcy_weisbach_u, eck_1973_propagate, eck_1973_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, jain_1976_propagate, jain_1976_u, laminar_propagate, laminar_u, moody_propagate, moody_u, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, swamee_jain_1976_propagate, swamee_jain_1976_u, von_karman_propagate, von_karman_u, wood_1966_propagate, wood_1966_u
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

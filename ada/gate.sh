@@ -102,17 +102,14 @@ fi
 
 step "Ada: gnatcheck"
 if ada_tool gnatcheck; then
-  GC_LOG=$(mktemp)
   gc_status=0
-  (cd ada; gnatcheck -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=gnatcheck.rules) \
-    >"$GC_LOG" 2>&1 || gc_status=$?
+  gc_text=$(cd ada; gnatcheck -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=gnatcheck.rules 2>&1) || gc_status=$?
   if [ "$gc_status" -ne 0 ]; then
     if [ -f "$ADA_BUILD/obj/gnatcheck.out" ]; then
-      cat "$ADA_BUILD/obj/gnatcheck.out"
+      while IFS= read -r line; do printf '%s\n' "$line"; done <"$ADA_BUILD/obj/gnatcheck.out"
     fi
-    cat "$GC_LOG"
+    printf '%s\n' "$gc_text"
   fi
-  rm "$GC_LOG"
   [ "$gc_status" -eq 0 ] || { echo "gate: ERROR: gnatcheck exit $gc_status" >&2; exit "$gc_status"; }
 fi
 

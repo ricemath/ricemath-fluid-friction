@@ -239,6 +239,8 @@ def main() -> None:
     """Round inputs before evaluating the independent 60-digit oracle."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fluids-src", type=Path)
+    parser.add_argument("--scope-added", action="store_true",
+                        help="only replace the rows of the functions added since 2026-12-07")
     parser.add_argument("--auxiliary", action="store_true",
                         help="also regenerate boundary and derivation artifacts")
     args = parser.parse_args()
@@ -250,6 +252,9 @@ def main() -> None:
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
     assert mp.mp.dps == 60
+    if args.scope_added:
+        append_scope_added(root, mp, formulas)
+        return
     ff, commit = load_fluids(args.fluids_src)
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
             f"v3 python {sys.version.split()[0]} mpmath {mp.__version__} "
@@ -301,6 +306,119 @@ def write_packed(target: Path, rows: list[str], provenance: str) -> None:
         grouped.setdefault(key, []).append(row)
     packed = [rows[0], *(";".join(group) for group in grouped.values())]
     target.write_text(provenance + "\n" + "\n".join(packed) + "\n")
+
+
+# ---- Scope added since 2026-12-07 (dod.md, section "Scope added since 2026-12-07") ----
+NEW_FUNCTIONS = (
+    "rectangular_laminar_product", "annular_laminar_product",
+    "rectangular_hydraulic_diameter", "annular_hydraulic_diameter",
+    "rectangular_laminar_product_u", "annular_laminar_product_u",
+    "rectangular_hydraulic_diameter_u", "annular_hydraulic_diameter_u",
+    "darcy_weisbach_u", "friction_factor_u",
+)
+
+
+def _round(kind: str, x: float) -> float:
+    return x if kind == "f64" else struct.unpack("f", struct.pack("f", x))[0]
+
+
+def _rect_product(mp: ModuleType, a: Any) -> Any:
+    """Exact series with tanh, summed by mpmath (independent of the crate's loop)."""
+    if a == 0:
+        return mp.mpf(96)
+    s = mp.nsum(lambda j: mp.tanh((2 * j + 1) * mp.pi / (2 * a)) / (2 * j + 1) ** 5, [0, mp.inf])
+    return 96 / ((1 + a) ** 2 * (1 - 192 * a * s / mp.pi**5))
+
+
+def _ann_product(mp: ModuleType, k: Any) -> Any:
+    """Closed form of the laminar annulus, valid on the whole range."""
+    if k == 0:
+        return mp.mpf(64)
+    return 64 * (1 - k) ** 2 / (1 + k**2 + (1 - k**2) / mp.log(k))
+
+
+def _dh_rect(mp: ModuleType, w: Any, h: Any) -> Any:
+    return 2 * w * h / (w + h)
+
+
+def _dh_ann(mp: ModuleType, ri: Any, ro: Any) -> Any:
+    return 2 * (ro - ri)
+
+
+def _darcy(mp: ModuleType, fd: Any, ln: Any, d: Any, rho: Any, v: Any) -> Any:
+    return fd * ln / d * rho * v * v / 2
+
+
+def _uncertain_row(mp: ModuleType, name: str, kind: str, fn: Callable[..., Any],
+                   xs: tuple[float, ...], rel: float) -> str:
+    """Value, standard deviation and gradient from mpmath numeric derivatives."""
+    xr = [_round(kind, x) for x in xs]
+    sd = [_round(kind, abs(x) * rel) for x in xr]
+    mx = [mp.mpf(x) for x in xr]
+    grads = []
+    for i in range(len(mx)):
+        def one(t: Any, i: int = i) -> Any:
+            return fn(*(t if j == i else mx[j] for j in range(len(mx))))
+        grads.append(mp.diff(one, mx[i]))
+    var = sum((g * mp.mpf(s)) ** 2 for g, s in zip(grads, sd, strict=True))
+    out = [fn(*mx), mp.sqrt(var), *grads]
+    return "\t".join([name, kind, ",".join(map(repr, xr)), ",".join(map(repr, sd)),
+                      ",".join(format(float(v), ".17g") for v in out), "-"])
+
+
+def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
+    """Fresh points for the functions added since 2026-12-07; no crate call."""
+    rows: list[str] = []
+    ratios = (0.0371, 0.2713, 0.4937, 0.7313, 0.99731)
+    ann = (0.0137, 0.2713, 0.3329, 0.3337, 0.7313, 0.99731)
+    rect_pairs = ((0.0371, 1.7313), (0.2713, 0.2731), (3.1371, 0.0137), (1.2371, 1.3713))
+    ann_pairs = ((0.0137, 0.4713), (0.2371, 0.3137), (1.3731, 3.7131), (0.3137, 0.31371))
+    darcy_in = (0.0237, 17.31, 0.0731, 997.25, 2.371)
+    clam = dict((n, f) for n, f, *_ in formulas.FUNCTIONS)["clamond"]
+    for kind in ("f64", "f32"):
+        for a in ratios:
+            x = _round(kind, a)
+            rows.append("\t".join(["rectangular_laminar_product", kind, repr(x), "-",
+                format(float(_rect_product(mp, mp.mpf(x))), ".17g"), "-"]))
+            rows.append(_uncertain_row(mp, "rectangular_laminar_product_u", kind,
+                lambda t: _rect_product(mp, t), (a,), 0.01))
+        for k in ann:
+            x = _round(kind, k)
+            rows.append("\t".join(["annular_laminar_product", kind, repr(x), "-",
+                format(float(_ann_product(mp, mp.mpf(x))), ".17g"), "-"]))
+            rows.append(_uncertain_row(mp, "annular_laminar_product_u", kind,
+                lambda t: _ann_product(mp, t), (k,), 0.01))
+        for w, h in rect_pairs:
+            xw, xh = _round(kind, w), _round(kind, h)
+            rows.append("\t".join(["rectangular_hydraulic_diameter", kind, f"{xw!r},{xh!r}", "-",
+                format(float(_dh_rect(mp, mp.mpf(xw), mp.mpf(xh))), ".17g"), "-"]))
+            rows.append(_uncertain_row(mp, "rectangular_hydraulic_diameter_u", kind,
+                lambda a, b: _dh_rect(mp, a, b), (w, h), 0.01))
+        for ri, ro in ann_pairs:
+            xi, xo = _round(kind, ri), _round(kind, ro)
+            rows.append("\t".join(["annular_hydraulic_diameter", kind, f"{xi!r},{xo!r}", "-",
+                format(float(_dh_ann(mp, mp.mpf(xi), mp.mpf(xo))), ".17g"), "-"]))
+            rows.append(_uncertain_row(mp, "annular_hydraulic_diameter_u", kind,
+                lambda a, b: _dh_ann(mp, a, b), (ri, ro), 0.01))
+        rows.append(_uncertain_row(mp, "darcy_weisbach_u", kind,
+            lambda *a: _darcy(mp, *a), darcy_in, 0.01))
+        for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):
+            rows.append(_uncertain_row(mp, "friction_factor_u", kind,
+                lambda r, e: clam(formulas.MP, r, e), (re0, ed0), 0.01))
+    return rows
+
+
+def append_scope_added(root: Path, mp: ModuleType, formulas: ModuleType) -> None:
+    """Replace the scope-added rows of the TSV and refresh its first line."""
+    target = root / "tests/sverif/generated/fresh_points.tsv"
+    keep = [ln for ln in target.read_text().splitlines()
+            if ln.split("\t")[0] not in NEW_FUNCTIONS]
+    head = keep[0].split(" v3 ")[1] if " v3 " in keep[0] else keep[0].split(" v4 ")[1]
+    keep[0] = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+               f"v4 {head}")
+    keep[0] = keep[0].replace("python ", f"mpmath-rows {mp.__version__} python ", 1) \
+        if "mpmath-rows" not in keep[0] else keep[0]
+    target.write_text("\n".join([*keep, *scope_added_rows(mp, formulas)]) + "\n")
 
 
 if __name__ == "__main__":

@@ -34,7 +34,7 @@ The automatic checks do not run these steps.
 3. In Excel, upload `manifest.xml`: Insert, Add-ins, Upload My Add-in.
    Or put it in a trusted catalog folder.
 4. The URLs in the manifest are placeholders. Change them for a real host.
-5. `office-addin-manifest validate` is an online check. The owner may run it.
+5. `office-addin-manifest validate` is an online check that you can run.
 
 ### Install the XLL
 

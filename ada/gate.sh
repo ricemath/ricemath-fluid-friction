@@ -24,7 +24,7 @@ function run(tools = {}) {
     writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
   }
   return spawnSync('/bin/bash', [script], {
-    env: { PATH: bin }, encoding: 'utf8', timeout: 5000,
+    env: { PATH: bin, HOME: bin }, encoding: 'utf8', timeout: 5000,
   });
 }
 
@@ -43,11 +43,11 @@ test('an installed Ada compiler failure fails the gate', () => {
   assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
 });
 
-test('missing AUnit skips only the AUnit build', () => {
+test('missing AUnit with gprbuild present is an error naming AUnit', () => {
   const result = run({ gprbuild: 'exit 0', gprls: 'exit 1' });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^SKIPPED: aunit$/m);
-  assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /AUnit/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: aunit/);
 });
 
 for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove']) {
@@ -71,6 +71,10 @@ JS
 fi
 
 ADA_BUILD="$PWD/target/ada"
+# The gnatcheck wrapper lives outside the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
 # Include the system project directory used by packaged AUnit installations.
 if [ -d /usr/share/gpr ]; then
   export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
@@ -98,7 +102,15 @@ fi
 
 step "Ada: gnatcheck"
 if ada_tool gnatcheck; then
-  (cd ada; gnatcheck -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=gnatcheck.rules)
+  gc_status=0
+  gc_text=$(cd ada; gnatcheck -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD" -rules -from=gnatcheck.rules 2>&1) || gc_status=$?
+  if [ "$gc_status" -ne 0 ]; then
+    if [ -f "$ADA_BUILD/obj/gnatcheck.out" ]; then
+      while IFS= read -r line; do printf '%s\n' "$line"; done <"$ADA_BUILD/obj/gnatcheck.out"
+    fi
+    printf '%s\n' "$gc_text"
+  fi
+  [ "$gc_status" -eq 0 ] || { echo "gate: ERROR: gnatcheck exit $gc_status" >&2; exit "$gc_status"; }
 fi
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
@@ -107,12 +119,13 @@ if ada_tool gnatprove; then
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 &&
-   gprls -P aunit >/dev/null 2>&1; then
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "SKIPPED: aunit"
+else
+  command -v gprls >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1 ||
+    fail "AUnit project (aunit.gpr) not found; install AUnit (/usr/share/gpr/aunit.gpr)"
   (cd ada; gprbuild -j2 -p --implicit-with=aunit -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_MODE=tests -XRICEMATH_ADA_BUILD="$ADA_BUILD")
   "$ADA_BUILD/bin/test_runner"
-else
-  echo "SKIPPED: aunit"
 fi
 
 step "Ada: the build left no object file under ada/"

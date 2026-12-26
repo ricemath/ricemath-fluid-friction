@@ -716,6 +716,7 @@ fn scope_added_fresh_points() {
 fn eps_of<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
+#[allow(clippy::too_many_lines, clippy::cognitive_complexity)]
 fn scope_edges<T: Float>() {
     let t = T::from_f64;
     // D3: range ends and invalid inputs of the product and hydraulic-diameter functions.

@@ -27,6 +27,8 @@ def main():
     repo = os.getcwd()
     for old in glob.glob(os.path.join(repo, "target", "package", "ricemath-fluid-friction-*.crate")):
         os.unlink(old)
+    # Test binaries hold the unpack path (CARGO_MANIFEST_DIR); an older build would name a deleted folder.
+    shutil.rmtree(os.path.join(repo, "target", "package-test"), ignore_errors=True)
     # ricemath-core 0.1.3 is not on the registry; the workspace patch is not part of the package.
     patch = "patch.crates-io.ricemath-core.path='" + os.path.join(repo, "vendor", "generated", "num-core") + "'"
     packed = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch],

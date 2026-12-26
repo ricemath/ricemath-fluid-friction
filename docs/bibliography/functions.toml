@@ -739,3 +739,12 @@ of = "one_phase_dp"
 kind = "same-as"
 of = "one_phase_dp"
 
+
+["pipe_pressure_drop"]
+kind = "derived"
+method = "docs/methods/whole_task.md#pipe_pressure_drop"
+note = "Calls friction_factor and darcy_weisbach of this crate; the added relations are the continuity equation, the definition of the Reynolds number, head = pressure / (density gravity) and hydraulic power = pressure drop x volume flow."
+
+["pipe_pressure_drop_u"]
+kind = "same-as"
+of = "pipe_pressure_drop"

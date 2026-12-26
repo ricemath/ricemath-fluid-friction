@@ -27,6 +27,7 @@ MODULES = [
     "dispatch",
     "pressure",
     "duct_laminar",
+    "whole_task",
 ]
 KEYS = [
     "name",

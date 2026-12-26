@@ -1077,6 +1077,42 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Sources:** crane2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/pressure.md#one_phase_dp](../methods/pressure.md#one_phase_dp)
 
+### pipe_pressure_drop
+
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust now.
+
+**More detail:** You give the volume flow, the fluid and the pipe. The function works out the speed v = q / (pi d^2 / 4), the Reynolds number and the relative roughness. It gets the friction factor with [friction_factor](#friction_factor) and the pressure drop with [darcy_weisbach](#darcy_weisbach), and it adds the head loss, the pressure gradient and the hydraulic pumping power in one record. Example: `pipe_pressure_drop(0.005, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.80665)` gives a pressure drop of about 13098.2 Pa, a head loss of about 1.338 m and a turbulent regime. The pipe is straight and has no fittings, and the density is constant. Near the Reynolds number 2040 the real flow can be either regime. Common mistakes: the ratio roughness/diameter for the roughness, the kinematic viscosity for the dynamic viscosity, and mm for m.
+
+**How it fits:** It does the steps of [one_phase_dp](#one_phase_dp) from a volume flow, and it gives more results. The pumping power is hydraulic: it has no pump efficiency.
+
+**Inputs:**
+
+- `volume_flow`: the volume flow in m3/s. It must be finite and greater than 0.
+- `density`: the fluid density in kg/m3. It must be finite and greater than 0.
+- `viscosity`: the dynamic viscosity in Pa s. It must be finite and greater than 0.
+- `diameter`: the inside diameter in m. It must be finite and greater than 0.
+- `roughness`: the absolute wall roughness in m. It must be finite, 0 or more, and less than the diameter.
+- `length`: the pipe length in m. It must be finite and greater than 0.
+- `gravity`: the gravity in m/s2. The library has no built-in value; give 9.80665 for standard gravity.
+
+**Result:** A record with velocity (m/s), reynolds, relative_roughness, regime (laminar below 2040, else turbulent), friction_factor, pressure_drop (Pa), head_loss (m), pressure_gradient (Pa/m) and pumping_power (W).
+
+**It fails when:** An input is outside its range (error `InvalidInput`, with the name of the first bad input in argument order), or a result is not finite (error `NoValue`).
+
+**Method:** It uses `friction_factor` and `darcy_weisbach`. How it works: [docs/methods/whole_task.md#pipe_pressure_drop](../methods/whole_task.md#pipe_pressure_drop)
+
+**Uncertain form:** `pipe_pressure_drop_u` takes one measured number for each input and gives each output with its uncertainty, from the slopes of the whole chain.
+
+**Sources:** derived in this library. How it works: [docs/methods/whole_task.md#pipe_pressure_drop](../methods/whole_task.md#pipe_pressure_drop)
+
+### pipe_pressure_drop_u
+
+**In plain words:** Tells you the same result as [pipe_pressure_drop](#pipe_pressure_drop), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of each result too. The values are the same as the plain call.
+
+**More detail:** Each input is one measured number, in the order of the plain call. Each output is a function of the original inputs. Within 2 standard deviations of the Reynolds number 2040 the rule of [friction_factor_u](#friction_factor_u) for the seam applies.
+
+**Sources:** same method as `pipe_pressure_drop`
+
 ### alshul_1952_propagate
 
 **In plain words:** Tells you the same result as [alshul_1952_u](#alshul_1952_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.

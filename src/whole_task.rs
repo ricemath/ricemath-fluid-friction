@@ -104,8 +104,8 @@ pub struct PipePressureDropU<T> {
 ///
 /// # References
 ///
-/// Method: `docs/methods/whole_task.md#pipe_pressure_drop`. It uses the friction factor and
-/// the Darcy-Weisbach functions of this crate; see their references.
+/// Method: `docs/methods/whole_task.md#pipe_pressure_drop`.
+///
 pub fn pipe_pressure_drop<T: Float>(
     volume_flow: T,
     density: T,

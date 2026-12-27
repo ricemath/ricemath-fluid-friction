@@ -14,3 +14,4 @@
 - 2026-12-27T02:21:34Z launcher: no commit for 66 s; 902 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - 2026-12-27T02:22:35Z launcher: no commit for 60 s; 963 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - Turn ~25: gate running in background (balqjerr0), log /tmp/gate-capi-run.log. Out of turn budget soon; finishing.
+- 2026-12-27T02:24:14Z launcher: no commit for 67 s; 1062 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.

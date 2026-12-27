@@ -23,3 +23,4 @@
 - 2026-12-27T02:30:30Z launcher: no commit for 66 s; 1438 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - 2026-12-27T02:31:31Z launcher: no commit for 60 s; 1499 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - 2026-12-27T02:32:32Z launcher: no commit for 60 s; 1560 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
+- Gate run killed at background limit during Java step; GATE GREEN not confirmed. Committing and stopping.

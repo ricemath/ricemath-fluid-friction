@@ -81,7 +81,11 @@ final class Library
         $code = $ffi->rm_friction_status_kind($status);
         $input = $ffi->rm_friction_status_input($status);
         $name = self::text($ffi->rm_friction_status_name($status));
-        throw new FluidFrictionException(ErrorKind::fromCode($code), $input, $name, $detail);
+        $kind = ErrorKind::fromCode($code);
+        if ($name === 'unknown' && $kind !== ErrorKind::Unknown) {
+            $name = strtolower((string) preg_replace('/(?<!^)[A-Z]/', '_$0', $kind->name));
+        }
+        throw new FluidFrictionException($kind, $input, $name, $detail);
     }
 
     /** Return the text of a C string that FFI gives as a string, a pointer or null. */

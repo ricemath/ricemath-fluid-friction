@@ -804,7 +804,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_colebrook_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -830,7 +830,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_clamond_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -856,7 +856,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_moody_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -882,7 +882,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_alshul_1952_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -908,7 +908,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_wood_1966_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -934,7 +934,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_churchill_1973_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -960,7 +960,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_eck_1973_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -986,7 +986,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_jain_1976_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1012,7 +1012,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_swamee_jain_1976_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1038,7 +1038,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_churchill_1977_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1064,7 +1064,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_chen_1979_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1090,7 +1090,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_round_1980_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1116,7 +1116,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_shacham_1980_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1142,7 +1142,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_barr_1981_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1168,7 +1168,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_zigrang_sylvester_1_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1194,7 +1194,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_zigrang_sylvester_2_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1220,7 +1220,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_haaland_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1246,7 +1246,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_serghides_1_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1272,7 +1272,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_serghides_2_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1298,7 +1298,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_tsal_1989_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1324,7 +1324,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_manadilli_1997_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1350,7 +1350,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_romeo_2002_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1376,7 +1376,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_sonnad_goudar_2006_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1402,7 +1402,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_rao_kumar_2007_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1428,7 +1428,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_buzzelli_2008_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1454,7 +1454,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_avci_karagoz_2009_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1480,7 +1480,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_papaevangelo_2010_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1506,7 +1506,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_brkic_2011_1_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1532,7 +1532,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_brkic_2011_2_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1558,7 +1558,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_fang_2011_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1584,7 +1584,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_friction_factor_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1610,7 +1610,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_laminar_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1636,7 +1636,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_blasius_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1662,7 +1662,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_prandtl_von_karman_nikuradse_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1688,7 +1688,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_von_karman_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1714,7 +1714,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 5, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_darcy_weisbach_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1740,7 +1740,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 6, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_one_phase_dp_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1766,7 +1766,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_rectangular_laminar_product_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1792,7 +1792,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 1, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_annular_laminar_product_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1818,7 +1818,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_rectangular_hydraulic_diameter_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1844,7 +1844,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_annular_hydraulic_diameter_propagate_f32($b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);
@@ -1872,7 +1872,7 @@ final class FluidFriction
     ): UncertainResult
     {
         $ffi = Library::ffi();
-        $b = Library::buffers($ffi, 'float', 0, $x, $stdDev, $correlation);
+        $b = Library::buffers($ffi, 'float', 2, $x, $stdDev, $correlation);
         $status = $ffi->rm_friction_friction_factor_with_propagate_f32(Method::code($method), $b['x'], $b['sd'], $b['corr'],
             $b['value'], $b['sdOut'], $b['note'], $b['grad'], $b['detail']);
         return Library::propagateResult($ffi, $b, $status);

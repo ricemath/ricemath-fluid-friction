@@ -68,715 +68,715 @@
 
 **In plain words:** Tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
 
-**PHP:** `FluidFriction::colebrook(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::colebrook(float $re, float $ed): float`. The `float` form is in the table.
 
 ### clamond
 
 **In plain words:** Tells you the friction factor for swirling flow. It is almost as exact as `colebrook` and it is faster. It is the best choice for most work.
 
-**PHP:** `FluidFriction::clamond(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::clamond(float $re, float $ed): float`. The `float` form is in the table.
 
 ### moody
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::moody(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::moody(float $re, float $ed): float`. The `float` form is in the table.
 
 ### alshul_1952
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::alshul1952(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::alshul1952(float $re, float $ed): float`. The `float` form is in the table.
 
 ### wood_1966
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::wood1966(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::wood1966(float $re, float $ed): float`. The `float` form is in the table.
 
 ### churchill_1973
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::churchill1973(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1973(float $re, float $ed): float`. The `float` form is in the table.
 
 ### eck_1973
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::eck1973(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::eck1973(float $re, float $ed): float`. The `float` form is in the table.
 
 ### jain_1976
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::jain1976(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::jain1976(float $re, float $ed): float`. The `float` form is in the table.
 
 ### swamee_jain_1976
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::swameeJain1976(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::swameeJain1976(float $re, float $ed): float`. The `float` form is in the table.
 
 ### churchill_1977
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::churchill1977(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1977(float $re, float $ed): float`. The `float` form is in the table.
 
 ### chen_1979
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::chen1979(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::chen1979(float $re, float $ed): float`. The `float` form is in the table.
 
 ### round_1980
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::round1980(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::round1980(float $re, float $ed): float`. The `float` form is in the table.
 
 ### shacham_1980
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Shacham (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::shacham1980(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::shacham1980(float $re, float $ed): float`. The `float` form is in the table.
 
 ### barr_1981
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Barr (1981). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::barr1981(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::barr1981(float $re, float $ed): float`. The `float` form is in the table.
 
 ### zigrang_sylvester_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::zigrangSylvester1(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester1(float $re, float $ed): float`. The `float` form is in the table.
 
 ### zigrang_sylvester_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Zigrang and Sylvester (1982), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::zigrangSylvester2(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester2(float $re, float $ed): float`. The `float` form is in the table.
 
 ### haaland
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Haaland (1983). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::haaland(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::haaland(float $re, float $ed): float`. The `float` form is in the table.
 
 ### serghides_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::serghides1(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides1(float $re, float $ed): float`. The `float` form is in the table.
 
 ### serghides_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Serghides (1984), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::serghides2(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides2(float $re, float $ed): float`. The `float` form is in the table.
 
 ### tsal_1989
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Tsal (1989). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::tsal1989(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::tsal1989(float $re, float $ed): float`. The `float` form is in the table.
 
 ### manadilli_1997
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Manadilli (1997). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::manadilli1997(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::manadilli1997(float $re, float $ed): float`. The `float` form is in the table.
 
 ### romeo_2002
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Romeo (2002). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::romeo2002(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::romeo2002(float $re, float $ed): float`. The `float` form is in the table.
 
 ### sonnad_goudar_2006
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Sonnad and Goudar (2006). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::sonnadGoudar2006(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::sonnadGoudar2006(float $re, float $ed): float`. The `float` form is in the table.
 
 ### rao_kumar_2007
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Rao and Kumar (2007). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::raoKumar2007(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::raoKumar2007(float $re, float $ed): float`. The `float` form is in the table.
 
 ### buzzelli_2008
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Buzzelli (2008). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::buzzelli2008(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::buzzelli2008(float $re, float $ed): float`. The `float` form is in the table.
 
 ### avci_karagoz_2009
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Avci and Karagoz (2009). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::avciKaragoz2009(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::avciKaragoz2009(float $re, float $ed): float`. The `float` form is in the table.
 
 ### papaevangelo_2010
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Papaevangelo (2010). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::papaevangelo2010(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::papaevangelo2010(float $re, float $ed): float`. The `float` form is in the table.
 
 ### brkic_2011_1
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), first formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::brkic2011_1(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_1(float $re, float $ed): float`. The `float` form is in the table.
 
 ### brkic_2011_2
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Brkic (2011), second formula. You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::brkic2011_2(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_2(float $re, float $ed): float`. The `float` form is in the table.
 
 ### fang_2011
 
 **In plain words:** Tells you the friction factor for swirling flow in a rough pipe, with the formula of Fang (2011). You need it when you want to compare this formula with others, or to repeat a published result.
 
-**PHP:** `FluidFriction::fang2011(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::fang2011(float $re, float $ed): float`. The `float` form is in the table.
 
 ### laminar
 
 **In plain words:** Tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
 
-**PHP:** `FluidFriction::laminar(float $re): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::laminar(float $re): float`. The `float` form is in the table.
 
 ### blasius
 
 **In plain words:** Tells you the friction factor for swirling flow in a smooth pipe, with a simple formula. Use it when the wall is very smooth.
 
-**PHP:** `FluidFriction::blasius(float $re): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::blasius(float $re): float`. The `float` form is in the table.
 
 ### prandtl_von_karman_nikuradse
 
 **In plain words:** Tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than `blasius`.
 
-**PHP:** `FluidFriction::prandtlVonKarmanNikuradse(float $re): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::prandtlVonKarmanNikuradse(float $re): float`. The `float` form is in the table.
 
 ### von_karman
 
 **In plain words:** Tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
 
-**PHP:** `FluidFriction::vonKarman(float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::vonKarman(float $ed): float`. The `float` form is in the table.
 
 ### friction_factor
 
 **In plain words:** Tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
 
-**PHP:** `FluidFriction::frictionFactor(float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactor(float $re, float $ed): float`. The `float` form is in the table.
 
 ### friction_factor_with
 
 **In plain words:** Tells you the friction factor with the method that you pick. Use it when you want to compare methods or to repeat the work of a book.
 
-**PHP:** `FluidFriction::frictionFactorWith(Method|int $method, float $re, float $ed): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactorWith(Method|int $method, float $re, float $ed): float`. The `float` form is in the table.
 
 ### darcy_weisbach
 
 **In plain words:** Tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
 
-**PHP:** `FluidFriction::darcyWeisbach(float $fd, float $l, float $d, float $rho, float $v): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::darcyWeisbach(float $fd, float $l, float $d, float $rho, float $v): float`. The `float` form is in the table.
 
 ### one_phase_dp
 
 **In plain words:** Tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 
-**PHP:** `FluidFriction::onePhaseDp(float $m, float $rho, float $mu, float $d, float $roughness, float $l): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::onePhaseDp(float $m, float $rho, float $mu, float $d, float $roughness, float $l): float`. The `float` form is in the table.
 
 ### pipe_pressure_drop
 
 **In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
 
-**PHP:** `FluidFriction::pipePressureDrop(float $volumeFlow, float $density, float $viscosity, float $diameter, float $roughness, float $length, float $gravity): PipePressureDrop`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::pipePressureDrop(float $volumeFlow, float $density, float $viscosity, float $diameter, float $roughness, float $length, float $gravity): PipePressureDrop`. The `float` form is in the table.
 
 ### rectangular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
 
-**PHP:** `FluidFriction::rectangularLaminarProduct(float $aspectRatio): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::rectangularLaminarProduct(float $aspectRatio): float`. The `float` form is in the table.
 
 ### annular_laminar_product
 
 **In plain words:** Gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 
-**PHP:** `FluidFriction::annularLaminarProduct(float $radiusRatio): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::annularLaminarProduct(float $radiusRatio): float`. The `float` form is in the table.
 
 ### rectangular_hydraulic_diameter
 
 **In plain words:** Turns the width and height of a rectangular duct into its hydraulic diameter.
 
-**PHP:** `FluidFriction::rectangularHydraulicDiameter(float $width, float $height): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::rectangularHydraulicDiameter(float $width, float $height): float`. The `float` form is in the table.
 
 ### annular_hydraulic_diameter
 
 **In plain words:** Gives the hydraulic diameter of the space between concentric round walls.
 
-**PHP:** `FluidFriction::annularHydraulicDiameter(float $innerRadius, float $outerRadius): float`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::annularHydraulicDiameter(float $innerRadius, float $outerRadius): float`. The `float` form is in the table.
 
 ### colebrook_propagate
 
 **In plain words:** Tells you the same result as [colebrook_u](#colebrook_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::colebrookPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::colebrookPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### clamond_propagate
 
 **In plain words:** Tells you the same result as [clamond_u](#clamond_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::clamondPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::clamondPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### moody_propagate
 
 **In plain words:** Tells you the same result as [moody_u](#moody_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::moodyPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::moodyPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### alshul_1952_propagate
 
 **In plain words:** Tells you the same result as [alshul_1952_u](#alshul_1952_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::alshul1952Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::alshul1952Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### wood_1966_propagate
 
 **In plain words:** Tells you the same result as [wood_1966_u](#wood_1966_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::wood1966Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::wood1966Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### churchill_1973_propagate
 
 **In plain words:** Tells you the same result as [churchill_1973_u](#churchill_1973_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::churchill1973Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1973Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### eck_1973_propagate
 
 **In plain words:** Tells you the same result as [eck_1973_u](#eck_1973_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::eck1973Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::eck1973Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### jain_1976_propagate
 
 **In plain words:** Tells you the same result as [jain_1976_u](#jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::jain1976Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::jain1976Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### swamee_jain_1976_propagate
 
 **In plain words:** Tells you the same result as [swamee_jain_1976_u](#swamee_jain_1976_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::swameeJain1976Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::swameeJain1976Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### churchill_1977_propagate
 
 **In plain words:** Tells you the same result as [churchill_1977_u](#churchill_1977_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::churchill1977Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1977Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### chen_1979_propagate
 
 **In plain words:** Tells you the same result as [chen_1979_u](#chen_1979_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::chen1979Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::chen1979Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### round_1980_propagate
 
 **In plain words:** Tells you the same result as [round_1980_u](#round_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::round1980Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::round1980Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### shacham_1980_propagate
 
 **In plain words:** Tells you the same result as [shacham_1980_u](#shacham_1980_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::shacham1980Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::shacham1980Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### barr_1981_propagate
 
 **In plain words:** Tells you the same result as [barr_1981_u](#barr_1981_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::barr1981Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::barr1981Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### zigrang_sylvester_1_propagate
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_1_u](#zigrang_sylvester_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::zigrangSylvester1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### zigrang_sylvester_2_propagate
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_2_u](#zigrang_sylvester_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::zigrangSylvester2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### haaland_propagate
 
 **In plain words:** Tells you the same result as [haaland_u](#haaland_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::haalandPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::haalandPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### serghides_1_propagate
 
 **In plain words:** Tells you the same result as [serghides_1_u](#serghides_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::serghides1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### serghides_2_propagate
 
 **In plain words:** Tells you the same result as [serghides_2_u](#serghides_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::serghides2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### tsal_1989_propagate
 
 **In plain words:** Tells you the same result as [tsal_1989_u](#tsal_1989_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::tsal1989Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::tsal1989Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### manadilli_1997_propagate
 
 **In plain words:** Tells you the same result as [manadilli_1997_u](#manadilli_1997_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::manadilli1997Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::manadilli1997Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### romeo_2002_propagate
 
 **In plain words:** Tells you the same result as [romeo_2002_u](#romeo_2002_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::romeo2002Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::romeo2002Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### sonnad_goudar_2006_propagate
 
 **In plain words:** Tells you the same result as [sonnad_goudar_2006_u](#sonnad_goudar_2006_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::sonnadGoudar2006Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::sonnadGoudar2006Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### rao_kumar_2007_propagate
 
 **In plain words:** Tells you the same result as [rao_kumar_2007_u](#rao_kumar_2007_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::raoKumar2007Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::raoKumar2007Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### buzzelli_2008_propagate
 
 **In plain words:** Tells you the same result as [buzzelli_2008_u](#buzzelli_2008_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::buzzelli2008Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::buzzelli2008Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### avci_karagoz_2009_propagate
 
 **In plain words:** Tells you the same result as [avci_karagoz_2009_u](#avci_karagoz_2009_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::avciKaragoz2009Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::avciKaragoz2009Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### papaevangelo_2010_propagate
 
 **In plain words:** Tells you the same result as [papaevangelo_2010_u](#papaevangelo_2010_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::papaevangelo2010Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::papaevangelo2010Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### brkic_2011_1_propagate
 
 **In plain words:** Tells you the same result as [brkic_2011_1_u](#brkic_2011_1_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::brkic2011_1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_1Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### brkic_2011_2_propagate
 
 **In plain words:** Tells you the same result as [brkic_2011_2_u](#brkic_2011_2_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::brkic2011_2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_2Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### fang_2011_propagate
 
 **In plain words:** Tells you the same result as [fang_2011_u](#fang_2011_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::fang2011Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::fang2011Propagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### friction_factor_propagate
 
 **In plain words:** Tells you the same result as [friction_factor_u](#friction_factor_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::frictionFactorPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactorPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### laminar_propagate
 
 **In plain words:** Tells you the same result as [laminar_u](#laminar_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::laminarPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::laminarPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### blasius_propagate
 
 **In plain words:** Tells you the same result as [blasius_u](#blasius_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::blasiusPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::blasiusPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### prandtl_von_karman_nikuradse_propagate
 
 **In plain words:** Tells you the same result as [prandtl_von_karman_nikuradse_u](#prandtl_von_karman_nikuradse_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::prandtlVonKarmanNikuradsePropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::prandtlVonKarmanNikuradsePropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### von_karman_propagate
 
 **In plain words:** Tells you the same result as [von_karman_u](#von_karman_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::vonKarmanPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::vonKarmanPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### darcy_weisbach_propagate
 
 **In plain words:** Tells you the same result as [darcy_weisbach_u](#darcy_weisbach_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::darcyWeisbachPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::darcyWeisbachPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### one_phase_dp_propagate
 
 **In plain words:** Tells you the same result as [one_phase_dp_u](#one_phase_dp_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::onePhaseDpPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::onePhaseDpPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### friction_factor_with_propagate
 
 **In plain words:** Tells you the same result as [friction_factor_with_u](#friction_factor_with_u), from arrays of values and standard deviations and an optional correlation matrix, and gives the gradient too.
 
-**PHP:** `FluidFriction::frictionFactorWithPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactorWithPropagate(array $x, array $stdDev, ?array $correlation = null): UncertainResult`. The `float` form is in the table.
 
 ### colebrook_u
 
 **In plain words:** Tells you the same result as [colebrook](#colebrook), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::colebrookU(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::colebrookU(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### clamond_u
 
 **In plain words:** Tells you the same result as [clamond](#clamond), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::clamondU(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::clamondU(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### moody_u
 
 **In plain words:** Tells you the same result as [moody](#moody), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::moodyU(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::moodyU(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### alshul_1952_u
 
 **In plain words:** Tells you the same result as [alshul_1952](#alshul_1952), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::alshul1952U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::alshul1952U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### wood_1966_u
 
 **In plain words:** Tells you the same result as [wood_1966](#wood_1966), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::wood1966U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::wood1966U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### churchill_1973_u
 
 **In plain words:** Tells you the same result as [churchill_1973](#churchill_1973), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::churchill1973U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1973U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### eck_1973_u
 
 **In plain words:** Tells you the same result as [eck_1973](#eck_1973), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::eck1973U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::eck1973U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### jain_1976_u
 
 **In plain words:** Tells you the same result as [jain_1976](#jain_1976), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::jain1976U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::jain1976U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### swamee_jain_1976_u
 
 **In plain words:** Tells you the same result as [swamee_jain_1976](#swamee_jain_1976), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::swameeJain1976U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::swameeJain1976U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### churchill_1977_u
 
 **In plain words:** Tells you the same result as [churchill_1977](#churchill_1977), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::churchill1977U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::churchill1977U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### chen_1979_u
 
 **In plain words:** Tells you the same result as [chen_1979](#chen_1979), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::chen1979U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::chen1979U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### round_1980_u
 
 **In plain words:** Tells you the same result as [round_1980](#round_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::round1980U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::round1980U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### shacham_1980_u
 
 **In plain words:** Tells you the same result as [shacham_1980](#shacham_1980), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::shacham1980U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::shacham1980U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### barr_1981_u
 
 **In plain words:** Tells you the same result as [barr_1981](#barr_1981), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::barr1981U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::barr1981U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### zigrang_sylvester_1_u
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_1](#zigrang_sylvester_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::zigrangSylvester1U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester1U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### zigrang_sylvester_2_u
 
 **In plain words:** Tells you the same result as [zigrang_sylvester_2](#zigrang_sylvester_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::zigrangSylvester2U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::zigrangSylvester2U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### haaland_u
 
 **In plain words:** Tells you the same result as [haaland](#haaland), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::haalandU(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::haalandU(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### serghides_1_u
 
 **In plain words:** Tells you the same result as [serghides_1](#serghides_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::serghides1U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides1U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### serghides_2_u
 
 **In plain words:** Tells you the same result as [serghides_2](#serghides_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::serghides2U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::serghides2U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### tsal_1989_u
 
 **In plain words:** Tells you the same result as [tsal_1989](#tsal_1989), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::tsal1989U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::tsal1989U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### manadilli_1997_u
 
 **In plain words:** Tells you the same result as [manadilli_1997](#manadilli_1997), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::manadilli1997U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::manadilli1997U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### romeo_2002_u
 
 **In plain words:** Tells you the same result as [romeo_2002](#romeo_2002), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::romeo2002U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::romeo2002U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### sonnad_goudar_2006_u
 
 **In plain words:** Tells you the same result as [sonnad_goudar_2006](#sonnad_goudar_2006), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::sonnadGoudar2006U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::sonnadGoudar2006U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### rao_kumar_2007_u
 
 **In plain words:** Tells you the same result as [rao_kumar_2007](#rao_kumar_2007), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::raoKumar2007U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::raoKumar2007U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### buzzelli_2008_u
 
 **In plain words:** Tells you the same result as [buzzelli_2008](#buzzelli_2008), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::buzzelli2008U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::buzzelli2008U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### avci_karagoz_2009_u
 
 **In plain words:** Tells you the same result as [avci_karagoz_2009](#avci_karagoz_2009), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::avciKaragoz2009U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::avciKaragoz2009U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### papaevangelo_2010_u
 
 **In plain words:** Tells you the same result as [papaevangelo_2010](#papaevangelo_2010), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::papaevangelo2010U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::papaevangelo2010U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### brkic_2011_1_u
 
 **In plain words:** Tells you the same result as [brkic_2011_1](#brkic_2011_1), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::brkic2011_1U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_1U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### brkic_2011_2_u
 
 **In plain words:** Tells you the same result as [brkic_2011_2](#brkic_2011_2), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::brkic2011_2U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::brkic2011_2U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### fang_2011_u
 
 **In plain words:** Tells you the same result as [fang_2011](#fang_2011), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::fang2011U(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::fang2011U(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### friction_factor_u
 
 **In plain words:** Tells you the same result as [friction_factor](#friction_factor), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::frictionFactorU(Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactorU(Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### laminar_u
 
 **In plain words:** Tells you the same result as [laminar](#laminar), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::laminarU(Measured $re): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::laminarU(Measured $re): UncertainResult`. The `float` form is in the table.
 
 ### blasius_u
 
 **In plain words:** Tells you the same result as [blasius](#blasius), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::blasiusU(Measured $re): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::blasiusU(Measured $re): UncertainResult`. The `float` form is in the table.
 
 ### prandtl_von_karman_nikuradse_u
 
 **In plain words:** Tells you the same result as [prandtl_von_karman_nikuradse](#prandtl_von_karman_nikuradse), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::prandtlVonKarmanNikuradseU(Measured $re): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::prandtlVonKarmanNikuradseU(Measured $re): UncertainResult`. The `float` form is in the table.
 
 ### von_karman_u
 
 **In plain words:** Tells you the same result as [von_karman](#von_karman), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::vonKarmanU(Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::vonKarmanU(Measured $ed): UncertainResult`. The `float` form is in the table.
 
 ### darcy_weisbach_u
 
 **In plain words:** Tells you the same result as [darcy_weisbach](#darcy_weisbach), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::darcyWeisbachU(Measured $fd, Measured $l, Measured $d, Measured $rho, Measured $v): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::darcyWeisbachU(Measured $fd, Measured $l, Measured $d, Measured $rho, Measured $v): UncertainResult`. The `float` form is in the table.
 
 ### one_phase_dp_u
 
 **In plain words:** Tells you the same result as [one_phase_dp](#one_phase_dp), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::onePhaseDpU(Measured $m, Measured $rho, Measured $mu, Measured $d, Measured $roughness, Measured $l): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::onePhaseDpU(Measured $m, Measured $rho, Measured $mu, Measured $d, Measured $roughness, Measured $l): UncertainResult`. The `float` form is in the table.
 
 ### friction_factor_with_u
 
 **In plain words:** Tells you the same result as [friction_factor_with](#friction_factor_with), for inputs that are measured numbers with an uncertainty, and gives the uncertainty of the result too. The value is the same as the plain call.
 
-**PHP:** `FluidFriction::frictionFactorWithU(Method|int $method, Measured $re, Measured $ed): UncertainResult`. The `float` form has the same name with `F32` before the last part.
+**PHP:** `FluidFriction::frictionFactorWithU(Method|int $method, Measured $re, Measured $ed): UncertainResult`. The `float` form is in the table.
 
 
 <!-- END GENERATED: reference -->

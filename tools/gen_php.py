@@ -205,7 +205,7 @@ def scalar_type(func: Func) -> str:
 
 def plain_inputs(funcs: dict, name: str) -> list:
     """Return the real input names of the plain function that a propagate name extends."""
-    base = name.removesuffix("_propagate").removesuffix("_f32")
+    base = group_of(name)
     plain = funcs.get(base)
     if plain is None:
         message = f"no plain function for {name}"
@@ -380,8 +380,8 @@ def reference(funcs: list, root: Path) -> str:
         if "_f32" in f.name or f.name not in words:
             continue
         sig = php_signature(f, by_name)
-        out.append(f"### {f.name}\n\n{words[f.name]}\n\n**PHP:** `{sig}`. The `float` form has "
-                   f"the same name with `F32` before the last part.\n")
+        out.append(f"### {f.name}\n\n{words[f.name]}\n\n**PHP:** `{sig}`. The `float` form "
+                   f"is in the table.\n")
     return "\n".join(out)
 
 

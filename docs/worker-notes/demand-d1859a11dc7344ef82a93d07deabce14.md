@@ -5,3 +5,4 @@ Step2-4 done: perl/LICENSE spliced, test passes, CHANGELOG line added. Next: gat
 - 2026-12-27T17:07:29Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d1859a11dc7344ef82a93d07deabce14.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:08:30Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d1859a11dc7344ef82a93d07deabce14.md, perl/LICENSE, perl/t/21-dist.t.
 - 2026-12-27T17:09:32Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d1859a11dc7344ef82a93d07deabce14.md, perl/LICENSE, perl/t/21-dist.t.
+- 2026-12-27T17:10:33Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d1859a11dc7344ef82a93d07deabce14.md, perl/LICENSE, perl/t/21-dist.t.

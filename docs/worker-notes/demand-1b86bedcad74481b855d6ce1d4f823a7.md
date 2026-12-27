@@ -1,1 +1,2 @@
 - Plan: add pyright --verifytypes step to tools/gate.sh; fix type gaps in python/ package; keep behaviour.
+- Found branch already had pyright gate step + partial typing edits; fixed Method enum (was shifted, stray member). Verified values equal base.

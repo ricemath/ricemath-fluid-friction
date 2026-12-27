@@ -8,6 +8,19 @@ const LOOP: &str = "for file in capi/tests/*.rs";
 const EXCEPTIONS: &str = "LIB_CAPI_LEFT_OUT_EMULATED";
 const JOBS: [&str; 3] = ["native", "musl", "emulated"];
 
+/// The repository files are not in the unpacked package. Outside the gate such a test skips;
+/// in the gate (`RICEMATH_REPO_TESTS=1`) a missing file is an error.
+fn repo_present() -> bool {
+    let present = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(WORKFLOW)
+        .exists();
+    assert!(
+        present || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+        "the gate needs {WORKFLOW}"
+    );
+    present
+}
+
 fn read(relative: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(relative))
         .unwrap_or_else(|error| panic!("cannot read {relative}: {error}"))
@@ -94,6 +107,9 @@ fn uncovered(text: &str, stems: &[String]) -> Result<Vec<String>, String> {
 
 #[test]
 fn every_capi_test_file_runs_in_a_job_or_is_excepted_with_a_reason() {
+    if !repo_present() {
+        return;
+    }
     let text = read(WORKFLOW);
     let stems = capi_test_stems();
     assert!(!stems.is_empty(), "no test files in capi/tests");

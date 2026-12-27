@@ -14,6 +14,7 @@ Standard library only.
 import argparse
 import re
 import sys
+from itertools import pairwise
 from pathlib import Path
 from typing import NamedTuple
 
@@ -80,7 +81,7 @@ def snake_to_camel(name: str) -> str:
     """Return the Java name of a C name, for example swamee_jain_1976 gives swameeJain1976."""
     parts = name.split("_")
     out = parts[0]
-    for prev, part in zip(parts, parts[1:], strict=False):
+    for prev, part in pairwise(parts):
         if part[0].isdigit() and prev[0].isdigit():
             out += "_" + part
         else:
@@ -112,7 +113,9 @@ def parse_doc(raw: str) -> tuple:
 
 def parse_java(source: str) -> list:
     """Return the public static methods of FluidFriction.java, with their docs."""
-    pat = re.compile(r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL)
+    pat = re.compile(
+        r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL
+    )
     found = []
     for m in pat.finditer(source):
         params = []
@@ -301,9 +304,9 @@ def md_sections(text: str) -> dict:
         name = block.split("\n", 1)[0].strip().strip("`")
         words = re.search(r"^\*\*In plain words:\*\*.*$", block, re.MULTILINE)
         result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
-        ins = []
-        for m in re.finditer(r"^- `(\w+)`: (.*)$", block.split("**Result:**")[0], re.MULTILINE):
-            ins.append((m.group(1), re.split(r" (?:It must|It is|Use |Must )", m.group(2))[0]))
+        bullets = re.finditer(r"^- `(\w+)`: (.*)$", block.split("**Result:**")[0], re.MULTILINE)
+        ins = [(m.group(1), re.split(r" (?:It must|It is|Use |Must )", m.group(2))[0])
+               for m in bullets]
         found[name] = (words.group(0) if words else "", ins, result.group(1) if result else "")
     return found
 
@@ -326,8 +329,7 @@ def render_block(fns: list, c_names: list, sections: dict) -> str:
         groups.setdefault(camel_to_snake(f.name.removesuffix("Propagate")), []).append(f)
     out = [BEGIN, "", "| Function | Forms | Inputs, with units | Result, with unit |",
            "|---|---|---|---|"]
-    for group in groups.values():
-        out.append(table_row(group))
+    out.extend(table_row(group) for group in groups.values())
     wrapped = {c_name(f) for f in fns}
     absent = [n for n in c_names if n not in wrapped]
     out += ["", "### Functions of the C library that this package does not have", "",
@@ -364,7 +366,7 @@ def build() -> dict:
     """Return the text of each generated file, by path."""
     fns = parse_java((JAVA_DIR / "FluidFriction.java").read_text())
     c_names = header_names(HEADERS)
-    sections = {k: v for k, v in md_sections(FUNCTIONS_MD.read_text()).items()}
+    sections = md_sections(FUNCTIONS_MD.read_text())
     block = render_block(fns, c_names, sections)
     wrapped = {c_name(f) for f in fns}
     return {

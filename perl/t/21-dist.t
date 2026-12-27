@@ -17,7 +17,7 @@ use FindBin    qw($Bin);
 if ( !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' ) ) {
     plan( skip_all => 'repository checkout required' );
 }
-my $make         = $Config{make} || 'make';
+my $make = $Config{make} || 'make';
 my ($executable) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 skip_all('make is missing; distribution checks require make') if !$executable;

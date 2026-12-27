@@ -17,8 +17,8 @@ Create the trusted publisher on PyPI before the first tag. The fields are:
 ## Version
 
 The Python version follows the crate version: `version` in `python/pyproject.toml` equals `version` in the
-root `Cargo.toml`, and the gate fails when they differ. The first PyPI release is 0.1.1 and its tag is
-`py-v0.1.1`.
+root `Cargo.toml`, and the gate fails when they differ. Each PyPI release has a tag `py-v` followed by its version; the
+CHANGELOG lists the releases.
 
 ## Release steps
 

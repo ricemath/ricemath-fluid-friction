@@ -1,3 +1,4 @@
 Plan: add perl/t/21-dist.t LICENSE text test (fail first), replace web sentence in perl/LICENSE with LICENSE-APACHE text, CHANGELOG line. Check tools/ writer of perl/LICENSE.
 Step1: test added to perl/t/21-dist.t; next: run prove to see fail, then splice LICENSE-APACHE into perl/LICENSE.
 Step2-4 done: perl/LICENSE spliced, test passes, CHANGELOG line added. Next: gate run.
+- 2026-12-27T17:06:29Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, docs/worker-notes/demand-d1859a11dc7344ef82a93d07deabce14.md, perl/LICENSE, perl/t/21-dist.t.

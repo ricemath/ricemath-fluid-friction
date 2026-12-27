@@ -2,3 +2,4 @@
 - Turn ~8: wrote tests/capi_test_jobs.rs (check: each capi/tests stem covered by full run marker, loop marker minus LIB_CAPI_LEFT_OUT_EMULATED, or literal --test). Next: run it red on old workflow, then edit workflow.
 - Turn ~12: workflow edited (native/musl full capi run, emulated loop minus LIB_CAPI_LEFT_OUT_EMULATED=measured_c), check passes, CHANGELOG added. Next: native command run in target-native, gate.
 - Turn ~17: untracked target-native (gate tracked-file check). Gate now fails at 'package test' in unpacked package; investigating.
+- Turn ~21: moved target-native to target/native-run (ignored). Gate: package test failing again; checking log.

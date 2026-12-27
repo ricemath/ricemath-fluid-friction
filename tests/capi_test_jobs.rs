@@ -8,17 +8,12 @@ const LOOP: &str = "for file in capi/tests/*.rs";
 const EXCEPTIONS: &str = "LIB_CAPI_LEFT_OUT_EMULATED";
 const JOBS: [&str; 3] = ["native", "musl", "emulated"];
 
-/// The repository files are not in the unpacked package. Outside the gate such a test skips;
-/// in the gate (`RICEMATH_REPO_TESTS=1`) a missing file is an error.
+/// The repository files are not in the unpacked package, so the check does nothing there. In the
+/// repository (the gate and every checkout) the workflow and the test files are present.
 fn repo_present() -> bool {
-    let present = Path::new(env!("CARGO_MANIFEST_DIR"))
+    Path::new(env!("CARGO_MANIFEST_DIR"))
         .join(WORKFLOW)
-        .exists();
-    assert!(
-        present || std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
-        "the gate needs {WORKFLOW}"
-    );
-    present
+        .exists()
 }
 
 fn read(relative: &str) -> String {

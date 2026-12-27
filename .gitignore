@@ -28,3 +28,6 @@ obj/
 # Texts of old commit messages; not part of the library
 .git-msg/
 /fortran/**/*.smod
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE

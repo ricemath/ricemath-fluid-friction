@@ -346,6 +346,24 @@ step "install lines name no version number (standard-library check)"
 python3 -I tools/check_install_lines.py --self-test
 python3 -I tools/check_install_lines.py
 
+step "NOTICE: licence texts of the crates in compiled packages are current (standard-library check)"
+python3 -I tools/third_party_notices.py --check || fail "NOTICE is old"
+
+step "NOTICE: the npm package and the C archive copy the same NOTICE (standard-library check)"
+python3 -I - <<'PYNOTICECOPY'
+from pathlib import Path
+checks = {
+    "wasm/build-npm.sh": "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/",
+    ".github/workflows/c-release.yml": 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"',
+}
+for name, line in checks.items():
+    if line not in Path(name).read_text(encoding="utf-8"):
+        raise SystemExit("gate: ERROR: " + name + " does not copy NOTICE with the licence files")
+if '"NOTICE"' not in Path("wasm/js/package.json").read_text(encoding="utf-8"):
+    raise SystemExit("gate: ERROR: wasm/js/package.json does not ship NOTICE")
+print("npm and C archive copy NOTICE with the licence files")
+PYNOTICECOPY
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -694,9 +712,21 @@ step "Python: wheel build (maturin, pyo3 module), install and replay"
 # A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
 command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmathfluidfriction wheel"
 python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
+# The wheel carries the licence files: copies in python/ (kept out of git, see .gitignore).
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && CARGO_TARGET_DIR="$OLDPWD/target/pyo3" maturin build --offline --locked --release -j 2 -i python3 -o "$OLDPWD/target/wheels")
 WHEELS=$(find target/wheels -name 'pyrmathfluidfriction-*.whl' | sort)
 [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathfluidfriction wheel, found: $WHEELS"
+python3 -I - "$WHEELS" <<'PYWHEELNOTICE'
+import sys, zipfile
+from pathlib import Path
+wheel = zipfile.ZipFile(sys.argv[1])
+dist = [n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")][0].rsplit("/", 1)[0]
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    if wheel.read(f"{dist}/licenses/{name}") != Path(name).read_bytes():
+        sys.exit("gate: ERROR: wheel licence file differs from the root file: " + name)
+print("wheel: LICENSE-MIT, LICENSE-APACHE and NOTICE equal the root files")
+PYWHEELNOTICE
 case "$WHEELS" in
   target/wheels/pyrmathfluidfriction-$CRATE_VERSION-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $WHEELS" ;;
@@ -739,6 +769,8 @@ step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
 CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 step "Python: source package holds the Rust sources and no built file; install it with no C library and replay"
 python3 -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+# The sdist of the root crate already holds LICENSE-MIT, LICENSE-APACHE and NOTICE: the copies in python/ would clash.
+python3 -I -c 'import os; [os.remove(p) for p in ("python/LICENSE-MIT", "python/LICENSE-APACHE", "python/NOTICE") if os.path.exists(p)]'
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PYSDIST'
 import sys

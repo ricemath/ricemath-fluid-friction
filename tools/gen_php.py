@@ -95,9 +95,10 @@ def parse_params(text: str) -> tuple:
     out = []
     for part in text.split(","):
         m = re.fullmatch(r"\s*(.*?)\s*(\w+)\s*", part)
-        if not m:
+        if m is None:
             message = f"cannot read the C parameter: {part!r}"
             die(message)
+            continue
         out.append(Param(m.group(1).replace(" *", "*").replace("* ", "*"), m.group(2)))
     return tuple(out)
 
@@ -213,6 +214,7 @@ def plain_inputs(funcs: dict, name: str) -> list:
     if plain is None:
         message = f"no plain function for {name}"
         die(message)
+        return []
     return [p.name for p in plain.params if p.ctype in ("double", "float")]
 
 
@@ -352,7 +354,7 @@ def table(funcs: list) -> str:
             forms = f"`{php}`"
         else:
             plain = next(m for m in members if m.name == base)
-            ins = ", ".join(UNITS.get(p.name, p.name) for p in plain.params
+            ins = ", ".join(str(UNITS.get(p.name, p.name)) for p in plain.params
                             if p.ctype in ("double", "float", "int32_t"))
             res = RESULT_UNITS.get(base, "friction factor (1)")
             forms = ", ".join(f"`{camel(m.name)}`" for m in members)

@@ -1,0 +1,48 @@
+alshul_1952_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+annular_hydraulic_diameter_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+annular_laminar_product_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+avci_karagoz_2009_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+barr_1981_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+blasius_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+brkic_2011_1_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+brkic_2011_2_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+buzzelli_2008_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+chen_1979_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+churchill_1973_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+churchill_1977_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+clamond_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+colebrook_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+darcy_weisbach_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+eck_1973_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+fang_2011_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+friction_factor_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+friction_factor_with_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+haaland_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+jain_1976_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+laminar_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+manadilli_1997_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+moody_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+note_text	The package turns the note of a result into the warnings of the result; no note code reaches your code.
+one_phase_dp_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+papaevangelo_2010_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+pipe_pressure_drop	It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach.
+pipe_pressure_drop_f32	It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach.
+prandtl_von_karman_nikuradse_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+rao_kumar_2007_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+rectangular_hydraulic_diameter_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+rectangular_laminar_product_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+romeo_2002_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+round_1980_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+serghides_1_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+serghides_2_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+shacham_1980_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+sonnad_goudar_2006_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+status_input	The package turns a status code into an exception; no status code reaches your code.
+status_kind	The package turns a status code into an exception; no status code reaches your code.
+status_name	The package turns a status code into an exception; no status code reaches your code.
+swamee_jain_1976_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+tsal_1989_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+von_karman_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+wood_1966_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+zigrang_sylvester_1_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
+zigrang_sylvester_2_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.

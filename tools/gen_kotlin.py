@@ -47,13 +47,6 @@ SUFFIX = {
     "double": "", "float": "_f32", "Measured": "_u",
     "double[]": "_propagate", "float[]": "_propagate_f32",
 }
-EXTRA = {
-    "version": ("none", "The version text of the C library."),
-    "method_count": ("none", "The number of methods, as a whole number."),
-    "method_name": ("`method`: a `Method`", "The short text name of the method."),
-    "laminar_transition_pipe": (
-        "none", "The Reynolds number below which flow in a pipe is laminar, no unit."),
-}
 REASONS = {
     "status_": "The package turns a status code into an exception; no status code reaches "
                "your code.",
@@ -315,19 +308,15 @@ def md_sections(text: str) -> dict:
     return found
 
 
-def table_row(base: str, group: list, sec: tuple) -> str:
+def table_row(group: list) -> str:
     """Return one line of the function table."""
-    calls = sorted({f"`{f.name}`" for f in group})
-    forms = []
-    for f in group:
-        k = kind_of(f) or "none"
-        forms.append({"double": "Double", "float": "Float", "Measured": "Measured",
-                      "double[]": "arrays", "float[]": "float arrays"}.get(k, "none"))
-    ins = sec[1]
-    inputs = "; ".join(f"`{n}` {t}" for n, t in ins) if ins else EXTRA[base][0]
-    result = sec[2] or EXTRA[base][1]
-    forms_text = ", ".join(dict.fromkeys(forms))
-    return f"| {' '.join(calls)} | {forms_text} | {inputs} | {result} |"
+    calls = " ".join(sorted({f"`{f.name}`" for f in group}))
+    forms = {"double": "Double", "float": "Float", "Measured": "Measured",
+             "double[]": "arrays", "float[]": "float arrays"}
+    kinds = ", ".join(dict.fromkeys(forms.get(kind_of(f), "none") for f in group))
+    main = next((f for f in group if kind_of(f) == "double"), group[0])
+    inputs = "; ".join(f"`{n}`: {main.pdocs.get(n, '')}" for n, _t in main.params) or "none"
+    return f"| {calls} | {kinds} | {inputs} | {main.rdoc} |"
 
 
 def render_block(fns: list, c_names: list, sections: dict) -> str:
@@ -337,8 +326,8 @@ def render_block(fns: list, c_names: list, sections: dict) -> str:
         groups.setdefault(camel_to_snake(f.name.removesuffix("Propagate")), []).append(f)
     out = [BEGIN, "", "| Function | Forms | Inputs, with units | Result, with unit |",
            "|---|---|---|---|"]
-    for base, group in groups.items():
-        out.append(table_row(base, group, sections.get(base, ("", [], ""))))
+    for group in groups.values():
+        out.append(table_row(group))
     wrapped = {c_name(f) for f in fns}
     absent = [n for n in c_names if n not in wrapped]
     out += ["", "### Functions of the C library that this package does not have", "",

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library: the shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program finds it where it is installed, not in the build folder. Released Mac archives no longer name a build machine folder.
 - Licence: `NOTICE` ends with the licence texts of the crates that compiled packages contain (libm, pyo3 and more), written by `tools/third_party_notices.py --write`. The gate runs it with `--check`. `NOTICE` lists libm as MIT only, as its `Cargo.toml` says. The wheel (`python/`, `license-files` in `pyproject.toml`), the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the gate checks the wheel copies against the root files and checks that the npm and C archive steps copy them.
 - CI: `release-ci.yml` runs every test of the C library package (`capi/tests/`) on the native, musl and emulated jobs. Before, the named list left out `measured_c`, `whole_task`, `c_release_workflow` and `release_ci_package`. The emulated jobs leave out `measured_c` by name (`LIB_CAPI_LEFT_OUT_EMULATED`, with the reason beside it). New check `tests/capi_test_jobs.rs` fails when a test file is in neither place.
 - Build: `.cargo/config.toml` sets `CLIPPY_CONF_DIR`, so a plain `cargo clippy` uses the lint settings of `tools/lint`; `tools/lint/check_lints.py` checks the file.

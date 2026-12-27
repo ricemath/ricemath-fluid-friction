@@ -672,6 +672,11 @@ bash ada/gate.sh
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: public names of pyrmathfluidfriction have complete types (pyright --verifytypes, 100 percent)"
+command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (pip install pyright); this step is not skipped"
+PYRIGHT_OUT=$(PYTHONPATH=python pyright --verifytypes pyrmathfluidfriction --ignoreexternal 2>&1) || { printf '%s\n' "$PYRIGHT_OUT"; fail "pyright --verifytypes reports errors"; }
+printf '%s\n' "$PYRIGHT_OUT" | tail -3
+printf '%s\n' "$PYRIGHT_OUT" | grep -q 'Type completeness score: 100%' || { printf '%s\n' "$PYRIGHT_OUT"; fail "pyright --verifytypes completeness is below 100 percent"; }
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts > target/python/fixture_results.tsv

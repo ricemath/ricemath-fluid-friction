@@ -12,17 +12,16 @@ import tempfile
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-fluid-friction/blob/main/"
-UC = "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
     ("R", "r/README.md"), ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"), ("Ada", "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"), ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"), ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"), ("COBOL", "cobol/README.md"),
+    ("PHP", "php/README.md"), ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"), ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in _LANGS)
 FOOTER = (
@@ -42,9 +41,12 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
          "cobol/README.md",
          "fortran/README.md", "java/README.md", "csharp/README.md",
+         "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
          "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
-KEYS = ["ada", "kotlin", "php", "swift", "vb"]
+KEYS = ["ada"]
+PREP = "<!-- package: in preparation -->"
+LANG_PAGES = ("kotlin/", "php/", "swift/", "vb/")
 
 
 def norm(name: str) -> str:
@@ -145,7 +147,8 @@ def check_page(rel: str, text: str, funcs: list, ref: dict) -> list:
     errs.extend(f"{rel}: the plain words of {n} differ from functions.md"
                 for n, para in mine.items()
                 if n in ref and para is not None and para != ref[n])
-    if not rel.endswith(NO_NOTES) and not rel.startswith("docs/guide/"):
+    prep = rel.startswith(LANG_PAGES) and PREP in text
+    if not rel.endswith(NO_NOTES) and not rel.startswith("docs/guide/") and not prep:
         left = not_in_language(text)
         if rel.startswith("cobol/"):
             left |= cobol_forms(text, mine)
@@ -219,6 +222,9 @@ def self_test() -> int:
         ("cobol missing function",
          base | {"cobol/README.md": page(sec("beta", "B") + sec("gamma", "G"))},
          "no section for alpha_one"),
+        ("prep page ok", base | {"kotlin/README.md": page(PREP + "\n")}, None),
+        ("page without prep line and functions", base | {"php/README.md": page("x\n")},
+         "no section for"),
         ("good", base | {go: page(full)}, None),
         ("not-in-language", base | {go: page("Not in this language: gamma\n" + no_gamma)}, None),
         ("no user-page line is skipped", base | {"README.md": "# x\nfixture\n"}, None),

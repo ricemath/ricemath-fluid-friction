@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: `release-ci.yml` runs every test of the C library package (`capi/tests/`) on the native, musl and emulated jobs. Before, the named list left out `measured_c`, `whole_task`, `c_release_workflow` and `release_ci_package`. The emulated jobs leave out `measured_c` by name (`LIB_CAPI_LEFT_OUT_EMULATED`, with the reason beside it). New check `tests/capi_test_jobs.rs` fails when a test file is in neither place.
 - Build: `.cargo/config.toml` sets `CLIPPY_CONF_DIR`, so a plain `cargo clippy` uses the lint settings of `tools/lint`; `tools/lint/check_lints.py` checks the file.
 - C: the test `helpers_decode_status_and_return_static_strings` compares the status names and the version as text (`CStr`), not as addresses of constants, so it passes where a compiler keeps two copies of one constant (Windows, macOS). It still checks that two calls with one status return the same address. Tests only; no library behaviour changes.
 - C, WebAssembly, Python: `pipe_pressure_drop` in one call. C: `rm_friction_pipe_pressure_drop` and `_f32` with the records `rm_pipe_pressure_drop` and `rm_pipe_pressure_drop_f32`. WebAssembly: `ff.f64.pipe_pressure_drop({...})`, `ff.f32.pipe_pressure_drop({...})`. Python: `pipe_pressure_drop` and `pipe_pressure_drop_f32` with the frozen record `PipePressureDrop`. For the other languages that read the C header, the page names the single functions that it joins.

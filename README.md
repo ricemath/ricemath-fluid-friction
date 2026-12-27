@@ -27,7 +27,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-fluid-friction = "0.1"
 ```
 
-- Version 0.1.2 is on crates.io (released 2026-12-14). Versions 0.1.0 and 0.1.1 came out on 2026-12-08.
+- The crate is on crates.io. Read [CHANGELOG.md](CHANGELOG.md) for the changes in each release.
 - The crate needs Rust 1.85 or later (edition 2024).
 - It builds on every platform that Rust supports. For `no_std`, add `default-features = false` to the dependency entry.
 - For the SIMD batch kernels, use `cargo add ricemath-fluid-friction --features simd`.
@@ -40,8 +40,8 @@ use ricemath_fluid_friction::{friction_factor, one_phase_dp};
 
 The same library is also in other languages. The Languages line at the top links to each page.
 
-- Python: `pip install pyrmathfluidfriction` (PyPI, 0.1.1, released 2026-12-11).
-- JavaScript and TypeScript: `npm install @ricemath/fluid-friction` (npm, 0.1.1, released 2026-12-10). It needs Node 22 or later.
+- Python: `pip install pyrmathfluidfriction` (PyPI).
+- JavaScript and TypeScript: `npm install @ricemath/fluid-friction` (npm). It needs Node 22 or later.
 - Ada: native Ada 2022 port. The package is not in the Alire index yet. Build it from a copy of this repository; the steps are on the Ada page. See [the Ada page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/ada.md).
 - Go: install with `go get ricemath.com/fluid-friction@latest`. The package page is https://pkg.go.dev/ricemath.com/fluid-friction. See [the Go page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/go.md).
 - Perl: install with `cpanm Math::RiceMath::FluidFriction`. See [the Perl page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md#install-from-cpan). You can also build it from a checkout.

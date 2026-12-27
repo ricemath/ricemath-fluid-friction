@@ -2,7 +2,86 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-friction/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-friction/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-friction/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-friction/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-friction/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-friction/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-fluid-friction/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-fluid-friction/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-friction/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-fluid-friction/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-fluid-friction/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-fluid-friction/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-friction/blob/main/cobol/README.md)
 
-# placeholder
+Water, oil and air rub against the wall of a pipe when they flow. This rubbing wastes some of the push that moves the fluid. This library tells you how strong the rubbing is. It gives you one number, the *friction factor*. It can also turn that number into a *pressure drop*, which is the pressure that the fluid loses along the pipe. An engineer who sizes a pump, a plumber who picks a pipe size, and a student who does homework can all use it. For example, you can ask: "Water flows at 10 kg every second in a smooth pipe that is 0.1 m wide and 1 m long. How much pressure does it lose?" The answer is about 63.4 Pa.
+
+The PHP package `ricemath/fluid-friction` calls the C library of this project. It uses the FFI extension of PHP. It needs no other package. The classes are in the namespace `RiceMath\FluidFriction`.
+
+## Install
+
+- **PHP version:** PHP 8.2 or newer, with the extension `ffi`. The package works with PHP 8.2 to 8.5.
+- **The C library:** build it with `cargo build --release -p ricemath-fluid-friction-capi`. The file is `libricemath_fluid_friction_capi.so` on Linux, `libricemath_fluid_friction_capi.dylib` on macOS and `ricemath_fluid_friction_capi.dll` on Windows. It is in the folder `target/release/`.
+- **How the package finds the library:** it uses the first place that works. (1) The file that the environment variable `RICEMATH_FLUID_FRICTION_LIB` names. (2) The file in the folder `php/lib/` of the package. (3) The search of the system, for example `LD_LIBRARY_PATH`. When no place works, the exception names each place that it tried.
+
+The package is not in a package index. Install it from the source:
+
+1. Copy the folder `php/` of this repository into your project, for example to `libs/fluid-friction`.
+2. Build the C library with cargo, as above. Copy the file into `libs/fluid-friction/lib/`, or set `RICEMATH_FLUID_FRICTION_LIB`.
+3. Add a Composer path repository to the `composer.json` of your project:
+
+```json
+{
+    "repositories": [{"type": "path", "url": "libs/fluid-friction"}],
+    "require": {"ricemath/fluid-friction": "*"}
+}
+```
+
+4. Run `composer update`. Then `require 'vendor/autoload.php';` in your program. A program that does not use Composer can use `require 'libs/fluid-friction/src/autoload.php';`.
+
+**The FFI extension.** The command line of PHP allows FFI with the default setting `ffi.enable=preload`. A web server does not: in a web request, the setting `preload` allows FFI only in preloaded files. This package loads the library when your code first calls a function, so in a web server set `ffi.enable=1` in `php.ini`. Do this only when you trust all the PHP code on the server. A preload file (`opcache.preload`) can load the package classes to make requests faster, but it does not remove the need for `ffi.enable=1`. To run a program on the command line with FFI on, use `php -d ffi.enable=1 program.php`.
+
+## Example
+
+This program asks for a pressure drop, for one friction factor, and for a friction factor with a standard deviation. Then it makes an error on purpose.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\FluidFriction\FluidFriction;
+use RiceMath\FluidFriction\FluidFrictionException;
+use RiceMath\FluidFriction\Measured;
+
+$dp = FluidFriction::onePhaseDp(10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0);
+printf("pressure drop: %.4f Pa\n", $dp);
+printf("colebrook: %.10f\n", FluidFriction::colebrook(1e5, 1e-4));
+$r = FluidFriction::colebrookU(new Measured(1e5, 1e3), new Measured(1e-4, 1e-5));
+printf("measured: %.10f +/- %.10f (note %d)\n", $r->value, $r->stdDev, $r->note);
+try {
+    FluidFriction::colebrook(-1.0, 0.0);
+} catch (FluidFrictionException $e) {
+    echo $e->kind->name, ' at input ', $e->inputIndex, ' (', $e->kindName, ")\n";
+}
+```
+
+Output:
+
+```text
+OUTPUT
+```
+
+## How to read an error
+
+When the C library rejects an input or has no value, the call throws `FluidFrictionException`. It has these fields:
+
+- `kind`: an `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError`, `UnknownMethod`, `BadStdDev`, `BadCorrelation`, `Unavailable`, `Unknown` or `LibraryNotFound`.
+- `inputIndex`: the zero-based position of the invalid input, or -1 when the library names none. In the example, `colebrook(-1.0, 0.0)` fails at input 0 because `re` is not greater than 0.
+- `kindName`: the text name of the kind, for example `invalid_input`.
+- `detail`: a text from the library, for example `std_dev` or `correlation`, or `null`.
+
+The process does not stop. Catch the exception and go on.
+
+## Results with a standard deviation
+
+A call with `U` in its name (for example `colebrookU`) takes `Measured` objects. A `Measured` holds a value and its standard deviation, in the same unit. The call gives an `UncertainResult` with `value`, `stdDev`, `note` and `gradient`. A call with `Propagate` in its name takes the arrays `$x` and `$stdDev` (and an optional `$correlation`, a square array of rows) and also fills `gradient`, the partial derivatives of the result.
+
+**Always read the note after a call.** `noteKind()` is 0 when there is nothing to report. It is 1 (`near_limit`) when an input is near the edge of the range of the method. It is 2 (`unavailable`) when `value` and `stdDev` are not numbers. `noteInput()` gives the zero-based position of the input that the note names, and `noteText()` gives a text. A standard deviation that is not valid throws `FluidFrictionException` with the kind `BadStdDev`.
+
+## Functions
+
+Every function has a `float` form that works in 32 bits. Its name ends with `F32` (plain), `F32U` (measured) or `PropagateF32` (arrays). The column "All forms" lists each name. No function takes a callback. The names are the C names in lower camel case: `alshul1952`, `zigrangSylvester1` and `brkic2011_1`. All calls are static methods of `FluidFriction`. The method `frictionFactorWith` takes a `Method` or the number of a method. The unit of `ed` is 1 because it is a roughness divided by a diameter. The pressure functions use SI units. `pipePressureDrop` gives a `PipePressureDrop` record in one call.
 
 <!-- BEGIN GENERATED: function table -->
 
@@ -61,6 +140,8 @@
 | `noteText` | int note | note text | `noteText` |
 
 <!-- END GENERATED: function table -->
+
+## Reference
 
 <!-- BEGIN GENERATED: reference -->
 
@@ -782,6 +863,8 @@
 <!-- END GENERATED: reference -->
 
 ## Release notes
+
+No release yet. The package is not in a package index.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

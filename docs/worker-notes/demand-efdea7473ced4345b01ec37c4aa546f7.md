@@ -3,3 +3,4 @@
 - Turn ~12: workflow edited (native/musl full capi run, emulated loop minus LIB_CAPI_LEFT_OUT_EMULATED=measured_c), check passes, CHANGELOG added. Next: native command run in target-native, gate.
 - Turn ~17: untracked target-native (gate tracked-file check). Gate now fails at 'package test' in unpacked package; investigating.
 - Turn ~21: moved target-native to target/native-run (ignored). Gate: package test failing again; checking log.
+- 2026-12-27T02:12:43Z launcher: no commit for 60 s; 371 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.

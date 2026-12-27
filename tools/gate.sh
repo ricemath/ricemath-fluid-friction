@@ -342,6 +342,10 @@ step "user pages: plain words, footer and banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "install lines name no version number (standard-library check)"
+python3 -I tools/check_install_lines.py --self-test
+python3 -I tools/check_install_lines.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

@@ -14,7 +14,6 @@ npm install @ricemath/fluid-friction
 - The package is an ES module only. It has no dependency.
 - Import line: `import { load } from '@ricemath/fluid-friction';`
 - TypeScript types are in the package (`fluid-friction.d.ts`).
-- Version on npm today: 0.1.1.
 
 ## Quick start
 

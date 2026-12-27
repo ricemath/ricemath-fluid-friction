@@ -26,6 +26,8 @@ cc -std=c99 -I capi/include prog.c target/release/libricemath_fluid_friction_cap
 
 To use the shared library, link with `-L target/release -lricemath_fluid_friction_capi -lm`. Set `LD_LIBRARY_PATH=target/release` when you run the program.
 
+The library names itself, not its build folder: on Linux its SONAME is `libricemath_fluid_friction_capi.so`, and on macOS its install name is `@rpath/libricemath_fluid_friction_capi.dylib`. A program finds it through an rpath or a standard folder, not through the build folder.
+
 ## Prebuilt archives
 
 Download archives from the [GitHub Releases page](https://github.com/ricemath/ricemath-fluid-friction/releases).

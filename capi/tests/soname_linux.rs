@@ -68,8 +68,8 @@ fn program_needs_the_short_name() {
     let program = dir.join("linked-by-full-path");
     let status = Command::new("cc")
         .arg(&source)
-        .arg(&lib)
         .arg("-Wl,--no-as-needed")
+        .arg(&lib)
         .arg("-o")
         .arg(&program)
         .status()

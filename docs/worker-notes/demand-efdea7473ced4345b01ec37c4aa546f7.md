@@ -19,3 +19,4 @@
 - 2026-12-27T02:26:15Z launcher: no commit for 60 s; 1183 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - 2026-12-27T02:27:21Z launcher: no commit for 65 s; 1250 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
 - 2026-12-27T02:28:22Z launcher: no commit for 60 s; 1310 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.
+- 2026-12-27T02:29:23Z launcher: no commit for 60 s; 1371 s elapsed. Files changed so far: .github/workflows/release-ci.yml, CHANGELOG.md, docs/worker-notes/demand-efdea7473ced4345b01ec37c4aa546f7.md, tests/capi_test_jobs.rs.

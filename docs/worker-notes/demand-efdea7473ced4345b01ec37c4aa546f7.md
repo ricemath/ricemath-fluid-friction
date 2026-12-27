@@ -1,0 +1,1 @@
+- Plan: make each platform job run all capi/tests/*.rs via cargo test -p, add exceptions list, add check test in tests/ that fails on old workflow. Started.

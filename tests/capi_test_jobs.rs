@@ -81,7 +81,7 @@ fn has_reason(text: &str, name: &str) -> bool {
 
 /// Returns the stems that no platform job runs. An empty result means every file is covered.
 fn uncovered(text: &str, stems: &[String]) -> Result<Vec<String>, String> {
-    let mut missing: Vec<String> = stems.iter().cloned().collect();
+    let mut missing: Vec<String> = stems.to_vec();
     for job in JOBS {
         let body = job_body(text, job)?;
         let excepted = if job == "emulated" {

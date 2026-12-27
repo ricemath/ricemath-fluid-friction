@@ -1,0 +1,1 @@
+- Plan: add pyright --verifytypes step to tools/gate.sh; fix type gaps in python/ package; keep behaviour.

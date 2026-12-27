@@ -4,6 +4,19 @@
 
 Water, oil and air rub against the wall of a pipe when they flow. This package tells you how strong the rubbing is. It gives you the Darcy friction factor, a number with no unit, and the pressure drop along a round pipe.
 
+## Install
+
+You need R, a C compiler and Rust (`cargo`). Run these commands in a shell, in a fresh clone.
+
+```sh
+git clone https://github.com/ricemath/ricemath-fluid-friction.git
+cd ricemath-fluid-friction
+cargo build --release -p ricemath-fluid-friction-capi
+RICEMATH_FLUID_FRICTION_LIBDIR="$PWD/target/release" R CMD INSTALL r
+```
+
+The package links the static library, so you may delete or move the source folder after the install.
+
 ## Quick start
 
 `re` is the Reynolds number. `ed` is the roughness divided by the pipe diameter. Both have no unit.

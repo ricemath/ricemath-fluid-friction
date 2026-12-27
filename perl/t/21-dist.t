@@ -17,7 +17,7 @@ use FindBin    qw($Bin);
 if ( !-e File::Spec->catfile( $Bin, File::Spec->updir, File::Spec->updir, '.git' ) ) {
     plan( skip_all => 'repository checkout required' );
 }
-my $make = $Config{make} || 'make';
+my $make         = $Config{make} || 'make';
 my ($executable) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 skip_all('make is missing; distribution checks require make') if !$executable;
@@ -26,12 +26,17 @@ skip_all('make is missing; distribution checks require make') if !$executable;
 {
     my $licence_path = File::Spec->catfile( $Bin, File::Spec->updir, 'LICENSE' );
     open my $licence_fh, '<', $licence_path or croak "open $licence_path: $!";
-    my $licence = do { local $/; <$licence_fh> };
+    my @lines = <$licence_fh>;
     close $licence_fh;
-    like( $licence, qr/^TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION$/m,
-        'LICENSE has the Apache-2.0 full text' );
-    like( $licence, qr/^Permission is hereby granted, free of charge,/m,
-        'LICENSE has the MIT full text' );
+    chomp @lines;
+    ok( scalar(
+            grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines
+        ),
+        'LICENSE has the Apache-2.0 full text'
+    );
+    ok( scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
+        'LICENSE has the MIT full text'
+    );
 }
 
 # Keep the packaging check below the one-minute test budget.

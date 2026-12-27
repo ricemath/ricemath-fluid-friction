@@ -327,7 +327,7 @@ def php_signature(func: Func, funcs: dict) -> str:
 
 def group_of(name: str) -> str:
     """Return the base name of a function with its forms removed."""
-    for suffix in ("_u", "_propagate"):
+    for suffix in ("_u", "_f32", "_propagate"):
         name = name.removesuffix(suffix)
     return name.removesuffix("_f32")
 

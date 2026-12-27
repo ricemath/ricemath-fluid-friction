@@ -14,7 +14,7 @@ Standard library only.
 import argparse
 import re
 import sys
-from itertools import pairwise
+from itertools import starmap
 from pathlib import Path
 from typing import NamedTuple
 
@@ -75,18 +75,6 @@ def camel_to_snake(name: str) -> str:
     """Return the C name of a Java name, for example swameeJain1976 gives swamee_jain_1976."""
     out = re.sub(r"(?<=[a-z])(?=[A-Z0-9])", "_", name)
     return re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])", "_", out).lower()
-
-
-def snake_to_camel(name: str) -> str:
-    """Return the Java name of a C name, for example swamee_jain_1976 gives swameeJain1976."""
-    parts = name.split("_")
-    out = parts[0]
-    for prev, part in pairwise(parts):
-        if part[0].isdigit() and prev[0].isdigit():
-            out += "_" + part
-        else:
-            out += part[0].upper() + part[1:]
-    return out
 
 
 def clean_doc(text: str) -> str:
@@ -168,16 +156,17 @@ def render_fn(fn: Fn) -> str:
     lines.extend(f"     * @param {n} {fn.pdocs.get(n, 'the input')}" for n, _t in fn.params)
     if fn.rdoc:
         lines.append(f"     * @return {fn.rdoc}")
-    lines.append("     * @throws FluidFrictionException when the C library rejects the input "
-                 "or has no value")
-    lines.append("     */")
-    params = ", ".join(kt_param(n, t) for n, t in fn.params)
+    lines.extend((
+        ("     * @throws FluidFrictionException when the C library rejects the input "
+         "or has no value"),
+        "     */",
+    ))
+    params = ", ".join(starmap(kt_param, fn.params))
     args = ", ".join(f"{n}.toJava()" if t == "Measured" else n for n, t in fn.params)
     call = f"JavaFluidFriction.{fn.name}({args})"
     if fn.ret == "UncertainResult":
         call += ".toKotlin()"
-    lines.append(f'    @Wraps("rm_friction_{c_name(fn)}")')
-    lines.append("    @JvmStatic")
+    lines.extend((f'    @Wraps("rm_friction_{c_name(fn)}")', "    @JvmStatic"))
     lines.append(f"    fun {fn.name}({params}): {KT_TYPES[fn.ret]} = {call}")
     return "\n".join(lines)
 

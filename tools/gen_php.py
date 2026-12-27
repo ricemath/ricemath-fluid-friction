@@ -10,7 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADERS = ("capi/include/ricemath_fluid_friction.h", "capi/include/ricemath_fluid_friction_uncertain.h")
+HEADERS = (
+    "capi/include/ricemath_fluid_friction.h",
+    "capi/include/ricemath_fluid_friction_uncertain.h",
+)
 PREFIX = "rm_friction_"
 BANNER = "// DO NOT EDIT: made by tools/gen_php.py from the C headers.\n"
 TABLE_MARK = ("<!-- BEGIN GENERATED: function table -->", "<!-- END GENERATED: function table -->")
@@ -286,8 +289,9 @@ def fluid_friction(funcs: list) -> str:
     by_name = {f.name: f for f in funcs}
     lines = ["<?php", BANNER.rstrip(), "declare(strict_types=1);", "",
              "namespace RiceMath\\FluidFriction;", "",
-             "/** Static methods that call the C library. The names are the C names in camel case. */",
-             "final class FluidFriction", "{", "    private function __construct()", "    {", "    }", ""]
+             "/** Static methods that call the C library (C names in camel case). */",
+             "final class FluidFriction", "{", "    private function __construct()",
+             "    {", "    }", ""]
     for f in funcs:
         lines.extend(emit(f, by_name))
     lines[-1:] = ["}"]
@@ -306,11 +310,12 @@ def method_enum(text: str) -> str:
     lines.extend(f"    case {n.title().replace('_', '')} = {v};" for n, v in cases)
     lines.extend(["", "    /** Return the C code of a method or of an integer. */",
                   "    public static function code(self|int $method): int", "    {",
-                  "        return $method instanceof self ? $method->value : $method;", "    }", "}"])
+                  "        return $method instanceof self ? $method->value : $method;",
+                  "    }", "}"])
     return "\n".join(lines) + "\n"
 
 
-def php_signature(func: Func, funcs: dict) -> str:
+def php_signature(func: Func) -> str:
     """Return the PHP signature text of a function for the page."""
     kind = kind_of(func)
     if kind == "helper":
@@ -374,12 +379,11 @@ def plain_words(root: Path) -> dict:
 def reference(funcs: list, root: Path) -> str:
     """Return the reference sections of the page."""
     words = plain_words(root)
-    by_name = {f.name: f for f in funcs}
     out = []
     for f in funcs:
         if "_f32" in f.name or f.name not in words:
             continue
-        sig = php_signature(f, by_name)
+        sig = php_signature(f)
         out.append(f"### {f.name}\n\n{words[f.name]}\n\n**PHP:** `{sig}`. The `float` form "
                    f"is in the table.\n")
     return "\n".join(out)

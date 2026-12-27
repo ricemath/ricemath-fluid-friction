@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace RiceMath\FluidFriction;
 
-/** Static methods that call the C library. The names are the C names in camel case. */
+/** Static methods that call the C library (C names in camel case). */
 final class FluidFriction
 {
     private function __construct()

@@ -769,6 +769,8 @@ step "Python: free-threaded feature checks with the normal Python (python/pyo3)"
 CARGO_TARGET_DIR="$PWD/target/pyo3" cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 step "Python: source package holds the Rust sources and no built file; install it with no C library and replay"
 python3 -c 'import shutil; shutil.rmtree("target/sdist-out", ignore_errors=True)'
+# The sdist of the root crate already holds LICENSE-MIT, LICENSE-APACHE and NOTICE: the copies in python/ would clash.
+python3 -I -c 'import os; [os.remove(p) for p in ("python/LICENSE-MIT", "python/LICENSE-APACHE", "python/NOTICE") if os.path.exists(p)]'
 (cd python && maturin sdist --out ../target/sdist-out)
 python3 -I - target/sdist-out <<'PYSDIST'
 import sys

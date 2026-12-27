@@ -342,7 +342,7 @@ def table(funcs: list) -> str:
         first = members[0]
         if base in HELPERS:
             php, _, sig = HELPERS[base]
-            ins = sig.replace("$", "") or "none"
+            ins = sig.replace("$", "").replace("|", " or ") or "none"
             res = HELPER_RESULTS[base]
             forms = f"`{php}`"
         else:

@@ -59,7 +59,10 @@ try {
 Output:
 
 ```text
-OUTPUT
+pressure drop: 63.4345 Pa
+colebrook: 0.0185138661
+measured: 0.0185138661 +/- 0.0000613794 (note 0)
+InvalidInput at input 0 (invalid_input)
 ```
 
 ## How to read an error
@@ -135,7 +138,7 @@ Every function has a `float` form that works in 32 bits. Its name ends with `F32
 | `statusName` | int status | status name text | `statusName` |
 | `version` | none | version text | `version` |
 | `methodCount` | none | number of methods (1) | `methodCount` |
-| `methodName` | Method|int method | method name text | `methodName` |
+| `methodName` | Method or int method | method name text | `methodName` |
 | `laminarTransitionPipe` | none | Reynolds number (1) | `laminarTransitionPipe` |
 | `noteText` | int note | note text | `noteText` |
 

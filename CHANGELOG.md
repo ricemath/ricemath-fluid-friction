@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pages: Kotlin, PHP, Swift and Visual Basic have a page ("package is in preparation"); the Languages line links them, and `tools/gate.sh` has a step for each language that runs its `gate.sh` when it exists.
 - Perl: `perl/LICENSE` has the full Apache-2.0 text in place of the web address, and `perl/t/21-dist.t` checks that `LICENSE` has both licence texts.
 - C library: the shared library names itself (SONAME on Linux, install name `@rpath/` on macOS), so a program finds it where it is installed, not in the build folder. Released Mac archives no longer name a build machine folder.
 - Licence: `NOTICE` ends with the licence texts of the crates that compiled packages contain (libm, pyo3 and more), written by `tools/third_party_notices.py --write`. The gate runs it with `--check`. `NOTICE` lists libm as MIT only, as its `Cargo.toml` says. The wheel (`python/`, `license-files` in `pyproject.toml`), the npm package and the C archive carry `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`; the gate checks the wheel copies against the root files and checks that the npm and C archive steps copy them.

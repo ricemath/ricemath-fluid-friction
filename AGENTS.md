@@ -96,3 +96,5 @@ A new public function comes with its entry in `docs/bibliography/functions.toml`
 | `tools/oracle/` | The formulas (mpmath and numpy) and the fixture generator |
 | `spec/` | One spec per public function |
 | `docs/` | Generated reports (made by rows) |
+
+- The folders `kotlin/`, `php/`, `swift/` and `vb/` each have a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.

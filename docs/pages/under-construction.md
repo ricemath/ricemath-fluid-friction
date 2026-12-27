@@ -6,29 +6,7 @@
 
 Ada users: see [the Ada page](../ada.md).
 
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. Kotlin users get a package that wraps the functions of this library. It does not exist yet. For now, use the C page.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. PHP users get a package that wraps the functions of this library. It does not exist yet. For now, use the C page.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. Swift users get a package that wraps the functions of this library. It does not exist yet. For now, use the C page.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. Visual Basic users get a package that wraps the functions of this library. It does not exist yet. For now, use the Excel page.
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

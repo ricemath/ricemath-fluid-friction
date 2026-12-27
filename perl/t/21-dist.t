@@ -22,6 +22,23 @@ my ($executable) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 skip_all('make is missing; distribution checks require make') if !$executable;
 
+# The distribution's LICENSE must carry the full text of both licences (MIT, Apache-2.0).
+{
+    my $licence_path = File::Spec->catfile( $Bin, File::Spec->updir, 'LICENSE' );
+    open my $licence_fh, '<', $licence_path or croak "open $licence_path: $!";
+    my @lines = <$licence_fh>;
+    close $licence_fh;
+    chomp @lines;
+    ok( scalar(
+            grep { $_ eq 'TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION' } @lines
+        ),
+        'LICENSE has the Apache-2.0 full text'
+    );
+    ok( scalar( grep { index( $_, 'Permission is hereby granted, free of charge' ) == 0 } @lines ),
+        'LICENSE has the MIT full text'
+    );
+}
+
 # Keep the packaging check below the one-minute test budget.
 local $SIG{ALRM} = sub { croak 'distribution check exceeded 50 seconds' };
 alarm 50;

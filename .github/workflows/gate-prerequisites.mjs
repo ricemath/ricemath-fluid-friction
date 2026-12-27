@@ -177,12 +177,31 @@ test('ci runs the gate on push and pull request with pinned actions', () => {
   assert.match(text, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(text, /^permissions:\n  contents: read$/m);
   assert.match(text, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
-  assert.match(text, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(text, /dtolnay\/rust-toolchain/);
-  assert.match(text, /node-version: 22/);
-  assert.match(text, /go-version: '1\.26\.11'\n\s+cache: false/);
   assert.match(text, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*nice -n 10 tools\/gate\.sh/);
   assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
+});
+const GATE_IMAGE = 'ghcr.io/ricemath/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046';
+test('the gate job runs in the shared gate image by its sha256 digest', () => {
+  const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(text, /^    container:\n      image: (\S+)$/m);
+  assert.equal(text.match(/^\s+image: (\S+)$/m)[1], GATE_IMAGE);
+  assert.match(text, /ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m);
+  assert.doesNotMatch(text, /^\s+image: ghcr\.io\/ricemath\/ricemath-gate:/m);
+});
+test('the gate checkout has full history and the safe.directory line', () => {
+  const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(text, /uses: actions\/checkout@[0-9a-f]{40} # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(text, /^      - run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"$/m);
+});
+test('the gate job installs no tool with apt, rustup, npm, pip or go', () => {
+  const text = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.doesNotMatch(text, /setup-node|setup-go|rustup (toolchain|default|component)|apt-get/);
+});
+test('gate-setup.sh installs no tool and only fetches crates', () => {
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  assert.doesNotMatch(setup, /apt-get|\bapt install|rustup|npm (install|i) |pip3? install|go install|--user|sudo/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
 });
 for (const [name, action, status] of [
   ['an unpinned uses line fails', 'actions/checkout@v4', 1],
@@ -302,10 +321,6 @@ test('repository and c-release select the same Rust toolchain', () => {
 test('release-ci calls no workflow of another repository', () => {
   const text = readFileSync(join(repo, '.github/workflows/release-ci.yml'), 'utf8');
   assert.doesNotMatch(text, /uses: ricemath\//);
-  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  for (const name of ['eslint', 'prettier', 'typescript-eslint', '@types/node']) {
-    assert.match(setup, new RegExp(`${escapeRegExp(name)}@`));
-  }
   assert.deepEqual(checkWorkflowPins(join(repo, '.github/workflows')), []);
 });
 for (const override of [false, true]) {

@@ -112,7 +112,7 @@ def parse_doc(raw: str) -> tuple:
 
 def parse_java(source: str) -> list:
     """Return the public static methods of FluidFriction.java, with their docs."""
-    pat = re.compile(r"/\*\*(.*?)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL)
+    pat = re.compile(r"/\*\*((?:(?!\*/).)*)\*/\s*public static (\S+) (\w+)\(([^)]*)\) \{", re.DOTALL)
     found = []
     for m in pat.finditer(source):
         params = []

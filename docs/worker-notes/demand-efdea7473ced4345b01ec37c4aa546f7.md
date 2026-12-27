@@ -1,1 +1,2 @@
 - Plan: make each platform job run all capi/tests/*.rs via cargo test -p, add exceptions list, add check test in tests/ that fails on old workflow. Started.
+- Turn ~8: wrote tests/capi_test_jobs.rs (check: each capi/tests stem covered by full run marker, loop marker minus LIB_CAPI_LEFT_OUT_EMULATED, or literal --test). Next: run it red on old workflow, then edit workflow.

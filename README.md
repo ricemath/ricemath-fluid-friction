@@ -27,7 +27,7 @@ Or add this line to the `[dependencies]` section of your Cargo.toml:
 ricemath-fluid-friction = "0.1"
 ```
 
-- The crate is on crates.io. Read [CHANGELOG.md](CHANGELOG.md) for the changes in each release.
+- The crate is on crates.io. Read CHANGELOG.md in the repository for the changes in each release.
 - The crate needs Rust 1.85 or later (edition 2024).
 - It builds on every platform that Rust supports. For `no_std`, add `default-features = false` to the dependency entry.
 - For the SIMD batch kernels, use `cargo add ricemath-fluid-friction --features simd`.

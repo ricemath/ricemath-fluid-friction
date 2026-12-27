@@ -199,7 +199,7 @@ test('the gate job installs no tool with apt, rustup, npm, pip or go', () => {
 });
 test('gate-setup.sh installs no tool and only fetches crates', () => {
   const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
-  assert.doesNotMatch(setup, /apt-get|apt |rustup|npm (install|i) |pip|go install|--user|sudo/);
+  assert.doesNotMatch(setup, /apt-get|\bapt install|rustup|npm (install|i) |\bpip|go install|--user|sudo/);
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
 });

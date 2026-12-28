@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/fluid-friction",
+    "description": "Darcy friction factors and pipe pressure drop for PHP, over the C library of ricemath-fluid-friction with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\FluidFriction\\": "src/"
+        }
+    }
+}

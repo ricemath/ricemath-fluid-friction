@@ -2,8 +2,8 @@
 import CRiceMathFluidFriction
 
 /// The functions of the library. Each function calls the C library and does no
-/// calculation. Each function has a `Double` form and a `Float` form, and most also have
-/// a `Measured` form and a `Propagate` form.
+/// calculation. Each function has a `Double` form and a `Float` form, and most
+/// also have a `Measured` form and a `Propagate` form.
 extension FluidFriction {
     /// Tells you the friction factor for swirling flow in a rough pipe, with the formula of Alshul (1952). You need it when you want to compare this formula with others, or to repeat a published result.
     /// The C function is rm_friction_alshul_1952.

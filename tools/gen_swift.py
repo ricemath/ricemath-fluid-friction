@@ -171,8 +171,8 @@ def render_propagate(proto: Proto, sections: dict) -> str:
     pre = "method.rawValue, " if method else ""
     lines = doc_lines(proto, sections)
     lines += [
-        f"    public static func {swift_name(proto)}({lead}x: [{ty}], stdDev: [{ty}], "
-        f"correlation: [{ty}]? = nil) throws -> Uncertain<{ty}> {{",
+        (f"    public static func {swift_name(proto)}({lead}x: [{ty}], stdDev: [{ty}], "
+         f"correlation: [{ty}]? = nil) throws -> Uncertain<{ty}> {{"),
         "        try propagate(x, stdDev, correlation) { a, b, c, d, e, f, g, h in",
         f"            rm_friction_{proto.name}({pre}a, b, c, d, e, f, g, h)",
         "        }",
@@ -188,8 +188,8 @@ def render_functions(protos: list, sections: dict) -> str:
     head = (
         f"{BANNER}import CRiceMathFluidFriction\n\n"
         "/// The functions of the library. Each function calls the C library and does no\n"
-        "/// calculation. Each function has a `Double` form and a `Float` form, and most also have\n"
-        "/// a `Measured` form and a `Propagate` form.\n"
+        "/// calculation. Each function has a `Double` form and a `Float` form, and most\n"
+        "/// also have a `Measured` form and a `Propagate` form.\n"
         "extension FluidFriction {\n"
     )
     return head + "\n\n".join(body) + "\n}\n"
@@ -444,7 +444,7 @@ def render_table(protos: list) -> str:
         elif p.kind not in ("plain", "measured") or not 0 < len(args) < 3:
             continue
         no_method = p.kind != "propagate" or p.params[0][0] != "int32_t"
-        if any(t == "int32_t" for t, _n in args) or not no_method or p.f32 and p.kind != "plain":
+        if any(t == "int32_t" for t, _n in args) or not no_method or (p.f32 and p.kind != "plain"):
             continue
         idx = ", ".join(f"{n}: $0[{i}]" for i, (_t, n) in enumerate(args))
         cast = ", ".join(f"{n}: Float($0[{i}])" for i, (_t, n) in enumerate(args))

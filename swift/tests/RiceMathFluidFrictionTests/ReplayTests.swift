@@ -119,7 +119,8 @@ final class ReplayTests: XCTestCase {
         }
         for r in try tsvRows("tests/data/uncertain_reference.tsv") { covered.insert(r[0]) }
         let all = Set(Table.plain64().keys).union(Table.measured().keys)
+            .union(["pipe_pressure_drop", "friction_factor_with"])
         let none = all.subtracting(covered).sorted()
-        print("no replay data (the data files have no row for these calls): \(none)")
+        print("no replay data, the data files have no row for these calls: \(none)")
     }
 }

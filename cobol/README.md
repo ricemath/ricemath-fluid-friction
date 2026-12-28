@@ -16,6 +16,52 @@ call static "rm_friction_colebrook" using by value w-re w-ed
 
 `st` is 0 when the call worked, and `w-out` holds the result. See `example/pipe_example.cob`.
 
+## Complete program
+
+This program takes the friction factor of a pipe with Reynolds number 1.0E5 and relative roughness 1.0E-4,
+then calls the same function with a Reynolds number that is not allowed (-1.0) and shows its status. Save it as
+`page.cob` and build it with `cobc -x -fstatic-call -I cobol/copy -o page page.cob -L<folder with the library> -lricemath_fluid_friction_capi`.
+Run `page` with the folder of the library on `LD_LIBRARY_PATH`. The output is below the program.
+
+```cobol
+>>SOURCE FORMAT FREE
+identification division.
+program-id. colebrook-page.
+data division.
+working-storage section.
+copy RMFFCONS.
+copy RMFFARGS.
+01 shown-f    pic 9.99999999.
+01 shown-st   pic 9(4).
+01 kind-of    pic s9(9) comp-5.
+01 shown-kind pic 9.
+procedure division.
+main.
+    move 1.0E5 to w-re
+    move 1.0E-4 to w-ed
+    call static "rm_friction_colebrook" using by value w-re w-ed
+         by reference w-out returning st
+    move st to shown-st
+    compute shown-f rounded = w-out
+    display "colebrook status=" shown-st " f=" shown-f
+    move -1.0 to w-re
+    call static "rm_friction_colebrook" using by value w-re w-ed
+         by reference w-out returning st
+    move st to shown-st
+    call static "rm_friction_status_kind" using by value st returning kind-of
+    move kind-of to shown-kind
+    display "bad input status=" shown-st " kind=" shown-kind
+    stop run.
+```
+
+```text
+colebrook status=0000 f=0.01851387
+bad input status=0257 kind=1
+```
+
+The first line is the friction factor: status 0000 means the call worked. The second line is the refused call:
+its status is not 0, and kind 1 is `InvalidInput` (see `RMFFCONS`).
+
 ## Functions
 
 Each function has a C call `rm_friction_<name>`. The Rust error `InvalidInput` is status kind 1, and `NoValue` is status kind 2 (see `RMFFCONS`). Call `rm_friction_status_kind` with `st` to get the kind. All the functions of the library are on this page, and each one has a `-U` entry (see "Uncertainty" below). The order is the order of `docs/pages/functions.md`.

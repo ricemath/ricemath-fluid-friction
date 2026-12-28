@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compile and run the complete COBOL program on cobol/README.md and compare its output with the page.
 
 The page must hold one fenced ```cobol block that is a complete program (it has an
@@ -53,7 +52,7 @@ def normalise(lines):
 
 
 def run(cmd, **kw):
-    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, capture_output=True, text=True, check=False, **kw)
 
 
 def main():
@@ -70,7 +69,7 @@ def main():
         if build.returncode != 0:
             sys.stderr.write(build.stdout + build.stderr)
             raise SystemExit("FAIL: cobc could not compile the program on cobol/README.md")
-        env = dict(os.environ)
+        env = os.environ.copy()
         env["LD_LIBRARY_PATH"] = os.path.abspath(LIB_DIR) + (
             os.pathsep + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
         ran = run([exe], env=env, cwd=tmp)
@@ -86,7 +85,7 @@ def main():
     if got != want:
         sys.stderr.write("expected:\n" + "\n".join(want) + "\ngot:\n" + "\n".join(got) + "\n")
         raise SystemExit("FAIL: the output of the program differs from the output block on cobol/README.md")
-    print("cobol/README.md: complete program output matches the page (%d lines)" % len(want))
+    print(f"cobol/README.md: complete program output matches the page ({len(want)} lines)")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,145 @@
+// DO NOT EDIT: written by tools/gen_swift.py from the C headers.
+@testable import RiceMathFluidFriction
+
+typealias Plain = @Sendable ([Double]) throws -> Double
+typealias Propagated = @Sendable ([Double], [Double]) throws -> Uncertain<Double>
+
+enum Table {
+    static func plain64() -> [String: Plain] {
+        [
+            "alshul_1952": { try FluidFriction.alshul1952(re: $0[0], ed: $0[1]) },
+            "annular_hydraulic_diameter": { try FluidFriction.annularHydraulicDiameter(inner_radius: $0[0], outer_radius: $0[1]) },
+            "annular_laminar_product": { try FluidFriction.annularLaminarProduct(radius_ratio: $0[0]) },
+            "avci_karagoz_2009": { try FluidFriction.avciKaragoz2009(re: $0[0], ed: $0[1]) },
+            "barr_1981": { try FluidFriction.barr1981(re: $0[0], ed: $0[1]) },
+            "blasius": { try FluidFriction.blasius(re: $0[0]) },
+            "brkic_2011_1": { try FluidFriction.brkic20111(re: $0[0], ed: $0[1]) },
+            "brkic_2011_2": { try FluidFriction.brkic20112(re: $0[0], ed: $0[1]) },
+            "buzzelli_2008": { try FluidFriction.buzzelli2008(re: $0[0], ed: $0[1]) },
+            "chen_1979": { try FluidFriction.chen1979(re: $0[0], ed: $0[1]) },
+            "churchill_1973": { try FluidFriction.churchill1973(re: $0[0], ed: $0[1]) },
+            "churchill_1977": { try FluidFriction.churchill1977(re: $0[0], ed: $0[1]) },
+            "clamond": { try FluidFriction.clamond(re: $0[0], ed: $0[1]) },
+            "colebrook": { try FluidFriction.colebrook(re: $0[0], ed: $0[1]) },
+            "eck_1973": { try FluidFriction.eck1973(re: $0[0], ed: $0[1]) },
+            "fang_2011": { try FluidFriction.fang2011(re: $0[0], ed: $0[1]) },
+            "friction_factor": { try FluidFriction.frictionFactor(re: $0[0], ed: $0[1]) },
+            "haaland": { try FluidFriction.haaland(re: $0[0], ed: $0[1]) },
+            "jain_1976": { try FluidFriction.jain1976(re: $0[0], ed: $0[1]) },
+            "laminar": { try FluidFriction.laminar(re: $0[0]) },
+            "manadilli_1997": { try FluidFriction.manadilli1997(re: $0[0], ed: $0[1]) },
+            "moody": { try FluidFriction.moody(re: $0[0], ed: $0[1]) },
+            "papaevangelo_2010": { try FluidFriction.papaevangelo2010(re: $0[0], ed: $0[1]) },
+            "prandtl_von_karman_nikuradse": { try FluidFriction.prandtlVonKarmanNikuradse(re: $0[0]) },
+            "rao_kumar_2007": { try FluidFriction.raoKumar2007(re: $0[0], ed: $0[1]) },
+            "rectangular_hydraulic_diameter": { try FluidFriction.rectangularHydraulicDiameter(width: $0[0], height: $0[1]) },
+            "rectangular_laminar_product": { try FluidFriction.rectangularLaminarProduct(aspect_ratio: $0[0]) },
+            "romeo_2002": { try FluidFriction.romeo2002(re: $0[0], ed: $0[1]) },
+            "round_1980": { try FluidFriction.round1980(re: $0[0], ed: $0[1]) },
+            "serghides_1": { try FluidFriction.serghides1(re: $0[0], ed: $0[1]) },
+            "serghides_2": { try FluidFriction.serghides2(re: $0[0], ed: $0[1]) },
+            "shacham_1980": { try FluidFriction.shacham1980(re: $0[0], ed: $0[1]) },
+            "sonnad_goudar_2006": { try FluidFriction.sonnadGoudar2006(re: $0[0], ed: $0[1]) },
+            "swamee_jain_1976": { try FluidFriction.swameeJain1976(re: $0[0], ed: $0[1]) },
+            "tsal_1989": { try FluidFriction.tsal1989(re: $0[0], ed: $0[1]) },
+            "von_karman": { try FluidFriction.vonKarman(ed: $0[0]) },
+            "wood_1966": { try FluidFriction.wood1966(re: $0[0], ed: $0[1]) },
+            "zigrang_sylvester_1": { try FluidFriction.zigrangSylvester1(re: $0[0], ed: $0[1]) },
+            "zigrang_sylvester_2": { try FluidFriction.zigrangSylvester2(re: $0[0], ed: $0[1]) },
+        ]
+    }
+
+    static func plain32() -> [String: Plain] {
+        [
+            "alshul_1952": { Double(try FluidFriction.alshul1952(re: Float($0[0]), ed: Float($0[1]))) },
+            "annular_hydraulic_diameter": { Double(try FluidFriction.annularHydraulicDiameter(inner_radius: Float($0[0]), outer_radius: Float($0[1]))) },
+            "annular_laminar_product": { Double(try FluidFriction.annularLaminarProduct(radius_ratio: Float($0[0]))) },
+            "avci_karagoz_2009": { Double(try FluidFriction.avciKaragoz2009(re: Float($0[0]), ed: Float($0[1]))) },
+            "barr_1981": { Double(try FluidFriction.barr1981(re: Float($0[0]), ed: Float($0[1]))) },
+            "blasius": { Double(try FluidFriction.blasius(re: Float($0[0]))) },
+            "brkic_2011_1": { Double(try FluidFriction.brkic20111(re: Float($0[0]), ed: Float($0[1]))) },
+            "brkic_2011_2": { Double(try FluidFriction.brkic20112(re: Float($0[0]), ed: Float($0[1]))) },
+            "buzzelli_2008": { Double(try FluidFriction.buzzelli2008(re: Float($0[0]), ed: Float($0[1]))) },
+            "chen_1979": { Double(try FluidFriction.chen1979(re: Float($0[0]), ed: Float($0[1]))) },
+            "churchill_1973": { Double(try FluidFriction.churchill1973(re: Float($0[0]), ed: Float($0[1]))) },
+            "churchill_1977": { Double(try FluidFriction.churchill1977(re: Float($0[0]), ed: Float($0[1]))) },
+            "clamond": { Double(try FluidFriction.clamond(re: Float($0[0]), ed: Float($0[1]))) },
+            "colebrook": { Double(try FluidFriction.colebrook(re: Float($0[0]), ed: Float($0[1]))) },
+            "eck_1973": { Double(try FluidFriction.eck1973(re: Float($0[0]), ed: Float($0[1]))) },
+            "fang_2011": { Double(try FluidFriction.fang2011(re: Float($0[0]), ed: Float($0[1]))) },
+            "friction_factor": { Double(try FluidFriction.frictionFactor(re: Float($0[0]), ed: Float($0[1]))) },
+            "haaland": { Double(try FluidFriction.haaland(re: Float($0[0]), ed: Float($0[1]))) },
+            "jain_1976": { Double(try FluidFriction.jain1976(re: Float($0[0]), ed: Float($0[1]))) },
+            "laminar": { Double(try FluidFriction.laminar(re: Float($0[0]))) },
+            "manadilli_1997": { Double(try FluidFriction.manadilli1997(re: Float($0[0]), ed: Float($0[1]))) },
+            "moody": { Double(try FluidFriction.moody(re: Float($0[0]), ed: Float($0[1]))) },
+            "papaevangelo_2010": { Double(try FluidFriction.papaevangelo2010(re: Float($0[0]), ed: Float($0[1]))) },
+            "prandtl_von_karman_nikuradse": { Double(try FluidFriction.prandtlVonKarmanNikuradse(re: Float($0[0]))) },
+            "rao_kumar_2007": { Double(try FluidFriction.raoKumar2007(re: Float($0[0]), ed: Float($0[1]))) },
+            "rectangular_hydraulic_diameter": { Double(try FluidFriction.rectangularHydraulicDiameter(width: Float($0[0]), height: Float($0[1]))) },
+            "rectangular_laminar_product": { Double(try FluidFriction.rectangularLaminarProduct(aspect_ratio: Float($0[0]))) },
+            "romeo_2002": { Double(try FluidFriction.romeo2002(re: Float($0[0]), ed: Float($0[1]))) },
+            "round_1980": { Double(try FluidFriction.round1980(re: Float($0[0]), ed: Float($0[1]))) },
+            "serghides_1": { Double(try FluidFriction.serghides1(re: Float($0[0]), ed: Float($0[1]))) },
+            "serghides_2": { Double(try FluidFriction.serghides2(re: Float($0[0]), ed: Float($0[1]))) },
+            "shacham_1980": { Double(try FluidFriction.shacham1980(re: Float($0[0]), ed: Float($0[1]))) },
+            "sonnad_goudar_2006": { Double(try FluidFriction.sonnadGoudar2006(re: Float($0[0]), ed: Float($0[1]))) },
+            "swamee_jain_1976": { Double(try FluidFriction.swameeJain1976(re: Float($0[0]), ed: Float($0[1]))) },
+            "tsal_1989": { Double(try FluidFriction.tsal1989(re: Float($0[0]), ed: Float($0[1]))) },
+            "von_karman": { Double(try FluidFriction.vonKarman(ed: Float($0[0]))) },
+            "wood_1966": { Double(try FluidFriction.wood1966(re: Float($0[0]), ed: Float($0[1]))) },
+            "zigrang_sylvester_1": { Double(try FluidFriction.zigrangSylvester1(re: Float($0[0]), ed: Float($0[1]))) },
+            "zigrang_sylvester_2": { Double(try FluidFriction.zigrangSylvester2(re: Float($0[0]), ed: Float($0[1]))) },
+        ]
+    }
+
+    static func measured() -> [String: Plain] {
+        [
+            "alshul_1952": { try FluidFriction.alshul1952(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "annular_hydraulic_diameter": { try FluidFriction.annularHydraulicDiameter(inner_radius: Measured($0[0]), outer_radius: Measured($0[1])).value },
+            "annular_laminar_product": { try FluidFriction.annularLaminarProduct(radius_ratio: Measured($0[0])).value },
+            "avci_karagoz_2009": { try FluidFriction.avciKaragoz2009(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "barr_1981": { try FluidFriction.barr1981(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "blasius": { try FluidFriction.blasius(re: Measured($0[0])).value },
+            "brkic_2011_1": { try FluidFriction.brkic20111(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "brkic_2011_2": { try FluidFriction.brkic20112(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "buzzelli_2008": { try FluidFriction.buzzelli2008(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "chen_1979": { try FluidFriction.chen1979(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "churchill_1973": { try FluidFriction.churchill1973(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "churchill_1977": { try FluidFriction.churchill1977(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "clamond": { try FluidFriction.clamond(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "colebrook": { try FluidFriction.colebrook(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "eck_1973": { try FluidFriction.eck1973(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "fang_2011": { try FluidFriction.fang2011(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "friction_factor": { try FluidFriction.frictionFactor(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "haaland": { try FluidFriction.haaland(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "jain_1976": { try FluidFriction.jain1976(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "laminar": { try FluidFriction.laminar(re: Measured($0[0])).value },
+            "manadilli_1997": { try FluidFriction.manadilli1997(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "moody": { try FluidFriction.moody(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "papaevangelo_2010": { try FluidFriction.papaevangelo2010(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "prandtl_von_karman_nikuradse": { try FluidFriction.prandtlVonKarmanNikuradse(re: Measured($0[0])).value },
+            "rao_kumar_2007": { try FluidFriction.raoKumar2007(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "rectangular_hydraulic_diameter": { try FluidFriction.rectangularHydraulicDiameter(width: Measured($0[0]), height: Measured($0[1])).value },
+            "rectangular_laminar_product": { try FluidFriction.rectangularLaminarProduct(aspect_ratio: Measured($0[0])).value },
+            "romeo_2002": { try FluidFriction.romeo2002(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "round_1980": { try FluidFriction.round1980(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "serghides_1": { try FluidFriction.serghides1(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "serghides_2": { try FluidFriction.serghides2(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "shacham_1980": { try FluidFriction.shacham1980(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "sonnad_goudar_2006": { try FluidFriction.sonnadGoudar2006(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "swamee_jain_1976": { try FluidFriction.swameeJain1976(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "tsal_1989": { try FluidFriction.tsal1989(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "von_karman": { try FluidFriction.vonKarman(ed: Measured($0[0])).value },
+            "wood_1966": { try FluidFriction.wood1966(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "zigrang_sylvester_1": { try FluidFriction.zigrangSylvester1(re: Measured($0[0]), ed: Measured($0[1])).value },
+            "zigrang_sylvester_2": { try FluidFriction.zigrangSylvester2(re: Measured($0[0]), ed: Measured($0[1])).value },
+        ]
+    }
+
+    static func propagate64() -> [String: Propagated] {
+        [
+
+        ]
+    }
+}

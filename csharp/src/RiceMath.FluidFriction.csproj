@@ -6,7 +6,7 @@
     <Description>Friction factors and pressure drop of pipe flow, over the C library of ricemath-fluid-friction.</Description>
     <Version>0.1.2</Version>
     <PackageId>RiceMath.FluidFriction</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-friction</RepositoryUrl>
@@ -14,11 +14,11 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>fluid;friction;pipe;pressure-drop;engineering</PackageTags>
     <IncludeBuildOutput>true</IncludeBuildOutput>
-    <!-- Folder with runtimes/&lt;rid&gt;/native/ files. The gate and nuget.yml set it. -->
-    <NativeStage Condition="'$(NativeStage)' == ''"></NativeStage>
+    <!-- Folder with &lt;rid&gt;/native/&lt;file&gt; for each platform. csharp/pack.sh sets it. -->
+    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes" Condition="'$(NativeStage)' != ''" />
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Link="native/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>

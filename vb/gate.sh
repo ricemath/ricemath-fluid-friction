@@ -2,7 +2,7 @@
 # Visual Basic gate: builds the example and the test program over the C# assembly, runs both and
 # compares the example with the page vb/README.md.
 set -euo pipefail
-cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$(readlink -f "$0")")")"
+cd "${BASH_SOURCE[0]%/*}/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 

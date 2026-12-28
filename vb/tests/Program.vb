@@ -121,7 +121,7 @@ Module Program
             If f(0) <> "colebrook" Then Continue For
             Dim x As Double() = {D(f(1)), D(f(2))}
             Dim s As Double() = {0.0, 0.0}
-            Dim u As UncertainResult = Propagation.ColebrookPropagate(x, s, New Double() {})
+            Dim u As UncertainResult = Propagation.ColebrookPropagate(x, s, Nothing)
             That(Close(u.Value, D(f(3))), "value " & u.Value)
             That(u.Gradient.Count = 2, "gradient length")
             That(Math.Abs(u.Gradient(0) - D(f(4))) <= 1.0E-6 * Math.Abs(D(f(4))) + 1.0E-30, "slope 0")

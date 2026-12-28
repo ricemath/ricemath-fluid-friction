@@ -48,7 +48,7 @@ final class ErrorTests: XCTestCase {
     }
 
     func testEmptyArraysThrow() {
-        XCTAssertThrowsError(try FluidFriction.colebrookPropagate(x: [], stdDev: []))
+        XCTAssertThrowsError(try FluidFriction.colebrookPropagate(x: [Double](), stdDev: [Double]()))
     }
 
     func testWholePipeAndNote() throws {

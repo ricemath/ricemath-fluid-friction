@@ -439,9 +439,12 @@ def render_table(protos: list) -> str:
     rows = {"plain64": [], "plain32": [], "measured": [], "propagate64": []}
     for p in protos:
         args = real_args(p)
-        if p.kind not in ("plain", "measured", "propagate") or not 0 < len(args) < 3:
+        if p.kind == "propagate":
+            args = []
+        elif p.kind not in ("plain", "measured") or not 0 < len(args) < 3:
             continue
-        if any(t == "int32_t" for t, _n in args) or p.kind == "propagate" and "_f32" in p.name:
+        no_method = p.kind != "propagate" or p.params[0][0] != "int32_t"
+        if any(t == "int32_t" for t, _n in args) or not no_method or p.f32 and p.kind != "plain":
             continue
         idx = ", ".join(f"{n}: $0[{i}]" for i, (_t, n) in enumerate(args))
         cast = ", ".join(f"{n}: Float($0[{i}])" for i, (_t, n) in enumerate(args))

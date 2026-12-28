@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import RiceMathFluidFriction
 
 final class CoverageTests: XCTestCase {
     /// The names of the C functions in the two headers, read when the test runs.

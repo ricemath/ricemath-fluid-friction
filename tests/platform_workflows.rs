@@ -69,21 +69,17 @@ fn assert_no_foreign_workflow(text: &str) {
     );
 }
 
-// Given nuget.yml, when it is read, then only a v* tag publishes, each action has a full commit id,
-// and no uses line names a workflow of another repository.
+// Given nuget.yml, when it is read, then it uploads the artifact nuget-package, has no publish step and
+// no key, each action has a full commit id, and no uses line names a workflow of another repository.
 #[test]
-fn nuget_publishes_only_on_v_tags_with_pinned_actions() {
+fn nuget_builds_and_uploads_the_artifact_without_publishing() {
     let text = read_repo(".github/workflows/nuget.yml");
     assert_no_foreign_workflow(&text);
-    assert!(text.contains("tags: ['v*']"));
-    assert!(text.contains("environment: nuget"));
-    let (_, publish) = text.split_once("\n  publish:\n").expect("publish job");
-    assert!(
-        publish
-            .contains("if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')")
-    );
-    assert!(publish.contains("is not set"));
-    assert!(publish.contains("already on NuGet"));
+    assert!(text.contains("name: nuget-package"));
+    assert!(text.contains("bash csharp/pack.sh target/csharp/native"));
+    assert!(!text.contains("secrets."));
+    assert!(!text.contains("nuget push"));
+    assert!(!text.contains("\n  publish:\n"));
     for line in text.lines() {
         if let Some((_, rest)) = line.split_once("uses: ") {
             let id = rest.split('@').nth(1).expect("pinned action");

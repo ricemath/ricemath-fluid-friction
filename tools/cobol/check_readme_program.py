@@ -40,11 +40,15 @@ def find_program_and_output(lines):
     for k, (lang, _, body) in enumerate(blocks):
         text = "\n".join(body).lower()
         if lang == "cobol" and "identification division" in text:
-            for lang2, _, out in blocks[k + 1:]:
+            for lang2, _, out in blocks[k + 1 :]:
                 if lang2 == "text":
                     return body, out
-            raise SystemExit("FAIL: the complete COBOL program on the page has no output block after it")
-    raise SystemExit("FAIL: cobol/README.md has no complete COBOL program (IDENTIFICATION DIVISION block)")
+            raise SystemExit(
+                "FAIL: the complete COBOL program on the page has no output block after it"
+            )
+    raise SystemExit(
+        "FAIL: cobol/README.md has no complete COBOL program (IDENTIFICATION DIVISION block)"
+    )
 
 
 def normalise(lines):
@@ -64,14 +68,29 @@ def main():
         exe = os.path.join(tmp, "page")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write("\n".join(program) + "\n")
-        build = run(["cobc", "-x", "-fstatic-call", "-I", COPY_DIR, "-o", exe, src,
-                     "-L" + os.path.abspath(LIB_DIR), "-lricemath_fluid_friction_capi"])
+        build = run(
+            [
+                "cobc",
+                "-x",
+                "-fstatic-call",
+                "-I",
+                COPY_DIR,
+                "-o",
+                exe,
+                src,
+                "-L" + os.path.abspath(LIB_DIR),
+                "-lricemath_fluid_friction_capi",
+            ]
+        )
         if build.returncode != 0:
             sys.stderr.write(build.stdout + build.stderr)
-            raise SystemExit("FAIL: cobc could not compile the program on cobol/README.md")
+            raise SystemExit(
+                "FAIL: cobc could not compile the program on cobol/README.md"
+            )
         env = os.environ.copy()
         env["LD_LIBRARY_PATH"] = os.path.abspath(LIB_DIR) + (
-            os.pathsep + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
+            os.pathsep + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else ""
+        )
         ran = run([exe], env=env, cwd=tmp)
     if ran.returncode != 0:
         sys.stderr.write(ran.stdout + ran.stderr)
@@ -83,9 +102,15 @@ def main():
     while want and want[-1] == "":
         want.pop()
     if got != want:
-        sys.stderr.write("expected:\n" + "\n".join(want) + "\ngot:\n" + "\n".join(got) + "\n")
-        raise SystemExit("FAIL: the output of the program differs from the output block on cobol/README.md")
-    print(f"cobol/README.md: complete program output matches the page ({len(want)} lines)")
+        sys.stderr.write(
+            "expected:\n" + "\n".join(want) + "\ngot:\n" + "\n".join(got) + "\n"
+        )
+        raise SystemExit(
+            "FAIL: the output of the program differs from the output block on cobol/README.md"
+        )
+    print(
+        f"cobol/README.md: complete program output matches the page ({len(want)} lines)"
+    )
 
 
 if __name__ == "__main__":

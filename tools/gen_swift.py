@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+from gen_kotlin import md_sections
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathFluidFriction"
 HEADERS = [
@@ -117,10 +119,10 @@ def doc_lines(proto: Proto, sections: dict) -> list:
 
 def labelled(args: list, swift_type: str) -> str:
     """Return the Swift parameter list of a function."""
-    parts = []
-    for ctype, pname in args:
-        parts.append(f"{pname}: Method" if ctype == "int32_t" else f"{pname}: {swift_type}")
-    return ", ".join(parts)
+    return ", ".join(
+        f"{pname}: Method" if ctype == "int32_t" else f"{pname}: {swift_type}"
+        for ctype, pname in args
+    )
 
 
 def call_args(args: list) -> str:
@@ -472,8 +474,10 @@ def render_table(protos: list) -> str:
     types = {"plain64": "Plain", "plain32": "Plain", "measured": "Plain",
              "propagate64": "Propagated"}
     for name, lines in rows.items():
-        out.append(f"    static func {name}() -> [String: {types[name]}] {{\n        [\n")
-        out.append("\n".join(lines) + "\n        ]\n    }\n\n")
+        out.extend((
+            f"    static func {name}() -> [String: {types[name]}] {{\n        [\n",
+            "\n".join(lines) + "\n        ]\n    }\n\n",
+        ))
     out[-1] = out[-1].rstrip("\n") + "\n"
     return "".join(out) + "}\n"
 
@@ -491,20 +495,6 @@ def absent(protos: list) -> list:
 def render_tsv(protos: list) -> str:
     """Return the text of not-in-this-package.tsv."""
     return "".join(f"{n}\t{r}\n" for n, r in absent(protos))
-
-
-def md_sections(text: str) -> dict:
-    """Map each ### name of functions.md to its plain words, inputs and result."""
-    found = {}
-    for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
-        name = block.split("\n", 1)[0].strip().strip("`")
-        words = re.search(r"^\*\*In plain words:\*\*.*$", block, re.MULTILINE)
-        result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
-        bullets = re.finditer(r"^- `(\w+)`: (.*)$", block.split("**Result:**")[0], re.MULTILINE)
-        ins = [(m.group(1), re.split(r" (?:It must|It is|Use |Must )", m.group(2))[0])
-               for m in bullets]
-        found[name] = (words.group(0) if words else "", ins, result.group(1) if result else "")
-    return found
 
 
 HELPER_ROWS = [
@@ -561,12 +551,11 @@ def render_block(protos: list, sections: dict) -> str:
 
 def splice(page: str, block: str) -> str:
     """Return the page with the text between the markers replaced."""
-    head, _, rest = page.partition(BEGIN)
-    _, _, tail = rest.partition(END)
-    if not rest:
+    pattern = re.escape(BEGIN) + ".*?" + re.escape(END)
+    if not re.search(pattern, page, flags=re.DOTALL):
         message = "swift/README.md has no marker comment " + BEGIN
         raise SystemExit(message)
-    return head + block + tail
+    return re.sub(pattern, lambda _m: block, page, count=1, flags=re.DOTALL)
 
 
 def build() -> dict:

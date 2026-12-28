@@ -1,0 +1,6 @@
+module CRiceMathFluidFriction [system] {
+    header "../../../capi/include/ricemath_fluid_friction.h"
+    header "../../../capi/include/ricemath_fluid_friction_uncertain.h"
+    link "ricemath_fluid_friction_capi"
+    export *
+}

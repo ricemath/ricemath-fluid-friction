@@ -895,6 +895,7 @@ LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" targe
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" RICEMATH_FIXTURES="$PWD/tests/fixtures" target/cobol/uncertain
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/uncertain_example
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/groups_example | cmp - cobol/example/groups_example.out || fail "cobol/example/groups_example.out differs"
+python3 tools/cobol/check_readme_program.py || fail "cobol/README.md: the complete program does not give the output on the page"
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
 require_tool javac
 require_tool java

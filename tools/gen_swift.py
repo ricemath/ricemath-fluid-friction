@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from gen_kotlin import md_sections
 
 ROOT = Path(__file__).resolve().parent.parent

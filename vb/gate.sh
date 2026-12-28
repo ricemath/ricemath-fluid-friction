@@ -2,7 +2,9 @@
 # Visual Basic gate: builds the example and the test program over the C# assembly, runs both and
 # compares the example with the page vb/README.md.
 set -euo pipefail
-cd "${BASH_SOURCE[0]%/*}/.."
+here="${BASH_SOURCE[0]}"
+case "$here" in */*) here="${here%/*}" ;; *) here=. ;; esac
+cd "$here/.."
 
 command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
 

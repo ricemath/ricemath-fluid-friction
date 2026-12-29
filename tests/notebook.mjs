@@ -95,7 +95,7 @@ text = Path('notebooks/first_steps.md').read_text()
 absent = render(text)
 builtins.__import__ = original
 plot = types.ModuleType('matplotlib.pyplot')
-for name in ('figure', 'plot', 'xlabel', 'ylabel', 'close'):
+for name in ('figure', 'plot', 'xlabel', 'ylabel', 'show', 'close'):
     setattr(plot, name, lambda *a, **k: None)
 module = types.ModuleType('matplotlib')
 module.pyplot = plot

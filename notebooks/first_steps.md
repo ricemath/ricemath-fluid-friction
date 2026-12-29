@@ -160,6 +160,7 @@ else:
     line = plt.plot([row[0] for row in rows], [row[1] for row in rows])
     label = plt.xlabel("Reynolds number (no unit)")
     label = plt.ylabel("Darcy factor (no unit)")
+    plt.show()
     plt.close(figure)
 ```
 

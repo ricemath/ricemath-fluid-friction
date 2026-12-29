@@ -60,7 +60,8 @@ def fixture_rows(name):
 def check_references(namespace):
     """Check ten executed results against independent stored sources."""
     friction = {
-        (row['function'], float(row['re']), float(row['ed'])): float(row['o'])
+        (row['function'], float(row['re']) if row['re'] != '-' else None,
+         float(row['ed']) if row['ed'] != '-' else None): float(row['o'])
         for row in fixture_rows('friction.tsv') if row['o'] != '-'
     }
     checks = []

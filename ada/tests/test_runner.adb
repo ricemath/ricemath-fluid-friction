@@ -5,6 +5,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with AUnit.Test_Results;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;

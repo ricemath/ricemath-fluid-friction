@@ -17,86 +17,86 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'notebooks/first_steps.md'
-OUTPUT = ROOT / 'notebooks/first_steps.ipynb'
+SOURCE = ROOT / "notebooks/first_steps.md"
+OUTPUT = ROOT / "notebooks/first_steps.ipynb"
 
 
 def execute(source, namespace, count):
     """Capture prints and the last expression, skipping notebook magic lines."""
     # Plain Python must never open a GUI while replaying optional plots.
-    os.environ.setdefault('MPLBACKEND', 'Agg')
-    source = '\n'.join(line for line in source.splitlines() if not line.startswith('%'))
-    tree = ast.parse(source, filename=f'<cell-{count}>', mode='exec')
+    os.environ.setdefault("MPLBACKEND", "Agg")
+    source = "\n".join(line for line in source.splitlines() if not line.startswith("%"))
+    tree = ast.parse(source, filename=f"<cell-{count}>", mode="exec")
     last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
-        exec(compile(tree, f'<cell-{count}>', 'exec'), namespace)
-        value = eval(compile(ast.Expression(last.value), f'<cell-{count}>', 'eval'), namespace) \
+        exec(compile(tree, f"<cell-{count}>", "exec"), namespace)
+        value = eval(compile(ast.Expression(last.value), f"<cell-{count}>", "eval"), namespace) \
             if last else None
     outputs = []
     if stream.getvalue():
-        outputs.append({'output_type': 'stream', 'name': 'stdout',
-                        'text': stream.getvalue().splitlines(keepends=True)})
+        outputs.append({"output_type": "stream", "name": "stdout",
+                        "text": stream.getvalue().splitlines(keepends=True)})
     if value is not None:
-        outputs.append({'output_type': 'execute_result', 'execution_count': count,
-                        'data': {'text/plain': [repr(value)]}, 'metadata': {}})
+        outputs.append({"output_type": "execute_result", "execution_count": count,
+                        "data": {"text/plain": [repr(value)]}, "metadata": {}})
     return outputs
 
 
 def cells(markdown):
     """Parse ordinary Markdown and fenced Python; reject unfinished fences."""
-    kind, body = 'markdown', []
+    kind, body = "markdown", []
     for line in markdown.splitlines(keepends=True):
-        fence = line.rstrip('\r\n')
-        if (kind == 'markdown' and fence == '```python') or (kind == 'code' and fence == '```'):
-            text = ''.join(body).strip('\n')
+        fence = line.rstrip("\r\n")
+        if (kind == "markdown" and fence == "```python") or (kind == "code" and fence == "```"):
+            text = "".join(body).strip("\n")
             if text:
-                yield kind, text + '\n'
+                yield kind, text + "\n"
             body = []
-            kind = 'code' if kind == 'markdown' else 'markdown'
+            kind = "code" if kind == "markdown" else "markdown"
         else:
             body.append(line)
-    if kind == 'code':
-        raise ValueError('unfinished Python fence')
-    text = ''.join(body).strip('\n')
+    if kind == "code":
+        raise ValueError("unfinished Python fence")
+    text = "".join(body).strip("\n")
     if text:
-        yield kind, text + '\n'
+        yield kind, text + "\n"
 
 
 def render(markdown):
     """Return deterministic nbformat 4.5 JSON bytes, including executed text."""
-    result, namespace, count = [], {'__name__': '__main__'}, 0
+    result, namespace, count = [], {"__name__": "__main__"}, 0
     for index, (kind, source) in enumerate(cells(markdown), 1):
-        digest = hashlib.sha256(source.encode('utf-8')).hexdigest()[:12]
-        cell = {'cell_type': kind, 'id': f'cell-{index:02}-{digest}',
-                'metadata': {}, 'source': source.splitlines(keepends=True)}
-        if kind == 'code':
+        digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
+        cell = {"cell_type": kind, "id": f"cell-{index:02}-{digest}",
+                "metadata": {}, "source": source.splitlines(keepends=True)}
+        if kind == "code":
             count += 1
             cell.update(execution_count=count, outputs=execute(source, namespace, count))
         result.append(cell)
-    notebook = {'cells': result,
-                'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python',
-                                          'name': 'python3'},
-                             'language_info': {'name': 'python'}},
-                'nbformat': 4, 'nbformat_minor': 5}
-    return (json.dumps(notebook, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
+    notebook = {"cells": result,
+                "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                          "name": "python3"},
+                             "language_info": {"name": "python"}},
+                "nbformat": 4, "nbformat_minor": 5}
+    return (json.dumps(notebook, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
 
 def main():
     """Write the notebook or check its exact bytes without writing."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=SOURCE)
-    parser.add_argument('--output', type=Path, default=OUTPUT)
-    parser.add_argument('--check', action='store_true')
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = render(args.source.read_text(encoding='utf-8'))
+    expected = render(args.source.read_text(encoding="utf-8"))
     if args.check:
         if not args.output.is_file() or args.output.read_bytes() != expected:
-            parser.exit(1, f'{args.output}: stale notebook; run tools/gen_notebook.py\n')
-        print('first_steps.ipynb: generated bytes match')
+            parser.exit(1, f"{args.output}: stale notebook; run tools/gen_notebook.py\n")
+        print("first_steps.ipynb: generated bytes match")
     else:
         args.output.write_bytes(expected)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -5,6 +5,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
+with AUnit.Test_Results;
 with Ada.Directories;
 with Ada.Text_IO;
 with Fixture_Reader;
@@ -19,7 +20,6 @@ with Ricemath_Fluid_Friction;
 
 procedure Test_Runner is
    use AUnit.Assertions;
-   use type AUnit.Status;
    use type Fixture_Reader.Status_Kind;
    package RFF renames Ricemath_Fluid_Friction;
    package Err renames Ricemath_Fluid_Friction.Errors;
@@ -188,10 +188,15 @@ procedure Test_Runner is
       return Result;
    end Suite;
 
-   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   procedure Run is new AUnit.Run.Test_Runner_With_Results (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Results  : AUnit.Test_Results.Result;
 begin
-   if Run (Reporter) /= AUnit.Success then
+   Run (Reporter, Results);
+   Ada.Text_IO.Put_Line
+     ("Ada tests run: "
+      & Natural'Image (Natural (AUnit.Test_Results.Test_Count (Results))));
+   if not AUnit.Test_Results.Successful (Results) then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
 end Test_Runner;

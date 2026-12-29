@@ -16,13 +16,14 @@ import os
 from collections.abc import Iterator
 from pathlib import Path
 from types import FunctionType
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "notebooks/first_steps.md"
 OUTPUT = ROOT / "notebooks/first_steps.ipynb"
 
 
-def execute(source: str, namespace: dict[str, object], count: int) -> list[dict[str, object]]:
+def execute(source: str, namespace: dict[str, Any], count: int) -> list[dict[str, Any]]:
     """Capture prints and the last expression, skipping notebook magic lines."""
     # Plain Python must never open a GUI while replaying optional plots.
     os.environ["MPLBACKEND"] = "Agg"
@@ -36,7 +37,7 @@ def execute(source: str, namespace: dict[str, object], count: int) -> list[dict[
             FunctionType(
                 compile(ast.Expression(last.value), f"<cell-{count}>", "eval"), namespace
             )()
-            if last
+            if isinstance(last, ast.Expr)
             else None
         )
     outputs = []
@@ -83,7 +84,8 @@ def cells(markdown: str) -> Iterator[tuple[str, str]]:
 
 def render(markdown: str) -> bytes:
     """Return deterministic nbformat 4.5 JSON bytes, including executed text."""
-    result, namespace, count = [], {"__name__": "__main__"}, 0
+    result, count = [], 0
+    namespace: dict[str, Any] = {"__name__": "__main__"}
     for index, (kind, source) in enumerate(cells(markdown), 1):
         digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
         cell = {

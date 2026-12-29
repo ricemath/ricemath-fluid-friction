@@ -11,6 +11,7 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 from gen_notebook import OUTPUT, ROOT, execute
 
@@ -30,12 +31,12 @@ def same_text(actual: str, stored: str) -> bool:
     )
 
 
-def compare(actual: list[dict[str, object]], stored: list[dict[str, object]]) -> bool:
+def compare(actual: list[dict[str, Any]], stored: list[dict[str, Any]]) -> bool:
     """Compare output structure, allowing numeric tolerance only inside text fields."""
     if len(actual) != len(stored):
         return False
     for fresh_output, saved_output in zip(actual, stored, strict=True):
-        fresh, saved = dict(fresh_output), dict(saved_output)
+        fresh, saved = fresh_output.copy(), saved_output.copy()
         if fresh.get("output_type") == "stream":
             if not same_text("".join(fresh.pop("text")), "".join(saved.pop("text", []))):
                 return False
@@ -58,7 +59,7 @@ def fixture_rows(name: str) -> list[dict[str, str]]:
         )
 
 
-def check_references(namespace: dict[str, object]) -> int:
+def check_references(namespace: dict[str, Any]) -> int:
     """Check ten executed results against independent stored sources."""
     friction = {
         (
@@ -69,9 +70,10 @@ def check_references(namespace: dict[str, object]) -> int:
         for row in fixture_rows("friction.tsv")
         if row["o"] != "-"
     }
-    checks = []
-    for variable, function in (("default_fd", "friction_factor"), ("exact_fd", "colebrook")):
-        checks.append((variable, namespace[variable], friction[function, 1e5, 1e-4]))
+    checks = [
+        (variable, namespace[variable], friction[function, 1e5, 1e-4])
+        for variable, function in (("default_fd", "friction_factor"), ("exact_fd", "colebrook"))
+    ]
     for re_value, value in namespace["rows"]:
         checks.append((f"table Re={re_value}", value, friction["friction_factor", re_value, 0.01]))
     pressure = next(
@@ -115,7 +117,8 @@ def check(path: Path) -> None:
     if (notebook.get("nbformat"), notebook.get("nbformat_minor")) != (4, 5):
         message = "expected nbformat 4.5"
         raise ValueError(message)
-    namespace, count = {"__name__": "__main__"}, 0
+    namespace: dict[str, Any] = {"__name__": "__main__"}
+    count = 0
     for index, cell in enumerate(notebook["cells"], 1):
         if cell["cell_type"] != "code":
             continue

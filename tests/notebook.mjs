@@ -27,7 +27,7 @@ test('Given Markdown, when generated twice, then bytes and checked output agree'
 test('Given the notebook, when replayed, then every stored output and references agree', () => {
   const result = python(['tools/check_notebook.py']);
   passed(result);
-  assert.match(result.stdout, /[5-9]\d* reference results/);
+  assert.match(result.stdout, /(?:[5-9]|[1-9]\d+) reference results/);
 });
 
 test('Given a changed stored number, when checked, then failure names its cell', () => {

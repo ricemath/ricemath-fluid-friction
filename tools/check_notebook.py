@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay notebook cells without Jupyter and compare stored text at 1e-12 relative.
 
@@ -18,24 +17,25 @@ from gen_notebook import OUTPUT, ROOT, execute
 NUMBER = re.compile(r"(?<![\w.])[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?(?![\w.])")
 
 
-def same_text(actual, stored):
+def same_text(actual: str, stored: str) -> bool:
     """Compare nonnumeric text exactly and finite numbers relatively, without an absolute floor."""
     if NUMBER.split(actual) != NUMBER.split(stored):
         return False
     left, right = NUMBER.findall(actual), NUMBER.findall(stored)
     return len(left) == len(right) and all(
-        math.isfinite(float(a)) and math.isfinite(float(b))
+        math.isfinite(float(a))
+        and math.isfinite(float(b))
         and math.isclose(float(a), float(b), rel_tol=1e-12, abs_tol=0.0)
-        for a, b in zip(left, right)
+        for a, b in zip(left, right, strict=True)
     )
 
 
-def compare(actual, stored):
+def compare(actual: list[dict[str, object]], stored: list[dict[str, object]]) -> bool:
     """Compare output structure, allowing numeric tolerance only inside text fields."""
     if len(actual) != len(stored):
         return False
-    for fresh, saved in zip(actual, stored):
-        fresh, saved = dict(fresh), dict(saved)
+    for fresh_output, saved_output in zip(actual, stored, strict=True):
+        fresh, saved = dict(fresh_output), dict(saved_output)
         if fresh.get("output_type") == "stream":
             if not same_text("".join(fresh.pop("text")), "".join(saved.pop("text", []))):
                 return False
@@ -50,52 +50,71 @@ def compare(actual, stored):
     return True
 
 
-def fixture_rows(name):
+def fixture_rows(name: str) -> list[dict[str, str]]:
     """Read existing generated data without copying fixture numbers into this tool."""
     with (ROOT / "tests/fixtures" / name).open(encoding="utf-8") as stream:
-        return list(csv.DictReader((line for line in stream if not line.startswith("#")),
-                                   delimiter="\t"))
+        return list(
+            csv.DictReader((line for line in stream if not line.startswith("#")), delimiter="\t")
+        )
 
 
-def check_references(namespace):
+def check_references(namespace: dict[str, object]) -> int:
     """Check ten executed results against independent stored sources."""
     friction = {
-        (row["function"], float(row["re"]) if row["re"] != "-" else None,
-         float(row["ed"]) if row["ed"] != "-" else None): float(row["o"])
-        for row in fixture_rows("friction.tsv") if row["o"] != "-"
+        (
+            row["function"],
+            float(row["re"]) if row["re"] != "-" else None,
+            float(row["ed"]) if row["ed"] != "-" else None,
+        ): float(row["o"])
+        for row in fixture_rows("friction.tsv")
+        if row["o"] != "-"
     }
     checks = []
     for variable, function in (("default_fd", "friction_factor"), ("exact_fd", "colebrook")):
         checks.append((variable, namespace[variable], friction[function, 1e5, 1e-4]))
     for re_value, value in namespace["rows"]:
         checks.append((f"table Re={re_value}", value, friction["friction_factor", re_value, 0.01]))
-    pressure = next(row for row in fixture_rows("pressure.tsv")
-                    if tuple(float(row[key]) for key in ("m", "rho", "mu", "d", "roughness", "l"))
-                    == (10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0))
-    for variable in ("dp", "supplied_dp"):
-        checks.append((variable, namespace[variable], float(pressure["dp"])))
+    pressure = next(
+        row
+        for row in fixture_rows("pressure.tsv")
+        if tuple(float(row[key]) for key in ("m", "rho", "mu", "d", "roughness", "l"))
+        == (10.0, 1000.0, 1e-5, 0.1, 0.0, 1.0)
+    )
+    checks.extend(
+        (variable, namespace[variable], float(pressure["dp"])) for variable in ("dp", "supplied_dp")
+    )
     # The exercise uses the laminar fixture at Re=1000, independent of roughness.
-    laminar = next(value for (function, re_value, _), value in friction.items()
-                   if function == "laminar" and re_value == 1000.0)
+    laminar = next(
+        value
+        for (function, re_value, _), value in friction.items()
+        if function == "laminar" and re_value == 1000.0
+    )
     checks.append(("exercise", namespace["answer"], laminar))
     guide = (ROOT / "docs/guide/numbers-with-an-uncertainty.md").read_text(encoding="utf-8")
     match = re.search(r"^uncertain: ([\d.eE+-]+) \+/- ([\d.eE+-]+)$", guide, re.MULTILINE)
     if match is None:
-        raise ValueError("uncertainty guide: expected example output is missing")
+        message = "uncertainty guide: expected example output is missing"
+        raise ValueError(message)
     measured = namespace["measured_fd"]
-    checks.extend((("uncertain nominal", measured.nominal, float(match[1])),
-                   ("uncertain standard deviation", measured.std_dev, float(match[2]))))
+    checks.extend(
+        (
+            ("uncertain nominal", measured.nominal, float(match[1])),
+            ("uncertain standard deviation", measured.std_dev, float(match[2])),
+        )
+    )
     for name, actual, expected in checks:
         if not math.isfinite(actual) or not math.isclose(actual, expected, rel_tol=1e-12):
-            raise ValueError(f"reference {name}: {actual!r} differs from {expected!r}")
+            message = f"reference {name}: {actual!r} differs from {expected!r}"
+            raise ValueError(message)
     return len(checks)
 
 
-def check(path):
+def check(path: Path) -> None:
     """Run code in one namespace and identify any cell whose stored output differs."""
     notebook = json.loads(path.read_text(encoding="utf-8"))
     if (notebook.get("nbformat"), notebook.get("nbformat_minor")) != (4, 5):
-        raise ValueError("expected nbformat 4.5")
+        message = "expected nbformat 4.5"
+        raise ValueError(message)
     namespace, count = {"__name__": "__main__"}, 0
     for index, cell in enumerate(notebook["cells"], 1):
         if cell["cell_type"] != "code":
@@ -104,15 +123,17 @@ def check(path):
         label = f"cell {index} ({cell['id']})"
         try:
             actual = execute("".join(cell["source"]), namespace, count)
-            if cell["execution_count"] != count or not compare(actual, cell["outputs"]):
-                raise ValueError("stored output differs from execution")
         except Exception as error:
-            raise ValueError(f"{label}: {error}") from error
+            message = f"{label}: {error}"
+            raise ValueError(message) from error
+        if cell["execution_count"] != count or not compare(actual, cell["outputs"]):
+            message = f"{label}: stored output differs from execution"
+            raise ValueError(message)
     references = check_references(namespace)
     print(f"first_steps.ipynb: {count} code cells match; {references} reference results match")
 
 
-def main():
+def main() -> None:
     """Check an optional notebook path, including temporary corrupted copies in tests."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("notebook", nargs="?", type=Path, default=OUTPUT)

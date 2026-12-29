@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the first-steps notebook with stored text, using only the standard library.
 
@@ -14,14 +13,16 @@ import hashlib
 import io
 import json
 import os
+from collections.abc import Iterator
 from pathlib import Path
+from types import FunctionType
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "notebooks/first_steps.md"
 OUTPUT = ROOT / "notebooks/first_steps.ipynb"
 
 
-def execute(source, namespace, count):
+def execute(source: str, namespace: dict[str, object], count: int) -> list[dict[str, object]]:
     """Capture prints and the last expression, skipping notebook magic lines."""
     # Plain Python must never open a GUI while replaying optional plots.
     os.environ.setdefault("MPLBACKEND", "Agg")
@@ -30,20 +31,36 @@ def execute(source, namespace, count):
     last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
-        exec(compile(tree, f"<cell-{count}>", "exec"), namespace)
-        value = eval(compile(ast.Expression(last.value), f"<cell-{count}>", "eval"), namespace) \
-            if last else None
+        FunctionType(compile(tree, f"<cell-{count}>", "exec"), namespace)()
+        value = (
+            FunctionType(
+                compile(ast.Expression(last.value), f"<cell-{count}>", "eval"), namespace
+            )()
+            if last
+            else None
+        )
     outputs = []
     if stream.getvalue():
-        outputs.append({"output_type": "stream", "name": "stdout",
-                        "text": stream.getvalue().splitlines(keepends=True)})
+        outputs.append(
+            {
+                "output_type": "stream",
+                "name": "stdout",
+                "text": stream.getvalue().splitlines(keepends=True),
+            }
+        )
     if value is not None:
-        outputs.append({"output_type": "execute_result", "execution_count": count,
-                        "data": {"text/plain": [repr(value)]}, "metadata": {}})
+        outputs.append(
+            {
+                "output_type": "execute_result",
+                "execution_count": count,
+                "data": {"text/plain": [repr(value)]},
+                "metadata": {},
+            }
+        )
     return outputs
 
 
-def cells(markdown):
+def cells(markdown: str) -> Iterator[tuple[str, str]]:
     """Parse ordinary Markdown and fenced Python; reject unfinished fences."""
     kind, body = "markdown", []
     for line in markdown.splitlines(keepends=True):
@@ -57,32 +74,41 @@ def cells(markdown):
         else:
             body.append(line)
     if kind == "code":
-        raise ValueError("unfinished Python fence")
+        message = "unfinished Python fence"
+        raise ValueError(message)
     text = "".join(body).strip("\n")
     if text:
         yield kind, text + "\n"
 
 
-def render(markdown):
+def render(markdown: str) -> bytes:
     """Return deterministic nbformat 4.5 JSON bytes, including executed text."""
     result, namespace, count = [], {"__name__": "__main__"}, 0
     for index, (kind, source) in enumerate(cells(markdown), 1):
         digest = hashlib.sha256(source.encode("utf-8")).hexdigest()[:12]
-        cell = {"cell_type": kind, "id": f"cell-{index:02}-{digest}",
-                "metadata": {}, "source": source.splitlines(keepends=True)}
+        cell = {
+            "cell_type": kind,
+            "id": f"cell-{index:02}-{digest}",
+            "metadata": {},
+            "source": source.splitlines(keepends=True),
+        }
         if kind == "code":
             count += 1
             cell.update(execution_count=count, outputs=execute(source, namespace, count))
         result.append(cell)
-    notebook = {"cells": result,
-                "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
-                                          "name": "python3"},
-                             "language_info": {"name": "python"}},
-                "nbformat": 4, "nbformat_minor": 5}
+    notebook = {
+        "cells": result,
+        "metadata": {
+            "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+            "language_info": {"name": "python"},
+        },
+        "nbformat": 4,
+        "nbformat_minor": 5,
+    }
     return (json.dumps(notebook, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
 
 
-def main():
+def main() -> None:
     """Write the notebook or check its exact bytes without writing."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)

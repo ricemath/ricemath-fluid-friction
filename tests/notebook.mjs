@@ -122,3 +122,29 @@ test('Given notebook metadata, when inspected, then cells and outputs are portab
   const readme = readFileSync('python/README.md', 'utf8');
   assert.ok(readme.includes('[Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-fluid-friction/blob/main/notebooks/first_steps.ipynb)'));
 });
+
+test('Given changed printed pressure, when checked, then failure names its cell', () => {
+  const notebook = JSON.parse(readFileSync(notebookPath, 'utf8'));
+  const cell = notebook.cells.find(c => c.outputs?.some(o => o.text?.join('').includes('From mass flow:')));
+  const stream = cell.outputs.find(o => o.output_type === 'stream');
+  stream.text = stream.text.map(text => text.replace(/\d+(?:\.\d+)?/, '999'));
+  const dir = mkdtempSync(join(tmpdir(), 'first-steps-print-'));
+  const path = join(dir, 'changed.ipynb');
+  writeFileSync(path, JSON.stringify(notebook));
+  const result = python(['tools/check_notebook.py', path]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(cell.id), result.stderr);
+});
+
+test('Given matching but wrong executed and stored values, when checked, then independent references fail', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'first-steps-reference-'));
+  const source = join(dir, 'changed.md');
+  const output = join(dir, 'changed.ipynb');
+  const text = readFileSync('notebooks/first_steps.md', 'utf8');
+  writeFileSync(source, text.replace('default_fd = friction.friction_factor(re, ed)',
+    'default_fd = friction.friction_factor(re, ed) * 1.001'));
+  passed(python(['tools/gen_notebook.py', '--source', source, '--output', output]));
+  const result = python(['tools/check_notebook.py', output]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /reference default_fd/);
+});

@@ -25,7 +25,7 @@ include = [
     "!/tests/perl_measured.rs", "!/tests/platform_workflows.rs", "!/tests/plain_api_unchanged.rs",
     "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt", "!/tests/repo_doc_links.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/xll_uncertain_coverage.rs",
-    "!/tests/xll_uncertain_gate.rs", "!/tests/features/**", "!/tests/test_bdd_*.py",
+    "!/tests/xll_uncertain_gate.rs", "!/tests/features/**", "!/tests/test_bdd_*.py", "!/tests/notebook.mjs",
 ]
 
 [features]

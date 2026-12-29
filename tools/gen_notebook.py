@@ -25,7 +25,7 @@ OUTPUT = ROOT / "notebooks/first_steps.ipynb"
 def execute(source: str, namespace: dict[str, object], count: int) -> list[dict[str, object]]:
     """Capture prints and the last expression, skipping notebook magic lines."""
     # Plain Python must never open a GUI while replaying optional plots.
-    os.environ.setdefault("MPLBACKEND", "Agg")
+    os.environ["MPLBACKEND"] = "Agg"
     source = "\n".join(line for line in source.splitlines() if not line.startswith("%"))
     tree = ast.parse(source, filename=f"<cell-{count}>", mode="exec")
     last = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None

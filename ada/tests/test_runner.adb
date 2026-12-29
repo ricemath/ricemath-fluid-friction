@@ -194,7 +194,8 @@ procedure Test_Runner is
    Status   : AUnit.Status;
 begin
    Status := Run (Reporter);
-   Ada.Text_IO.Put_Line ("Ada tests run: " & Natural'Image (Reporter.Tests_Run));
+   Ada.Text_IO.Put_Line
+     ("Ada tests run: " & Natural'Image (Reporter.Tests_Run));
    if Status /= AUnit.Success then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;

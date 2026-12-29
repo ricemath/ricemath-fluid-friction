@@ -28,13 +28,12 @@ function run(tools = {}) {
   });
 }
 
-test('without gprbuild every optional Ada step reports its skip', () => {
+test('without gprbuild the Ada gate fails and names the missing tool', () => {
   const result = run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.match(/^SKIPPED: .*$/gm), [
-    'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-    'SKIPPED: gnatprove', 'SKIPPED: aunit',
-  ]);
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stdout}\n${result.stderr}`, /gprbuild/);
+  assert.match(`${result.stdout}\n${result.stderr}`, /must be installed/);
+  assert.doesNotMatch(result.stdout, /SKIPPED: gprbuild/);
 });
 
 test('an installed Ada compiler failure fails the gate', () => {
@@ -80,7 +79,7 @@ if [ -d /usr/share/gpr ]; then
   export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 fi
 ada_tool() {
-  if command -v gprbuild >/dev/null 2>&1 && command -v "$1" >/dev/null 2>&1; then return 0; fi
+  if command -v "$1" >/dev/null 2>&1; then return 0; fi
   echo "SKIPPED: $1"
   return 1
 }
@@ -90,9 +89,8 @@ grep -qx "version = \"$CARGO_VERSION\"" ada/alire.toml || fail "ada/alire.toml v
 grep -q "Version : constant String := \"$CARGO_VERSION\"" ada/src/ricemath_fluid_friction.ads || fail "Ada Version differs from Cargo.toml"
 
 step "Ada: build with warnings as errors (gprbuild)"
-if ada_tool gprbuild; then
-  (cd ada; gprbuild -j2 -p -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
-fi
+command -v gprbuild >/dev/null 2>&1 || fail "required tool gprbuild is not installed; the Ada package gprbuild must be installed"
+(cd ada; gprbuild -j2 -p -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_BUILD="$ADA_BUILD")
 
 step "Ada: gnatformat --check"
 if ada_tool gnatformat; then
@@ -119,14 +117,10 @@ if ada_tool gnatprove; then
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ! command -v gprbuild >/dev/null 2>&1; then
-  echo "SKIPPED: aunit"
-else
-  command -v gprls >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1 ||
-    fail "AUnit project (aunit.gpr) not found; install AUnit (/usr/share/gpr/aunit.gpr)"
-  (cd ada; gprbuild -j2 -p --implicit-with=aunit -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_MODE=tests -XRICEMATH_ADA_BUILD="$ADA_BUILD")
-  "$ADA_BUILD/bin/test_runner"
-fi
+command -v gprls >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1 ||
+  fail "AUnit project (aunit.gpr) not found; install AUnit (/usr/share/gpr/aunit.gpr)"
+(cd ada; gprbuild -j2 -p --implicit-with=aunit -P ricemath_fluid_friction.gpr -XRICEMATH_ADA_MODE=tests -XRICEMATH_ADA_BUILD="$ADA_BUILD")
+"$ADA_BUILD/bin/test_runner"
 
 step "Ada: the build left no object file under ada/"
 test -z "$(find ada \( -name '*.o' -o -name '*.ali' -o -name '*.bexch' -o -name obj -o -name lib -o -name alire \) -print)" || fail "Ada build left files under ada/"

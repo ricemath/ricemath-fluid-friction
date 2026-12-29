@@ -35,7 +35,7 @@ Read the [install guide](https://github.com/ricemath/ricemath-fluid-friction/blo
 | Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
 | Free-threaded Python 3.14t | Wheel (free-threaded) | Built on release runs, not on PyPI yet |
 
-Try it in a notebook: [Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-fluid-friction/blob/main/notebooks/first_steps.ipynb).
+[Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-fluid-friction/blob/main/notebooks/first_steps.ipynb).
 
 ## Quick start
 

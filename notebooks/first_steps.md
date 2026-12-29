@@ -69,16 +69,38 @@ print(f"From velocity and factor: {supplied_dp:.15g} Pa")
 Give each measurement a nominal value and a standard deviation.
 Here Re = 100000 +/- 1000 and relative roughness = 0.0001 +/- 0.00001.
 These inputs are independent and have no units.
+This small measured type supplies the arithmetic used by the package.
+Use it only for independent inputs, each used once in a call.
 The returned standard deviation has no unit either.
 This first-order estimate assumes small input errors.
 It does not include error in the physical flow model.
 See [numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md).
 
 ```python
-from types import SimpleNamespace
+from dataclasses import dataclass
 
-measured_re = SimpleNamespace(nominal=1e5, std_dev=1e3)
-measured_ed = SimpleNamespace(nominal=1e-4, std_dev=1e-5)
+@dataclass
+class IndependentMeasurement:
+    nominal: float
+    std_dev: float
+
+    def __sub__(self, constant):
+        return IndependentMeasurement(self.nominal - constant, self.std_dev)
+
+    def __rmul__(self, constant):
+        return IndependentMeasurement(constant * self.nominal, abs(constant) * self.std_dev)
+
+    def __add__(self, other):
+        if isinstance(other, IndependentMeasurement):
+            return IndependentMeasurement(
+                self.nominal + other.nominal, math.hypot(self.std_dev, other.std_dev)
+            )
+        return IndependentMeasurement(self.nominal + other, self.std_dev)
+
+    __radd__ = __add__
+
+measured_re = IndependentMeasurement(nominal=1e5, std_dev=1e3)
+measured_ed = IndependentMeasurement(nominal=1e-4, std_dev=1e-5)
 measured_fd = friction.colebrook(measured_re, measured_ed)
 print(f"Darcy factor: {measured_fd.nominal:.15g} +/- {measured_fd.std_dev:.15g}")
 ```

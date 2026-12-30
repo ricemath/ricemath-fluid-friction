@@ -28,7 +28,7 @@ def test_import_keeps_the_gil_state() -> None:
         capture_output=True,
         text=True,
         check=True,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "python")},
+        env=os.environ | {"PYTHONPATH": str(ROOT / "python")},
     )
     before, after = json.loads(done.stdout)
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))

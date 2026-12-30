@@ -7,10 +7,10 @@ import sys
 
 def main() -> None:
     """Print a JSON list: the GIL flag before the import and after it."""
-    before = sys._is_gil_enabled()  # noqa: SLF001
-    import pyrmathfluidfriction  # noqa: F401, PLC0415
+    before = sys._is_gil_enabled()
+    import pyrmathfluidfriction  # noqa: F401
 
-    after = sys._is_gil_enabled()  # noqa: SLF001
+    after = sys._is_gil_enabled()
     print(json.dumps([before, after]))
 
 

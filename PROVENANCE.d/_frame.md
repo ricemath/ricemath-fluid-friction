@@ -10,6 +10,7 @@ Code sources an agent may read for this repository. Add a row here first, after 
 | numpy | 2.3.5 | BSD-3-Clause | documentation | float64 and float32 evaluation of the formulas in the generator (tolerance factor k) |
 | Papers of the correlations (Colebrook 1939, Moody 1947, Churchill 1973 and 1977, Haaland 1983, Clamond 2009, Winning and Coole 2013 and the others in `spec/*.yaml`) | as published | not code | text | the formulas; none of them was read for the seed (`read: via` fluids) |
 | Fritsch, Shafer and Crowley 1973; Winitzki 2003 (Lambert W iteration and start value) | as published | not code | text | `src/lambert.rs`; written from the formulas as commonly given; not read (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the formula of each spec. fluids is a reference for the formula, the
 behaviour and the oracle, not a text to translate line by line.

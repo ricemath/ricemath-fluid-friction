@@ -2,7 +2,7 @@
 
   python3 -I tools/bibliography.py --check   fail, with the name and what to write
   python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, the
-                                             rustdoc `# References`, the Sources lines, the README
+                                             rustdoc `# References`, the Sources lines
 Form: docs/bibliography/README.md. Option --root DIR uses another tree (for the tests).
 """
 
@@ -22,7 +22,7 @@ STATE = {
     0: "not read by anyone here",
 }
 MARK = "# References"
-BASE = "https://github.com/ricemath/ricemath-fluid-friction/blob/main/"
+MADE = {"works.bib", "bibliography.md"}
 
 
 def slug(text: str) -> str:
@@ -61,7 +61,7 @@ class Reg:
         self.funcs = tomllib.loads(rd("docs/bibliography/functions.toml"))
         self.gaps = {}
         for line in rd("docs/missing-citations.txt").splitlines():
-            if line.strip():
+            if line.strip() and not line.startswith("#"):
                 name, _, why = line.partition("\t")
                 self.gaps[name] = why
         self.first = {
@@ -385,20 +385,6 @@ def sources_lines(reg: Reg, text: str) -> str:
     return "\n".join(lines)
 
 
-def readme_line(reg: Reg) -> str:
-    """Return the README line with the true counts."""
-    total = len(reg.public)
-    done = sum(1 for n in reg.public if reg.entry(n) is not None and reg.complete(n))
-    return (
-        f"Bibliography register: {done} of {total} public functions show a complete source "
-        "and method; "
-        f"{total - done} are listed in [docs/missing-citations.txt]("
-        + BASE
-        + "docs/missing-citations.txt). "
-        "See [the bibliography](" + BASE + "docs/pages/bibliography.md)."
-    )
-
-
 def outputs(reg: Reg) -> dict:
     """Return each written file and its text."""
     out = {
@@ -409,16 +395,6 @@ def outputs(reg: Reg) -> dict:
     fp = reg.root / "docs/pages/functions.md"
     if fp.is_file():
         out[fp] = sources_lines(reg, fp.read_text(encoding="utf-8"))
-    rp = reg.root / "README.md"
-    if rp.is_file():
-        lines = rp.read_text(encoding="utf-8").split("\n")
-        while any(x.startswith("Bibliography register:") for x in lines):
-            k = next(i for i, x in enumerate(lines) if x.startswith("Bibliography register:"))
-            del lines[k : k + 2]
-        if "## Sources" in lines:
-            k = lines.index("## Sources") + 2
-            lines[k:k] = [readme_line(reg), ""]
-        out[rp] = "\n".join(lines)
     return out
 
 
@@ -441,6 +417,9 @@ def main() -> int:
     check_specs(reg, err)
     if not err:
         for path, text in outputs(reg).items():
+            if path.name in MADE:
+                path.write_text(text, encoding="utf-8")
+                continue
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
                 err.append(
                     f"{path.relative_to(reg.root)}: differs from the `--write` output; "

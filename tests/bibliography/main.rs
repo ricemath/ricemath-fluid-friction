@@ -168,8 +168,19 @@ fn missing_heading_fails() {
 #[test]
 fn written_file_that_differs_fails() {
     let s = Sample::new("differs");
+    let text = fs::read_to_string(s.root.join("src/m.rs")).unwrap();
+    s.put("src/m.rs", &text.replace("/// # References", "/// # Other"));
+    s.fails("m.rs: differs from the `--write` output");
+}
+
+#[test]
+fn made_files_are_written_and_not_compared() {
+    let s = Sample::new("made");
     s.put("docs/bibliography/works.bib", "hand edit\n");
-    s.fails("works.bib: differs from the `--write` output");
+    s.put("docs/pages/bibliography.md", "hand edit\n");
+    assert!(s.run("--check").0);
+    let bib = fs::read_to_string(s.root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("A paper"), "{bib}");
 }
 
 #[test]

@@ -169,7 +169,7 @@ fn missing_heading_fails() {
 fn written_file_that_differs_fails() {
     let s = Sample::new("differs");
     let text = fs::read_to_string(s.root.join("src/m.rs")).unwrap();
-    s.put("src/m.rs", &text.replace("Gives x.", "Gives y."));
+    s.put("src/m.rs", &text.replace("/// # References", "/// # Other"));
     s.fails("m.rs: differs from the `--write` output");
 }
 

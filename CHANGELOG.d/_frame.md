@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - COBOL: `cobol/README.md` has one complete program (a Colebrook friction factor and one refused call with its status) with the output it gives. `tools/cobol/check_readme_program.py` compiles that program with `cobc -x -fstatic-call -I cobol/copy`, runs it and compares the output with the page; the COBOL step of `tools/gate.sh` runs it.
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page ("package is in preparation"); the Languages line links them, and `tools/gate.sh` has a step for each language that runs its `gate.sh` when it exists.
 - Perl: `perl/LICENSE` has the full Apache-2.0 text in place of the web address, and `perl/t/21-dist.t` checks that `LICENSE` has both licence texts.

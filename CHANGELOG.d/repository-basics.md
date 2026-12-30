@@ -1,0 +1,1 @@
+- Gate: `tools/check_basics.py` checks the needed files, one version for each package, pinned actions, links and words of the user pages. Releases write a parts list (SBOM) and a build proof for the crate file and the C archives. The C archives hold a pkg-config file.

@@ -1064,7 +1064,7 @@ The library was compared with two independent references on test inputs. The fir
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 
 - Unreleased: the Excel functions (Office add-in and XLL) are in this repository. Build them from a checkout. They are in no package registry.
 - 0.1.1 (2026-12-08): the Rust core, that the add-ins call, is on crates.io as `ricemath-fluid-friction` 0.1.1.

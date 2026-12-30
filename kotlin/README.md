@@ -896,7 +896,7 @@ Every function has a `Double` form and a `Float` form. A function that takes sev
 
 ## Release notes
 
-The Kotlin package is new. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d) for the changes of the library.
+The Kotlin package is new. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md) for the changes of the library.
 
 
 

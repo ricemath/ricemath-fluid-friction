@@ -891,7 +891,7 @@ Every call uses its own confined arena and keeps no memory after the call. The m
 
 ## Release notes
 
-Version 0.1.2 is the first Java release. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d) for the changes.
+Version 0.1.2 is the first Java release. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md) for the changes.
 
 ## Documentation
 

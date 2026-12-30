@@ -1,1 +1,18 @@
 * text=auto eol=lf
+# Text files use LF. These types stay binary.
+# Text files use LF. These types stay binary.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.wasm binary
+*.zip binary
+*.gz binary
+*.a binary
+*.lib binary
+*.so binary
+*.dylib binary
+*.dll binary
+*.exe binary

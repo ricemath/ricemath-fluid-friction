@@ -61,7 +61,7 @@ class Reg:
         self.funcs = tomllib.loads(rd("docs/bibliography/functions.toml"))
         self.gaps = {}
         for line in rd("docs/missing-citations.txt").splitlines():
-            if line.strip():
+            if line.strip() and not line.startswith("#"):
                 name, _, why = line.partition("\t")
                 self.gaps[name] = why
         self.first = {

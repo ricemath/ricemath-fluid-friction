@@ -1818,7 +1818,7 @@ Each formula was compared with a reference answer that was worked out with 60 di
 - **0.1.1 (2026-12-08):** The Rust crate 0.1.1 is on crates.io. The Perl module has version 0.1.1 and the same functions. It was not released on its own.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. It has all the functions that this page lists, except `name`.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d).
 
 ## Help
 
@@ -1830,7 +1830,7 @@ These notes are for people who work on the Perl module.
 
 ### Scope
 
-> PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged.
+> The scope statement of release 0.1 lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; that statement is unchanged.
 
 ### Why this route
 

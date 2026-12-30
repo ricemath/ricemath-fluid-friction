@@ -1519,17 +1519,17 @@ The report covers `friction_factor_with` for each method. `darcy_weisbach` has n
 
 ## Sources
 
-The [bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/bibliography/README.md) names the source of each function.
 
 - The formulas follow the Python library fluids by Caleb Bell (MIT licence). The Rust code is new: it is written from the formulas.
 - Each correlation comes from a published paper. The papers were not read for this crate. Each citation comes from fluids and says so.
 - The Lambert W method for Colebrook follows Fritsch, Shafer and Crowley (1973), with a start value of Winitzki (2003). Nobody read these two sources. The formulas are written as commonly given.
 - Release 0.1 covers single-phase flow in round pipes: laminar flow, Colebrook, Clamond, Blasius, the smooth-pipe and rough-pipe laws, and the 28 explicit correlations of fluids. The specs of the crate keep the full citation of each function. The specification test rejects the locator `missing`.
-- The [provenance page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/PROVENANCE.md) lists every source, its licence, the citation table with its Read column, and the oracle tools. See [NOTICE](https://github.com/ricemath/ricemath-fluid-friction/blob/main/NOTICE) for third-party notices.
+- The [provenance page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/PROVENANCE.d) lists every source, its licence, the citation table with its Read column, and the oracle tools. See [NOTICE](https://github.com/ricemath/ricemath-fluid-friction/blob/main/NOTICE) for third-party notices.
 
 ## Release notes
 
-Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md) has more.
+Newest first. The [full change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d) has more.
 
 ### Unreleased
 

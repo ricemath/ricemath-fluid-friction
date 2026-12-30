@@ -1729,7 +1729,7 @@ Each takes the plain arguments in the plain order, with every real replaced by a
 
 - **Not released yet:** the C library is in this repository. It has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions. Build it from a checkout.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d).
 
 ## Help
 

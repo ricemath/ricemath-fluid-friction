@@ -807,7 +807,7 @@ Newest first. Each item is a change that a COBOL user can see.
 
 - **Unreleased:** this page now has a section for each function, with its call, inputs, result and errors, and an example for each group of inputs.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

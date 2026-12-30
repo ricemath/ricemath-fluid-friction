@@ -774,7 +774,7 @@ Newest first. Each item is a change that a Fortran user can see.
 
 - **Unreleased:** the first version of the Fortran module. It has all the functions on this page, in double and single precision. Most functions also have a measured form with the same name, for inputs with a standard deviation.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d).
 
 ## Source
 

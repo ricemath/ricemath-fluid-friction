@@ -916,7 +916,7 @@ The methods keep no memory after the call and can run from more than one thread 
 
 ## Release notes
 
-Version 0.1.2 is the first C# release. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md) for the changes.
+Version 0.1.2 is the first C# release. Read the [change log](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d) for the changes.
 
 ## Documentation
 

@@ -1,5 +1,5 @@
 name = "ricemath-fluid-friction"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT OR Apache-2.0"
 author = "Kevin J. Rice"
 description = "Darcy friction factors and pipe pressure drop, a Fortran binding of the C library."

@@ -1,0 +1,1 @@
+- Store language gaps in one file per language so independent completions merge without conflicts; retain strict coverage checks and document conflict recovery.

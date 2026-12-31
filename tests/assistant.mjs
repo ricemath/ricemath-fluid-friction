@@ -25,8 +25,11 @@ test("package resource equals the documented catalog", () => {
   run(["-c", [
     "from importlib.resources import files",
     "from pathlib import Path",
+    "import sys",
     "resource = files('pyrmathfluidfriction').joinpath('assistant.json')",
     "assert resource.read_bytes() == Path('docs/assistant/functions.json').read_bytes()",
+    "if sys.prefix != sys.base_prefix:",
+    "    assert Path(str(resource)).is_relative_to(Path(sys.prefix))",
   ].join("\n")]);
 });
 

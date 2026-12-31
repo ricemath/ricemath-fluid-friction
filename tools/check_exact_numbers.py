@@ -166,7 +166,7 @@ def self_test() -> None:
         assert check_text(text), text
     expected = "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     assert check_text("fn f() {\n let x = 0.3333333333333333;\n}") == [expected]
-    assert check_text("fn f() {\n let x = 1.0 / 3.0;\n}") == []
+    assert not check_text("fn f() {\n let x = 1.0 / 3.0;\n}")
     for literal in ("0.1_f64", "0.1f32", "1e-7", "2.5e-3", "3.1_41", "1_000.1", "1.1e0"):
         assert check_text(literal, "src/example.rs") == [
             f"src/example.rs:1: literal {literal} is not exact; use a fraction or mark"

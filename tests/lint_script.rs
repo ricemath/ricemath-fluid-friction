@@ -146,3 +146,47 @@ fn missing_tool_fails() {
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("lint: perl has findings"), "{text}");
 }
+
+#[test]
+fn excel_gate_runs_configured_eslint_and_stops_on_findings() {
+    let Some(script) = script() else {
+        return;
+    };
+    let gate = fs::read_to_string(script.with_file_name("gate.sh")).unwrap();
+    let marker = "step \"Excel: eslint (typescript-eslint strict) and prettier --check\"";
+    let start = gate.find(marker).expect("Excel lint step exists");
+    let step = &gate[start..];
+    let end = step.find("\nexcel_time").expect("Excel lint step ends");
+    let dir = std::env::temp_dir().join(format!("lint-excel-gate-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let eslint = dir.join("eslint");
+    fs::write(
+        &eslint,
+        "#!/bin/sh\nprintf 'eslint %s\\n' \"$*\"\nexit \"$ESLINT_STATUS\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&eslint, fs::Permissions::from_mode(0o755)).unwrap();
+    let command = format!(
+        "step() {{ :; }}\npython3() {{ :; }}\nprettier() {{ echo prettier-ran; }}\n{}",
+        &step[..end]
+    );
+    for status in [0, 1] {
+        let out = Command::new("bash")
+            .args(["-eu", "-c", &command])
+            .current_dir(script.parent().unwrap().parent().unwrap())
+            .env("ESLINT", &eslint)
+            .env("ESLINT_STATUS", status.to_string())
+            .env("PRETTIER", "prettier")
+            .env("JS_TOOLS", &dir)
+            .output()
+            .expect("Excel lint step runs");
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(out.status.code(), Some(status), "{out:?}");
+        assert!(
+            text.contains("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+            "{out:?}"
+        );
+        assert_eq!(text.contains("prettier-ran"), status == 0, "{out:?}");
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

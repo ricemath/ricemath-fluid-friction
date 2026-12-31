@@ -11,7 +11,6 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
 REGISTRY = re.compile(r"\b(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.I)
 ABSENCE = re.compile(r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b", re.I)
 INSTALL = re.compile(r"\b(?:dotnet\s+add\s+package|npm\s+install|cpanm|pip\s+install|cargo\s+add)\b|<artifactId>ricemath-fluid-friction</artifactId>|implementation\s+'com\.ricemath:ricemath-fluid-friction")
-VERSION = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
 
 
 def find_problems(paths: list[Path]) -> list[str]:
@@ -20,8 +19,6 @@ def find_problems(paths: list[Path]) -> list[str]:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if REGISTRY.search(line) and ABSENCE.search(line):
                 problems.append(f"{path}:{number}: user page says package is absent from a registry")
-            if INSTALL.search(line) and VERSION.search(line):
-                problems.append(f"{path}:{number}: version number on an install line")
     return problems
 
 

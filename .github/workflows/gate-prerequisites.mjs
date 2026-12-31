@@ -10,9 +10,13 @@ import { test } from 'node:test';
 const file = fileURLToPath(import.meta.url);
 const repo = join(file, '..', '..', '..');
 const TOOLS = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran',
-  'go', 'gofumpt', 'goimports', 'golangci-lint', 'maturin', 'node', 'perl', 'perlcritic',
-  'perltidy', 'prove', 'python3', 'qemu-aarch64', 'R', 'Rscript', 'ruff', 'rustup', 'staticcheck', 'tsc',
+  'aarch64-linux-gnu-gcc', 'ar', 'as', 'awk', 'bash', 'c++', 'cargo', 'cc', 'clang-tidy', 'cobc', 'cmp',
+  'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'fpm', 'g++', 'gcc',
+  'gfortran', 'git', 'gnatcheck', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'grep', 'head',
+  'jar', 'java', 'javac', 'javadoc', 'kotlinc', 'ld', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style',
+  'mkdir', 'mkoctfile', 'mktemp', 'nice', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
+  'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'R', 'Rscript',
+  'readlink', 'ruff', 'rustup', 'sed', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'touch', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc',
 ];
 const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',

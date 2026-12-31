@@ -8,9 +8,7 @@ This page is for the `ricemath.fluidfriction` package. It has 38 functions. Each
 
 ## Install
 
-If the registry does not have this version, build it from the source:
-
-Build the package from a checkout. A checkout is a copy of the repository on your computer.
+There is no registry install command for these MATLAB and Octave functions. Build the package from a checkout. A checkout is a copy of the repository on your computer.
 
 - Platform: the build in this page is for Linux. On other systems, change the name of the static library and the link flags.
 - Octave: version 8.0.0 or later, with its development headers. The tests run in Octave.

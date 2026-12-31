@@ -11,7 +11,8 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
 REGISTRY = re.compile(r"\b(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.IGNORECASE)
 ABSENCE = re.compile(
     r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|"
-    r"hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b",
+    r"hasn't\s+been\s+published|not\s+published|no\s+release\s+yet|"
+    r"in\s+no\s+package\s+registry|no\s+package\s+registry)\b",
     re.IGNORECASE,
 )
 

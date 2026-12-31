@@ -768,6 +768,69 @@ Call: `rm_friction_one_phase_dp` takes `m` (double, `COMP-2`), `rho` (double, `C
 
 **Uncertain form:** the `-U` entry `one_phase_dp-U` of `RMFFU.cpy` (the C call is `rm_friction_one_phase_dp_propagate`). See the section on uncertainty.
 
+### pipe_pressure_drop
+
+**In plain words:** Works out the speed, Reynolds number, friction factor, pressure drop, head loss, pressure gradient and pumping power of one fluid in a round pipe, from the volume flow.
+
+Call: `rm_friction_pipe_pressure_drop` takes `volume_flow`, `density`, `viscosity`, `diameter`, `roughness`, `length` and `gravity` (all double, `COMP-2`, `by value`), then the result record by reference (`RM-PIPE-PRESSURE-DROP` of `RMFFARGS`). It returns the status in `st`. The `_f32` form uses `COMP-1`.
+
+```cobol
+call static "rm_friction_pipe_pressure_drop" using by value pd-volume-flow p-rho p-mu p-d
+     p-roughness p-l pd-gravity by reference rm-pipe-pressure-drop returning st
+```
+
+**Inputs, result and errors:** Use SI units (m3/s, kg/m3, Pa s, m). The record holds eight real numbers and the regime (0 laminar, 1 turbulent). An input outside its range returns `InvalidInput`; a result that is not finite returns `NoValue`.
+
+### laminar_transition_pipe
+
+**In plain words:** Gives the Reynolds number below which pipe flow is laminar.
+
+Call: `rm_friction_laminar_transition_pipe` takes no input and returns a double. `RMFFCONS` holds the same value as `RM-FRICTION-LAMINAR-TRANSITION-PIPE` (2040.0).
+
+```cobol
+call static "rm_friction_laminar_transition_pipe" returning w-out
+```
+
+### method_count
+
+**In plain words:** Tells you how many friction methods the library has.
+
+Call: `rm_friction_method_count` takes no input and returns an `int32_t` (`PIC S9(9) COMP-5`). `RMFFCONS` holds the value as `RM-FRICTION-METHOD-COUNT`.
+
+```cobol
+call static "rm_friction_method_count" returning w-method
+```
+
+### method_name
+
+**In plain words:** Gives the name of a method from its number.
+
+Call: `rm_friction_method_name` takes the method number (`by value`, `PIC S9(9) COMP-5`) and returns a pointer to a static text ended by a nul byte (`RM-TEXT-PTR`; do not free it). Set the address of `RM-TEXT` to it to read the name. An unknown number returns a null pointer.
+
+```cobol
+call static "rm_friction_method_name" using by value w-method returning rm-text-ptr
+```
+
+### status_input
+
+**In plain words:** Tells which input caused a refused call, from the status.
+
+Call: `rm_friction_status_input` takes the status (`by value`, `PIC S9(9) COMP-5`) and returns an `int32_t`: the position of the input (0 for the first), or the value that the header gives when the status names no input.
+
+```cobol
+call static "rm_friction_status_input" using by value st returning w-method
+```
+
+### version
+
+**In plain words:** Gives the version text of the library.
+
+Call: `rm_friction_version` takes no input and returns a pointer to a static text ended by a nul byte (`RM-TEXT-PTR`; do not free it).
+
+```cobol
+call static "rm_friction_version" returning rm-text-ptr
+```
+
 ## Uncertainty (the `-U` entries)
 
 The copybook `RMFFU.cpy` has one entry for each function that has a `_propagate` call in the C

@@ -34,3 +34,17 @@
    05 U-NOTE-TEXT     PIC X(64).
 01 U-CORR-PTR         USAGE POINTER.
 01 U-DETAIL           USAGE POINTER.
+*> Result record of rm_friction_pipe_pressure_drop (rm_pipe_pressure_drop): eight doubles, then the regime (int32_t) and 4 bytes of padding.
+01 RM-PIPE-PRESSURE-DROP.
+   05 PD-VELOCITY            COMP-2.
+   05 PD-REYNOLDS            COMP-2.
+   05 PD-RELATIVE-ROUGHNESS  COMP-2.
+   05 PD-FRICTION-FACTOR     COMP-2.
+   05 PD-PRESSURE-DROP       COMP-2.
+   05 PD-HEAD-LOSS           COMP-2.
+   05 PD-PRESSURE-GRADIENT   COMP-2.
+   05 PD-PUMPING-POWER       COMP-2.
+   05 PD-REGIME              PIC S9(9) COMP-5.
+   05 FILLER                 PIC X(4).
+01 PD-VOLUME-FLOW            COMP-2.
+01 PD-GRAVITY                COMP-2.

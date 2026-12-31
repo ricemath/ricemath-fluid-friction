@@ -73,6 +73,8 @@ def line_mark(comment: str, active: set[str]) -> tuple[bool, str | None]:
 
 def is_inexact(literal: str) -> bool:
     """Decide whether a decimal token has a reduced denominator other than a power of two."""
+    if re.fullmatch(r"\d[\d_]*[iu](?:8|16|32|64|128|size)", literal):
+        return False
     value = re.sub(r"f(?:32|64)$", "", literal).replace("_", "")
     if not any(char in value for char in ".eE") and not literal.endswith(("f32", "f64")):
         return False
@@ -120,7 +122,7 @@ def passing_cases() -> tuple[str, ...]:
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
-        '\"0.1\"; // 0.1\n/* outer 0.1 /* inner 0.1 */ 0.1 */ r#"0.3"#',
+        '"0.1"; // 0.1\n/* outer 0.1 /* inner 0.1 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",

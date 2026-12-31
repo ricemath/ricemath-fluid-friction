@@ -6,6 +6,9 @@
 set -euo pipefail
 [ "$#" -eq 2 ] || { echo "usage: $0 <sdist folder> <results file>" >&2; exit 2; }
 fail() { printf 'sdist check: ERROR: %s\n' "$*" >&2; exit 1; }
+for tool in python3 maturin; do
+  command -v "$tool" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$tool" >&2; exit 1; }
+done
 ROOT=$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd)
 SDIST_DIR=$(cd "$1" && pwd)
 RESULTS=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")

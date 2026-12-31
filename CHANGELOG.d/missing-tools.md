@@ -1,0 +1,1 @@
+- Fail the gate before checks when required programs are absent, report all missing programs together, and fail language gates with `MISSING TOOL:` diagnostics.

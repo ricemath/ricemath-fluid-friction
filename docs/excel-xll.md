@@ -191,8 +191,7 @@ Build the XLL on a host with mingw-w64, the Rust windows-gnu target and wine:
 
 ## Install
 
-The XLL is for 64-bit Excel for Windows only.
-It is not code-signed and it is not published.
+The XLL is for 64-bit Excel for Windows only. It is not code-signed.
 
 Do these steps by hand on your computer.
 

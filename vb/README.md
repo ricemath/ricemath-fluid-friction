@@ -8,7 +8,9 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 
 ## Install
 
-1. Run `cargo build --release -p ricemath-fluid-friction-capi` in a copy of this repository. This builds the C library in `target/release/`.
+Use the C# package `RiceMath.FluidFriction` in your VB.NET project. If the registry does not have this version, build it from the source in a copy of this repository:
+
+1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library in `target/release/`.
 2. Add a project reference to the assembly in your `.vbproj` file (use the path of the copy):
 
 ```xml
@@ -17,7 +19,7 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 </ItemGroup>
 ```
 
-3. Set the environment variable `RICEMATH_FLUID_FRICTION_LIB` to the full path of the C library file from step 1 (on Linux, `target/release/libricemath_fluid_friction_capi.so`).
+3. Set `RICEMATH_FLUID_FRICTION_LIB` to the full path of the C library file from step 1 (on Linux, `target/release/libricemath_fluid_friction_capi.so`).
 4. Put `Option Strict On` and `Option Explicit On` in your project. The examples use them.
 
 ## Example

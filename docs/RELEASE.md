@@ -1,6 +1,6 @@
 # Release 0.1.0: owner checklist
 
-Release 0.1.0 is prepared and has not been published. This checkout retains `publish = false`.
+Release 0.1.0 is prepared. This checkout retains `publish = false`.
 The owner performs these steps for the first publish:
 
 1. Remove `publish = false` from `Cargo.toml`.
@@ -149,7 +149,7 @@ Trusted publishing, owner steps after the first publish by hand:
 3. Remove `publish = false` from `Cargo.toml`, set the version, and push a tag `v<version>`.
    A tag `v*` starts `.github/workflows/release.yml`, which runs a light check (tests, the tag against
    the version, `cargo package --locked`). Trusted publishing sends the crate only when the version is
-   not on crates.io; no stored token is used.
+   no stored token is used.
 
 Proof, run once on 2026-12-07 (not a gate step). Last line of `cargo package --allow-dirty --offline`:
 

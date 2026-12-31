@@ -135,7 +135,7 @@ Use `METHODS` with `friction_factor_with` to select a correlation by name.
 - A value function returns a number or throws a `FrictionError` with `status`, `code` and `input`.
   The reason text of a Rust `Error` is not given to JavaScript.
 - A Rust panic is a `WebAssembly.RuntimeError` (a trap).
-- `@ricemath/fluid-friction` in `wasm/js/package.json` is private and not published.
+- `@ricemath/fluid-friction` is built from `wasm/js/package.json` by the npm workflow.
 - A browser example page is not made yet.
 
 ## Example

@@ -8,7 +8,7 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 
 ## Install
 
-Use the C# package `RiceMath.FluidFriction` in your VB.NET project. If the registry does not have this version, build it from the source in a copy of this repository:
+Install the package with `dotnet add package RiceMath.FluidFriction`. If the registry does not have this version, build it from the source in a copy of this repository:
 
 1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library in `target/release/`.
 2. Add a project reference to the assembly in your `.vbproj` file (use the path of the copy):

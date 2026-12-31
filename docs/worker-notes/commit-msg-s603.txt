@@ -1,0 +1,6 @@
+FLUIDFRICTION-LANGUAGE-PARITY-AND-C-NAMES: read library exports in Python, no subprocess
+
+Lint S603 flagged the nm call. The tool now reads the ELF dynamic symbol
+table itself, so there is no subprocess and no lint exception.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

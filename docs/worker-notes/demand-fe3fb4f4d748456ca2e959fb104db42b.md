@@ -4,3 +4,4 @@ I will run focused tests only; the full gate is reserved for merge tests by the 
 Read the API and packaging steps; the checker needs exported pyo3 builtins and dataclass result support. Added the failing Node acceptance test and started the prerequisite C library build.
 The initial focused Node tests failed as expected before the checker/catalog existed. Built the C library; the adapted checker passes strict Ruff and discovers 43 plain API functions.
 - 2026-12-31T17:55:54Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-fe3fb4f4d748456ca2e959fb104db42b.md, tests/assistant.mjs, tools/check_assistant.py.
+Generated the results through the Python package: all 43 examples and all 43 search questions pass. Added explicit maturin resource inclusion and a gate part that checks the checkout and installed wheel.

@@ -1,0 +1,1 @@
+- Add assistant descriptions, SI units, spreadsheet names and executable examples for all 43 plain Python functions, with 43 tested search questions and an installed package resource.

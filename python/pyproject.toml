@@ -48,3 +48,5 @@ bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathfluidfriction._native_pyo3"
 python-source = "."
+# The assistant catalog is also available through importlib.resources in installed wheels.
+include = [{ path = "pyrmathfluidfriction/assistant.json", format = ["sdist", "wheel"] }]

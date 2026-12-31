@@ -1,0 +1,43 @@
+What is the friction factor for slow flow in a round pipe?	laminar
+What is the exact friction factor for turbulent flow in a rough pipe?	colebrook
+What is a fast accurate way to solve turbulent pipe friction?	clamond
+How do I estimate smooth pipe friction with a simple fourth root law?	blasius
+What is the exact smooth wall friction law for a perfectly smooth pipe?	prandtl_von_karman_nikuradse
+What friction factor depends only on roughness at infinite Reynolds number?	von_karman
+How can I get the pipe friction factor with automatic choice of flow regime?	friction_factor
+How do I compare published friction correlations by choosing a method?	friction_factor_with
+What pressure loss comes from a known friction factor and flow speed?	darcy_weisbach
+What pressure drop comes from mass flow and fluid properties?	one_phase_dp
+What are the head loss and hydraulic pumping power for my volume flow in a straight pipe?	pipe_pressure_drop
+What is the hydraulic diameter of a rectangular duct from width and height?	rectangular_hydraulic_diameter
+What is the hydraulic diameter of the ring gap between concentric pipes?	annular_hydraulic_diameter
+What is the friction factor times Reynolds number in a rectangular duct?	rectangular_laminar_product
+What is the friction factor times Reynolds number in a concentric annulus?	annular_laminar_product
+How do I estimate pipe friction with a cube root and no logarithms?	moody
+How do I estimate pipe friction with a fourth root of a sum and no logarithm?	alshul_1952
+How do I repeat a 1966 rough wall power law for friction?	wood_1966
+Which pipe friction estimate uses seven over Reynolds to power 0.9?	churchill_1973
+Which friction estimate uses fifteen over Reynolds in a logarithm?	eck_1973
+Which 1976 single logarithm friction formula starts at Reynolds 5000?	jain_1976
+How do I get an easy first friction estimate from the 1976 rough pipe approximation?	swamee_jain_1976
+Which friction formula covers laminar transition and turbulent flow together?	churchill_1977
+How do I use the 1979 nested logarithms for pipe friction?	chen_1979
+What is the 1980 single logarithm friction estimate?	round_1980
+What is the 1980 nested logarithms friction estimate?	shacham_1980
+Which friction estimate uses a Reynolds logarithm and a roughness correction?	barr_1981
+What is the 1982 first approximation with two nested logarithms?	zigrang_sylvester_1
+What is the 1982 second approximation with three nested logarithms?	zigrang_sylvester_2
+Which short fast friction estimate uses roughness to power 1.11?	haaland
+What is the three step high accuracy friction estimate using A B and C?	serghides_1
+What is the two step friction estimate with fixed constant 4.781?	serghides_2
+Which piecewise fourth root friction estimate switches at 0.018?	tsal_1989
+Which friction formula has a lower Reynolds limit of 5245?	manadilli_1997
+What is the 2002 nested logarithms friction estimate?	romeo_2002
+What is the 2006 natural logarithms friction approximation?	sonnad_goudar_2006
+How do I repeat the 2007 experimental data fit for rough pipe friction?	rao_kumar_2007
+What is the corrected initial guess friction estimate from 2008?	buzzelli_2008
+Which friction estimate uses a natural logarithm difference and power 2.4?	avci_karagoz_2009
+What is the narrow range friction formula from 2010?	papaevangelo_2010
+What is the 2011 first beta approximation with an exponential term?	brkic_2011_1
+What is the 2011 second beta approximation divided by Reynolds?	brkic_2011_2
+Which 2011 friction formula uses Reynolds powers 1.1105 and 1.0712?	fang_2011

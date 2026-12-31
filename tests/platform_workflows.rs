@@ -106,7 +106,8 @@ fn maven_publishes_only_on_v_tags_with_pinned_actions() {
     );
     assert!(text.contains("java/src/test/java/example/*.java"));
     assert!(text.contains("ReadmeTest LoaderTest; do"));
-    assert_eq!(text.matches("run: bash java/select-jdk.sh").count(), 3);
+    assert_eq!(text.matches("actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5").count(), 3);
+    assert!(!text.contains("select-jdk"));
     assert!(read_repo("java/pom.xml").contains("<artifactId>maven-compiler-plugin</artifactId>"));
     for line in text.lines() {
         if let Some((_, rest)) = line.split_once("uses: ") {

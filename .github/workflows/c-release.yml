@@ -208,6 +208,7 @@ jobs:
           export PYTHONPATH="$here/python"
           # The ctypes layer must load the archive library, never the pyo3 module.
           python -c "import importlib.util as u, sys; sys.exit(u.find_spec('pyrmathfluidfriction._native_pyo3') is not None)"
+          python -m pip install pytest
           python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |

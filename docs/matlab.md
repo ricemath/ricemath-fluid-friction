@@ -8,6 +8,8 @@ This page is for the `ricemath.fluidfriction` package. It has 38 functions. Each
 
 ## Install
 
+If the registry does not have this version, build it from the source:
+
 Build the package from a checkout. A checkout is a copy of the repository on your computer.
 
 - Platform: the build in this page is for Linux. On other systems, change the name of the static library and the link flags.

@@ -6,6 +6,8 @@ Water, oil and air rub against the wall of a pipe when they flow. This rubbing w
 
 ## Install
 
+If the registry does not have this version, build it from the source:
+
 Build the C library from a checkout:
 
 ```sh

@@ -47,6 +47,8 @@ The same library is also in other languages. The Languages line at the top links
 - Perl: install with `cpanm Math::RiceMath::FluidFriction`. See [the Perl page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/perl.md#install-from-cpan). You can also build it from a checkout.
 - C, MATLAB and Octave, Excel: in this repository, in no package registry. Build them from a checkout, as their pages show.
 
+Worked examples from daily pipe work: [docs/pages/examples.md](docs/pages/examples.md).
+
 ## Quick start
 
 This program gets a result. It finds the Darcy friction factor for Reynolds number 100000 and relative roughness 0.0001.

@@ -2,9 +2,8 @@
 //! line must equal the text block under it. The Python block must call the same function with the
 //! same numbers. The page is read at run time from `CARGO_MANIFEST_DIR`.
 
-use ricemath_fluid_friction::{
-    Error, colebrook, darcy_weisbach, laminar, one_phase_dp, rectangular_laminar_product,
-};
+use ricemath_fluid_friction::duct_laminar::rectangular_laminar_product;
+use ricemath_fluid_friction::{Error, colebrook, darcy_weisbach, laminar, one_phase_dp};
 use std::path::PathBuf;
 
 struct Example {
@@ -67,8 +66,7 @@ fn run_rust(code: &str) -> Result<String, String> {
         .map(str::trim)
         .find(|l| l.starts_with("let ") && l.contains('('))
         .ok_or("no call line")?;
-    let (lhs, call) = line.split_once(" = ").ok_or("no assignment")?;
-    let _ = lhs;
+    let (_, call) = line.split_once(" = ").ok_or("no assignment")?;
     let call = call.trim_end_matches(';').trim_end_matches('?');
     let (name, rest) = call.split_once('(').ok_or("no argument list")?;
     let args: Vec<f64> = rest
@@ -84,7 +82,12 @@ fn run_rust(code: &str) -> Result<String, String> {
         }
         ("laminar", [re]) => laminar(*re),
         ("rectangular_laminar_product", [ratio]) => rectangular_laminar_product(*ratio),
-        _ => return Err(format!("no dispatch for {name} with {} numbers", args.len())),
+        _ => {
+            return Err(format!(
+                "no dispatch for {name} with {} numbers",
+                args.len()
+            ));
+        }
     };
     let value = value.map_err(|e| e.to_string())?;
     let printed = code

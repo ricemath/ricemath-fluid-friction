@@ -1,0 +1,1 @@
+- Pages: `docs/pages/examples.md` has five worked examples from daily pipe work, each with a Rust call, the same call in Python, its printed result and what the result means. The worked-examples test in `tests/worked_examples.rs` runs each Rust call and compares its printed line with the page; it checks the Python call text but does not run Python.

@@ -544,8 +544,7 @@ else
 fi
 excel_time
 
-step "Excel: tsc --strict --noEmit (src and tests)"
-"$TSC" -p excel/tsconfig.json --noEmit
+step "Excel: tsc --strict --noEmit and eslint run in tools/lint.sh"
 EXCEL_FLAGS_TEXT=$(python3 -I -c '
 import json
 with open("excel/tsconfig.json") as source:

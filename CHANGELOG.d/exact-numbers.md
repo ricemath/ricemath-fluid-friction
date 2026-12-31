@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with in-memory Rust lexical tests and a gate step for 14 existing hand-written source files.
+- Document exact-number arithmetic, citation and exemption marks, and 219 deferred literals in 10 unchanged source files; require new function source files to join the checked scope.

@@ -8,7 +8,6 @@ const WORKS: &str = "[p2000]\nkind = \"paper\"\nauthors = [\"Doe, J.\"]\ntitle =
 const FUNCS: &str = "[\"foo\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#foo\"\nrefs = [ { work = \"p2000\", locator = \"p. 3\", read = \"direct\", role = \"formula\" } ]\n";
 const SRC: &str = "/// Gives x.\npub fn foo(x: f64) -> f64 {\n    x\n}\n";
 
-
 /// True when the package has its `tools/` folder. The unpacked crate file has none: then the
 /// test prints one line and ends. When the folder is there, the tool must be there too.
 fn tool_dir_present() -> bool {

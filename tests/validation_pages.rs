@@ -145,7 +145,16 @@ fn every_public_function_has_a_page() {
             |(_, items)| items.trim_end().trim_end_matches('}'),
         );
         for name in items.split(',').map(str::trim).filter(|s| !s.is_empty()) {
-            if !["Float", "Error", "Method", "LAMINAR_TRANSITION_PIPE"].contains(&name) {
+            if ![
+                "Float",
+                "Error",
+                "Method",
+                "LAMINAR_TRANSITION_PIPE",
+                "ExactNumber",
+                "Fraction",
+            ]
+            .contains(&name)
+            {
                 names.insert(name);
             }
         }

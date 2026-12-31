@@ -1,0 +1,1 @@
+- Rust: `ExactNumber` and `Fraction` provide exact integer and ratio inputs for the ratio forms.

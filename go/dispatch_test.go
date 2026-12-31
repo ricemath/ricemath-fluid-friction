@@ -232,7 +232,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 		for _, name := range strings.FieldsFunc(names, func(r rune) bool { return r == ',' || r == '}' || r == ';' }) {
 			name = strings.TrimSpace(name)
-			if name == "" || name == "Float" || name == "Error" || name == "Method" || name == "LAMINAR_TRANSITION_PIPE" {
+			if name == "" || name == "Float" || name == "Error" || name == "Method" || name == "LAMINAR_TRANSITION_PIPE" || name == "ExactNumber" || name == "Fraction" {
 				continue
 			}
 			seen[name] = true

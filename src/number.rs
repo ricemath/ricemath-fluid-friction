@@ -65,7 +65,7 @@ impl ExactNumber for (i64, i64) {
     }
 }
 
-fn refused(input: &'static str) -> Error {
+pub(crate) fn refused(input: &'static str) -> Error {
     Error::InvalidInput {
         name: input,
         reason: "must be an exactly representable integer or a ratio with denominator other than 0",

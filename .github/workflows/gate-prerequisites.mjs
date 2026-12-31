@@ -150,6 +150,10 @@ test('gate scripts never print SKIPPED', () => {
     ...readdirSync(join(repo, 'tools/gate.d')).map((part) => `tools/gate.d/${part}`)]) {
     assert.doesNotMatch(readFileSync(join(repo, name), 'utf8'), /SKIPPED/, name);
   }
+  const text = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+  assert.doesNotMatch(text, /\bhave_go\b/);
+  assert.doesNotMatch(text, /\bxll_ready\b/);
+  assert.doesNotMatch(text, /^have\(\)/m);
 });
 test('all missing programs are named together before any check starts', () => {
   const result = runGate({ missingTools: ['cargo', 'node', 'perl'] });

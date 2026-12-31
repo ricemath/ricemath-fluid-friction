@@ -84,7 +84,10 @@ pub(crate) fn exact(x: Option<Fraction>) -> Result<Fraction, Error> {
     })
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "this is the one rounding of an f32 form")]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "this is the one rounding of an f32 form"
+)]
 pub(crate) const fn rounded(x: f64) -> f32 {
     x as f32
 }
@@ -139,7 +142,10 @@ pub(crate) fn narrow(from: &[f64], to: &mut [f32]) -> Result<(), Error> {
 #[cfg(test)]
 pub(crate) fn agrees(exact: Result<Fraction, Error>, plain: f64) {
     let value = exact.map(nearest).unwrap();
-    assert!((value - plain).abs() <= plain.abs() * 1e-12, "exact {value}, plain {plain}");
+    assert!(
+        (value - plain).abs() <= plain.abs() * 1e-12,
+        "exact {value}, plain {plain}"
+    );
 }
 
 const _: () = {
@@ -180,7 +186,10 @@ mod tests {
         }
         let tiny = Fraction::new(1, i128::MAX).map(nearest);
         assert_eq!(tiny, Some(f64::from_bits((1023 - 127) << 52)));
-        assert_eq!(nearest(Fraction::from_int((1 << 53) + 1)), 9_007_199_254_740_992.0);
+        assert_eq!(
+            nearest(Fraction::from_int((1 << 53) + 1)),
+            9_007_199_254_740_992.0
+        );
         let above = Fraction::new((((1 << 53) + 1) << 60) + 1, 1 << 60).map(nearest);
         assert_eq!(above, Some(9_007_199_254_740_994.0));
     }

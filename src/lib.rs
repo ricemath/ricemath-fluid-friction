@@ -11,6 +11,7 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_fluid_friction::{
@@ -32,6 +33,7 @@
 mod float;
 mod input;
 mod lambert;
+mod number;
 #[cfg(feature = "simd")]
 mod simd;
 
@@ -53,6 +55,7 @@ pub mod whole_task;
 
 pub use float::Float;
 pub use input::Error;
+pub use number::{ExactNumber, Fraction};
 
 pub use colebrook::{colebrook, colebrook_propagate, colebrook_u};
 pub use dispatch::{

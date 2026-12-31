@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
@@ -17,7 +18,7 @@ def main() -> None:
     importlib.import_module("pyrmathfluidfriction")
 
     after = gil_enabled()
-    print(json.dumps([before, after]))
+    sys.stdout.write(json.dumps([before, after]) + "\n")
 
 
 if __name__ == "__main__":

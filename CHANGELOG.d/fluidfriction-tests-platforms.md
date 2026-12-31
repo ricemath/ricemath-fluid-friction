@@ -1,0 +1,1 @@
+- The bibliography tests skip with one line when the crate has no tools/ folder, and fail when tools/ is present but tools/bibliography.py is missing.

@@ -236,7 +236,7 @@ def check_ruff(root: Path, faults: Faults) -> None:
         faults.append((name, 'must hold only `extend = "ruff.toml"` and the per-file ignores'))
         return
     if shutil.which("ruff") is None:
-        return
+        sys.exit("MISSING TOOL: ruff")
     # A fixed command: `env` finds ruff on PATH, and ruff walks the two folders itself.
     result = subprocess.run(
         [

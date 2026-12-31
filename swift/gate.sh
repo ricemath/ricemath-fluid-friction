@@ -3,14 +3,14 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$(readlink -f "$0")")")"
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 fail() {
   echo "Swift gate FAILED: $*" >&2
   exit 1
 }
 
-command -v python3 >/dev/null 2>&1 || fail "python3 is not installed"
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 
 echo "Swift: the generated files match the generator"
 python3 -I tools/gen_swift.py --check || fail "tools/gen_swift.py --check found a difference; run python3 tools/gen_swift.py"

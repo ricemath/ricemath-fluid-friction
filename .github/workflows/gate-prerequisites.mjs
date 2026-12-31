@@ -58,7 +58,7 @@ function runGate(options) {
   mkdirSync(bin);
   try {
     for (const tool of TOOLS) {
-      if (tool === options.missingTool) continue;
+      if (tool === options.missingTool || options.missingTools?.includes(tool)) continue;
       if (tool === 'cargo') {
         writeExecutable(bin, tool, '#!/bin/sh\necho unexpected cargo invocation >&2\nexit 73\n');
       } else if (tool === 'rustup') {
@@ -85,7 +85,7 @@ function runGate(options) {
 function assertGateFailure(result, message) {
   const text = `${result.stdout ?? ''}${result.stderr ?? ''}`;
   assert.equal(result.status, 1, text);
-  assert.match(text, /gate: ERROR:/);
+  assert.match(text, /MISSING TOOL:/);
   assert.match(text, new RegExp(escapeRegExp(message)));
   assert.equal(text.includes('SKIPPED'), false, text);
   assert.equal(text.includes('GATE GREEN'), false, text);
@@ -93,29 +93,26 @@ function assertGateFailure(result, message) {
 }
 for (const tool of TOOLS) {
   test(`missing tool ${tool} fails before any cargo command`, () => {
-    assertGateFailure(runGate({ missingTool: tool }), `required tool ${tool} is not installed`);
+    assertGateFailure(runGate({ missingTool: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of TARGETS) {
   test(`missing Rust target ${target} fails before any cargo command`, () => {
-    assertGateFailure(runGate({ missingTarget: target }), `required Rust target ${target} is not installed`);
+    assertGateFailure(runGate({ missingTarget: target }), `MISSING TOOL: Rust target ${target}`);
   });
 }
 test('a failing rustup reports that installed targets cannot be listed', () => {
   assertGateFailure(runGate({ rustupStatus: 9 }), 'cannot list installed Rust targets');
 });
-test('only repository file guards still print SKIPPED', () => {
-  const text = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
-  const skipped = text.split('\n').filter((line) => line.includes('SKIPPED')).map((line) => line.trim());
-  assert.deepEqual(skipped, [
-    'echo "SKIPPED: no C files"',
-    'echo "SKIPPED: generator not added yet"',
-    'echo "SKIPPED: manifest not added yet"',
-    'echo "SKIPPED: add-in builder not added yet"',
-  ]);
-  assert.doesNotMatch(text, /\bhave_go\b/);
-  assert.doesNotMatch(text, /\bxll_ready\b/);
-  assert.doesNotMatch(text, /^have\(\)/m);
+test('gate scripts never print SKIPPED', () => {
+  for (const name of ['tools/gate.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh',
+    ...readdirSync(join(repo, 'tools/gate.d')).map((part) => `tools/gate.d/${part}`)]) {
+    assert.doesNotMatch(readFileSync(join(repo, name), 'utf8'), /SKIPPED/, name);
+  }
+});
+test('all missing programs are named together before any check starts', () => {
+  const result = runGate({ missingTools: ['cargo', 'node', 'perl'] });
+  for (const tool of ['cargo', 'node', 'perl']) assertGateFailure(result, `MISSING TOOL: ${tool}`);
 });
 function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
 function runReleaseCheck(citation, zenodo) {

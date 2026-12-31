@@ -238,6 +238,9 @@ fn run_verify(ref_name: &str, tarball: &str) -> bool {
 // then it passes for v0.2.0 and perl-v0.2.0 and fails for v0.2.1.
 #[test]
 fn tag_check_compares_both_sides_without_v() {
+    if workflows_dir().is_none() {
+        return;
+    }
     let tarball = "Math-RiceMath-FluidFriction-v0.2.0.tar.gz";
     assert!(run_verify("v0.2.0", tarball));
     assert!(run_verify("perl-v0.2.0", tarball));

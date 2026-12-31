@@ -82,6 +82,8 @@ def main() -> int:
     faults: list[str] = []
     for path in sorted((root / "src").rglob("*.rs")):
         label = path.relative_to(root).as_posix()
+        if label.startswith("src/generated/"):
+            continue  # the number-forms tool writes these files and their documentation
         faults.extend(check_text(path.read_text(encoding="utf-8"), label))
     for fault in faults:
         print(fault)

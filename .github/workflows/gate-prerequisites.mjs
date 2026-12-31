@@ -199,6 +199,37 @@ for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift',
     }
   });
 }
+// Given no ruff, when the lint baseline checker runs, then the baseline check fails closed.
+test('missing ruff fails the lint baseline checker', () => {
+  const code = `import runpy, shutil
+from pathlib import Path
+checker = runpy.run_path('tools/lint/check_lints.py')
+shutil.which = lambda name: None
+checker['check_ruff'](Path.cwd(), [])
+`;
+  const result = spawnSync('python3', ['-I', '-c', code], {
+    cwd: repo, encoding: 'utf8', timeout: 1000,
+  });
+  assertGateFailure(result, 'MISSING TOOL: ruff');
+});
+// Given gnatcheck in its dedicated folder, when startup sets PATH, then the tool is found.
+test('startup finds gnatcheck in its dedicated gate-bin folder', () => {
+  const home = mkdtempSync(join(tmpdir(), 'gate-gnatcheck-path-'));
+  try {
+    const bin = join(home, '.local/opt/gnatcheck/gate-bin');
+    mkdirSync(bin, { recursive: true });
+    writeExecutable(bin, 'gnatcheck', '#!/bin/sh\necho dedicated-gnatcheck\n');
+    const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');
+    const prefix = gate.slice(0, gate.indexOf('\nfail()'));
+    const result = spawnSync('/bin/bash', ['-c', `${prefix}\ngnatcheck`], {
+      env: { HOME: home, PATH: home }, encoding: 'utf8', timeout: 1000,
+    });
+    assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+    assert.equal(result.stdout.trim(), 'dedicated-gnatcheck');
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
 function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
 function runReleaseCheck(citation, zenodo) {
   const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');

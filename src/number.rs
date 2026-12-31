@@ -12,7 +12,17 @@ mod sealed {
 }
 
 /// A number accepted by exact ratio forms: `i32`, `u32`, `i64`, `u64`, a [`Fraction`],
-/// or a pair `(numerator, denominator)` of `i64`. One call can mix them.
+/// or a pair `(numerator, denominator)` of `i64`. One call can mix them. A large integer
+/// needs an explicit type, such as `4_000_000_000_000_i64`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_fluid_friction::{ExactNumber, Fraction};
+/// assert_eq!((4, 6).to_fraction(), Fraction::new(2, 3));
+/// assert_eq!(9_007_199_254_740_992_i64.to_f64(), Some(9_007_199_254_740_992.0));
+/// assert_eq!(9_007_199_254_740_993_i64.to_f64(), None);
+/// ```
 pub trait ExactNumber: sealed::Sealed + Copy {
     /// The exact value. `None` for a pair with denominator zero.
     fn to_fraction(self) -> Option<Fraction>;
@@ -197,6 +207,7 @@ mod tests {
     #[test]
     fn exact_arithmetic_and_its_limits() {
         let of = |n, d| Fraction::new(n, d).unwrap();
+        assert_eq!(ratio((1, 3), "x"), Ok(of(1, 3)));
         assert_eq!(of(1, 3).checked_add(of(1, 6)), Some(of(1, 2)));
         assert_eq!(of(1, 3).checked_sub(of(1, 3)), Some(of(0, 1)));
         assert_eq!(of(-2, 3).checked_mul(of(9, -4)), Some(of(3, 2)));

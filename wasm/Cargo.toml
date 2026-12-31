@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 publish = false
-description = "WebAssembly boundary over the fluid friction C API. Not published."
+description = "WebAssembly boundary over the fluid friction C API."
 
 [lib]
 crate-type = ["cdylib", "rlib"]

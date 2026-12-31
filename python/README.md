@@ -32,8 +32,8 @@ Read the [install guide](https://github.com/ricemath/ricemath-fluid-friction/blo
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows (Python 3.11 and later) | Wheel (abi3) | On PyPI |
-| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Not on PyPI yet |
-| Free-threaded Python 3.14t | Wheel (free-threaded) | Built on release runs, not on PyPI yet |
+| Other systems that have Rust (for example FreeBSD, riscv64, ppc64le) | Source package | Build from the source when no wheel is available |
+| Free-threaded Python 3.14t | Wheel (free-threaded) | Built on release runs; build from source if no wheel is available |
 
 [Try it in a notebook](https://colab.research.google.com/github/ricemath/ricemath-fluid-friction/blob/main/notebooks/first_steps.ipynb).
 

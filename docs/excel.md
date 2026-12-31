@@ -8,7 +8,7 @@ This page is for the `FLUIDFRICTION` functions in Excel. There are 43 functions.
 
 ## Install
 
-The functions are in this repository. They are in no package registry, so you build them from a checkout. A checkout is a copy of the repository on your computer. There are two add-ins. Both give the same functions with the same names. Load only one of them at a time.
+There is no registry install command for these Excel add-ins. Build the functions from a checkout. A checkout is a copy of the repository on your computer. There are two add-ins. Both give the same functions with the same names. Load only one of them at a time.
 
 - **Office add-in (Office.js).** A web page that Excel loads. It works in Excel on the web, on Mac and on Windows. It needs a web server to host the page. It is slower on large sheets.
 - **XLL.** A native file for Excel. It works in 64-bit Excel for Windows only. It needs no web server. It is faster on large sheets. The details are in [the XLL page](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/excel-xll.md).
@@ -1066,7 +1066,7 @@ The library was compared with two independent references on test inputs. The fir
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 
-- Unreleased: the Excel functions (Office add-in and XLL) are in this repository. Build them from a checkout. They are in no package registry.
+- The Excel functions are built from a checkout as described above.
 - 0.1.1 (2026-12-08): the Rust core, that the add-ins call, is on crates.io as `ricemath-fluid-friction` 0.1.1.
 - 0.1.0 (2026-12-08): first release of the Rust core, with all 38 functions.
 

@@ -66,7 +66,7 @@
 
 - The SIMD kernels now need the `simd` feature. A default build uses the plain scalar code and forbids unsafe code.
 - The C library in `capi/` is in this repository. Build it from a checkout. It has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions.
-- The Go, Perl, MATLAB and Octave, and Excel bindings are in this repository. Build them from a checkout. They are in no package registry.
+- The Go, Perl, MATLAB and Octave, and Excel bindings can be built from a checkout.
 
 ## 0.1.2 - 2026-12-14
 

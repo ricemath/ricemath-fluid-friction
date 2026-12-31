@@ -16,7 +16,7 @@ const TOOLS = [
   'jar', 'java', 'javac', 'javadoc', 'kotlinc', 'ld', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style',
   'mkdir', 'mkoctfile', 'mktemp', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
   'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'qemu-x86_64', 'R', 'Rscript', 'readelf',
-  'readlink', 'ruff', 'rustup', 'sed', 'sh', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'touch', 'tsc',
+  'readlink', 'rm', 'ruff', 'rustc', 'rustup', 'sed', 'sh', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'touch', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc',
 ];
 const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf',

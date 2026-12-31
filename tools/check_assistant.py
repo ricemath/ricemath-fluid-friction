@@ -57,7 +57,8 @@ def public(package: ModuleType) -> dict[str, Function]:
     # The wheel exports pyo3 builtins; __all__ excludes imported helpers such as extend_path.
     exports = getattr(package, "__all__", vars(package))
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if n in exports and (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}

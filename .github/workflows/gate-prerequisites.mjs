@@ -14,7 +14,7 @@ const TOOLS = [
   'cp', 'cppcheck', 'cut', 'diff', 'dirname', 'dotnet', 'env', 'eslint', 'find', 'fpm', 'g++', 'gcc',
   'gfortran', 'git', 'gnatcheck', 'go', 'gofmt', 'gofumpt', 'goimports', 'golangci-lint', 'grep', 'head',
   'jar', 'java', 'javac', 'javadoc', 'kotlinc', 'ld', 'make', 'maturin', 'mh_lint', 'mh_metric', 'mh_style',
-  'mkdir', 'mkoctfile', 'mktemp', 'nice', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
+  'mkdir', 'mkoctfile', 'mktemp', 'nm', 'node', 'octave', 'perl', 'perlcritic', 'perltidy', 'php',
   'pkg-config', 'podchecker', 'prettier', 'prove', 'pyright', 'python3', 'qemu-aarch64', 'qemu-x86_64', 'R', 'Rscript', 'readelf',
   'readlink', 'ruff', 'rustup', 'sed', 'sh', 'sort', 'staticcheck', 'swift', 'tail', 'tar', 'tee', 'touch', 'tsc',
   'wine', 'x86_64-w64-mingw32-gcc',
@@ -178,6 +178,23 @@ test('startup list matches the tools covered by missing-PATH tests', () => {
   assert.ok(list);
   assert.deepEqual(list[1].replaceAll('\\', '').split(/\s+/).sort(), [...TOOLS].sort());
 });
+// Given a missing compiler or interpreter, when a language gate starts, then it fails before a build.
+for (const [language, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet']]) {
+  test(`${language} gate names missing ${tool} and exits 1`, () => {
+    const home = mkdtempSync(join(tmpdir(), 'language-prereq-'));
+    try {
+      const gate = readFileSync(join(repo, language, 'gate.sh'), 'utf8');
+      const check = gate.split('\n').find((line) => line.startsWith(`command -v ${tool} `));
+      assert.ok(check);
+      const result = spawnSync('/bin/bash', ['-c', check], {
+        env: { PATH: home }, encoding: 'utf8', timeout: 1000,
+      });
+      assertGateFailure(result, `MISSING TOOL: ${tool}`);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+}
 function runPinCheck(dir) { return spawnSync(process.execPath, [file, '--check-workflows', dir], { encoding: 'utf8' }); }
 function runReleaseCheck(citation, zenodo) {
   const gate = readFileSync(join(repo, 'tools/gate.sh'), 'utf8');

@@ -188,8 +188,8 @@ fn run_text_of_step(text: &str, step_name: &str) -> String {
     let run_at = rest.find("run: |\n").expect("run block") + "run: |\n".len();
     let mut out = String::new();
     for line in rest[run_at..].lines() {
-        if line.starts_with("          ") {
-            out.push_str(&line[10..]);
+        if let Some(stripped) = line.strip_prefix("          ") {
+            out.push_str(stripped);
             out.push('\n');
         } else if line.trim().is_empty() {
             out.push('\n');

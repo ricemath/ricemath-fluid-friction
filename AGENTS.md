@@ -83,6 +83,10 @@ A new public function comes with its entry in `docs/bibliography/functions.toml`
 
 12. The Ada crate `ada/` (`ricemath_fluid_friction`, Ada 2022, generic over `Real is digits <>`) ports the public API; errors are values, not exceptions. Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`; only the crate row edits `tools/gate.sh`), keep the Ada steps of `tools/gate.sh` green, build in `target/ada` (never leave a file under `ada/`), and write a lint exception only as `pragma Annotate (Gnatcheck, Exempt_On, "<rule>", "<reason>");` or `pragma Warnings (Off, "<text>", Reason => "<reason>");`, each with a reason. Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
 
+## Number forms
+
+Each public function with real numbers has the forms `name` (`f64`), `name_f32`, `name_u` (measured numbers) and `name_ratio` (integers of 32 and 64 bits and exact ratios). `tools/gen_number_forms.py --write MODULE` writes `name_f32` and `name_ratio` to src/generated/ and the list to docs/number-forms/MODULE.tsv. Edit only the columns formula, example and reason of that list. Never edit a generated file. When you change a public function, run `--write` for its module, then `--join` when docs/number-forms.tsv exists.
+
 ## 6. Where things are
 
 | Path | Content |

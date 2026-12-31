@@ -219,3 +219,24 @@ fn independent_language_completions_merge() {
         assert_eq!(tree.bytes(language), format!("{HEADER}moody\n").as_bytes());
     }
 }
+
+#[test]
+fn documents_conflict_recovery() {
+    // Given the contributor guidance, when a gap conflict occurs, then it names one regeneration command.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/check_language_functions.py").is_file() {
+        return;
+    }
+    for file in ["AGENTS.md", "docs/language-coverage.md"] {
+        let text = fs::read_to_string(root.join(file)).unwrap();
+        for instruction in [
+            "tools/language_gaps/LANGUAGE.txt",
+            "python3 -I tools/check_language_functions.py --write",
+            "take the version of the base",
+            "`git rm`",
+            "Never join both sides",
+        ] {
+            assert!(text.contains(instruction), "{file}: missing {instruction}");
+        }
+    }
+}

@@ -20,6 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-fluid-friction-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl build modules
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the tarball
@@ -63,10 +68,11 @@ jobs:
           set -euo pipefail
           tag_ver="${REF_NAME#perl-}"
           tag_ver="${tag_ver#v}"
-          tarball="$(ls dist/Math-RiceMath-FluidFriction-*.tar.gz)"
-          file_ver="$(basename "$tarball" .tar.gz)"
+          tarball="$(basename "$(find dist -name 'Math-RiceMath-FluidFriction-*.tar.gz' | head -n 1)")"
+          file_ver="${tarball%.tar.gz}"
           file_ver="${file_ver#Math-RiceMath-FluidFriction-}"
-          if [ "$tag_ver" != "$file_ver" ]; then
+          cmp_ver="${file_ver#v}"
+          if [ "$tag_ver" != "$cmp_ver" ]; then
             echo "tag version $tag_ver does not match tarball version $file_ver" >&2
             exit 1
           fi
@@ -82,6 +88,12 @@ jobs:
           else
             echo "SKIP_UPLOAD=false" >> "$GITHUB_ENV"
           fi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
+        if: env.SKIP_UPLOAD == 'false'
       - name: Install CPAN::Uploader
         if: env.SKIP_UPLOAD == 'false'
         run: cpanm --notest CPAN::Uploader

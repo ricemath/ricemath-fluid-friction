@@ -1,0 +1,2 @@
+- Release workflows: cpan.yml installs cpanminus with PERL5LIB and PATH, and compares the tag with the tarball version after taking the v from both sides. maven.yml uses actions/setup-java (temurin 25) in each Java job instead of searching JAVA_HOME names. c-release.yml installs pytest before it runs it. A new test, tests/release_workflows.rs, checks `$LIB_` names, cpanm and pytest installs, and setup-java.
+- Other release workflows (release.yml, npm.yml, wheels.yml, nuget.yml) were read for the same faults. No further fault found.

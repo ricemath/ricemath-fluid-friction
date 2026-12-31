@@ -94,6 +94,9 @@ jobs:
       LEVEL: ${{ matrix.level }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         with:
           toolchain: 1.100.1
@@ -208,6 +211,7 @@ jobs:
           export PYTHONPATH="$here/python"
           # The ctypes layer must load the archive library, never the pyo3 module.
           python -c "import importlib.util as u, sys; sys.exit(u.find_spec('pyrmathfluidfriction._native_pyo3') is not None)"
+          python -m pip install pytest
           python -m pytest -q -p no:cacheprovider --rootdir . python/tests/test_replay.py
       - name: Pack with stable entry order and timestamps
         run: |

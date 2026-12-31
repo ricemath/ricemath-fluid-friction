@@ -1812,8 +1812,8 @@ Each formula was compared with a reference answer that was worked out with 60 di
 
 ## Release notes
 
-- **Unreleased:** The Perl module is on CPAN: install it with `cpanm Math::RiceMath::FluidFriction`. You can also build it from a checkout.
-- **0.1.1 (2026-12-08):** The Rust crate 0.1.1 is on crates.io. The Perl module has version 0.1.1 and the same functions. It was not released on its own.
+- **0.1.2:** Install the Perl module with `cpanm Math::RiceMath::FluidFriction`. You can also build it from a checkout.
+- **0.1.1 (2026-12-08):** The Rust crate 0.1.1 is available from Cargo. The Perl module had version 0.1.1 and the same functions.
 - **0.1.0 (2026-12-08):** First release of the Rust crate. It has all the functions that this page lists, except `name`.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).

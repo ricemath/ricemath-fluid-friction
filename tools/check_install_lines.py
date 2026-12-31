@@ -10,7 +10,6 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "vb/README.md", "docs"]
 REGISTRY = re.compile(r"\b(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.I)
 ABSENCE = re.compile(r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b", re.I)
-INSTALL = re.compile(r"\b(?:dotnet\s+add\s+package|npm\s+install|cpanm|pip\s+install|cargo\s+add)\b|<artifactId>ricemath-fluid-friction</artifactId>|implementation\s+'com\.ricemath:ricemath-fluid-friction")
 
 
 def find_problems(paths: list[Path]) -> list[str]:

@@ -1454,7 +1454,7 @@ The full list is in the [validation report](https://github.com/ricemath/ricemath
 - **0.1.1, 2026-12-10:** the first npm release of `@ricemath/fluid-friction`. It runs the WebAssembly module and works with TypeScript.
 - **Not released yet:** no change that a JavaScript user can see.
 
-The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

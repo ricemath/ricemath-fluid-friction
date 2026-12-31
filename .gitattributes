@@ -1,5 +1,6 @@
-# Text files use LF. These types stay binary.
 * text=auto eol=lf
+# Text files use LF. These types stay binary.
+# Text files use LF. These types stay binary.
 *.png binary
 *.jpg binary
 *.jpeg binary

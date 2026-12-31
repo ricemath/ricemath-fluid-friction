@@ -1572,7 +1572,7 @@ The library was compared with two independent references on test inputs. The fir
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 
 - Unreleased: the MATLAB and Octave functions are in this repository. Build them from a checkout. They are in no package registry. The Octave package archive is `ricemath-fluidfriction-0.1.2.tar.gz`.
 - 0.1.1 (2026-12-08): the Rust core, that the MEX file calls, is on crates.io as `ricemath-fluid-friction` 0.1.1.
@@ -1584,7 +1584,7 @@ To report a fault or ask a question, use the [issues page](https://github.com/ri
 
 ## Technical notes
 
-> **Scope.** PLAN.md (scope of release 0.1) lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; PLAN.md is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
+> **Scope.** The scope statement of release 0.1 lists other languages and the Python package as later work, outside the 0.1 core crate. This binding is an extra layer over the core contract and is not part of the 0.1 scope statement; that statement is unchanged. Inputs are dimensionless (`re`, `ed = roughness / diameter`). For `f32` each item rounds separately: expect a relative error of a few `f32::EPSILON`, and large `re` or `ed` can overflow or underflow, which the core reports as an error.
 
 ### Status
 

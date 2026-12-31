@@ -1872,7 +1872,7 @@ Newest first. Each item is a change that a Python user can see.
 - **0.1.1** (PyPI, 2026-12-11): the first release of `pyrmathfluidfriction`. It has all the functions on this page.
 - **0.1.0** (Rust crate, 2026-12-08): the first release of the calculation core. It has the formulas, the method choice and the pressure drop. Results are the same on every platform.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

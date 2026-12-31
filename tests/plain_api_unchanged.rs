@@ -18,6 +18,25 @@ fn require_pins(pinned: &Rows, actual: &Rows) -> Result<(), String> {
 }
 
 #[test]
+fn libm_version_is_exactly_pinned() -> Result<(), Box<dyn core::error::Error>> {
+    // Given Cargo.toml, when the libm dependency is read, then it pins the shared exact version.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = fs::read_to_string(root.join("Cargo.toml"))?;
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm ="))
+        .ok_or("missing libm dependency")?;
+    assert_eq!(
+        line.split_once('=')
+            .ok_or("malformed libm dependency")?
+            .1
+            .trim(),
+        "\"=0.2.16\""
+    );
+    Ok(())
+}
+
+#[test]
 fn plain_signatures_and_result_bits_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     // Given recorded pins, when plain calls and declarations are read, then each pin is unchanged.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

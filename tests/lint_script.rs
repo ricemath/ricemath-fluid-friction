@@ -145,6 +145,9 @@ fn missing_tool_fails() {
     let (code, text) = lint(&dir, &bin, &["--all"], &[]);
     assert_eq!(code, 1, "{text}");
     assert!(text.contains("lint: perl has findings"), "{text}");
+    assert!(text.contains("MISSING TOOL: perlcritic"), "{text}");
+    assert!(text.contains("MISSING TOOL: podchecker"), "{text}");
+    assert!(text.contains("MISSING TOOL: mh_lint"), "{text}");
 }
 
 #[test]

@@ -8,13 +8,74 @@ unset FORCE_COLOR
 export NO_COLOR=1
 export CARGO_TERM_COLOR=never
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 # A missing program is an error in the gate, not a skip (see tests/tool_present/mod.rs).
 export RICEMATH_REPO_TESTS=1
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# Check every program before running any build or repository check. Report the whole list.
+require_tools() {
+  local tool missing=0 installed target module py_inc package
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ] || return 1
+  installed=$(rustup target list --installed) || {
+    printf 'MISSING TOOL: rustup (cannot list installed Rust targets)\n' >&2
+    return 1
+  }
+  for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+    case $'\n'"$installed"$'\n' in
+      *$'\n'"$target"$'\n'*) ;;
+      *) printf 'MISSING TOOL: Rust target %s\n' "$target" >&2; missing=1 ;;
+    esac
+  done
+  [ "$missing" -eq 0 ] || return 1
+  for module in FFI::Platypus Test2::V0; do
+    if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+      printf 'MISSING TOOL: Perl module %s\n' "$module" >&2; missing=1
+    fi
+  done
+  # maturin is required as a program; its Python module and the build module are optional.
+  for module in pytest pip venv; do
+    if ! python3 -c "import $module" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: Python module %s\n' "$module" >&2; missing=1
+    fi
+  done
+  py_inc=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])') || py_inc=
+  if [ ! -f "$py_inc/Python.h" ]; then
+    printf 'MISSING TOOL: Python header Python.h\n' >&2; missing=1
+  fi
+  for module in testthat codetools; do
+    if ! Rscript -e "library($module)" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: R package %s\n' "$module" >&2; missing=1
+    fi
+  done
+  if [ ! -d /usr/aarch64-linux-gnu ]; then
+    printf 'MISSING TOOL: aarch64 sysroot /usr/aarch64-linux-gnu\n' >&2; missing=1
+  fi
+  for package in @types/node typescript-eslint; do
+    if [ ! -d "$JS_TOOLS/node_modules/$package" ]; then
+      printf 'MISSING TOOL: JavaScript package %s\n' "$package" >&2; missing=1
+    fi
+  done
+  for tool in fmt clippy; do
+    if ! cargo "$tool" --version >/dev/null 2>&1; then
+      printf 'MISSING TOOL: Rust component %s\n' "${tool/fmt/rustfmt}" >&2; missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ]
+}
+require_tools aarch64-linux-gnu-gcc ar as awk bash c++ cargo cc clang-tidy cat cobc cmp cp cppcheck cut \
+  diff dirname dotnet env eslint find fpm g++ gcc gfortran git gnatcheck go gofmt gofumpt goimports \
+  golangci-lint grep head jar java javac javadoc kotlinc ld make maturin mh_lint mh_metric mh_style \
+  mkdir mkoctfile mktemp nm node octave perl perlcritic perltidy php pkg-config podchecker \
+  prettier prove pyright python3 qemu-aarch64 qemu-x86_64 R Rscript readelf readlink rm ruff rustc rustup sed sort staticcheck \
+  sh swift tail tar tee touch tsc wine x86_64-w64-mingw32-gcc || exit 1
 cd "${BASH_SOURCE[0]%/*}/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -33,36 +94,8 @@ TSC=tsc
 if [ -x "$JS_TOOLS/node_modules/.bin/eslint" ]; then ESLINT="$JS_TOOLS/node_modules/.bin/eslint"; fi
 if [ -x "$JS_TOOLS/node_modules/.bin/prettier" ]; then PRETTIER="$JS_TOOLS/node_modules/.bin/prettier"; fi
 if [ -x "$JS_TOOLS/node_modules/.bin/tsc" ]; then TSC="$JS_TOOLS/node_modules/.bin/tsc"; fi
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
-
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint maturin node perl perlcritic perltidy prove python3 qemu-aarch64 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])')
-[ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-Rscript -e "library(testthat)" >/dev/null 2>&1 || fail "required R package testthat is missing"
-[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
-for tool in eslint prettier; do require_tool "$tool"; done
-for package in @types/node typescript-eslint; do
-  [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is missing under $JS_TOOLS"
-done
 python3 -I tools/check_core_snapshot.py || fail "vendored ricemath-core differs from its SNAPSHOT"
 python3 -I tools/check_core_snapshot.py --self-test || fail "check_core_snapshot self-test failed"
-cargo fmt --version >/dev/null || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null || fail "required Rust component clippy is missing"
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
@@ -319,7 +352,7 @@ try:
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
         found = shutil.which(name)
         if found is None:
-            fail("tool not found: " + name)
+            sys.exit("MISSING TOOL: " + name)
         os.symlink(found, os.path.join(bin_dir, name))
     for name in ("python3", "node", "git"):
         stub = os.path.join(bin_dir, name)
@@ -394,7 +427,7 @@ python3 -I tools/lint/check_fn_docs.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 if [ -z "$C_FILES" ]; then
-  echo "SKIPPED: no C files"
+  echo "No files for this step: no C files"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -538,7 +571,7 @@ excel_time() { echo "Excel step seconds: $((SECONDS - EXCEL_START))"; EXCEL_STAR
 
 step "Excel: functions.json matches the JSDoc of excel/src/functions.ts"
 if [ ! -f excel/tools/gen-functions-json.mjs ]; then
-  echo "SKIPPED: generator not added yet"
+  echo "No files for this step: generator not added yet"
 else
   node excel/tools/gen-functions-json.mjs --check
 fi
@@ -584,7 +617,7 @@ excel_time
 
 step "Excel: manifest checks"
 if [ ! -f excel/manifest.xml ]; then
-  echo "SKIPPED: manifest not added yet"
+  echo "No files for this step: manifest not added yet"
 else
   node excel/tools/check-manifest.mjs excel/manifest.xml
 fi
@@ -598,7 +631,7 @@ excel_time
 
 step "Excel: add-in build into target/excel/dist"
 if [ ! -f excel/tools/build-addin.mjs ]; then
-  echo "SKIPPED: add-in builder not added yet"
+  echo "No files for this step: add-in builder not added yet"
 else
   node excel/tools/build-addin.mjs target/excel/dist
 fi
@@ -704,7 +737,6 @@ step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python
 ruff format --config tools/lint/ruff.toml --check python
 step "Python: public names of pyrmathfluidfriction have complete types (pyright --verifytypes, 100 percent)"
-command -v pyright >/dev/null 2>&1 || fail "required tool pyright is not installed (pip install pyright); this step is not skipped"
 PYRIGHT_OUT=$(PYTHONPATH=python pyright --verifytypes pyrmathfluidfriction --ignoreexternal 2>&1) || { printf '%s\n' "$PYRIGHT_OUT"; fail "pyright --verifytypes reports errors"; }
 printf '%s\n' "$PYRIGHT_OUT" | tail -3
 printf '%s\n' "$PYRIGHT_OUT" | grep -q 'Type completeness score: 100%' || { printf '%s\n' "$PYRIGHT_OUT"; fail "pyright --verifytypes completeness is below 100 percent"; }
@@ -729,7 +761,6 @@ PY_VERSION=$(python3 -I -c 'import tomllib,sys; print(tomllib.load(open(sys.argv
 [ "$CRATE_VERSION" = "$PY_VERSION" ] || fail "python/pyproject.toml version $PY_VERSION differs from Cargo.toml version $CRATE_VERSION"
 step "Python: wheel build (maturin, pyo3 module), install and replay"
 # A prerequisite like pytest: a missing maturin fails the gate, it does not skip this step.
-command -v maturin >/dev/null 2>&1 || fail "maturin is required for the pyrmathfluidfriction wheel"
 python3 -c 'import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ("target/wheels", "target/wheel-venv", "target/wheel-run")]'
 # The wheel carries the licence files: copies in python/ (kept out of git, see .gitignore).
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
@@ -852,7 +883,6 @@ cp -R perl/. "$PERL_SRC_TMP/"
 tar -xzf "$PERL_SRC_TMP/Math-RiceMath-FluidFriction-v0.1.2.tar.gz" -C "$PERL_OUT_TMP"
 (cd "$PERL_OUT_TMP/Math-RiceMath-FluidFriction-v0.1.2" && perl Makefile.PL && RICEMATH_FLUID_FRICTION_LIB="$PERL_REPO/target/release/libricemath_fluid_friction_capi.so" make test)
 
-for tool in mh_style mh_lint mh_metric mkoctfile octave; do require_tool "$tool"; done
 MATLAB_START=$SECONDS
 matlab_time() { echo "MATLAB step seconds: $((SECONDS - MATLAB_START))"; MATLAB_START=$SECONDS; }
 step "MATLAB: generated files match the C header"
@@ -916,10 +946,6 @@ LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" targe
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/groups_example | cmp - cobol/example/groups_example.out || fail "cobol/example/groups_example.out differs"
 python3 tools/cobol/check_readme_program.py || fail "cobol/README.md: the complete program does not give the output on the page"
 step "Java: javac -Xlint:all -Werror, tests, javadoc -Xdoclint:all (java/)"
-require_tool javac
-require_tool java
-require_tool javadoc
-require_tool jar
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/fluidfriction/*.java java/src/test/java/com/ricemath/fluidfriction/*.java java/src/test/java/example/*.java
@@ -968,7 +994,6 @@ if get("m:properties/m:maven.compiler.release") != "22":
     sys.exit("pom.xml must target Java 22")
 PY
 step "C#: build and replay from the sources, pack the NuGet package, replay from the package with no library variable"
-require_tool dotnet
 cargo build --offline --locked $J --release -p ricemath-fluid-friction-capi
 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" dotnet run --project csharp/tests/Tests.csproj
 bash csharp/pack.sh || fail "NuGet package build or replay failed"

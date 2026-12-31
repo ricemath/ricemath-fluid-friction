@@ -3,16 +3,16 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel 2>/dev/null || dirname "$(dirname "$(readlink -f "$0")")")"
 
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 
 fail() {
   echo "Kotlin gate FAILED: $*" >&2
   exit 1
 }
 
-command -v javac >/dev/null 2>&1 || fail "javac is not installed"
-command -v java >/dev/null 2>&1 || fail "java is not installed"
-command -v python3 >/dev/null 2>&1 || fail "python3 is not installed"
+command -v javac >/dev/null 2>&1 || { echo "MISSING TOOL: javac" >&2; exit 1; }
+command -v java >/dev/null 2>&1 || { echo "MISSING TOOL: java" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 kotlinc_real="$(readlink -f "$(command -v kotlinc)")"
 stdlib="$(dirname "$kotlinc_real")/../lib/kotlin-stdlib.jar"
 [ -f "$stdlib" ] || fail "kotlin-stdlib.jar is not in $(dirname "$kotlinc_real")/../lib"

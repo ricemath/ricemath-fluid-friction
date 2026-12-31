@@ -29,3 +29,24 @@ test("package resource equals the documented catalog", () => {
     "assert resource.read_bytes() == Path('docs/assistant/functions.json').read_bytes()",
   ].join("\n")]);
 });
+
+test("metadata identifies real forms, sources and structured output fields", () => {
+  run(["-c", [
+    "import json, tomllib",
+    "from pathlib import Path",
+    "import pyrmathfluidfriction as package",
+    "data = json.loads(Path('docs/assistant/functions.json').read_text())",
+    "works = tomllib.loads(Path('docs/bibliography/works.toml').read_text())",
+    "entries = data['functions']",
+    "assert data['library'] == 'pyrmathfluidfriction'",
+    "assert {e['group'] for e in entries} == {g['id'] for g in data['groups']}",
+    "for entry in entries:",
+    "    assert all(hasattr(package, name) for name in entry['forms'])",
+    "    assert entry['source'] in works or entry['source'] in {'definition', 'derivation'}",
+    "    assert all(isinstance(p[k], str) and p[k] for p in entry['inputs'] + entry['outputs'] for k in ('name', 'unit', 'meaning'))",
+    "record = next(e for e in entries if e['function'] == 'pipe_pressure_drop')",
+    "assert isinstance(record['example']['result'], dict)",
+    "assert set(record['example']['result']) == {p['name'] for p in record['outputs']}",
+    "assert record['whole_task']",
+  ].join("\n")]);
+});

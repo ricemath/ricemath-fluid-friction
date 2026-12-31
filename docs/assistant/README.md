@@ -6,9 +6,11 @@ are not function entries. `library` is the installed Python package name.
 
 Summaries describe quantities in plain words. The other names include spreadsheet
 names from the Excel user page. The five groups follow the function documentation.
-`whole_task` means the call answers the quantity requested in its summary; it does
-not mean that it includes fittings, pump efficiency or other pipe-system losses.
-All the listed functions answer their stated question in one call.
+`whole_task` marks the calls that derive pipe pressure loss from a flow rate and
+fluid properties: `one_phase_dp` and `pipe_pressure_drop`. The other calls provide
+individual quantities or a chosen correlation for use in a larger calculation.
+The whole-task calls assume a straight pipe; they do not include fittings, pump
+efficiency or other pipe-system losses.
 
 Inputs and outputs use SI units. `1` denotes a pure number; `none` marks the text
 label for the flow regime. Hydraulic diameters also work with any consistent length

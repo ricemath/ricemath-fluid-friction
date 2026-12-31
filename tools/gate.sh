@@ -65,7 +65,7 @@ require_tools() {
   done
   for tool in fmt clippy; do
     if ! cargo "$tool" --version >/dev/null 2>&1; then
-      printf 'MISSING TOOL: Rust component %s\n' "$tool" >&2; missing=1
+      printf 'MISSING TOOL: Rust component %s\n' "${tool/fmt/rustfmt}" >&2; missing=1
     fi
   done
   [ "$missing" -eq 0 ]

@@ -76,7 +76,8 @@ function runGate(options) {
       if (tool === 'cargo') {
         writeExecutable(bin, tool, `#!/bin/sh
 case "$1" in
-  fmt|clippy) [ "$MISSING_RUNTIME" != "Rust component $1" ]; exit $? ;;
+  fmt) [ "$MISSING_RUNTIME" != "Rust component rustfmt" ]; exit $? ;;
+  clippy) [ "$MISSING_RUNTIME" != "Rust component clippy" ]; exit $? ;;
 esac
 echo unexpected cargo invocation >&2
 exit 73
@@ -158,7 +159,7 @@ test('all missing programs are named together before any check starts', () => {
 for (const missingRuntime of ['Perl module FFI::Platypus', 'Perl module Test2::V0',
   'Python module pytest', 'Python module pip', 'Python module venv', 'Python header Python.h',
   'R package testthat', 'R package codetools', 'JavaScript package @types/node',
-  'JavaScript package typescript-eslint', 'Rust component fmt', 'Rust component clippy',
+  'JavaScript package typescript-eslint', 'Rust component rustfmt', 'Rust component clippy',
   'aarch64 sysroot']) {
   test(`missing ${missingRuntime} fails during startup`, () => {
     assertGateFailure(runGate({ preflightOnly: true, missingRuntime }), `MISSING TOOL: ${missingRuntime}`);

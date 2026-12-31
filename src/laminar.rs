@@ -65,6 +65,11 @@ one_input_uncertain!(
     "1000.0"
 );
 
+#[rustfmt::skip]
+#[path = "generated/laminar.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::laminar;

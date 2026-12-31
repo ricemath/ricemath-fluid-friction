@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+jain_1976	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+swamee_jain_1976	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+churchill_1977	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+chen_1979	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+round_1980	yes	native	yes	rounded	yes		1e5_f64, 1e-4	

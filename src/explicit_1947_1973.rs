@@ -345,3 +345,8 @@ re_ed_uncertain!(
     f64::INFINITY,
     "eck_1973"
 );
+
+#[rustfmt::skip]
+#[path = "generated/explicit_1947_1973.rs"]
+mod forms;
+pub use forms::*;

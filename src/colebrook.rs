@@ -157,6 +157,11 @@ re_ed_uncertain!(
     "colebrook"
 );
 
+#[rustfmt::skip]
+#[path = "generated/colebrook.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::colebrook;

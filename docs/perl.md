@@ -14,13 +14,11 @@ The Perl module `Math::RiceMath::FluidFriction` calls the library through a shar
 
 ### Install from CPAN
 
+Run `cpanm Math::RiceMath::FluidFriction`. If the registry does not have this version, build it from the source.
+
 1. Download the prebuilt C library for your platform from the releases page: [https://github.com/ricemath/ricemath-fluid-friction/releases](https://github.com/ricemath/ricemath-fluid-friction/releases).
 2. Set `RICEMATH_FLUID_FRICTION_LIB` to the full path of the library file. Or install the library in a system folder.
-3. Install the module:
-
-```sh
-cpanm Math::RiceMath::FluidFriction
-```
+3. The module install command is `cpanm Math::RiceMath::FluidFriction`.
 
 The install does not build the C library. Step 1 or step 2 must work before you make a call.
 

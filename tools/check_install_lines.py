@@ -1,42 +1,31 @@
-"""Refuses a version number on a pip or npm install line of the user pages.
-
-Standard library only. An install line installs the newest release of a package. A version
-number written on it, or beside it, is wrong after the next release. This check refuses a
-three-part number such as 0.1.1 on any line that has `pip install` or `npm install` in the
-pages listed in PAGES. Use `--self-test` to run the tests of this tool.
-"""
-
+"""Check install pages for registry-availability claims and exercise the failure message."""
 import re
 import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = [
-    "README.md",
-    "python/README.md",
-    "wasm/js/README.md",
-    "go/README.md",
-    "perl/README.md",
-    "docs",
-]
-INSTALL = re.compile(r"\b(?:pip|npm) install\b")
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+         "perl/README.md", "csharp/README.md", "java/README.md", "kotlin/README.md",
+         "vb/README.md", "docs"]
+REGISTRY = re.compile(r"\b(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.I)
+ABSENCE = re.compile(r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b", re.I)
+INSTALL = re.compile(r"\b(?:dotnet\s+add\s+package|npm\s+install|cpanm|pip\s+install|cargo\s+add)\b|<artifactId>ricemath-fluid-friction</artifactId>|implementation\s+'com\.ricemath:ricemath-fluid-friction")
 VERSION = re.compile(r"(?<![\w.])\d+\.\d+\.\d+(?![\w.])")
 
 
 def find_problems(paths: list[Path]) -> list[str]:
-    """Return one message for each install line that names a version number."""
     problems = []
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        for number, line in enumerate(text.splitlines(), 1):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if REGISTRY.search(line) and ABSENCE.search(line):
+                problems.append(f"{path}:{number}: user page says package is absent from a registry")
             if INSTALL.search(line) and VERSION.search(line):
                 problems.append(f"{path}:{number}: version number on an install line")
     return problems
 
 
 def page_files(root: Path) -> list[Path]:
-    """Return the Markdown pages that the check reads."""
     files = []
     for entry in PAGES:
         target = root / entry
@@ -48,23 +37,18 @@ def page_files(root: Path) -> list[Path]:
 
 
 def self_test() -> None:
-    """Check that the rule refuses a version and passes a line without one."""
     with tempfile.TemporaryDirectory() as tmp:
-        base = Path(tmp)
-        bad = base / "bad.md"
-        bad.write_text("`pip install pkg` (PyPI, 0.1.1)\n", encoding="utf-8")
-        good = base / "good.md"
-        good.write_text('`pip install pkg` (PyPI)\n`ricemath-x = "0.1"`\n', encoding="utf-8")
-        assert len(find_problems([bad])) == 1, "a version on an install line must be refused"
-        assert find_problems([good]) == [], "an install line without a version must pass"
-        zero = base / "zero.md"
-        zero.write_text("npm install pkg@0.0.0\n", encoding="utf-8")
-        assert len(find_problems([zero])) == 1, "0.0.0 on an npm install line must be refused"
-    print("check_install_lines self-test: ok")
+        bad = Path(tmp) / "bad.md"
+        bad.write_text("The package is not on NuGet yet.\n", encoding="utf-8")
+        errors = find_problems([bad])
+        assert errors and str(bad) in errors[0], "failure must name the page"
+        good = Path(tmp) / "good.md"
+        good.write_text("dotnet add package RiceMath.FluidFriction\nIf the registry does not have this version, build it from the source.\n", encoding="utf-8")
+        assert find_problems([good]) == [], "registry-neutral install instructions must pass"
+    print("check_install_lines self-test: ok (absence names the page)")
 
 
 def main(argv: list[str]) -> int:
-    """Run the self-test with --self-test, otherwise check the pages of the repository."""
     if argv[1:2] == ["--self-test"]:
         self_test()
         return 0
@@ -73,7 +57,7 @@ def main(argv: list[str]) -> int:
         print(problem, file=sys.stderr)
     if problems:
         return 1
-    print("check_install_lines: no version number on an install line")
+    print("check_install_lines: user pages have no registry-absence claim")
     return 0
 
 

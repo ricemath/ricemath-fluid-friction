@@ -10,7 +10,7 @@ The assembly `RiceMath.FluidFriction` calls the C library of this project. It us
 
 - **.NET version:** .NET 10 or newer.
 - **Install:** `dotnet add package RiceMath.FluidFriction`.
-- **Build from source:** If the registry does not have this version, build it from the source in a copy of this repository:
+- If the registry does not have this version, build it from the source in a copy of this repository:
   1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library.
   2. Run `dotnet build csharp/src/RiceMath.FluidFriction.csproj`.
   3. In your project, run `dotnet add reference csharp/src/RiceMath.FluidFriction.csproj` (use the path of the copy).

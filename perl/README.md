@@ -11,7 +11,7 @@ FFI::Platypus. Each function has an `_f32` twin for single precision.
 cpanm Math::RiceMath::FluidFriction
 ```
 
-The module needs the native C library. Download a prebuilt archive from
+If the registry does not have this version, build it from the source. The module needs the native C library. Download a prebuilt archive from
 <https://github.com/ricemath/ricemath-fluid-friction/releases>. Then set
 `RICEMATH_FLUID_FRICTION_LIB` to the full path of the library file
 (`.so` on Linux, `.dylib` on macOS, `.dll` on Windows).

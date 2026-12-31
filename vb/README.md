@@ -8,7 +8,9 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 
 ## Install
 
-1. Run `cargo build --release -p ricemath-fluid-friction-capi` in a copy of this repository. This builds the C library in `target/release/`.
+Install the package with `dotnet add package RiceMath.FluidFriction`. If the registry does not have this version, build it from the source in a copy of this repository:
+
+1. Run `cargo build --release -p ricemath-fluid-friction-capi` to build the C library in `target/release/`.
 2. Add a project reference to the assembly in your `.vbproj` file (use the path of the copy):
 
 ```xml
@@ -17,7 +19,7 @@ This page is for Visual Basic (VB.NET) on .NET 10 or newer. A Visual Basic progr
 </ItemGroup>
 ```
 
-3. Set the environment variable `RICEMATH_FLUID_FRICTION_LIB` to the full path of the C library file from step 1 (on Linux, `target/release/libricemath_fluid_friction_capi.so`).
+3. Set `RICEMATH_FLUID_FRICTION_LIB` to the full path of the C library file from step 1 (on Linux, `target/release/libricemath_fluid_friction_capi.so`).
 4. Put `Option Strict On` and `Option Explicit On` in your project. The examples use them.
 
 ## Example
@@ -407,7 +409,7 @@ Each method has a `Double` form and a `Single` form. They are shared methods of 
 
 ## Release notes
 
-No release yet. Build the package from the source, as the Install section says.
+Build the package from the source, as the Install section says.
 
 Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_propagate, avci_karagoz_2009_u, barr_1981_propagate, barr_1981_u, blasius_propagate, blasius_u, brkic_2011_1_propagate, brkic_2011_1_u, brkic_2011_2_propagate, brkic_2011_2_u, buzzelli_2008_propagate, buzzelli_2008_u, chen_1979_propagate, chen_1979_u, churchill_1973_propagate, churchill_1973_u, churchill_1977_propagate, churchill_1977_u, clamond_propagate, clamond_u, colebrook_propagate, colebrook_u, darcy_weisbach_propagate, darcy_weisbach_u, eck_1973_propagate, eck_1973_u, fang_2011_propagate, fang_2011_u, friction_factor_propagate, friction_factor_u, friction_factor_with_propagate, friction_factor_with_u, haaland_propagate, haaland_u, jain_1976_propagate, jain_1976_u, laminar_propagate, laminar_u, manadilli_1997_propagate, manadilli_1997_u, moody_propagate, moody_u, one_phase_dp_propagate, one_phase_dp_u, papaevangelo_2010_propagate, papaevangelo_2010_u, prandtl_von_karman_nikuradse_propagate, prandtl_von_karman_nikuradse_u, rao_kumar_2007_propagate, rao_kumar_2007_u, romeo_2002_propagate, romeo_2002_u, round_1980_propagate, round_1980_u, serghides_1_propagate, serghides_1_u, serghides_2_propagate, serghides_2_u, shacham_1980_propagate, shacham_1980_u, sonnad_goudar_2006_propagate, sonnad_goudar_2006_u, swamee_jain_1976_propagate, swamee_jain_1976_u, tsal_1989_propagate, tsal_1989_u, von_karman_propagate, von_karman_u, wood_1966_propagate, wood_1966_u, zigrang_sylvester_1_propagate, zigrang_sylvester_1_u, zigrang_sylvester_2_propagate, zigrang_sylvester_2_u
 

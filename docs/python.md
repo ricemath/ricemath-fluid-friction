@@ -4,7 +4,7 @@
 
 ## Install
 
-Install the package from PyPI:
+Install the package:
 
 ```sh
 pip install pyrmathfluidfriction
@@ -21,6 +21,8 @@ import pyrmathfluidfriction
 ```
 
 The ctypes layer alone needs Python 3.10 or newer and a compatible shared C library.
+
+If the registry does not have this version, build it from the source.
 
 ### Build from source
 

@@ -6,7 +6,7 @@ Water, oil and air rub against the wall of a pipe when they flow. This rubbing w
 
 ## Install
 
-The C library is in this repository. It is in no package registry. Build it from a checkout:
+There is no registry install command for this C library. Build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-fluid-friction-capi
@@ -1727,7 +1727,7 @@ Each takes the plain arguments in the plain order, with every real replaced by a
 
 ## Release notes
 
-- **Not released yet:** the C library is in this repository. It has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions. Build it from a checkout.
+- The C library has a header file, `capi/include/ricemath_fluid_friction.h`, and 83 functions. Build it from a checkout.
 
 The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-friction/blob/main/CHANGELOG.d/_frame.md).
 

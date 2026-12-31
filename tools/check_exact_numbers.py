@@ -1,4 +1,5 @@
-# Exact numbers use integer fractions; cited marks fits, exact-ok marks limits or constant tables.
+# Exact numbers: integer fractions, one rounding; cited: source; exact-ok: limit or constant table.
+# Both marks also have -begin: text / -end block forms; every opening mark needs text.
 """Check selected Rust sources for rounded decimal literals using exact rational arithmetic."""
 
 import argparse
@@ -123,6 +124,10 @@ def passing_cases() -> tuple[str, ...]:
         "7 + 0xFF + 0b1 + 0o7 + 1_000",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* outer 0.1 /* inner 0.1 */ 0.1 */ r#"0.3"#',
+        '"0.1"',
+        "// 0.1",
+        "/* 0.1 /* 0.2 */ 0.3 */",
+        'r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
@@ -130,6 +135,11 @@ def passing_cases() -> tuple[str, ...]:
         'r###"0.1; \\" // cited:\n#[cfg(test)]"###',
         '"escaped \\" 0.1"; b"0.1"; br##"0.1"##; c"0.1"; cr"0.1"',
         "/* // cited: */ 0.5; 1.; 1..=2; 1e+3; 1e-0",
+        (
+            "// cited-begin: measured\n// exact-ok-begin: table formula\n0.1\n"
+            "// cited-end\n0.2\n// exact-ok-end\n0.5"
+        ),
+        "// cited-begin: source\n// cited-end\n1.0 / 3.0",
     )
 
 
@@ -143,6 +153,8 @@ def failing_cases() -> tuple[str, ...]:
         "// exact-ok-begin: table formula\n0.3\n// exact-ok-end\n0.1",
         '"// cited: fake"; 0.1', "/* #[cfg(test)] */\n0.1", "1..0.1", "x.0 + 0.1",
         'r#"#[cfg(test)]\n0.2"#;\n0.1', "'x'; 0.1", "fn f<'a>() { 0.1 }",
+        "0.1; // cited:   ", "// exact-ok-begin:   ",
+        "1.max(0.1)", "1..=0.1", "pair.0 + 1e-7",
     )
 
 
@@ -154,6 +166,11 @@ def self_test() -> None:
         assert check_text(text), text
     expected = "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
     assert check_text("fn f() {\n let x = 0.3333333333333333;\n}") == [expected]
+    assert check_text("fn f() {\n let x = 1.0 / 3.0;\n}") == []
+    for literal in ("0.1_f64", "0.1f32", "1e-7", "2.5e-3", "3.1_41", "1_000.1", "1.1e0"):
+        assert check_text(literal, "src/example.rs") == [
+            f"src/example.rs:1: literal {literal} is not exact; use a fraction or mark"
+        ]
     print("check_exact_numbers self-test: ok")
 
 

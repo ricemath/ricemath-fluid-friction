@@ -576,6 +576,7 @@ for root in ("excel",):
                     failed = True
 sys.exit(1 if failed else 0)
 PYLINT
+RICEMATH_JS_TOOLS="$JS_TOOLS" "$ESLINT" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 EXCEL_FORMAT=(excel/src excel/tests)
 if [ -d excel/tools ]; then EXCEL_FORMAT+=(excel/tools); fi
 "$PRETTIER" --config excel/package.json --check "${EXCEL_FORMAT[@]}"

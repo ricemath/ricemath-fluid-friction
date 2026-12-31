@@ -1,0 +1,1 @@
+- Restore the Excel gate's explicit ESLint command with `excel/eslint.config.mjs` and zero allowed warnings. Add a regression that checks the command and verifies that findings stop the step before Prettier.

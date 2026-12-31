@@ -183,7 +183,9 @@ fn excel_gate_runs_configured_eslint_and_stops_on_findings() {
         let text = String::from_utf8_lossy(&out.stdout);
         assert_eq!(out.status.code(), Some(status), "{out:?}");
         assert!(
-            text.contains("eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+            text.contains(
+                "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"
+            ),
             "{out:?}"
         );
         assert_eq!(text.contains("prettier-ran"), status == 0, "{out:?}");

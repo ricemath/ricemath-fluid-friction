@@ -4,7 +4,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const HEADER: &str = "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
+const HEADER: &str =
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
 
 struct Tree(PathBuf);
 
@@ -16,11 +17,17 @@ impl Tree {
         if !tool.is_file() {
             return None;
         }
-        let root = repository.join(format!("target/language_parity_{name}_{}", std::process::id()));
+        let root = repository.join(format!(
+            "target/language_parity_{name}_{}",
+            std::process::id()
+        ));
         fs::create_dir_all(root.join("tools")).unwrap();
         fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
         let tree = Self(root);
-        tree.put("capi/include/example.h", "double rm_laminar(double re);\ndouble rm_moody(double re);\n");
+        tree.put(
+            "capi/include/example.h",
+            "double rm_laminar(double re);\ndouble rm_moody(double re);\n",
+        );
         tree.put("python/api.py", "");
         tree.put("go/api.go", "");
         Some(tree)
@@ -39,7 +46,10 @@ impl Tree {
             .args(args)
             .output()
             .unwrap();
-        (out.status.success(), String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned())
+        (
+            out.status.success(),
+            String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).into_owned(),
+        )
     }
 
     fn good(&self, args: &[&str]) {
@@ -53,10 +63,26 @@ impl Tree {
 
     fn git(&self, args: &[&str]) -> String {
         let out = Command::new("git")
-            .arg("-C").arg(&self.0)
-            .args(["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
-            .args(args).output().unwrap();
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+            .arg("-C")
+            .arg(&self.0)
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         String::from_utf8(out.stdout).unwrap().trim().to_owned()
     }
 }
@@ -70,7 +96,9 @@ impl Drop for Tree {
 #[test]
 fn separates_languages_and_preserves_other_files() {
     // Given two languages missing the same functions, when initialized, then each has a sorted file.
-    let Some(tree) = Tree::new("writes") else { return };
+    let Some(tree) = Tree::new("writes") else {
+        return;
+    };
     tree.good(&["--write"]);
     let expected = format!("{HEADER}laminar\nmoody\n");
     assert_eq!(tree.bytes("python"), expected.as_bytes());
@@ -78,14 +106,20 @@ fn separates_languages_and_preserves_other_files() {
     // Given a completed function, when checked and written, then only its language list changes.
     tree.put("python/api.py", "laminar\n");
     let (ok, text) = tree.run(&[]);
-    assert!(!ok && text.contains("python: laminar is there: run --write"), "{text}");
+    assert!(
+        !ok && text.contains("python: laminar is there: run --write"),
+        "{text}"
+    );
     let go = tree.bytes("go");
     let go_path = tree.0.join("tools/language_gaps/go.txt");
     let modified = fs::metadata(&go_path).unwrap().modified().unwrap();
     tree.good(&["--write"]);
     assert_eq!(tree.bytes("python"), format!("{HEADER}moody\n").as_bytes());
     assert_eq!(tree.bytes("go"), go);
-    assert_eq!(fs::metadata(&go_path).unwrap().modified().unwrap(), modified);
+    assert_eq!(
+        fs::metadata(&go_path).unwrap().modified().unwrap(),
+        modified
+    );
     // Given a previously removed gap, when the source loses it, then --write cannot add it back.
     tree.put("python/api.py", "");
     let (ok, text) = tree.run(&["--write"]);
@@ -104,7 +138,9 @@ fn separates_languages_and_preserves_other_files() {
 
 #[test]
 fn rejects_wrong_names_and_legacy_lists() {
-    let Some(tree) = Tree::new("invalid") else { return };
+    let Some(tree) = Tree::new("invalid") else {
+        return;
+    };
     tree.good(&["--write"]);
     for name in ["unknown.txt", "python.md"] {
         tree.put(&format!("tools/language_gaps/{name}"), "laminar\n");
@@ -117,21 +153,36 @@ fn rejects_wrong_names_and_legacy_lists() {
     tree.put("tools/language_gaps.txt", "laminar: python go\n");
     for mode in [vec![], vec!["--write"]] {
         let (ok, text) = tree.run(&mode);
-        assert!(!ok && text.contains("git rm tools/language_gaps.txt") && text.contains("python3 -I tools/check_language_functions.py --write"), "{text}");
+        assert!(
+            !ok && text.contains("git rm tools/language_gaps.txt")
+                && text.contains("python3 -I tools/check_language_functions.py --write"),
+            "{text}"
+        );
     }
 }
 
 #[test]
 fn retains_exception_and_gap_validation() {
-    let Some(tree) = Tree::new("strict") else { return };
+    let Some(tree) = Tree::new("strict") else {
+        return;
+    };
     tree.good(&["--write"]);
-    tree.put("docs/language-coverage.md", "| python | laminar | later |\n");
+    tree.put(
+        "docs/language-coverage.md",
+        "| python | laminar | later |\n",
+    );
     let (ok, text) = tree.run(&[]);
     assert!(!ok && text.contains("this is no reason: later"), "{text}");
     tree.put("python/api.py", "laminar\n");
-    tree.put("docs/language-coverage.md", "| python | laminar | unavailable representation |\n");
+    tree.put(
+        "docs/language-coverage.md",
+        "| python | laminar | unavailable representation |\n",
+    );
     let (ok, text) = tree.run(&[]);
-    assert!(!ok && text.contains("the exception is not necessary"), "{text}");
+    assert!(
+        !ok && text.contains("the exception is not necessary"),
+        "{text}"
+    );
     tree.put("docs/language-coverage.md", "");
     tree.put("tools/language_gaps/go.txt", &format!("{HEADER}moody\n"));
     let (ok, text) = tree.run(&[]);
@@ -144,7 +195,9 @@ fn independent_language_completions_merge() {
         eprintln!("SKIPPED: git is absent");
         return;
     }
-    let Some(tree) = Tree::new("merge") else { return };
+    let Some(tree) = Tree::new("merge") else {
+        return;
+    };
     tree.good(&["--write"]);
     tree.git(&["init", "-q"]);
     tree.git(&["add", "."]);

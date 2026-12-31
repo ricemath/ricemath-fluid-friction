@@ -8,6 +8,22 @@ const WORKS: &str = "[p2000]\nkind = \"paper\"\nauthors = [\"Doe, J.\"]\ntitle =
 const FUNCS: &str = "[\"foo\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#foo\"\nrefs = [ { work = \"p2000\", locator = \"p. 3\", read = \"direct\", role = \"formula\" } ]\n";
 const SRC: &str = "/// Gives x.\npub fn foo(x: f64) -> f64 {\n    x\n}\n";
 
+
+/// True when the package has its `tools/` folder. The unpacked crate file has none: then the
+/// test prints one line and ends. When the folder is there, the tool must be there too.
+fn tool_dir_present() -> bool {
+    let tools = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools");
+    if !tools.is_dir() {
+        eprintln!("skipped: no tools/ folder in the unpacked crate");
+        return false;
+    }
+    assert!(
+        tools.join("bibliography.py").is_file(),
+        "tools/ is present but tools/bibliography.py is missing"
+    );
+    true
+}
+
 struct Sample {
     root: PathBuf,
 }
@@ -70,12 +86,18 @@ impl Drop for Sample {
 
 #[test]
 fn sample_passes() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("pass");
     assert!(s.run("--check").0);
 }
 
 #[test]
 fn new_public_function_without_entry_fails_and_is_named() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("noentry");
     s.put(
         "src/m.rs",
@@ -86,6 +108,9 @@ fn new_public_function_without_entry_fails_and_is_named() {
 
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("firstgaps");
     s.put(
         "src/m.rs",
@@ -97,6 +122,9 @@ fn gap_name_not_in_first_gaps_fails() {
 
 #[test]
 fn function_with_read_none_must_be_in_gap_list() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("readnone");
     s.put(
         "docs/bibliography/functions.toml",
@@ -113,6 +141,9 @@ fn function_with_read_none_must_be_in_gap_list() {
 
 #[test]
 fn complete_function_in_gap_list_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("completegap");
     s.put("docs/missing-citations.txt", "foo\tnext part\n");
     s.fails("foo: complete function is in docs/missing-citations.txt");
@@ -120,6 +151,9 @@ fn complete_function_in_gap_list_fails() {
 
 #[test]
 fn name_not_in_src_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("nosrc");
     s.put(
         "docs/bibliography/functions.toml",
@@ -130,6 +164,9 @@ fn name_not_in_src_fails() {
 
 #[test]
 fn ref_naming_no_work_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("nowork");
     s.put(
         "docs/bibliography/functions.toml",
@@ -140,6 +177,9 @@ fn ref_naming_no_work_fails() {
 
 #[test]
 fn via_without_a_work_key_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("novia");
     s.put(
         "docs/bibliography/functions.toml",
@@ -150,6 +190,9 @@ fn via_without_a_work_key_fails() {
 
 #[test]
 fn direct_ref_without_locator_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("noloc");
     s.put(
         "docs/bibliography/functions.toml",
@@ -160,6 +203,9 @@ fn direct_ref_without_locator_fails() {
 
 #[test]
 fn missing_heading_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("nohead");
     s.put("docs/methods/m.md", "# M\n\n## other\n");
     s.fails("foo: method heading missing");
@@ -167,6 +213,9 @@ fn missing_heading_fails() {
 
 #[test]
 fn written_file_that_differs_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("differs");
     let text = fs::read_to_string(s.root.join("src/m.rs")).unwrap();
     s.put("src/m.rs", &text.replace("/// # References", "/// # Other"));
@@ -175,6 +224,9 @@ fn written_file_that_differs_fails() {
 
 #[test]
 fn made_files_are_written_and_not_compared() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("made");
     s.put("docs/bibliography/works.bib", "hand edit\n");
     s.put("docs/pages/bibliography.md", "hand edit\n");
@@ -185,6 +237,9 @@ fn made_files_are_written_and_not_compared() {
 
 #[test]
 fn spec_that_says_more_than_the_register_fails() {
+    if !tool_dir_present() {
+        return;
+    }
     let s = Sample::new("specread");
     s.put(
         "docs/bibliography/functions.toml",

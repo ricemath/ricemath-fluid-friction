@@ -9,19 +9,27 @@ PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
          "perl/README.md", "csharp/README.md", "java/README.md", "kotlin/README.md",
          "vb/README.md", "docs"]
 REGISTRY = re.compile(r"\b(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b", re.IGNORECASE)
-ABSENCE = re.compile(r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b", re.IGNORECASE)
+ABSENCE = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)|isn't\s+(?:on|in)|"
+    r"hasn't\s+been\s+published|not\s+published|no\s+release\s+yet)\b",
+    re.IGNORECASE,
+)
 
 
 def find_problems(paths: list[Path]) -> list[str]:
+    """Return page lines that claim a package is absent from a registry."""
     problems = []
     for path in paths:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if REGISTRY.search(line) and ABSENCE.search(line):
-                problems.append(f"{path}:{number}: user page says package is absent from a registry")
+                problems.append(
+                    f"{path}:{number}: user page says package is absent from a registry"
+                )
     return problems
 
 
 def page_files(root: Path) -> list[Path]:
+    """Collect Markdown files from the user-facing page locations."""
     files = []
     for entry in PAGES:
         target = root / entry
@@ -33,18 +41,25 @@ def page_files(root: Path) -> list[Path]:
 
 
 def self_test() -> None:
+    """Prove the checker rejects registry absence and accepts neutral install text."""
     with tempfile.TemporaryDirectory() as tmp:
         bad = Path(tmp) / "bad.md"
         bad.write_text("The package is not on NuGet yet.\n", encoding="utf-8")
         errors = find_problems([bad])
-        assert errors and str(bad) in errors[0], "failure must name the page"
+        assert errors, "absence text must fail"
+        assert str(bad) in errors[0], "failure must name the page"
         good = Path(tmp) / "good.md"
-        good.write_text("dotnet add package RiceMath.FluidFriction\nIf the registry does not have this version, build it from the source.\n", encoding="utf-8")
+        good.write_text(
+            "dotnet add package RiceMath.FluidFriction\n"
+            "If the registry does not have this version, build it from the source.\n",
+            encoding="utf-8",
+        )
         assert find_problems([good]) == [], "registry-neutral install instructions must pass"
     print("check_install_lines self-test: ok (absence names the page)")
 
 
 def main(argv: list[str]) -> int:
+    """Run the self-test or report user pages with registry-absence claims."""
     if argv[1:2] == ["--self-test"]:
         self_test()
         return 0

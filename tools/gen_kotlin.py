@@ -274,6 +274,8 @@ def header_names(headers: list) -> list:
 
 def reason_for(name: str) -> str:
     """Return the reason that the package has no call for a C function."""
+    if name.endswith(("_ratio", "_i64")):
+        return "the forms of this language come with its own task"
     for key, text in REASONS.items():
         if (key.endswith("_") and name.startswith(key)) or key in name:
             return text

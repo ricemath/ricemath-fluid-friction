@@ -18,7 +18,7 @@ def generate() -> dict[Path, str]:
     """Return the generated files, refusing an unsupported index entry."""
     text = HEADER.read_text()
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
-    source = [BANNER, "use super::*;\n"]
+    source = [BANNER, "use super::*;\nuse super::number_forms::real;\n"]
     declarations = [BEGIN, "typedef struct { int64_t num; int64_t den; } rm_ratio;"]
     tests = [BANNER, "use ricemath_fluid_friction_capi::*;\n"]
     report = ["function\tf32\tratio\ti64\treason"]

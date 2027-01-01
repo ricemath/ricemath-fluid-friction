@@ -11,7 +11,7 @@ pub struct RmRatio {
     pub den: i64,
 }
 
-trait Real {
+pub(super) trait Real {
     fn checked(self) -> Option<f64>;
 }
 
@@ -34,7 +34,7 @@ impl Real for RmRatio {
     }
 }
 
-fn real(value: impl Real, name: &'static str) -> Result<f64, Error> {
+pub(super) fn real(value: impl Real, name: &'static str) -> Result<f64, Error> {
     value.checked().ok_or(Error::InvalidInput {
         name,
         reason: "zero denominator or integer not exactly representable in f64",

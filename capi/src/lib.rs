@@ -11,7 +11,11 @@
 //! Builds using panic=abort terminate on panic instead of unwinding.
 use core::ffi::c_char;
 pub mod measured;
+mod number_forms;
+mod number_forms_generated;
 mod uncertain;
+pub use number_forms::RmRatio;
+pub use number_forms_generated::*;
 pub mod whole_task;
 use ricemath_fluid_friction::{Error, Float, Method};
 pub use uncertain::*;

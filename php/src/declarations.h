@@ -1,6 +1,7 @@
 /* DO NOT EDIT: made by tools/gen_php.py from the C headers. */
 typedef struct { double velocity, reynolds, relative_roughness, friction_factor, pressure_drop, head_loss, pressure_gradient, pumping_power; int32_t regime; } rm_pipe_pressure_drop;
 typedef struct { float velocity, reynolds, relative_roughness, friction_factor, pressure_drop, head_loss, pressure_gradient, pumping_power; int32_t regime; } rm_pipe_pressure_drop_f32;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
 typedef struct { float value, std_dev; } rm_measured_f32;

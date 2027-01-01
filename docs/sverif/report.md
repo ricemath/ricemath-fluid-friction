@@ -218,7 +218,11 @@ success or new grade is claimed here.
 
 ## Independent recheck after the last fixes (2027-01-01)
 
-Evaluated base: `34da17d5472d4f0a08d417009e0b108161ea6f9b`.
+Authorized task base: `34da17d5472d4f0a08d417009e0b108161ea6f9b`.
+The evaluated checkout already retained repair commit
+`81062c247a6774fb4e8ba0994e6a4689a4466e33` before this task started. Tests
+cover that retained implementation, not an unmodified checkout of the older base.
+The final marker identifies the authorized base as requested.
 This section supersedes the verdicts above for this base; earlier tables and grades
 are historical evidence, not the current statement table. No implementation,
 fixture, tolerance, test selection or plan was changed by this recheck.
@@ -236,7 +240,7 @@ All Cargo commands use `--offline --locked -j 2` and `nice -n 10`.
 `python3 -I -c 'import mpmath; print(mpmath.__version__)'` prints `1.3.0`;
 the fallback interpreter was unnecessary. No network or restricted source was used.
 
-| Check | Result on the evaluated base |
+| Check | Result on the evaluated checkout with retained repairs |
 |---|---|
 | `mw-test --full tests/sverif.rs tests/validation_pages.rs` | Exit 0; 19 verification tests in 0.16 s, 7 page tests in 1.04 s; none ignored. |
 | `cargo test --offline --locked -j 2 -p ricemath-fluid-friction-capi --test sverif --test replay` | Exit 0; 2 fresh tests in 0.01 s and 4 replay tests in 0.08 s. Explicit package selection was needed after the wrapper's combined cross-package invocation could not resolve `replay`. |

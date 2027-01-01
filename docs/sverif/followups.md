@@ -1,6 +1,9 @@
 # Open verification findings after the last fixes
 
 Evaluated 2027-01-01 at base `34da17d5472d4f0a08d417009e0b108161ea6f9b`.
+The evaluated checkout retains repair commit
+`81062c247a6774fb4e8ba0994e6a4689a4466e33`; the older authorized base alone
+was not the source tested in this recheck.
 Current grade: **B**, the lowest open grade. The authoritative evidence and
 statement table are the final recheck section of `report.md`.
 These are remaining findings, not code repairs made by this verification task.

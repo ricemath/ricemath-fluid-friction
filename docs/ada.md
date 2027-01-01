@@ -240,7 +240,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-## Composite pipe result
+### Pipe_Pressure_Drop
 
 `Generic_Pressure.Pipe_Pressure_Drop` takes `Volume_Flow`, `Density`, `Viscosity`,
 `Diameter`, `Roughness`, `Length`, and `Gravity` in SI units. It returns a

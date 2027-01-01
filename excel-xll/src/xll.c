@@ -1,7 +1,6 @@
 /* Excel add-in (XLL) over the static library of capi/. 64-bit Windows only. */
 #include <windows.h>
 
-#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -150,8 +149,8 @@ static XLOPER12 *finish(int32_t status, double value) {
 static _Thread_local XCHAR metadata_text[STR_CAP];
 
 XLL_EXPORT XLOPER12 *__stdcall ff_method_name(double method) {
-  if (!isfinite(method) || method < 0.0 || method >= (double)rm_friction_method_count() ||
-      method != floor(method)) {
+  if (!(method >= 0.0 && method < (double)rm_friction_method_count()) ||
+      method != (double)(int32_t)method) {
     return finish(RM_FRICTION_UNKNOWN_METHOD, 0.0);
   }
   set_str(&udf_result, metadata_text, rm_friction_method_name((int32_t)method));

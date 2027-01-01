@@ -14,6 +14,12 @@ The check `tools/check_language_functions.py` runs in the gate and reads this ta
 | excel | status_input | C statuses are converted to Excel errors with the input name in the error message; worksheets never receive packed status integers. |
 | excel-xll | pipe_pressure_drop | The C result is a record of eight numbers and a regime; a scalar XLOPER12 result cannot hold that record. Use ONE_PHASE_DP for pressure drop. |
 | excel-xll | status_input | C statuses are converted to Excel error values; the packed status and its input index are not returned to worksheet cells. |
+| go | method_count | the name is `len(Methods())` |
+| go | method_name | the name is `Method.Name()` |
+| go | status_input | the name is `InvalidInputError.Name`; Go returns a typed error with the input name instead of an encoded C status position. |
+| java | pipe_pressure_drop | The scalar Java binding exposes the constituent calculations; its coverage test and README exclude the compound C result record. |
+| matlab | pipe_pressure_drop | The MEX value dispatcher returns numeric arrays from scalar C outputs; the compound C result record is excluded by the language guide. Use the constituent calculations. |
+| r | pipe_pressure_drop | The vectorized R binding returns numeric vectors from scalar C outputs; the compound C result record is excluded by the README. Use the constituent calculations. |
 
 | ada | *_ratio | the forms of this language come with its own task |
 | ada | *_i64 | the forms of this language come with its own task |

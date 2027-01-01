@@ -108,3 +108,25 @@ end
 %!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
 %!     end
 %! end
+
+%!test
+%! % Given C header methods, when metadata is queried, then each identifier has the header name.
+%! header = fileread('capi/include/ricemath_fluid_friction.h');
+%! names = regexp(header, '#define RM_FRICTION_METHOD_([A-Z0-9_]+) [0-9]+', 'tokens');
+%! names = names(1:end - 1); % The last macro is METHOD_COUNT.
+%! [count, err] = ricemath.fluidfriction.method_count();
+%! assert(isempty(err));
+%! assert(count, numel(names));
+%! for index = 1:count
+%!     [name, err] = ricemath.fluidfriction.method_name(index - 1);
+%!     assert(isempty(err));
+%!     assert(name, lower(names{index}{1}));
+%! end
+%! for bad = {-1, count, NaN, Inf, 0.5, [0, 1], complex(0, 1), '0'}
+%!     try
+%!         ricemath.fluidfriction.method_name(bad{1});
+%!         error('test:missing', 'Expected invalid_input');
+%!     catch exception
+%!         assert(exception.identifier, 'ricemath:fluidfriction:invalid_input');
+%!     end
+%! end

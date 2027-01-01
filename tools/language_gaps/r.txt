@@ -101,7 +101,6 @@ papaevangelo_2010_f32_u
 papaevangelo_2010_propagate
 papaevangelo_2010_propagate_f32
 papaevangelo_2010_u
-pipe_pressure_drop
 pipe_pressure_drop_f32
 prandtl_von_karman_nikuradse_f32_u
 prandtl_von_karman_nikuradse_propagate

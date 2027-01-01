@@ -1,0 +1,1 @@
+- Close twelve language coverage gaps with existing Go API names, documented Java/MATLAB/R record exclusions, Go and Perl whole-pipe calculations, and MATLAB/Perl method metadata.

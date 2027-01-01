@@ -6,6 +6,7 @@
 use crate::float::Float;
 use crate::input::{Error, check_non_negative, check_positive, value};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you how much pressure the fluid loses along a pipe, when you already know the friction factor and the speed.
 ///
 /// Calculates the Darcy-Weisbach pressure drop in Pa.
@@ -64,6 +65,7 @@ pub fn darcy_weisbach<T: Float>(fd: T, l: T, d: T, rho: T, v: T) -> Result<T, Er
     value(fd * l / d * rho * v * v / T::from_f64(2.0))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you how much pressure a single liquid or gas loses along a round pipe, when you know how much flows and what the fluid is.
 ///
 /// Calculates single-phase pipe pressure drop in Pa using the default friction factor.

@@ -25,6 +25,11 @@ function bits(value, precision) {
 try {
   assert.equal(process.argv.length, 3, "usage: node tools/wasm-replay/replay.mjs <wasm file>");
   const ff = await load(await readFile(process.argv[2]));
+  // Generated forms have their own table-example replay in wasm/tests/number_forms.mjs.
+  // Only these declared names are excluded from the scalar fixture replay.
+  const formsDts = await readFile(new URL("../../wasm/js/number-forms.d.ts", import.meta.url), "utf8");
+  const forms = new Set([...formsDts.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]));
+  for (const name of forms) assert.equal(typeof ff.f64[name], "function", `${name}: missing number form`);
   const seen = { f64: new Set(), f32: new Set() };
   const differences = [];
   let calls = 0, laminar = 0, lineNumber = 0, end = null;
@@ -43,6 +48,22 @@ try {
       }
       const [kind, precision] = f;
       assert.ok(precision === "f64" || precision === "f32", "unknown precision");
+      if (kind === "U") {
+        assert.equal(f.length, 8, "uncertain field count");
+        const [family, method] = f[2].split("@");
+        const name = family.replace(/_u$/, "");
+        const xs = f[3].split(",").map((v) => fromBits(v, precision));
+        const sd = f[4].split(",").map((v) => fromBits(v, precision));
+        const args = xs.map((value, i) => ({ value, stdDev: sd[i] }));
+        if (method) args.unshift(method);
+        const result = ff[precision][name](...args);
+        assert.equal(bits(result.value, precision), f[5], "uncertain value bits");
+        assert.equal(bits(result.stdDev, precision), f[6], "standard deviation bits");
+        assert.deepEqual(result.gradient.map((g) => bits(g, precision)), f[7].split(","), "gradient bits");
+        seen[precision].add(name);
+        calls++;
+        continue;
+      }
       const lengths = { F: 7, W: 7, P: 10, Q: 9 };
       assert.ok(Object.hasOwn(lengths, kind), "unknown line kind");
       assert.equal(f.length, lengths[kind], "field count");
@@ -81,7 +102,7 @@ try {
   }
   if (end === null || end !== calls) differences.push(`END count ${end}, calls ${calls}`);
   for (const precision of ["f64", "f32"]) {
-    const names = Object.keys(ff[precision]);
+    const names = Object.keys(ff[precision]).filter((name) => precision !== "f64" || !forms.has(name));
     if (names.length !== 43) differences.push(`${precision}: expected 43 members`);
     for (const name of names) {
       // A record result has no single-value replay line; the smoke test and Rust tests compare its bits.

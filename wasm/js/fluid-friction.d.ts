@@ -1,3 +1,5 @@
+import type { NumberForms } from "./number-forms.js";
+export type { Exact, NumberForms, Ratio } from "./number-forms.js";
 export declare const STATUS: {
   readonly OK: 0;
   readonly INVALID_INPUT: 1;
@@ -186,6 +188,6 @@ export interface Functions {
 export interface FluidFriction {
   version: string;
   exports: WebAssembly.Exports;
-  f64: Functions;
+  f64: Functions & NumberForms;
   f32: Functions;
 }

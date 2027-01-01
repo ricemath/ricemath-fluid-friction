@@ -7,7 +7,7 @@
 //! The crate provides laminar flow, the exact Colebrook solution, explicit correlations,
 //! method selection, and Darcy-Weisbach pressure drop. Functions are available at the crate
 //! root and through their public modules. Laminar duct functions are in
-//! [`duct_laminar`]; bindings for them are deferred.
+//! [`duct_laminar`]; the C, wasm, Go and Python bindings declare them.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.

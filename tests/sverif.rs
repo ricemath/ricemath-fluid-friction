@@ -103,7 +103,7 @@ fn fresh_result<T: Float>(
     }
 }
 // Rows of the section "Scope added since 2026-12-07"; `scope_added` checks them.
-const SCOPE_ADDED: [&str; 10] = [
+const SCOPE_ADDED: [&str; 12] = [
     "rectangular_laminar_product",
     "annular_laminar_product",
     "rectangular_hydraulic_diameter",
@@ -114,6 +114,8 @@ const SCOPE_ADDED: [&str; 10] = [
     "annular_hydraulic_diameter_u",
     "darcy_weisbach_u",
     "friction_factor_u",
+    "friction_factor_with_u",
+    "one_phase_dp_u",
 ];
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -128,7 +130,7 @@ fn fresh<T: Float>(kind: &str) {
     let mut count = 0;
     for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind || SCOPE_ADDED.contains(&f[0]) {
+        if f[1] != kind || SCOPE_ADDED.contains(&f[0].split('@').next().unwrap()) {
             continue;
         }
         inventory
@@ -546,16 +548,13 @@ fn specification_contracts() {
                 "{}: bad read value",
                 path.display()
             );
-            let derived_duct = text.contains("module: duct_laminar") && read == Some("none");
             assert!(
-                derived_duct || !loc.eq_ignore_ascii_case("missing"),
+                !loc.eq_ignore_ascii_case("missing"),
                 "{}: bare locator `missing`; write a read locator or `{NOT_READ}`",
                 path.display()
             );
             if read == Some("direct") {
                 assert_ne!(loc, NOT_READ, "{}: read locator needed", path.display());
-            } else if derived_duct {
-                assert_eq!(loc, "missing");
             } else {
                 assert_eq!(loc, NOT_READ, "{}: not-read marker needed", path.display());
             }
@@ -625,6 +624,12 @@ fn plain_value<T: Float>(name: &str, x: &[T]) -> Result<T, Error> {
 }
 // Returns (value, std_dev, gradient) of the `_u` and `_propagate` forms; the `_u` bits must equal.
 fn unc<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
+    let (name, method) = name.split_once('@').map_or((name, None), |(n, m)| {
+        (
+            n,
+            Some(Method::ALL.into_iter().find(|v| v.name() == m).unwrap()),
+        )
+    });
     let m = |i: usize| Measured::new(x[i], s[i]).unwrap();
     macro_rules! both {
         ($u:expr, $p:expr) => {{
@@ -674,6 +679,18 @@ fn unc<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
             ff::friction_factor_u(m(0), m(1)),
             ff::friction_factor_propagate([x[0], x[1]], [s[0], s[1]], None)
         ),
+        "friction_factor_with_u" => both!(
+            ff::friction_factor_with_u(method.unwrap(), m(0), m(1)),
+            ff::friction_factor_with_propagate(method.unwrap(), [x[0], x[1]], [s[0], s[1]], None)
+        ),
+        "one_phase_dp_u" => both!(
+            ff::one_phase_dp_u(m(0), m(1), m(2), m(3), m(4), m(5)),
+            ff::one_phase_dp_propagate(
+                [x[0], x[1], x[2], x[3], x[4], x[5]],
+                [s[0], s[1], s[2], s[3], s[4], s[5]],
+                None
+            )
+        ),
         _ => panic!("unknown {name}"),
     }
 }
@@ -685,18 +702,29 @@ fn scope_added<T: Float>(kind: &str) {
     } else {
         (64.0 * eps, 1e-9)
     };
+    let rules = common::read_friction(common::friction_file::<T>());
+    let pressure_k = common::read_pressure::<T>()[0].k;
+    let mut methods = std::collections::BTreeMap::<_, usize>::new();
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind || !SCOPE_ADDED.contains(&f[0]) {
+        if f[1] != kind || !SCOPE_ADDED.contains(&f[0].split('@').next().unwrap()) {
             continue;
         }
-        seen.insert(f[0].to_owned());
+        seen.insert(f[0].split('@').next().unwrap().to_owned());
+        if let Some((_, method)) = f[0].split_once('@') {
+            *methods.entry(method.to_owned()).or_default() += 1;
+        }
         let x = nums::<T>(f[2]);
-        if f[0].ends_with("_u") {
+        if f[0].split('@').next().unwrap().ends_with("_u") {
             let o: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
             let (v, sd, g) = unc(f[0], &x, &nums::<T>(f[3]));
-            close(&format!("{line} value"), v.to_f64(), o[0], vtol);
+            let value_tol = match f[0].split_once('@') {
+                Some((_, method)) => rules.iter().find(|r| r.function == method).unwrap().k * eps,
+                None if f[0] == "one_phase_dp_u" || f[0] == "darcy_weisbach_u" => pressure_k * eps,
+                _ => vtol,
+            };
+            close(&format!("{line} value"), v.to_f64(), o[0], value_tol);
             close(&format!("{line} std_dev"), sd.to_f64(), o[1], gtol);
             for (i, gi) in g.iter().enumerate() {
                 close(&format!("{line} gradient {i}"), gi.to_f64(), o[2 + i], gtol);
@@ -706,6 +734,8 @@ fn scope_added<T: Float>(kind: &str) {
             close(line, plain_value(f[0], &x).unwrap().to_f64(), o, vtol);
         }
     }
+    assert_eq!(methods.len(), Method::ALL.len());
+    assert!(methods.values().all(|n| *n >= 2));
     assert_eq!(seen.len(), SCOPE_ADDED.len(), "{seen:?}");
 }
 #[test]
@@ -927,7 +957,6 @@ fn undocumented_f32() -> Vec<String> {
     bad
 }
 #[test]
-#[ignore = "F3"]
 fn f32_accuracy_documented() {
     assert_eq!(undocumented_f32(), Vec::<String>::new());
 }
@@ -951,7 +980,6 @@ fn brkic_subnormal_other_inputs() {
 }
 // F8 / D6.8: each new duct function documents f32 rounding and accuracy.
 #[test]
-#[ignore = "F8"]
 fn duct_f32_documented() {
     let src = std::fs::read_to_string("src/duct_laminar.rs").unwrap();
     let bad: Vec<_> = [
@@ -971,7 +999,6 @@ fn duct_f32_documented() {
 }
 // F9 / D6.9: no duct spec cites a locator that is the bare word missing.
 #[test]
-#[ignore = "F9"]
 fn duct_spec_locators() {
     let mut bad = Vec::new();
     for e in std::fs::read_dir("spec").unwrap() {
@@ -985,13 +1012,192 @@ fn duct_spec_locators() {
 }
 // F10 / D5.13: the crate documentation must not say bindings are deferred while the C header declares them.
 #[test]
-#[ignore = "F10"]
 fn duct_binding_statement_true() {
     let lib = std::fs::read_to_string("src/lib.rs").unwrap();
-    let header = std::fs::read_to_string("capi/include/ricemath_fluid_friction.h").unwrap();
+    // The crate package has no capi folder; then there is no header to check.
+    let Ok(header) = std::fs::read_to_string("capi/include/ricemath_fluid_friction.h") else {
+        return;
+    };
     assert!(
         !(lib.contains("bindings for them are deferred")
             && header.contains("rm_friction_rectangular_laminar_product")),
         "src/lib.rs:10 says deferred; the C header declares the duct functions"
     );
+}
+
+// D2.12, D3.7, D3.12 and D4.3-D4.6: independently generated endpoints and limits.
+fn fresh_limits<T: Float>(kind: &str) {
+    let rules = common::read_friction(common::friction_file::<T>());
+    let text = include_str!("sverif/generated/properties.tsv");
+    let eps = T::EPSILON.to_f64();
+    let k = |name: &str| rules.iter().find(|r| r.function == name).unwrap().k;
+    let mut seen = std::collections::BTreeSet::new();
+    for line in text.lines().skip(2) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind {
+            continue;
+        }
+        let re = T::from_f64(f[2].parse().unwrap());
+        let ed = T::from_f64(f[3].parse().unwrap());
+        let result = direct(f[0], re, ed);
+        seen.insert(f[0]);
+        if f[4] == "-" {
+            assert!(
+                matches!(result, Err(Error::NoValue { .. })),
+                "{line}: {result:?}"
+            );
+            continue;
+        }
+        let o: f64 = f[4].parse().unwrap();
+        let y = result.unwrap().to_f64();
+        assert!((y - o).abs() <= k(f[0]) * eps * o, "{line}: {y}");
+        if f[0] != "colebrook" {
+            continue;
+        }
+        let root = 1.0 / libm::sqrt(y);
+        let residual = root + 2.0 * libm::log10(ed.to_f64() / 3.7 + 2.51 * root / re.to_f64());
+        assert!(
+            residual.abs() <= 2.0 * k("colebrook") * eps * root,
+            "{line}: residual {residual}"
+        );
+        let clam = ff::clamond(re, ed).unwrap().to_f64();
+        assert!(
+            (clam - y).abs() <= eps * (k("clamond") * clam + k("colebrook") * y),
+            "{line}: Clamond"
+        );
+        if ed == T::from_f64(0.0) {
+            let smooth = ff::prandtl_von_karman_nikuradse(re).unwrap().to_f64();
+            assert!(
+                (y - smooth).abs()
+                    <= eps * (k("colebrook") * y + k("prandtl_von_karman_nikuradse") * smooth)
+            );
+        } else if re.to_f64() > 1e12 && ed.to_f64() >= 0.0002 {
+            let rough = ff::von_karman(ed).unwrap().to_f64();
+            // At these independently checked points the viscous term is below 1e-6 of the rough limit.
+            assert!(
+                (y - rough).abs()
+                    <= 1e-6 * rough + eps * (k("colebrook") * y + k("von_karman") * rough)
+            );
+        }
+    }
+    assert_eq!(seen.len(), 32);
+    // Same representable Re: f32 division overflows, while f64 has a finite laminar value.
+    let re = f64::from(f32::from_bits(1));
+    assert!(matches!(
+        ff::laminar(f32::from_bits(1)),
+        Err(Error::NoValue { .. })
+    ));
+    assert_eq!(ff::laminar(re).unwrap(), 64.0 / re);
+}
+#[test]
+fn fresh_limit_and_overflow_proofs() {
+    fresh_limits::<f64>("f64");
+    fresh_limits::<f32>("f32");
+}
+
+// D3.24-D3.26 and D4.16: every uncertain family keeps exact gradients and rejects invalid nominals.
+fn uncertain_contracts<T: Float>(kind: &str) {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let t = T::from_f64;
+    for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[1] != kind || !f[0].split('@').next().unwrap().ends_with("_u") {
+            continue;
+        }
+        let x = nums::<T>(f[2]);
+        let zeros = vec![t(0.0); x.len()];
+        let (v, sd, g) = unc(f[0], &x, &zeros);
+        assert_eq!(sd, t(0.0), "{line}");
+        let oracle: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
+        assert_eq!(g.len(), x.len());
+        for (i, gradient) in g.iter().enumerate() {
+            close(
+                line,
+                gradient.to_f64(),
+                oracle[i + 2],
+                if kind == "f32" { 1e-5 } else { 1e-9 },
+            );
+        }
+        let (family, method) = f[0].split_once('@').unwrap_or((f[0], "clamond"));
+        let want = match family {
+            "darcy_weisbach_u" => ff::darcy_weisbach(x[0], x[1], x[2], x[3], x[4]),
+            "one_phase_dp_u" => ff::one_phase_dp(x[0], x[1], x[2], x[3], x[4], x[5]),
+            "friction_factor_u" => ff::friction_factor(x[0], x[1]),
+            "friction_factor_with_u" => ff::friction_factor_with(
+                Method::ALL
+                    .into_iter()
+                    .find(|m| m.name() == method)
+                    .unwrap(),
+                x[0],
+                x[1],
+            ),
+            _ => plain_value(family.trim_end_matches("_u"), &x),
+        }
+        .unwrap();
+        assert_eq!(v.to_f64().to_bits(), want.to_f64().to_bits(), "{line}");
+    }
+    uncertain_bad_and_near::<T>();
+}
+fn uncertain_bad_and_near<T: Float>() {
+    let t = T::from_f64;
+    let m = |x| Measured::exact(t(x));
+    macro_rules! fails {
+        ($u:expr, $p:expr) => {
+            assert!($u.is_err());
+            assert!($p.is_err());
+        };
+    }
+    fails!(
+        dl::rectangular_laminar_product_u(m(-1.0)),
+        dl::rectangular_laminar_product_propagate([t(-1.0)], [t(0.0)], None)
+    );
+    fails!(
+        dl::annular_laminar_product_u(m(1.0)),
+        dl::annular_laminar_product_propagate([t(1.0)], [t(0.0)], None)
+    );
+    fails!(
+        dl::rectangular_hydraulic_diameter_u(m(0.0), m(1.0)),
+        dl::rectangular_hydraulic_diameter_propagate([t(0.0), t(1.0)], [t(0.0); 2], None)
+    );
+    fails!(
+        dl::annular_hydraulic_diameter_u(m(1.0), m(0.5)),
+        dl::annular_hydraulic_diameter_propagate([t(1.0), t(0.5)], [t(0.0); 2], None)
+    );
+    fails!(
+        ff::friction_factor_u(m(0.0), m(0.0)),
+        ff::friction_factor_propagate([t(0.0); 2], [t(0.0); 2], None)
+    );
+    for method in Method::ALL {
+        fails!(
+            ff::friction_factor_with_u(method, m(0.0), m(0.0)),
+            ff::friction_factor_with_propagate(method, [t(0.0); 2], [t(0.0); 2], None)
+        );
+    }
+    fails!(
+        ff::darcy_weisbach_u(m(0.02), m(1.0), m(0.0), m(1000.0), m(1.0)),
+        ff::darcy_weisbach_propagate([t(0.0); 5], [t(0.0); 5], None)
+    );
+    fails!(
+        ff::one_phase_dp_u(m(0.01), m(1000.0), m(0.001), m(0.0), m(0.0), m(1.0)),
+        ff::one_phase_dp_propagate([t(0.0); 6], [t(0.0); 6], None)
+    );
+    uncertain_near::<T>();
+}
+fn uncertain_near<T: Float>() {
+    let t = T::from_f64;
+    let near = |x, sd| Measured::new(t(x), t(sd)).unwrap();
+    let r = dl::rectangular_laminar_product_u(near(0.99, 0.01)).unwrap();
+    assert_eq!(r.warning.unwrap().input, "aspect_ratio");
+    assert_eq!(r.value, dl::rectangular_laminar_product(t(0.99)).unwrap());
+    let r = dl::annular_laminar_product_u(near(0.99, 0.01)).unwrap();
+    assert_eq!(r.warning.unwrap().input, "radius_ratio");
+    let r = dl::rectangular_hydraulic_diameter_u(near(0.5, 0.01), near(0.5, 0.01)).unwrap();
+    assert_eq!(r.warning.unwrap().input, "width");
+    let r = dl::annular_hydraulic_diameter_u(near(0.499, 0.001), near(0.5, 0.0)).unwrap();
+    assert_eq!(r.warning.unwrap().input, "inner_radius");
+}
+#[test]
+fn fresh_uncertain_contracts() {
+    uncertain_contracts::<f64>("f64");
+    uncertain_contracts::<f32>("f32");
 }

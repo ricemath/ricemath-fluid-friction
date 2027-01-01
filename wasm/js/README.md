@@ -1434,6 +1434,30 @@ const m = ff.f64.colebrook({ value: 1e5, stdDev: 500 }, 1e-4);
 - `ff.f32` rounds each input and the result to single precision, as `Math.fround` does. Expect a relative error of a few single-precision epsilons (about 1.2e-7 each).
 - Large `re` or `ed` can overflow or underflow.
 
+Each function of `ff.f64` also has three forms. Add the ending to the name of the function.
+
+- `name_f32` takes numbers, rounds each one to single precision, and gives a single-precision number. An input above the range of single precision is an error.
+- `name_ratio` takes for each real input a `bigint` or a `{ num, den }` ratio with `bigint` parts, also mixed. The library rounds each ratio one time to a double, then gives the result of the plain function, as a number. A `bigint` that is not in the range of a 64-bit integer is an error. A `bigint` that a double cannot hold exactly, such as 2^53 + 1, is an error. A denominator of 0 is an error.
+- `name_i64` takes only `bigint` values, with the same rules.
+
+The error is a `FrictionError` with the code `invalid_input` and the name of the input.
+
+```js
+console.log(ff.f64.colebrook_f32(1e5, 1e-4) === Math.fround(ff.f64.colebrook_f32(1e5, 1e-4)));
+console.log(ff.f64.colebrook_ratio(100000n, { num: 1n, den: 10000n }) === ff.f64.colebrook(1e5, 1e-4));
+console.log(ff.f64.colebrook_i64(100000n, 0n) === ff.f64.colebrook(1e5, 0));
+```
+
+Prints:
+
+```text
+true
+true
+true
+```
+
+The functions that have no such form are `friction_factor_batch`, `friction_factor_with_batch` and `darcy_weisbach_batch`. They take arrays and a work buffer, and the module has no binding for them: the library would have to allocate the memory for them, and this package does not. Use the scalar functions in a loop. `batch_kernel` has no real number.
+
 ## Accuracy
 
 The library was tested against reference values. Each formula was compared with a 60-digit calculation of the same formula.

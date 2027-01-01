@@ -10,7 +10,7 @@ formula_tex: "4 A/P = 2 width height/(width+height)"
 range_note: "Hydraulic diameter in the input length unit; finite positive sides. Fully developed Newtonian laminar flow for the friction products."
 citations:
   - source: "Area and wetted perimeter of a rectangle; derivation in src/duct_laminar.rs"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

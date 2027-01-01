@@ -4,7 +4,7 @@ Signature: pub fn annular_hydraulic_diameter<T: Float>(inner_radius: T, outer_ra
 
 ## Sources
 
-- source: Area and wetted perimeter of a concentric annulus; derivation in src/duct_laminar.rs; locator: missing; read: none
+- source: Area and wetted perimeter of a concentric annulus; derivation in src/duct_laminar.rs; locator: not read: no locator; read: none
 
 ## Validation routes
 

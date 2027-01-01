@@ -16,7 +16,7 @@ function block(source, pattern, label) {
   return match[1];
 }
 function members(source, name) {
-  const body = block(source, new RegExp(`^export interface ${name} \\{([^}]+)\\}`, "m"), name);
+  const body = block(source, new RegExp(`^export interface ${name} \\{([\\s\\S]*?)^\\}`, "m"), name);
   return [...body.matchAll(/^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm)].map((m) => m[1]);
 }
 
@@ -24,6 +24,7 @@ try {
   assert.equal(process.argv.length, 3, "usage: node tools/wasm-replay/check-types.mjs <wasm file>");
   const js = await read("../../wasm/js/fluid-friction.js");
   const dts = await read("../../wasm/js/fluid-friction.d.ts");
+  const formsDts = await read("../../wasm/js/number-forms.d.ts");
   assert.ok(!/^export\s+(?:\{|default\b)/m.test(js),
     "wrapper: export { and export default are unsupported");
   const values = [...js.matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)]
@@ -35,7 +36,10 @@ try {
     .map((m) => m[2]), values, "value declarations");
   const ff = await wrapper.load(await readFile(process.argv[2]));
   const functions = members(dts, "Functions");
-  equalNames(functions, Object.keys(ff.f64), "Functions / f64");
+  const forms = members(formsDts, "NumberForms");
+  assert.equal(new Set(forms).size, forms.length, "NumberForms must not repeat a member");
+  assert.ok(forms.length > 0, "NumberForms must declare the generated forms");
+  equalNames([...functions, ...forms], Object.keys(ff.f64), "Functions & NumberForms / f64");
   equalNames(functions, Object.keys(ff.f32), "Functions / f32");
   assert.equal(new Set(functions).size, 43, "Functions must declare 43 members");
   equalNames(members(dts, "FluidFriction"), Object.keys(ff), "FluidFriction");
@@ -50,7 +54,7 @@ try {
   assert.equal(pkg.name, "@ricemath/fluid-friction", "package.name mismatch");
   assert.equal(pkg.type, "module", "package.type must be module");
   assert.ok(!Object.hasOwn(pkg, "dependencies"), "package must have no dependencies field");
-  console.log(`types check: ${values.length} exports, ${declarations.length} declarations, ${functions.length} members match`);
+  console.log(`types check: ${values.length} exports, ${declarations.length} declarations, ${new Set(functions).size} plain members and ${forms.length} number forms match`);
 } catch (error) {
   console.error(`types check: ${error.message}`);
   process.exitCode = 1;

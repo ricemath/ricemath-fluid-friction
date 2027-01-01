@@ -137,8 +137,8 @@ sub method_name {
 
 sub pipe_pressure_drop {
     my @inputs = @_;
-    croak 'pipe_pressure_drop expects 7 arguments'   if @_ != 7;
-    croak 'pipe_pressure_drop expects plain numbers' if grep { ref $_ } @_;
+    croak 'pipe_pressure_drop expects 7 arguments'   if @inputs != 7;
+    croak 'pipe_pressure_drop expects plain numbers' if grep { ref $_ } @inputs;
     $PIPE //= Math::RiceMath::FluidFriction::FFI::platypus()
         ->function( rm_friction_pipe_pressure_drop => [ ('double') x 7, 'opaque' ] => 'sint32' );
 

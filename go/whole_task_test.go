@@ -8,18 +8,25 @@ import (
 
 // Given pressure fixtures, when the full pipe is evaluated, then its pressure matches the oracle.
 func TestPipePressureDropReplay(t *testing.T) {
-	for _, row := range readPressure[float64](t) {
+	pipePressureReplay[float64](t)
+	pipePressureReplay[float32](t)
+}
+
+func pipePressureReplay[T Float](t *testing.T) {
+	t.Helper()
+	for _, row := range readPressure[T](t) {
 		if row.roughness >= row.d {
 			continue
 		} // The full pipe requires roughness below diameter.
-		r, err := PipePressureDrop(row.m/row.rho, row.rho, row.mu, row.d, row.roughness, row.l, 1.0)
-		if failures := checkDP("pipe_pressure_drop", r.PressureDrop, err, &row); len(failures) != 0 {
+		q := T(row.m) / T(row.rho)
+		r, err := PipePressureDrop(q, T(row.rho), T(row.mu), T(row.d), T(row.roughness), T(row.l), T(1))
+		if failures := checkDP("pipe_pressure_drop", float64(r.PressureDrop), err, &row); len(failures) != 0 {
 			t.Fatal(failures)
 		}
 		if err == nil {
 			fd, e := FrictionFactor(r.Reynolds, r.RelativeRoughness)
-			if e != nil || fd != r.FrictionFactor || r.HeadLoss != r.PressureDrop/row.rho ||
-				r.PressureGradient != r.PressureDrop/row.l || r.PumpingPower != r.PressureDrop*(row.m/row.rho) {
+			if e != nil || fd != r.FrictionFactor || r.HeadLoss != r.PressureDrop/T(row.rho) ||
+				r.PressureGradient != r.PressureDrop/T(row.l) || r.PumpingPower != r.PressureDrop*q {
 				t.Fatal("inconsistent pipe result")
 			}
 		}

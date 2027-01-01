@@ -296,3 +296,13 @@ cgo retains the Rust bits; pure Go agrees within fixture tolerances. `TestAgreem
 | Benchmark | BenchmarkColebrookGo | BenchmarkColebrookCgo | BenchmarkClamondGo | BenchmarkClamondCgo |
 |---|---:|---:|---:|---:|
 | ns/op | 299.9 | 482.0 | 124.5 | 265.0 |
+
+## Whole pipe
+
+`PipePressureDrop(volumeFlow, density, viscosity, diameter, roughness, length, gravity)`
+returns `PipeResult[T]` and an error, using SI inputs (m³/s, kg/m³, Pa s, m, m, m, m/s²).
+The record contains `Velocity`, `Reynolds`, `RelativeRoughness`, `FrictionFactor`,
+`PressureDrop`, `HeadLoss`, `PressureGradient`, `PumpingPower`, and `Laminar`.
+All inputs must be finite and positive; roughness may be zero and must be less
+than diameter. Derived results must be positive and finite. The function accepts
+`float64` and `float32`.

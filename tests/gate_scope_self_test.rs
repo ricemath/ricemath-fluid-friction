@@ -49,5 +49,5 @@ fn merge_without_review_base_uses_whole_gate() {
         .output()
         .expect("run gate_scope.py without a review base");
     assert_eq!(out.status.code(), Some(3));
-    assert!(out.stdout.is_empty());
+    assert_eq!(out.stdout.len(), 0);
 }

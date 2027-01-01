@@ -7,18 +7,9 @@ from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 from inspect import signature
-from typing import Protocol
 
 from ._errors import InvalidInputError
 from ._number_forms_generated import FORMS
-
-
-class _Float32(Protocol):
-    """A NumPy single-precision scalar, recognized without importing NumPy."""
-
-    def __float__(self) -> float:
-        """Return its floating value."""
-        ...
 
 
 def _is_float32(value: object) -> bool:

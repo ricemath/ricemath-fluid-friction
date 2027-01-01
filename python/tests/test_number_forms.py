@@ -16,9 +16,10 @@ def test_large_integer_refused() -> None:
 def test_boolean_refused() -> None:
     """Given a bool, when used as a real input, then refuse it."""
     with pytest.raises(TypeError):
-        friction.laminar(True)
+        friction.laminar(re=True)
 
 
 def test_fraction_dispatch() -> None:
     """Given an exact ratio, when evaluated, then match the plain result."""
-    assert friction.laminar(Fraction(128)) == friction.laminar(128.0)
+    if friction.laminar(Fraction(128)) != friction.laminar(128.0):
+        pytest.fail("ratio did not match plain call")

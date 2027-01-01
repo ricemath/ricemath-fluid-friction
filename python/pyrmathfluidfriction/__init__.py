@@ -18,6 +18,7 @@ from ._errors import NoValueError as NoValueError
 from ._errors import UnavailableError as UnavailableError
 from ._errors import UnknownMethodError as UnknownMethodError
 from ._methods import Method as Method
+from ._number_forms import _install
 from ._whole_task import PipePressureDrop as PipePressureDrop
 from ._whole_task import pipe_pressure_drop as pipe_pressure_drop
 from ._whole_task import pipe_pressure_drop_f32 as pipe_pressure_drop_f32
@@ -225,6 +226,4 @@ __all__ = [
 ]
 
 # Keep the selected compiled backend behind the type-dispatching public names.
-from ._number_forms import _install
-
 _install(globals())

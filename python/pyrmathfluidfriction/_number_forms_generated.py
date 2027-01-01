@@ -2,94 +2,354 @@
 """Number forms available through the existing Python names."""
 
 FORMS: dict[str, tuple[tuple[str, ...], bool, bool]] = {
-    "colebrook": (("re", "ed"), True, True),
-    # rm_friction_colebrook_ratio; rm_friction_colebrook_i64
-    "friction_factor": (("re", "ed"), True, True),
-    # rm_friction_friction_factor_ratio; rm_friction_friction_factor_i64
-    "friction_factor_with": (("re", "ed"), True, True),
-    # rm_friction_friction_factor_with_ratio; rm_friction_friction_factor_with_i64
-    "rectangular_laminar_product": (("aspect_ratio",), True, True),
-    # rm_friction_rectangular_laminar_product_ratio; rm_friction_rectangular_laminar_product_i64
-    "annular_laminar_product": (("radius_ratio",), True, True),
-    # rm_friction_annular_laminar_product_ratio; rm_friction_annular_laminar_product_i64
-    "rectangular_hydraulic_diameter": (("width", "height"), True, True),
-    # rm_friction_rectangular_hydraulic_diameter_ratio; rm_friction_rectangular_hydraulic_diameter_i64
-    "annular_hydraulic_diameter": (("inner_radius", "outer_radius"), True, True),
-    # rm_friction_annular_hydraulic_diameter_ratio; rm_friction_annular_hydraulic_diameter_i64
-    "moody": (("re", "ed"), True, True),
-    # rm_friction_moody_ratio; rm_friction_moody_i64
-    "alshul_1952": (("re", "ed"), True, True),
-    # rm_friction_alshul_1952_ratio; rm_friction_alshul_1952_i64
-    "wood_1966": (("re", "ed"), True, True),
-    # rm_friction_wood_1966_ratio; rm_friction_wood_1966_i64
-    "churchill_1973": (("re", "ed"), True, True),
-    # rm_friction_churchill_1973_ratio; rm_friction_churchill_1973_i64
-    "eck_1973": (("re", "ed"), True, True),
-    # rm_friction_eck_1973_ratio; rm_friction_eck_1973_i64
-    "jain_1976": (("re", "ed"), True, True),
-    # rm_friction_jain_1976_ratio; rm_friction_jain_1976_i64
-    "swamee_jain_1976": (("re", "ed"), True, True),
-    # rm_friction_swamee_jain_1976_ratio; rm_friction_swamee_jain_1976_i64
-    "churchill_1977": (("re", "ed"), True, True),
-    # rm_friction_churchill_1977_ratio; rm_friction_churchill_1977_i64
-    "chen_1979": (("re", "ed"), True, True),
-    # rm_friction_chen_1979_ratio; rm_friction_chen_1979_i64
-    "round_1980": (("re", "ed"), True, True),
-    # rm_friction_round_1980_ratio; rm_friction_round_1980_i64
-    "shacham_1980": (("re", "ed"), True, True),
-    # rm_friction_shacham_1980_ratio; rm_friction_shacham_1980_i64
-    "barr_1981": (("re", "ed"), True, True),
-    # rm_friction_barr_1981_ratio; rm_friction_barr_1981_i64
-    "zigrang_sylvester_1": (("re", "ed"), True, True),
-    # rm_friction_zigrang_sylvester_1_ratio; rm_friction_zigrang_sylvester_1_i64
-    "zigrang_sylvester_2": (("re", "ed"), True, True),
-    # rm_friction_zigrang_sylvester_2_ratio; rm_friction_zigrang_sylvester_2_i64
-    "haaland": (("re", "ed"), True, True),
-    # rm_friction_haaland_ratio; rm_friction_haaland_i64
-    "serghides_1": (("re", "ed"), True, True),
-    # rm_friction_serghides_1_ratio; rm_friction_serghides_1_i64
-    "serghides_2": (("re", "ed"), True, True),
-    # rm_friction_serghides_2_ratio; rm_friction_serghides_2_i64
-    "tsal_1989": (("re", "ed"), True, True),
-    # rm_friction_tsal_1989_ratio; rm_friction_tsal_1989_i64
-    "manadilli_1997": (("re", "ed"), True, True),
-    # rm_friction_manadilli_1997_ratio; rm_friction_manadilli_1997_i64
-    "romeo_2002": (("re", "ed"), True, True),
-    # rm_friction_romeo_2002_ratio; rm_friction_romeo_2002_i64
-    "sonnad_goudar_2006": (("re", "ed"), True, True),
-    # rm_friction_sonnad_goudar_2006_ratio; rm_friction_sonnad_goudar_2006_i64
-    "rao_kumar_2007": (("re", "ed"), True, True),
-    # rm_friction_rao_kumar_2007_ratio; rm_friction_rao_kumar_2007_i64
-    "buzzelli_2008": (("re", "ed"), True, True),
-    # rm_friction_buzzelli_2008_ratio; rm_friction_buzzelli_2008_i64
-    "avci_karagoz_2009": (("re", "ed"), True, True),
-    # rm_friction_avci_karagoz_2009_ratio; rm_friction_avci_karagoz_2009_i64
-    "papaevangelo_2010": (("re", "ed"), True, True),
-    # rm_friction_papaevangelo_2010_ratio; rm_friction_papaevangelo_2010_i64
-    "brkic_2011_1": (("re", "ed"), True, True),
-    # rm_friction_brkic_2011_1_ratio; rm_friction_brkic_2011_1_i64
-    "brkic_2011_2": (("re", "ed"), True, True),
-    # rm_friction_brkic_2011_2_ratio; rm_friction_brkic_2011_2_i64
-    "fang_2011": (("re", "ed"), True, True),
-    # rm_friction_fang_2011_ratio; rm_friction_fang_2011_i64
-    "laminar": (("re",), True, True),
-    # rm_friction_laminar_ratio; rm_friction_laminar_i64
-    "clamond": (("re", "ed"), True, True),
-    # rm_friction_clamond_ratio; rm_friction_clamond_i64
-    "blasius": (("re",), True, True),
-    # rm_friction_blasius_ratio; rm_friction_blasius_i64
-    "prandtl_von_karman_nikuradse": (("re",), True, True),
-    # rm_friction_prandtl_von_karman_nikuradse_ratio; rm_friction_prandtl_von_karman_nikuradse_i64
-    "von_karman": (("ed",), True, True),
-    # rm_friction_von_karman_ratio; rm_friction_von_karman_i64
-    "darcy_weisbach": (("fd", "l", "d", "rho", "v"), True, True),
-    # rm_friction_darcy_weisbach_ratio; rm_friction_darcy_weisbach_i64
-    "one_phase_dp": (("m", "rho", "mu", "d", "roughness", "l"), True, True),
-    # rm_friction_one_phase_dp_ratio; rm_friction_one_phase_dp_i64
-    "pipe_pressure_drop": (
-        ("volume_flow", "density", "viscosity", "diameter", "roughness", "length", "gravity"),
+    "colebrook": (
+        (
+            "re",
+            "ed",
+        ),
         True,
         True,
     ),
-    # rm_friction_pipe_pressure_drop_ratio; rm_friction_pipe_pressure_drop_i64
+    "friction_factor": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "friction_factor_with": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "rectangular_laminar_product": (
+        (
+            "aspect_ratio",
+        ),
+        True,
+        True,
+    ),
+    "annular_laminar_product": (
+        (
+            "radius_ratio",
+        ),
+        True,
+        True,
+    ),
+    "rectangular_hydraulic_diameter": (
+        (
+            "width",
+            "height",
+        ),
+        True,
+        True,
+    ),
+    "annular_hydraulic_diameter": (
+        (
+            "inner_radius",
+            "outer_radius",
+        ),
+        True,
+        True,
+    ),
+    "moody": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "alshul_1952": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "wood_1966": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "churchill_1973": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "eck_1973": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "jain_1976": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "swamee_jain_1976": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "churchill_1977": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "chen_1979": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "round_1980": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "shacham_1980": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "barr_1981": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "zigrang_sylvester_1": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "zigrang_sylvester_2": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "haaland": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "serghides_1": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "serghides_2": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "tsal_1989": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "manadilli_1997": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "romeo_2002": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "sonnad_goudar_2006": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "rao_kumar_2007": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "buzzelli_2008": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "avci_karagoz_2009": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "papaevangelo_2010": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "brkic_2011_1": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "brkic_2011_2": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "fang_2011": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "laminar": (
+        (
+            "re",
+        ),
+        True,
+        True,
+    ),
+    "clamond": (
+        (
+            "re",
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "blasius": (
+        (
+            "re",
+        ),
+        True,
+        True,
+    ),
+    "prandtl_von_karman_nikuradse": (
+        (
+            "re",
+        ),
+        True,
+        True,
+    ),
+    "von_karman": (
+        (
+            "ed",
+        ),
+        True,
+        True,
+    ),
+    "darcy_weisbach": (
+        (
+            "fd",
+            "l",
+            "d",
+            "rho",
+            "v",
+        ),
+        True,
+        True,
+    ),
+    "one_phase_dp": (
+        (
+            "m",
+            "rho",
+            "mu",
+            "d",
+            "roughness",
+            "l",
+        ),
+        True,
+        True,
+    ),
+    "pipe_pressure_drop": (
+        (
+            "volume_flow",
+            "density",
+            "viscosity",
+            "diameter",
+            "roughness",
+            "length",
+            "gravity",
+        ),
+        True,
+        True,
+    ),
 }

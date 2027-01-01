@@ -5,6 +5,7 @@ use warnings;
 
 use Carp qw(croak);
 use Exporter 'import';
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::FluidFriction::FFI;
 use Math::RiceMath::FluidFriction::Measured;
 
@@ -56,7 +57,7 @@ my @TABLE = (
     [ annular_hydraulic_diameter => 'annular_hydraulic_diameter', [qw(inner_radius outer_radius)] ],
 );
 
-our @EXPORT_OK   = ( ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ), 'laminar_transition_pipe' );
+our @EXPORT_OK   = ( ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ), qw(laminar_transition_pipe method_count method_name pipe_pressure_drop) );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 # The C function is bound at the first call, so loading the module needs no library.
@@ -106,6 +107,46 @@ sub laminar_transition_pipe {
     $TRANSITION //= Math::RiceMath::FluidFriction::FFI::platypus()
         ->function( rm_friction_laminar_transition_pipe => [] => 'double' );
     return $TRANSITION->call();
+}
+
+
+# Metadata bindings are lazy, just like scalar calculations.
+my ( $METHOD_COUNT, $METHOD_NAME, $PIPE );
+
+sub method_count {
+    croak 'method_count expects 0 arguments' if @_ != 0;
+    $METHOD_COUNT //= Math::RiceMath::FluidFriction::FFI::platypus()
+        ->function( rm_friction_method_count => [] => 'sint32' );
+    return $METHOD_COUNT->call();
+}
+
+sub method_name {
+    croak 'method_name expects 1 argument' if @_ != 1;
+    my ($method) = @_;
+    croak 'unknown method' if !defined $method || ref $method
+        || $method !~ /\A[0-9]+\z/xms || $method >= method_count();
+    $METHOD_NAME //= Math::RiceMath::FluidFriction::FFI::platypus()
+        ->function( rm_friction_method_name => ['sint32'] => 'string' );
+    return $METHOD_NAME->call($method);
+}
+
+sub pipe_pressure_drop {
+    croak 'pipe_pressure_drop expects 7 arguments' if @_ != 7;
+    croak 'pipe_pressure_drop expects plain numbers' if grep { ref $_ } @_;
+    $PIPE //= Math::RiceMath::FluidFriction::FFI::platypus()
+        ->function( rm_friction_pipe_pressure_drop => [ ( 'double' ) x 7, 'opaque' ] => 'sint32' );
+    # Eight doubles and one int32, with space for the C record's trailing alignment.
+    my $buffer = pack 'd8lxx', (0) x 9;
+    $buffer .= pack 'x8';
+    my ($pointer) = scalar_to_buffer($buffer);
+    my $status = $PIPE->call( @_, $pointer );
+    Math::RiceMath::FluidFriction::FFI::throw_status($status) if $status != 0;
+    my @values = unpack 'd8l', $buffer;
+    my @names = qw(velocity reynolds relative_roughness friction_factor pressure_drop
+        head_loss pressure_gradient pumping_power regime);
+    my %result;
+    @result{@names} = @values;
+    return \%result;
 }
 
 1;
@@ -159,6 +200,24 @@ double precision. C<_f32> names use single precision. See L</NUMBER TYPES AND AC
 For every call below, C<re> is finite and greater than zero. C<ed> is roughness divided by diameter, finite and nonnegative. Both have no unit. Published formula ranges are not checked. Invalid inputs
 throw C<InvalidInput>. Results that are not positive and finite throw C<NoValue>. A missing library throws C<LibraryNotFound>. Wrong argument counts call C<croak> with plain text. See L</ERRORS> for
 native status errors. Single-precision variants use their base function's inputs, units and errors, after conversion to single precision.
+
+=head2 method_count
+
+C<method_count()> returns the number of friction methods. It accepts no arguments.
+
+=head2 method_name
+
+C<method_name($method)> returns the name of a zero-based method identifier.
+An unknown identifier or a wrong argument count calls C<croak>.
+
+=head2 pipe_pressure_drop
+
+C<pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)>
+returns a hash reference with C<velocity>, C<reynolds>, C<relative_roughness>, C<friction_factor>,
+C<pressure_drop>, C<head_loss>, C<pressure_gradient>, C<pumping_power>, and C<regime> (0 laminar, 1 turbulent).
+Inputs use SI units: m3/s, kg/m3, Pa s, m, m, m, m/s2. All inputs must be finite and positive,
+except roughness may be zero and must be below diameter. Native errors throw the same typed
+exceptions as the scalar functions. This function accepts plain numbers only.
 
 =head2 colebrook
 

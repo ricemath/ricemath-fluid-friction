@@ -1873,3 +1873,15 @@ Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_pr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Method metadata and whole pipe
+
+`method_count()` returns the number of friction methods; `method_name($method)`
+returns the name of a zero-based identifier. Invalid identifiers call `croak`.
+`pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)`
+accepts plain numbers in SI units (m³/s, kg/m³, Pa s, m, m, m, m/s²) and returns
+a hash reference with `velocity`, `reynolds`, `relative_roughness`, `friction_factor`,
+`pressure_drop`, `head_loss`, `pressure_gradient`, `pumping_power`, and `regime`
+(0 laminar, 1 turbulent). Inputs must be positive and finite, except roughness
+may be zero and must be less than diameter. Errors use the scalar functions' typed
+exceptions. Derived outputs must be positive and finite.

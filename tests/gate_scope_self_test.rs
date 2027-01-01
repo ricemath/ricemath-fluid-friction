@@ -31,3 +31,23 @@ fn gate_scope_self_test_passes() {
         "unexpected output:\n{text}"
     );
 }
+
+#[test]
+fn merge_without_review_base_uses_whole_gate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let script = root.join("tools/gate_scope.py");
+    if !script.exists() {
+        return;
+    }
+    // Given no review base, when invoked for a merge, then the whole gate is selected.
+    let out = Command::new("python3")
+        .arg("-I")
+        .arg(script)
+        .arg("target/gate-scope-unused.sh")
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .current_dir(root)
+        .output()
+        .expect("run gate_scope.py without a review base");
+    assert_eq!(out.status.code(), Some(3));
+    assert_eq!(out.stdout.len(), 0);
+}

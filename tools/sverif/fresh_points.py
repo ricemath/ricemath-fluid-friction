@@ -242,6 +242,7 @@ def main() -> None:
     parser.add_argument("--fluids-src", type=Path)
     parser.add_argument("--scope-added", action="store_true",
                         help="only replace the rows of the functions added since 2026-12-07")
+    parser.add_argument("--proofs", action="store_true", help="generate independent limit/property points only")
     parser.add_argument("--auxiliary", action="store_true",
                         help="also regenerate boundary and derivation artifacts")
     args = parser.parse_args()
@@ -253,6 +254,9 @@ def main() -> None:
     formulas = importlib.import_module("formulas")
     mp.mp.dps = 60
     assert mp.mp.dps == 60
+    if args.proofs:
+        property_rows(root, mp, formulas)
+        return
     if args.scope_added:
         append_scope_added(root, mp, formulas)
         return
@@ -428,6 +432,25 @@ def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
                 lambda *xs: generator.dp_formula(formulas.MP, xs)[3],
                 (flow, 997.25, 0.00113, 0.137, 0.000031, 7.25)))
     return rows
+
+
+def property_rows(root: Path, mp: ModuleType, formulas: ModuleType) -> None:
+    """Generate independently rounded O values for rough/smooth limits and upper ed."""
+    rows = [f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} dps 60",
+            "function\tkind\tre\ted\to"]
+    for kind in ("f64", "f32"):
+        for name, fn, _, signature, *_ in formulas.FUNCTIONS:
+            if name == "friction_factor":
+                continue
+            points = [(87321.5, 0.05), (87321.5, 1.0)] if signature == "re_ed" else []
+            if name in ("colebrook", "clamond", "prandtl_von_karman_nikuradse", "von_karman"):
+                points += [(r, e) for r in (8732.5, 873215.0, 8.73215e9, 8.73215e12)
+                           for e in (0.0, 1e-10, 0.000237, 0.00371, 0.05)]
+            for re0, ed0 in points:
+                re, ed = _round(kind, re0), _round(kind, ed0)
+                o = oracle_value(fn, formulas.MP, mp, re, ed)
+                rows.append("\t".join(map(str, (name, kind, re, ed, o))))
+    (root / "tests/sverif/generated/properties.tsv").write_text("\n".join(rows) + "\n")
 
 
 def append_scope_added(root: Path, mp: ModuleType, formulas: ModuleType) -> None:

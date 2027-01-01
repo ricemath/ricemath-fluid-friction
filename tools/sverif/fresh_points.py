@@ -315,7 +315,7 @@ NEW_FUNCTIONS = (
     "rectangular_hydraulic_diameter", "annular_hydraulic_diameter",
     "rectangular_laminar_product_u", "annular_laminar_product_u",
     "rectangular_hydraulic_diameter_u", "annular_hydraulic_diameter_u",
-    "darcy_weisbach_u", "friction_factor_u",
+    "darcy_weisbach_u", "friction_factor_u", "friction_factor_with_u", "one_phase_dp_u",
 )
 
 
@@ -413,6 +413,20 @@ def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
         for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):
             rows.append(_uncertain_row(mp, "friction_factor_u", kind,
                 lambda r, e: clam(formulas.MP, r, e), (re0, ed0)))
+        for name, fn, _, signature, *_ in formulas.FUNCTIONS:
+            if name == "friction_factor":
+                continue
+            def method(r: MpF, e: MpF, fn: Callable[..., Any] = fn,
+                       signature: str = signature) -> MpF:
+                return fn(formulas.MP, r, e)
+            for re0, ed0 in ((73123.25, 0.000237), (873215.0, 0.00371)):
+                rows.append(_uncertain_row(mp, "friction_factor_with_u@" + name,
+                                           kind, method, (re0, ed0)))
+        generator = importlib.import_module("gen_fixtures")
+        for flow in (0.000137, 0.0173, 1.731):
+            rows.append(_uncertain_row(mp, "one_phase_dp_u", kind,
+                lambda *xs: generator.dp_formula(formulas.MP, xs)[3],
+                (flow, 997.25, 0.00113, 0.137, 0.000031, 7.25)))
     return rows
 
 
@@ -420,7 +434,7 @@ def append_scope_added(root: Path, mp: ModuleType, formulas: ModuleType) -> None
     """Replace the scope-added rows of the TSV and refresh its first line."""
     target = root / "tests/sverif/generated/fresh_points.tsv"
     keep = [ln for ln in target.read_text().splitlines()
-            if ln.split("\t")[0] not in NEW_FUNCTIONS]
+            if ln.split("\t")[0].split("@")[0] not in NEW_FUNCTIONS]
     head = keep[0].split(" v3 ")[1] if " v3 " in keep[0] else keep[0].split(" v4 ")[1]
     keep[0] = (f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
                f"v4 {head}")

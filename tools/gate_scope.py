@@ -85,16 +85,27 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         # Match complete tokens; longest aliases keep excel-xll separate from excel.
-        stems = {stem: lang for lang, (_, _, aliases) in LANGUAGES.items() for stem in aliases}
-        pattern = "|".join(re.escape(stem) for stem in sorted(stems, key=len, reverse=True))
+        stems = {
+            stem: lang
+            for lang, (_, _, aliases) in LANGUAGES.items()
+            for stem in aliases
+        }
+        pattern = "|".join(
+            re.escape(stem) for stem in sorted(stems, key=len, reverse=True)
+        )
         found = {
             stems[match[0]]
-            for match in re.finditer(rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])", name.rsplit("/", 1)[-1])
+            for match in re.finditer(
+                rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])",
+                name.rsplit("/", 1)[-1],
+            )
         }
         return found.pop() if len(found) == 1 else None
-    if (name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
-            or name.startswith(NEUTRAL)
-            or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt"})):
+    if (
+        name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
+        or name.startswith(NEUTRAL)
+        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt"})
+    ):
         return ""
     return None
 
@@ -116,6 +127,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title.startswith("Notebook:"):
+        return "python"
     found = [
         k
         for k, (words, _, _) in LANGUAGES.items()
@@ -125,6 +138,19 @@ def language(title: str) -> str | None:
         "MATLAB and Octave"
     )
     return found[0] if len(found) == 1 and not listed else None
+
+
+def review_text() -> str:
+    """Expose the titles of gate parts to review selection, preserving their subshells."""
+    text = GATE.read_text()
+    loop = re.compile(r"^for part in tools/gate\.d/[^\n]+; do\n.*?^done\n", re.M | re.S)
+    parts = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        body = path.read_text()
+        titles = [match[1] for line in body.splitlines() if (match := STEP.match(line))]
+        title = titles[0] if titles else f"Repository gate part: {path.name}"
+        parts.append(f'step "{title}"\n(\n{body}\n)\n')
+    return loop.sub(lambda _: "".join(parts), text)
 
 
 @lru_cache(maxsize=2)
@@ -247,7 +273,7 @@ def valid(text: str) -> bool:
 
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
-    text = GATE.read_text()
+    text = review_text()
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -279,7 +305,11 @@ def self_test() -> int:
         if kept(files) != want
     ]
     for lang in [*LANGUAGES, "rust", ""]:
-        selected = kept([f"{lang}/example"]) if lang in LANGUAGES else ({lang} if lang else set())
+        selected = (
+            kept([f"{lang}/example"])
+            if lang in LANGUAGES
+            else ({lang} if lang else set())
+        )
         short, left_out = shorten(text, selected or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
@@ -289,6 +319,10 @@ def self_test() -> int:
             errors.append(f"{lang}: a repository check is left out")
         if lang == "rust" and any(CORE.match(title) for title in left_out):
             errors.append("tests: a Rust step is left out")
+        for title, _ in sections(short):
+            binding = language(title)
+            if binding and binding not in selected and title not in REPOSITORY:
+                errors.append(f"{lang}: unrelated binding step retained: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
@@ -302,7 +336,7 @@ def main() -> int:
     langs = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if langs is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), langs)
+    short, left_out = shorten(review_text(), langs)
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)

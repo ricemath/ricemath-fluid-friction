@@ -43,6 +43,22 @@ try {
       }
       const [kind, precision] = f;
       assert.ok(precision === "f64" || precision === "f32", "unknown precision");
+      if (kind === "U") {
+        assert.equal(f.length, 8, "uncertain field count");
+        const [family, method] = f[2].split("@");
+        const name = family.replace(/_u$/, "");
+        const xs = f[3].split(",").map((v) => fromBits(v, precision));
+        const sd = f[4].split(",").map((v) => fromBits(v, precision));
+        const args = xs.map((value, i) => ({ value, stdDev: sd[i] }));
+        if (method) args.unshift(method);
+        const result = ff[precision][name](...args);
+        assert.equal(bits(result.value, precision), f[5], "uncertain value bits");
+        assert.equal(bits(result.stdDev, precision), f[6], "standard deviation bits");
+        assert.deepEqual(result.gradient.map((g) => bits(g, precision)), f[7].split(","), "gradient bits");
+        seen[precision].add(name);
+        calls++;
+        continue;
+      }
       const lengths = { F: 7, W: 7, P: 10, Q: 9 };
       assert.ok(Object.hasOwn(lengths, kind), "unknown line kind");
       assert.equal(f.length, lengths[kind], "field count");

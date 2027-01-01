@@ -16,7 +16,7 @@ RESULTS_VARIABLE = "RICEMATH_FLUID_FRICTION_RESULTS"
 FORMATS = {"f64": ">d", "f32": ">f"}
 END_FIELDS = 2
 DUCT_FUNCTION_COUNT = 4
-FIELD_COUNTS = {"F": 7, "W": 7, "P": 10, "Q": 9}
+FIELD_COUNTS = {"F": 7, "W": 7, "P": 10, "Q": 9, "U": 8}
 ERROR_TYPES = {
     1: friction.InvalidInputError,
     2: friction.NoValueError,
@@ -82,6 +82,14 @@ def load_replay_results() -> tuple[list[Row], int]:
         check(len(fields) == FIELD_COUNTS[kind], f"{context}: field count")
         precision = fields[1]
         check(precision in FORMATS, f"{context}: unknown precision")
+        if kind == "U":
+            for index in (3, 4, 7):
+                for pattern in fields[index].split(","):
+                    from_bits(pattern, precision)
+            from_bits(fields[5], precision)
+            from_bits(fields[6], precision)
+            rows.append(Row(number, kind, precision, fields[2], tuple(fields[3:]), 0, fields[5]))
+            continue
         name = {"P": "one_phase_dp", "Q": "darcy_weisbach"}.get(kind, fields[2])
         inputs = tuple(fields[2 if kind in {"P", "Q"} else 3 : -2])
         check(kind == "F" or "-" not in inputs, f"{context}: missing input")
@@ -113,6 +121,9 @@ def test_fixture_calls_equal_bits(replay_results: tuple[list[Row], int]) -> None
     for row in rows:
         context = f"line {row.line}: {row.kind} {row.name} {row.precision}"
         suffix = "_f32" if row.precision == "f32" else ""
+        if row.kind == "U":
+            check_uncertain_row(row)
+            continue
         name = "friction_factor_with" if row.kind == "W" else row.name
         args = [from_bits(pattern, row.precision) for pattern in row.inputs if pattern != "-"]
         if row.kind == "W":
@@ -144,7 +155,7 @@ def test_every_function_is_replayed(replay_results: tuple[list[Row], int]) -> No
     rows, end = replay_results
     check(len(rows) == end and end > 0, f"END count {end}, replay calls {len(rows)}")
     seen = {
-        ("friction_factor_with" if row.kind == "W" else row.name)
+        ("friction_factor_with" if row.kind == "W" else row.name.split("@")[0].removesuffix("_u"))
         + ("_f32" if row.precision == "f32" else "")
         for row in rows
     }
@@ -229,3 +240,22 @@ def test_duct_domain_errors(
     with pytest.raises(friction.InvalidInputError) as caught:
         getattr(friction, name + suffix)(*args)
     check(caught.value.input == parameter, f"{name}: incorrect error input")
+
+
+def check_uncertain_row(row: Row) -> None:
+    """Given fresh uncertain inputs, replay native values and derivatives through Python."""
+    from types import SimpleNamespace
+
+    family, _, method = row.name.partition("@")
+    name = family.removesuffix("_u") + ("_f32" if row.precision == "f32" else "")
+    values, deviations, _, expected_sd, expected_gradient = row.inputs
+    xs = [from_bits(v, row.precision) for v in values.split(",")]
+    sd = [from_bits(v, row.precision) for v in deviations.split(",")]
+    args = [SimpleNamespace(nominal=v, std_dev=s) for v, s in zip(xs, sd, strict=True)]
+    if method:
+        args.insert(0, friction.Method[method.upper()])
+    result = getattr(friction, name)(*args)
+    check(to_bits(result.value, row.precision) == row.bits, f"{row.name}: nominal bits")
+    check(to_bits(result.std_dev, row.precision) == expected_sd, f"{row.name}: deviation bits")
+    check([to_bits(g, row.precision) for g in result.gradient] == expected_gradient.split(","),
+          f"{row.name}: gradient bits")

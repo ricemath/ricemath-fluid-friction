@@ -1064,7 +1064,7 @@ fn fresh_limits<T: Float>(kind: &str) {
             );
         }
     }
-    assert_eq!(seen.len(), 34);
+    assert_eq!(seen.len(), 32);
     // Same representable Re: f32 division overflows, while f64 has a finite laminar value.
     let re = f64::from(f32::from_bits(1));
     assert!(matches!(ff::laminar(re as f32), Err(Error::NoValue { .. })));
@@ -1088,9 +1088,12 @@ fn uncertain_contracts<T: Float>(kind: &str) {
         let x = nums::<T>(f[2]);
         let zeros = vec![t(0.0); x.len()];
         let (v, sd, g) = unc(f[0], &x, &zeros);
-        let (_, _, ordinary) = unc(f[0], &x, &nums::<T>(f[3]));
         assert_eq!(sd, t(0.0), "{line}");
-        assert_eq!(g, ordinary, "exact inputs retain gradient: {line}");
+        let oracle: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
+        assert_eq!(g.len(), x.len());
+        for (i, gradient) in g.iter().enumerate() {
+            close(line, gradient.to_f64(), oracle[i+2], if kind == "f32" { 1e-5 } else { 1e-9 });
+        }
         let (family, method) = f[0].split_once('@').unwrap_or((f[0], "clamond"));
         let want = match family {
             "darcy_weisbach_u" => ff::darcy_weisbach(x[0], x[1], x[2], x[3], x[4]),

@@ -47,7 +47,7 @@ func sverifScalar[T Float](t *testing.T, f []string) (T, error) {
 		case "annular_hydraulic_diameter":
 			return AnnularHydraulicDiameter(T(x[0]), T(x[1]))
 		case "one_phase_dp":
-			return OnePhaseDP(T(x[0]), T(x[1]), T(x[2]), T(x[3]), T(x[4]), T(x[5]))
+			return OnePhaseDp(T(x[0]), T(x[1]), T(x[2]), T(x[3]), T(x[4]), T(x[5]))
 		case "darcy_weisbach":
 			return DarcyWeisbach(T(x[0]), T(x[1]), T(x[2]), T(x[3]), T(x[4]))
 		}
@@ -79,7 +79,7 @@ func sverifUncertain(t *testing.T, f []string) {
 	case "darcy_weisbach":
 		call = DarcyWeisbachPropagate
 	case "one_phase_dp":
-		call = OnePhaseDPPropagate
+		call = OnePhaseDpPropagate
 	}
 	if call == nil {
 		t.Fatalf("missing fresh propagator %s", name)
@@ -103,7 +103,7 @@ func sverifFresh[T Float](t *testing.T, kind string) {
 		t.Fatal(err)
 	}
 	ks := map[string]float64{}
-	for _, row := range readFriction[T](t, fixtureFile[T]("friction")) {
+	for _, row := range readFriction(t, fixtureFile[T]("friction")) {
 		ks[row.function] = row.k
 	}
 	for _, row := range readPressure[T](t) {

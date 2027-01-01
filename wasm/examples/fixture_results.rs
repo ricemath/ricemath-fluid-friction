@@ -300,7 +300,7 @@ fn fresh_points<T: Bits>(ducts: bool) -> Fallible<usize> {
         if f[1] != T::PRECISION { continue; }
         let name = f[0];
         if name.split('@').next().unwrap().ends_with("_u") {
-            if !ducts { continue; }
+            if !ducts || !std::env::args().any(|a| a == "--uncertain") { continue; }
             let x = fresh_support::numbers::<T>(f[2]);
             let sd = fresh_support::numbers::<T>(f[3]);
             let (v, u, g) = fresh_support::uncertain(name, &x, &sd);

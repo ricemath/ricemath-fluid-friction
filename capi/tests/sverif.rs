@@ -1,0 +1,92 @@
+//! Fresh independent inputs replayed through the C boundary with native core bits.
+#[path = "../../tests/sverif/support.rs"]
+mod support;
+use ricemath_fluid_friction::Float;
+use ricemath_fluid_friction_capi::*;
+
+macro_rules! replay {
+    ($test:ident, $t:ty, $kind:literal, $with:ident, $propwith:ident,
+     [$($name:literal => $plain:ident, $prop:ident;)*]) => {
+        #[test]
+        fn $test() {
+            let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+            let mut count = 0;
+            for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
+                let f: Vec<_> = line.split('\t').collect();
+                if f[1] != $kind { continue; }
+                let (family, method) = f[0].split_once('@').unwrap_or((f[0], "clamond"));
+                let uncertain = family.ends_with("_u");
+                let name = family.strip_suffix("_u").unwrap_or(family);
+                let x: Vec<$t> = if uncertain || name.contains("hydraulic") || name.contains("laminar_product") || name == "one_phase_dp" || name == "darcy_weisbach" {
+                    support::numbers(f[2])
+                } else {
+                    [f[2], f[3]].iter().map(|s| if *s == "-" { 1.0 } else { s.parse().unwrap() }).collect()
+                };
+                let (mut value, mut sd, mut note) = (-1.0 as $t, -1.0 as $t, -1);
+                let mut gradient = vec![-1.0 as $t; x.len()];
+                let status;
+                if uncertain {
+                    let deviations = support::numbers::<$t>(f[3]);
+                    // SAFETY: vectors and output slots have the count required by each selected function; optional correlation/detail are NULL.
+                    status = unsafe {
+                        macro_rules! call {
+                            ($func:ident) => { $func(x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()) };
+                        }
+                        match name {
+                            "friction_factor_with" => $propwith(support::method(method) as i32, x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()),
+                            $($name => call!($prop),)*
+                            _ => panic!("missing C uncertain {name}"),
+                        }
+                    };
+                    assert_eq!(status, 0, "{line}");
+                    let (v, u, g) = support::uncertain(f[0], &x, &deviations);
+                    assert_eq!(value.to_bits(), v.to_bits(), "{line}");
+                    assert_eq!(sd.to_bits(), u.to_bits(), "{line}");
+                    assert_eq!(gradient.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), g.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "{line}");
+                } else {
+                    // Propagate with zero deviations also exercises each C scalar value path, including exact-input gradients.
+                    let deviations = vec![0.0 as $t; x.len()];
+                    let core = support::scalar(name, &x);
+                    // SAFETY: inputs, deviations and all outputs have their documented lengths.
+                    status = unsafe {
+                        macro_rules! call {
+                            ($func:ident) => { $func(x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()) };
+                        }
+                        match name {
+                            "friction_factor_with" => $with(support::method(method) as i32, x[0], x[1], &raw mut value),
+                            $($name => call!($prop),)*
+                            _ => {
+                                // Ordinary correlations are exercised through their dispatcher ID.
+                                $with(support::method(name) as i32, x[0], x[1], &raw mut value)
+                            }
+                        }
+                    };
+                    match core {
+                        Ok(v) => { assert_eq!(status, 0, "{line}"); assert_eq!(value.to_bits(), v.to_bits(), "{line}"); }
+                        Err(_) => assert_ne!(status, 0, "{line}"),
+                    }
+                }
+                count += 1;
+            }
+            assert!(count > 300, "fresh replay count {count}");
+        }
+    };
+}
+replay!(fresh_f64, f64, "f64", rm_friction_friction_factor_with, rm_friction_friction_factor_with_propagate, [
+    "rectangular_laminar_product" => rm_friction_rectangular_laminar_product, rm_friction_rectangular_laminar_product_propagate;
+    "annular_laminar_product" => rm_friction_annular_laminar_product, rm_friction_annular_laminar_product_propagate;
+    "rectangular_hydraulic_diameter" => rm_friction_rectangular_hydraulic_diameter, rm_friction_rectangular_hydraulic_diameter_propagate;
+    "annular_hydraulic_diameter" => rm_friction_annular_hydraulic_diameter, rm_friction_annular_hydraulic_diameter_propagate;
+    "friction_factor" => rm_friction_friction_factor, rm_friction_friction_factor_propagate;
+    "darcy_weisbach" => rm_friction_darcy_weisbach, rm_friction_darcy_weisbach_propagate;
+    "one_phase_dp" => rm_friction_one_phase_dp, rm_friction_one_phase_dp_propagate;
+]);
+replay!(fresh_f32, f32, "f32", rm_friction_friction_factor_with_f32, rm_friction_friction_factor_with_propagate_f32, [
+    "rectangular_laminar_product" => rm_friction_rectangular_laminar_product_f32, rm_friction_rectangular_laminar_product_propagate_f32;
+    "annular_laminar_product" => rm_friction_annular_laminar_product_f32, rm_friction_annular_laminar_product_propagate_f32;
+    "rectangular_hydraulic_diameter" => rm_friction_rectangular_hydraulic_diameter_f32, rm_friction_rectangular_hydraulic_diameter_propagate_f32;
+    "annular_hydraulic_diameter" => rm_friction_annular_hydraulic_diameter_f32, rm_friction_annular_hydraulic_diameter_propagate_f32;
+    "friction_factor" => rm_friction_friction_factor_f32, rm_friction_friction_factor_propagate_f32;
+    "darcy_weisbach" => rm_friction_darcy_weisbach_f32, rm_friction_darcy_weisbach_propagate_f32;
+    "one_phase_dp" => rm_friction_one_phase_dp_f32, rm_friction_one_phase_dp_propagate_f32;
+]);

@@ -45,3 +45,9 @@ Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given the fresh points, when each binding replay runs, then each result has the same bits and status as the Rust core in f32 and f64.
 2. Given the gate, when it runs, then each binding replay test passes in under 1 minute.
+
+STATUS OF THE FINDINGS (closed in this task)
+F3 (D6.4), F8 (D6.8): repaired. The rustdoc of the listed functions and the eight duct functions states f32 rounding and accuracy. Proof: `cargo test --offline --test sverif` -> f32_accuracy_documented and duct_f32_documented pass, no `#[ignore]` left.
+F9 (D6.9): repaired. The 12 duct specs use `not read: no locator`. Proof: duct_spec_locators and specification_contracts pass.
+F10 (D5.13): repaired. The crate documentation in src/lib.rs says the bindings declare the duct functions. Proof: duct_binding_statement_true passes.
+F4 (D2.x, D3.x, D4.x, D5.1 to D5.6, D5.12, D7.x): not closed here. It needs new fresh points from an independent source and replay through the C, wasm, Go and Python bindings; these are the rows SVERIF-FIX-R5-3 and SVERIF-FIX-R5-4 above and are still open.

@@ -95,7 +95,9 @@ await test("Given wrapper errors, when mapped, then codes and other errors survi
 
 await test("Given method indexes, when metadata is queried, then names match wasm and invalid indexes fail", (): void => {
   assert.equal(methodCount(), METHODS.length);
-  METHODS.forEach((name, index) => assert.equal(methodName(index), name));
+  METHODS.forEach((name, index) => {
+    assert.equal(methodName(index), name);
+  });
   for (const index of [-1, METHODS.length, 0.5, NaN, Infinity]) {
     assert.throws(() => methodName(index), { code: "#VALUE!" });
   }

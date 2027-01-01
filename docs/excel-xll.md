@@ -253,3 +253,9 @@ An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as
 name at a zero-based integer index. An invalid index gives `#VALUE!`.
 `VERSION()` returns the C library version as worksheet text. Use the namespace
 `FLUIDFRICTION` for each call.
+
+| Excel id | Exported procedure | Result |
+|---|---|---|
+| `METHOD_NAME` | `ff_method_name` | Text for a zero-based method index |
+| `METHOD_COUNT` | `ff_method_count` | Number of friction methods |
+| `VERSION` | `ff_version` | C library version text |

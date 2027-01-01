@@ -1089,8 +1089,9 @@ export function methodCount(): number {
  */
 export function methodName(method: number): string {
   return call(() => {
-    if (!Number.isInteger(method) || method < 0 || method >= METHODS.length)
+    const name = METHODS[method];
+    if (!Number.isInteger(method) || name === undefined)
       throw new FrictionError(6, "unknown_method", "method");
-    return METHODS[method]!;
+    return name;
   });
 }

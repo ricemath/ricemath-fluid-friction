@@ -209,16 +209,16 @@ native status errors. Single-precision variants use their base function's inputs
 
 =head2 method_count
 
-C<method_count()> returns the number of friction methods. It accepts no arguments.
+C<method_count> returns the number of friction methods. It accepts no arguments.
 
 =head2 method_name
 
-C<method_name($method)> returns the name of a zero-based method identifier.
+C<method_name> returns the name of a zero-based method identifier.
 An unknown identifier or a wrong argument count calls C<croak>.
 
 =head2 pipe_pressure_drop
 
-C<pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)>
+C<pipe_pressure_drop> takes C<($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)>
 returns a hash reference with C<velocity>, C<reynolds>, C<relative_roughness>, C<friction_factor>,
 C<pressure_drop>, C<head_loss>, C<pressure_gradient>, C<pumping_power>, and C<regime> (0 laminar, 1 turbulent).
 Inputs use SI units: m3/s, kg/m3, Pa s, m, m, m, m/s2. All inputs must be finite and positive,

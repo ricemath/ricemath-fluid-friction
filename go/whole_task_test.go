@@ -20,12 +20,13 @@ func pipePressureReplay[T Float](t *testing.T) {
 		} // The full pipe requires roughness below diameter.
 		q := T(row.m) / T(row.rho)
 		r, err := PipePressureDrop(q, T(row.rho), T(row.mu), T(row.d), T(row.roughness), T(row.l), T(1))
-		if failures := checkDP("pipe_pressure_drop", float64(r.PressureDrop), err, &row); len(failures) != 0 {
+		if failures := checkDP("pipe_pressure_drop", r.PressureDrop, err, &row); len(failures) != 0 {
 			t.Fatal(failures)
 		}
 		if err == nil {
 			fd, e := FrictionFactor(r.Reynolds, r.RelativeRoughness)
-			if e != nil || fd != r.FrictionFactor || r.HeadLoss != r.PressureDrop/T(row.rho) ||
+			dp, dpErr := DarcyWeisbach(fd, T(row.l), T(row.d), T(row.rho), r.Velocity)
+			if dpErr != nil || dp != r.PressureDrop || e != nil || fd != r.FrictionFactor || r.HeadLoss != r.PressureDrop/T(row.rho) ||
 				r.PressureGradient != r.PressureDrop/T(row.l) || r.PumpingPower != r.PressureDrop*q {
 				t.Fatal("inconsistent pipe result")
 			}

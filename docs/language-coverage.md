@@ -7,6 +7,12 @@ The check `tools/check_language_functions.py` runs in the gate and reads this ta
 
 | language | function | reason |
 |---|---|---|
+| go | method_count | the name is `len(Methods())` |
+| go | method_name | the name is `Method.Name()` |
+| go | status_input | the name is `InvalidInputError.Name`; Go returns a typed error with the input name instead of an encoded C status position. |
+| java | pipe_pressure_drop | The scalar Java binding exposes the constituent calculations; its coverage test and README exclude the compound C result record. |
+| matlab | pipe_pressure_drop | The MEX value dispatcher returns numeric arrays from scalar C outputs; the compound C result record is excluded by the language guide. Use the constituent calculations. |
+| r | pipe_pressure_drop | The vectorized R binding returns numeric vectors from scalar C outputs; the compound C result record is excluded by the README. Use the constituent calculations. |
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

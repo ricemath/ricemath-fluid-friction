@@ -91,6 +91,18 @@ re: must be finite and greater than 0
 invalid input re: must be finite and greater than 0
 ```
 
+## Whole pipe
+
+`PipePressureDrop(volumeFlow, density, viscosity, diameter, roughness, length, gravity)`
+returns a `PipeResult[T]` and an error. Inputs use m³/s, kg/m³, Pa s, m, m, m,
+and m/s². The result holds `Velocity`, `Reynolds`, `RelativeRoughness`,
+`FrictionFactor`, `PressureDrop`, `HeadLoss`, `PressureGradient`, `PumpingPower`,
+and `Laminar`. All inputs must be positive and finite, except roughness may be
+zero and must be below diameter. Derived values must be positive and finite.
+The generic function accepts both `float64` and `float32`.
+`len(Methods())` gives the method count, `Method.Name()` gives its name, and
+`InvalidInputError.Name` identifies an invalid input.
+
 ## Functions
 
 - **Fluid**: A liquid or a gas that flows.

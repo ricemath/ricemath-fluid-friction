@@ -103,7 +103,7 @@ fn fresh_result<T: Float>(
     }
 }
 // Rows of the section "Scope added since 2026-12-07"; `scope_added` checks them.
-const SCOPE_ADDED: [&str; 10] = [
+const SCOPE_ADDED: [&str; 12] = [
     "rectangular_laminar_product",
     "annular_laminar_product",
     "rectangular_hydraulic_diameter",
@@ -114,6 +114,8 @@ const SCOPE_ADDED: [&str; 10] = [
     "annular_hydraulic_diameter_u",
     "darcy_weisbach_u",
     "friction_factor_u",
+    "friction_factor_with_u",
+    "one_phase_dp_u",
 ];
 fn fresh<T: Float>(kind: &str) {
     let fixtures = common::read_friction(common::friction_file::<T>());
@@ -128,7 +130,7 @@ fn fresh<T: Float>(kind: &str) {
     let mut count = 0;
     for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind || SCOPE_ADDED.contains(&f[0]) {
+        if f[1] != kind || SCOPE_ADDED.contains(&f[0].split('@').next().unwrap()) {
             continue;
         }
         inventory
@@ -622,6 +624,9 @@ fn plain_value<T: Float>(name: &str, x: &[T]) -> Result<T, Error> {
 }
 // Returns (value, std_dev, gradient) of the `_u` and `_propagate` forms; the `_u` bits must equal.
 fn unc<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
+    let (name, method) = name.split_once('@').map_or((name, None), |(n, m)| {
+        (n, Some(Method::ALL.into_iter().find(|v| v.name() == m).unwrap()))
+    });
     let m = |i: usize| Measured::new(x[i], s[i]).unwrap();
     macro_rules! both {
         ($u:expr, $p:expr) => {{
@@ -671,6 +676,16 @@ fn unc<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
             ff::friction_factor_u(m(0), m(1)),
             ff::friction_factor_propagate([x[0], x[1]], [s[0], s[1]], None)
         ),
+        "friction_factor_with_u" => both!(
+            ff::friction_factor_with_u(method.unwrap(), m(0), m(1)),
+            ff::friction_factor_with_propagate(method.unwrap(), [x[0], x[1]], [s[0], s[1]], None)
+        ),
+        "one_phase_dp_u" => both!(
+            ff::one_phase_dp_u(m(0), m(1), m(2), m(3), m(4), m(5)),
+            ff::one_phase_dp_propagate(
+                [x[0], x[1], x[2], x[3], x[4], x[5]],
+                [s[0], s[1], s[2], s[3], s[4], s[5]], None)
+        ),
         _ => panic!("unknown {name}"),
     }
 }
@@ -685,12 +700,12 @@ fn scope_added<T: Float>(kind: &str) {
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != kind || !SCOPE_ADDED.contains(&f[0]) {
+        if f[1] != kind || !SCOPE_ADDED.contains(&f[0].split('@').next().unwrap()) {
             continue;
         }
-        seen.insert(f[0].to_owned());
+        seen.insert(f[0].split('@').next().unwrap().to_owned());
         let x = nums::<T>(f[2]);
-        if f[0].ends_with("_u") {
+        if f[0].split('@').next().unwrap().ends_with("_u") {
             let o: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
             let (v, sd, g) = unc(f[0], &x, &nums::<T>(f[3]));
             close(&format!("{line} value"), v.to_f64(), o[0], vtol);

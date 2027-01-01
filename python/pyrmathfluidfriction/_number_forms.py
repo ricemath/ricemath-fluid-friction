@@ -69,3 +69,5 @@ def _install(namespace: dict[str, object]) -> None:
         f32 = namespace.get(name + "_f32") if single else None
         if callable(plain) and (f32 is None or callable(f32)):
             namespace[name] = _wrap(plain, f32, parameters, ratio=ratio)
+            if f32 is not None:
+                namespace[name + "_f32"] = _wrap(f32, None, parameters, ratio=False)

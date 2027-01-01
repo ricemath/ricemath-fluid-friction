@@ -1,0 +1,1 @@
+- Python selects number forms through existing names: checked integer and Fraction inputs, NumPy float32 dispatch without importing NumPy, and generated index coverage.

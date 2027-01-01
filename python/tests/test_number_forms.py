@@ -3,6 +3,8 @@
 
 import csv
 import inspect
+import subprocess
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -76,7 +78,7 @@ def test_each_ratio_example(row: dict[str, str]) -> None:
     """Given each index example, when ratios run, then match the plain backend bits."""
     name = row["function"]
     function = getattr(friction, name)
-    plain = getattr(_whole_task if name == "pipe_pressure_drop" else friction._impl, name)
+    plain = getattr(_whole_task if name == "pipe_pressure_drop" else vars(friction)["_impl"], name)
     args = _arguments(row)
     ratios = [arg if isinstance(arg, friction.Method) else Fraction(arg) for arg in args]
     if function(*ratios) != plain(*args):
@@ -124,3 +126,46 @@ def test_f32_range() -> None:
     """Given a value above f32 range, when called explicitly, then reject infinity."""
     with pytest.raises(friction.InvalidInputError):
         friction.laminar_f32(2.0**128)
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+def test_each_integer_example(row: dict[str, str]) -> None:
+    """Given integer versions of each example, then match plain values or errors."""
+    args = [int(value) for value in _arguments(row)]
+    name = row["function"]
+    if name == "friction_factor_with":
+        args[0] = friction.Method.COLEBROOK
+    plain = inspect.unwrap(getattr(friction, name))
+    converted = [value if isinstance(value, friction.Method) else float(value) for value in args]
+    try:
+        expected = plain(*converted)
+    except friction.FrictionError as error:
+        with pytest.raises(type(error)):
+            getattr(friction, name)(*args)
+    else:
+        if getattr(friction, name)(*args) != expected:
+            pytest.fail(f"Integer differs from plain: {name}")
+
+
+def test_no_numpy_import() -> None:
+    """Given a fresh process, when using the package, then NumPy stays unloaded."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathfluidfriction as f; f.laminar(128); print('numpy' in sys.modules)",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=10,
+    )
+    if result.stdout != "False\n":
+        pytest.fail("The package imported numpy")
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_bool_all_forms(suffix: str) -> None:
+    """Given a bool, then both existing number-form names refuse it."""
+    with pytest.raises(TypeError):
+        getattr(friction, "laminar" + suffix)(re=True)

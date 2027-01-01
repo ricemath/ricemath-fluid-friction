@@ -59,7 +59,7 @@ def generate() -> dict[Path, str]:
         params = [p.strip().split() for p in match[1].split(",")[:-1]]
         args = [a.strip().replace("_f64", "") for a in row["example"].split(",")]
         assert len(args) == len(params), name
-        report.append(f"{name}\t{row['f32']}\t{row['ratio']}\t{row['integer']}\t")
+        report.append(f"{name}\t{row['f32']}\t{row['ratio']}\t{row['integer']}\t-")
         for form, c_type, rust_type in [
             ("ratio", "rm_ratio", "RmRatio"),
             ("i64", "int64_t", "i64"),

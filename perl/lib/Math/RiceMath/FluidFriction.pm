@@ -57,7 +57,10 @@ my @TABLE = (
     [ annular_hydraulic_diameter => 'annular_hydraulic_diameter', [qw(inner_radius outer_radius)] ],
 );
 
-our @EXPORT_OK   = ( ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ), qw(laminar_transition_pipe method_count method_name pipe_pressure_drop) );
+our @EXPORT_OK = (
+    ( map { ( $_->[0], "$_->[0]_f32" ) } @TABLE ),
+    qw(laminar_transition_pipe method_count method_name pipe_pressure_drop)
+);
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
 
 # The C function is bound at the first call, so loading the module needs no library.
@@ -109,7 +112,6 @@ sub laminar_transition_pipe {
     return $TRANSITION->call();
 }
 
-
 # Metadata bindings are lazy, just like scalar calculations.
 my ( $METHOD_COUNT, $METHOD_NAME, $PIPE );
 
@@ -123,26 +125,29 @@ sub method_count {
 sub method_name {
     croak 'method_name expects 1 argument' if @_ != 1;
     my ($method) = @_;
-    croak 'unknown method' if !defined $method || ref $method
-        || $method !~ /\A[0-9]+\z/xms || $method >= method_count();
+    croak 'unknown method'
+        if !defined $method
+        || ref $method
+        || $method !~ /\A[0-9]+\z/xms
+        || $method >= method_count();
     $METHOD_NAME //= Math::RiceMath::FluidFriction::FFI::platypus()
         ->function( rm_friction_method_name => ['sint32'] => 'string' );
     return $METHOD_NAME->call($method);
 }
 
 sub pipe_pressure_drop {
-    croak 'pipe_pressure_drop expects 7 arguments' if @_ != 7;
+    croak 'pipe_pressure_drop expects 7 arguments'   if @_ != 7;
     croak 'pipe_pressure_drop expects plain numbers' if grep { ref $_ } @_;
     $PIPE //= Math::RiceMath::FluidFriction::FFI::platypus()
-        ->function( rm_friction_pipe_pressure_drop => [ ( 'double' ) x 7, 'opaque' ] => 'sint32' );
+        ->function( rm_friction_pipe_pressure_drop => [ ('double') x 7, 'opaque' ] => 'sint32' );
+
     # Eight doubles and one int32, with space for the C record's trailing alignment.
-    my $buffer = pack 'd8lxx', (0) x 9;
-    $buffer .= pack 'x8';
+    my $buffer    = pack 'd8l x4', (0) x 9;
     my ($pointer) = scalar_to_buffer($buffer);
-    my $status = $PIPE->call( @_, $pointer );
+    my $status    = $PIPE->call( @_, $pointer );
     Math::RiceMath::FluidFriction::FFI::throw_status($status) if $status != 0;
     my @values = unpack 'd8l', $buffer;
-    my @names = qw(velocity reynolds relative_roughness friction_factor pressure_drop
+    my @names  = qw(velocity reynolds relative_roughness friction_factor pressure_drop
         head_loss pressure_gradient pumping_power regime);
     my %result;
     @result{@names} = @values;

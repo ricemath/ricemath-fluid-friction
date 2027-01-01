@@ -81,6 +81,19 @@ package body Pressure_Tests is
                      Real (N (Line, 2)),
                      Real (N (Line, 7))),
                   Line);
+               declare
+                  R : constant Pressure.Pipe_Result := Pressure.Pipe_Pressure_Drop
+                    (Real (N (Line, 1) / N (Line, 2)), Real (N (Line, 2)),
+                     Real (N (Line, 3)), Real (N (Line, 4)), Real (N (Line, 5)),
+                     Real (N (Line, 6)), 1.0);
+                  Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+               begin
+                  Assert (R.Success, "whole pipe fixture success");
+                  Assert (abs (Long_Float (R.Value.Pressure_Drop) - N (Line, 10))
+                    <= 256.0 * Eps * abs N (Line, 10), "whole pipe pressure replay");
+                  Assert (abs (Long_Float (R.Value.Velocity) - N (Line, 7))
+                    <= 256.0 * Eps * abs N (Line, 7), "whole pipe velocity replay");
+               end;
                Rows := Rows + 1;
             end if;
          end;
@@ -153,6 +166,13 @@ package body Pressure_Tests is
    begin
       --  Given each fixture, both functions meet its O and X bounds.
       Replay;
+      declare
+         R : constant Pressure.Pipe_Result := Pressure.Pipe_Pressure_Drop
+           (1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0);
+      begin
+         Assert (not R.Success and then R.Error.Name.all = "gravity",
+                 "whole pipe rejects zero gravity");
+      end;
       --  Given invalid inputs, both precisions preserve Rust errors.
       Bad_Inputs (True);
       Bad_Inputs (False);

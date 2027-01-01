@@ -223,3 +223,8 @@ __all__ = [
     "zigrang_sylvester_2",
     "zigrang_sylvester_2_f32",
 ]
+
+# Keep the selected compiled backend behind the type-dispatching public names.
+from ._number_forms import _install
+
+_install(globals())

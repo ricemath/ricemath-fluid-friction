@@ -16,3 +16,5 @@ Python test_pressure.py passes all 7 tests after building the C library. PHP, Ko
 Java replay exposed the matching README coverage failure for colebrook_ratio; updated ReadmeTest to require the same documented, plain-function-backed number-form exception. Rerunning all Java test classes.
 
 All eight Java test classes now pass, including README coverage. Existing Java fixture replay remains bit-compatible; final documentation and generation checks are running.
+
+Final: fixed Java export and README coverage for the new C forms, documented the exclusions, and consolidated the C number-type section. Focused C tests (417 total), Python pressure tests (7), all eight Java classes, C ABI examples, generators, fmt, C clippy, lint standard/self-test, Ruff and page checks pass. Full gate and workspace-wide tests were intentionally left to the factory under the session rules.

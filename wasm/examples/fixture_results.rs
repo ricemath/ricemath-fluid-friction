@@ -9,6 +9,9 @@ use std::{
     io::{self, Write},
 };
 
+#[path = "../../tests/sverif/support.rs"]
+mod fresh_support;
+
 type Fallible<T> = Result<T, Box<dyn ::core::error::Error>>;
 
 fn core<T: Float>(name: &str, re: T, ed: T) -> Fallible<Result<T, Error>> {
@@ -289,12 +292,90 @@ fn duct<T: Bits>(name: &str, a: T, b: T) -> Fallible<()> {
         names,
     )
 }
+fn fresh_points<T: Bits>(ducts: bool) -> Fallible<usize> {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../tests/sverif/generated/fresh_points.tsv"
+    ))?;
+    let mut count = 0;
+    for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        let [name, precision, first, second, _, _] = f.as_slice() else {
+            return Err("fresh record requires six fields".into());
+        };
+        let name = *name;
+        if *precision != T::PRECISION {
+            continue;
+        }
+        if name
+            .split('@')
+            .next()
+            .ok_or("missing family")?
+            .ends_with("_u")
+        {
+            if !ducts || !std::env::args().any(|a| a == "--uncertain") {
+                continue;
+            }
+            let x = fresh_support::numbers::<T>(first)?;
+            let sd = fresh_support::numbers::<T>(second)?;
+            let (v, u, g) = fresh_support::uncertain(name, &x, &sd)?;
+            let encode = |xs: &[T]| xs.iter().map(|x| x.hex()).collect::<Vec<_>>().join(",");
+            writeln!(
+                io::stdout().lock(),
+                "U\t{}\t{name}\t{}\t{}\t{}\t{}\t{}",
+                T::PRECISION,
+                encode(&x),
+                encode(&sd),
+                v.hex(),
+                u.hex(),
+                encode(&g)
+            )?;
+        } else if name.starts_with("rectangular_") || name.starts_with("annular_") {
+            if !ducts {
+                continue;
+            }
+            let x = fresh_support::numbers::<T>(first)?;
+            duct(
+                name,
+                *x.first().ok_or("missing duct input")?,
+                *x.get(1).unwrap_or(&T::from_f64(0.0)),
+            )?;
+        } else if name == "one_phase_dp" || name == "darcy_weisbach" {
+            let x = fresh_support::numbers::<T>(first)?;
+            let inputs = x.iter().map(|x| x.hex()).collect::<Vec<_>>().join("\t");
+            let (kind, names): (_, &[&str]) = if name == "one_phase_dp" {
+                ("P", &["m", "rho", "mu", "d", "roughness", "l"])
+            } else {
+                ("Q", &["fd", "l", "d", "rho", "v"])
+            };
+            emit(kind, &inputs, fresh_support::scalar(name, &x), names)?;
+        } else {
+            let re = num::<T>(first, 1e5)?;
+            let ed = num::<T>(second, 0.0)?;
+            if name == "friction_factor_with" {
+                emit(
+                    "W",
+                    &format!("clamond\t{}\t{}", re.hex(), ed.hex()),
+                    core::friction_factor_with(Method::Clamond, re, ed),
+                    &["method", "re", "ed"],
+                )?;
+            } else {
+                direct(name, re, ed)?;
+            }
+        }
+        count += 1;
+    }
+    assert!(count >= 226);
+    Ok(count)
+}
 fn main() -> Fallible<()> {
     let mut count = replay::<f64>("friction.tsv", "pressure.tsv", 4472)?
         + replay::<f32>("friction_f32.tsv", "pressure_f32.tsv", 4470)?;
     if std::env::args().any(|arg| arg == "--ducts") {
         count += replay_ducts::<f64>()? + replay_ducts::<f32>()?;
     }
+    let ducts = std::env::args().any(|arg| arg == "--ducts");
+    count += fresh_points::<f64>(ducts)? + fresh_points::<f32>(ducts)?;
     writeln!(io::stdout().lock(), "END\t{count}")?;
     Ok(())
 }

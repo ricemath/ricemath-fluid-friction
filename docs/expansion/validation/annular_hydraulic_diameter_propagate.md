@@ -4,7 +4,7 @@ Signature: pub fn annular_hydraulic_diameter_propagate<T: Float>(x: [T; 2], std_
 
 ## Sources
 
-- source: Area and wetted perimeter derivation in src/duct_laminar.rs; differentiation and covariance propagation; locator: missing; read: none
+- source: Area and wetted perimeter derivation in src/duct_laminar.rs; differentiation and covariance propagation; locator: not read: no locator; read: none
 
 ## Validation routes
 

@@ -6,6 +6,7 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Moody (1947). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Moody's Darcy friction factor:
@@ -111,6 +112,7 @@ pub fn alshul_1952<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Wood (1966). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Wood's Darcy friction factor:
@@ -222,6 +224,7 @@ pub fn churchill_1973<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Eck (1973). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Eck's Darcy friction factor:

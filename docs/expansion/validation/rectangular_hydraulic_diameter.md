@@ -4,7 +4,7 @@ Signature: pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) 
 
 ## Sources
 
-- source: Area and wetted perimeter of a rectangle; derivation in src/duct_laminar.rs; locator: missing; read: none
+- source: Area and wetted perimeter of a rectangle; derivation in src/duct_laminar.rs; locator: not read: no locator; read: none
 
 ## Validation routes
 

@@ -10,7 +10,7 @@ formula_tex: "64(1-k)^2/(1+k^2+(1-k^2)/ln(k)); k=0 gives 64"
 range_note: "Dimensionless Darcy factor times Reynolds number for an annulus; radius ratio in [0, 1). Fully developed Newtonian laminar flow for the friction products."
 citations:
   - source: "Radial integration of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

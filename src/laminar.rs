@@ -6,6 +6,7 @@
 use crate::float::Float;
 use crate::input::{Error, check_re, value};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for slow, smooth flow. You need it when the Reynolds number is below about 2040.
 ///
 /// The Darcy friction factor of laminar flow, `fd = 64 / re`.

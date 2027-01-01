@@ -189,12 +189,14 @@ static void check_metadata(HMODULE xll) {
   info_fn count = NULL;
   const void *p = find_proc(xll, "ff_method_name");
   char text[TEXT_CAP];
-  memcpy(&name, &p, sizeof name);
+  memcpy((void *)&name, (const void *)&p, sizeof name);
   p = find_proc(xll, "ff_version");
-  memcpy(&version, &p, sizeof version);
+  memcpy((void *)&version, (const void *)&p, sizeof version);
   p = find_proc(xll, "ff_method_count");
-  memcpy(&count, &p, sizeof count);
-  if (name == NULL || version == NULL || count == NULL) return;
+  memcpy((void *)&count, (const void *)&p, sizeof count);
+  if (name == NULL || version == NULL || count == NULL) {
+    return;
+  }
   narrow(version(), text);
   check(strcmp(text, rm_friction_version()) == 0, "version matches C library");
   check(count()->val.num == (double)rm_friction_method_count(), "method count matches C library");

@@ -9,6 +9,7 @@ export const artifacts = [
   "excel/src/functions.json",
   "excel/src/ricemath_fluid_friction_wasm.wasm",
   "wasm/js/fluid-friction.js",
+  "wasm/js/number-forms.js",
 ];
 export function checkManifest(file, dist) {
   const xml = readFileSync(file, "utf8");

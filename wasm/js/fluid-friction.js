@@ -1,3 +1,4 @@
+import { NUMBER_FORMS } from "./number-forms.js";
 /** @typedef {Object} PipePressureDropInput
  * @property {number} volume_flow m^3/s
  * @property {number} density kg/m^3
@@ -70,7 +71,7 @@
 /** @typedef {Object} FluidFriction
  * @property {string} version
  * @property {WebAssembly.Exports} exports
- * @property {Functions} f64
+ * @property {Functions & import("./number-forms.js").NumberForms} f64
  * @property {Functions} f32
  */
 
@@ -227,6 +228,122 @@ function addMeasured(functions, precision, ArrayType, exports, text) {
   }
 }
 
+
+/** Input error of a number form; the input position is in the higher bytes, as in the module.
+ * @param {number} index
+ * @param {string} name
+ */
+const invalid = (index, name) =>
+  new FrictionError(((index + 1) << 8) | STATUS.INVALID_INPUT, "invalid_input", name);
+
+const INT64_MIN = -(2n ** 63n);
+const INT64_MAX = 2n ** 63n - 1n;
+/** @param {bigint} x */
+const bitLength = (x) => x.toString(2).length;
+
+/** The `f64` that is nearest to num/den (ties to even), with one rounding.
+ * @param {bigint} num
+ * @param {bigint} den Not 0.
+ * @returns {number}
+ */
+function nearest(num, den) {
+  if (num === 0n) return 0;
+  const negative = (num < 0n) !== (den < 0n);
+  const a = num < 0n ? -num : num;
+  const b = den < 0n ? -den : den;
+  // q = floor(a * 2^shift / b) has 55 or 56 bits; the rest is a sticky bit.
+  const shift = 55 + bitLength(b) - bitLength(a);
+  const top = shift >= 0 ? a << BigInt(shift) : a;
+  const bottom = shift >= 0 ? b : b << BigInt(-shift);
+  let q = top / bottom;
+  const sticky = top % bottom !== 0n;
+  const drop = BigInt(bitLength(q) - 53);
+  const low = q & ((1n << drop) - 1n);
+  const half = 1n << (drop - 1n);
+  q >>= drop;
+  if (low > half || (low === half && (sticky || (q & 1n) === 1n))) q += 1n;
+  const value = Number(q) * 2 ** (Number(drop) - shift);
+  return negative ? -value : value;
+}
+
+/** An integer that `f64` holds exactly, as in the Rust forms. Others are an error.
+ * @param {unknown} x
+ * @param {number} index
+ * @param {string} name
+ * @returns {number}
+ */
+function wholeNumber(x, index, name) {
+  if (typeof x !== "bigint") throw new TypeError(`${name}: expected a bigint`);
+  if (x < INT64_MIN || x > INT64_MAX) throw invalid(index, name);
+  const size = x < 0n ? -x : x;
+  if (size === 0n) return 0;
+  let zeros = 0;
+  while (((size >> BigInt(zeros)) & 1n) === 0n) zeros++;
+  if (bitLength(size) > 53 + zeros) throw invalid(index, name);
+  return Number(x);
+}
+
+/** A `bigint` or a `{ num, den }` ratio with `bigint` parts, rounded one time to `f64`.
+ * @param {unknown} x
+ * @param {number} index
+ * @param {string} name
+ * @returns {number}
+ */
+function exactNumber(x, index, name) {
+  if (typeof x === "bigint") return wholeNumber(x, index, name);
+  const part = /** @type {{num?: unknown, den?: unknown} | null} */ (x);
+  if (part === null || typeof part !== "object" ||
+      typeof part.num !== "bigint" || typeof part.den !== "bigint") {
+    throw new TypeError(`${name}: expected a bigint or a { num, den } ratio of bigint`);
+  }
+  const { num, den } = part;
+  if (num < INT64_MIN || num > INT64_MAX || den < INT64_MIN || den > INT64_MAX || den === 0n) {
+    throw invalid(index, name);
+  }
+  return nearest(num, den);
+}
+
+/** A number, rounded to single precision.
+ * @param {unknown} x
+ * @param {number} index
+ * @param {string} name
+ * @returns {number}
+ */
+function singleNumber(x, index, name) {
+  if (typeof x !== "number") throw new TypeError(`${name}: expected a number`);
+  return Math.fround(x);
+}
+
+/** Add the `_f32`, `_ratio` and `_i64` forms (the table is generated) to the `f64` functions.
+ * @param {Functions} f64
+ * @param {Functions} f32
+ */
+function addNumberForms(f64, f32) {
+  const plain = /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
+    /** @type {unknown} */ (f64));
+  const single = /** @type {Record<string, (...args: unknown[]) => unknown>} */ (
+    /** @type {unknown} */ (f32));
+  /** @type {Record<string, unknown>} */
+  const target = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (f64));
+  /** @type {Record<string, (x: unknown, index: number, name: string) => number>} */
+  const forms = { f32: singleNumber, ratio: exactNumber, i64: wholeNumber };
+  for (const [name, inputs, record] of NUMBER_FORMS) {
+    for (const [suffix, convert] of Object.entries(forms)) {
+      const call = suffix === "f32" ? single[name] : plain[name];
+      target[`${name}_${suffix}`] = (/** @type {unknown[]} */ ...args) => {
+        const given = record ? inputs.map((n) => /** @type {Record<string, unknown>} */ (args[0])[n]) : args;
+        if ((record && (args.length !== 1 || typeof args[0] !== "object" || args[0] === null)) ||
+            (!record && args.length !== inputs.length)) {
+          throw new TypeError(`${name}_${suffix}: expected ${record ? "one record" : `${inputs.length} arguments`}`);
+        }
+        const values = inputs.map((n, i) => (n === "method" ? given[i] : convert(given[i], i, n)));
+        if (!record) return call(...values);
+        return call(Object.fromEntries(inputs.map((n, i) => [n, values[i]])));
+      };
+    }
+  }
+}
+
 /** File name of the module that the npm package ships next to this file. */
 export const WASM_FILE = "ricemath_fluid_friction_wasm.wasm";
 
@@ -346,8 +463,11 @@ export async function load(source) {
     addMeasured(functions, suffix === "" ? 64 : 32, ArrayType, exports, text);
     return functions;
   };
+  const f64 = makeFunctions("", Float64Array);
+  const f32 = makeFunctions("_f32", Float32Array);
+  addNumberForms(f64, f32);
   return {
     version: text(exports.rm_friction_wasm_version()), exports,
-    f64: makeFunctions("", Float64Array), f32: makeFunctions("_f32", Float32Array),
+    f64: /** @type {FluidFriction["f64"]} */ (f64), f32,
   };
 }

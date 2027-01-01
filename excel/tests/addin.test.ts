@@ -133,6 +133,7 @@ await test("Given the runtime page, when built, then the page and module layout 
     "excel/src/engine.js",
     "excel/src/ricemath_fluid_friction_wasm.wasm",
     "wasm/js/fluid-friction.js",
+    "wasm/js/number-forms.js",
     "manifest.xml",
   ]) {
     assert.ok(readFileSync(path.join(out, file)).length > 0, file);

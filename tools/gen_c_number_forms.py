@@ -60,10 +60,10 @@ def generate() -> dict[Path, str]:
         args = [a.strip().replace("_f64", "") for a in row["example"].split(",")]
         assert len(args) == len(params), name
         report.append(f"{name}\t{row['f32']}\t{row['ratio']}\t{row['integer']}\t-")
-        for form, c_type, rust_type in [
+        for form, c_type, rust_type in (
             ("ratio", "rm_ratio", "RmRatio"),
             ("i64", "int64_t", "i64"),
-        ]:
+        ):
             column = "integer" if form == "i64" else form
             if row[column] == "-":
                 continue
@@ -155,7 +155,7 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
 
     untouched = initial_value(record_result=record_result) if record_result else "-1.0"
     lines = []
-    for suffix, values in [("ratio", ratios), ("i64", integers), ("f32", singles)]:
+    for suffix, values in (("ratio", ratios), ("i64", integers), ("f32", singles)):
         single = suffix == "f32"
         lines += [
             f"#[test]\nfn {name}_{suffix}_example() {{",
@@ -201,11 +201,11 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
     for i, (ctype, param) in enumerate(params):
         if ctype != "double":
             continue
-        for label, suffix, base, bad in [
+        for label, suffix, base, bad in (
             ("zero_den", "ratio", ratios, "RmRatio { num: 1, den: 0 }"),
             ("big_ratio", "ratio", ratios, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
             ("big_int", "i64", integers, "9_007_199_254_740_993"),
-        ]:
+        ):
             values = base.copy()
             values[i] = bad
             lines += [

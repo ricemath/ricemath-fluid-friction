@@ -74,6 +74,16 @@ def generate() -> tuple[dict[str, str], list[str]]:
             "%   Inputs: none. Output: version text or cell array of function names.\n"
             "%   Errors: gateway loading errors.\n" + COPYRIGHT
             + f"    err = [];\n    result = ricemath_fluidfriction_mex('{name}');\nend\n")
+    for name, args, result in (("method_count", "", "number of friction methods"),
+                               ("method_name", "method", "method name text")):
+        call = ", method" if args else ""
+        files[f"+ricemath/+fluidfriction/{name}.m"] = (
+            f"function [result, err] = {name}({args})\n"
+            f"% {name.upper()} Return the {result}.\n"
+            "%   Method identifiers are zero-based scalar integers.\n"
+            "%   Errors: invalid_input for an unknown or malformed method.\n" + COPYRIGHT
+            + "    err = [];\n"
+            + f"    result = ricemath_fluidfriction_mex('{name}'{call});\nend\n")
     files["+ricemath/+fluidfriction/laminar_transition_pipe.m"] = (
         "function [result, err] = laminar_transition_pipe()\n"
         "% LAMINAR_TRANSITION_PIPE Return the Reynolds number below which pipe flow is laminar.\n"

@@ -1,1 +1,2 @@
 - JavaScript package: each function of `ff.f64` has the forms `name_f32`, `name_ratio` and `name_i64` (generated from `docs/number-forms.tsv`).
+- Check JavaScript number-form declarations alongside the plain interface, and replay plain fixtures separately from the generated forms' table examples. Regression checks reject missing declarations and missing plain fixture calls.

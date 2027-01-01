@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,11 +57,13 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+# These checks inspect repository text even when their title starts with a language.
+REPOSITORY = {
+    "Python lint v1",
+    "Python: package name prefix is pyrmath",
+    "JavaScript lint v1",
+}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,8 +74,8 @@ END = re.compile(
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -80,16 +83,32 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        # Match complete tokens; longest aliases keep excel-xll separate from excel.
+        stems = {stem: lang for lang, (_, _, aliases) in LANGUAGES.items() for stem in aliases}
+        pattern = "|".join(re.escape(stem) for stem in sorted(stems, key=len, reverse=True))
+        found = {
+            stems[match[0]]
+            for match in re.finditer(rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])", name.rsplit("/", 1)[-1])
+        }
+        return found.pop() if len(found) == 1 else None
+    if (name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
+            or name.startswith(NEUTRAL)
+            or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt"})):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # First include every consumer affected by the change, then its prerequisites.
+    # Do not add consumers of a prerequisite that was included only for setup.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -108,6 +127,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@lru_cache(maxsize=2)
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -174,9 +194,8 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         for i, (title, _) in enumerate(parts[:-1])
         if title
         and (
-            language(title) not in {None, *langs}
-            or CORE.match(title)
-            or TOGETHER.search(title)
+            (language(title) not in {None, *langs} and title not in REPOSITORY)
+            or (CORE.match(title) and "rust" not in langs)
         )
     }
     # The setup lines before a step belong to it.
@@ -259,12 +278,17 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang in [*LANGUAGES, "rust", ""]:
+        selected = kept([f"{lang}/example"]) if lang in LANGUAGES else ({lang} if lang else set())
+        short, left_out = shorten(text, selected or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        if any(language(title) in selected for title in left_out):
+            errors.append(f"{lang}: its own step or prerequisite is left out")
+        if any(title in REPOSITORY for title in left_out):
+            errors.append(f"{lang}: a repository check is left out")
+        if lang == "rust" and any(CORE.match(title) for title in left_out):
+            errors.append("tests: a Rust step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")

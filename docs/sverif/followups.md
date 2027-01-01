@@ -83,3 +83,35 @@ Generation: `python3 tools/sverif/fresh_points.py --scope-added` and `--proofs`,
 mpmath 1.3.0 at 60 digits after input rounding. Existing pinned X samples are preserved.
 Neither generation path calls the Rust crate. Main fixtures and their MANIFEST are unchanged.
 No ignored test remains in `tests/sverif.rs`. No numerical implementation change was needed.
+
+## Retained review findings: package and standalone-module checks
+
+- Rust package header read: repaired in the retained implementation.
+  `tests/sverif.rs::duct_binding_statement_true` passes in the checkout and in the
+  unpacked crate with Python, Node and Git unavailable. The packaged C header is
+  present; no test is ignored.
+- Duct citation-page mismatch: repaired in the retained generated pages.
+  `tests/validation_pages.rs::sources_match_specs` passes in both environments,
+  including `annular_hydraulic_diameter`. All seven validation-page tests pass.
+- Standalone Go fresh replay: repaired. `TestSverifFresh` reads generated samples
+  from `go/testdata/sverif/fresh_points.tsv`, so it needs no parent repository.
+  Before this repair the copied module failed with the reported missing-file error;
+  after it the module's tests pass (4.973 seconds), as do `go vet ./...` and
+  `go mod tidy -diff`, with cgo disabled and repository tests unset.
+  `python3 -I tools/sverif/fresh_points.py --sync-go` copies the independent artifact
+  without recalculating values or importing oracle dependencies. Full and
+  scope-added generation refresh the copy automatically.
+- Sample-copy integrity: repaired with a mandatory check in
+  `tools/gate.d/56-sverif.sh`: `python3 -I tools/sverif/fresh_points.py --check-go`.
+  `tests/sverif_go_samples.mjs` proves that missing and stale copies are rejected,
+  matching copies pass, and regeneration preserves every byte. It passes under
+  `mw-test tests/sverif_go_samples.mjs` in less than one second.
+
+Acceptance evidence for this continuation: the table above supplies each finding's
+proof or explicit limit (criterion 1). The standalone Go failure before repair and
+passing replay after repair, plus the stale-copy regression, demonstrate criterion 2.
+`mw-test --full tests/sverif.rs tests/validation_pages.rs` passes 19 and 7 tests,
+respectively; both test binaries also pass in the unpacked crate. The fixture
+manifest check passes unchanged. Criterion 3 remains the factory's full
+`tools/gate.sh` check; the session explicitly forbids running the whole gate.
+No new grade or full-gate success is asserted.

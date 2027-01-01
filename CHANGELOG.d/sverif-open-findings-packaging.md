@@ -1,0 +1,1 @@
+- Repair standalone Go fresh-point verification by generating a module-local copy of the independent samples; the replay now passes without the parent repository. Add mandatory byte-consistency and missing/stale-copy regression checks. Confirm the retained Rust header and citation repairs with focused tests in an unpacked crate.

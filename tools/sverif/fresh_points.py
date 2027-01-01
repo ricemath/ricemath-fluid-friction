@@ -269,6 +269,11 @@ def main() -> None:
     if any((args.sync_go, args.check_go)):
         sync_go_points(root, check=args.check_go)
         return
+    generate_points(root, args)
+
+
+def generate_points(root: Path, args: argparse.Namespace) -> None:
+    """Evaluate independent points, then refresh the standalone sample copy."""
     sys.path.insert(0, str(root / "tools/oracle"))
     mp = importlib.import_module("mpmath")
     if tuple(int(x) for x in mp.__version__.split(".")[:2]) < (1, 3):

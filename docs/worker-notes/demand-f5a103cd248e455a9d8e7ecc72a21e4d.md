@@ -15,3 +15,5 @@ The default isolated interpreter has mpmath 1.3.0, but fluids is unavailable. Hi
 - 2027-01-01T17:25:29Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: CHANGELOG.d/sverif-5-recheck-after-the-last-fixes.md, docs/worker-notes/demand-f5a103cd248e455a9d8e7ecc72a21e4d.md.
 
 Drafted the authoritative recheck table and closed-finding evidence; F4 retains B for enumerated verification limits. Awaiting final Python/C caller results before completing the report.
+
+C99 smoke passes 7 checks; all-functions caller passes 541 checks across 83 functions. Wasm passes 19638 equal-bit calls. cgo passes five tests; pure Go fresh replay passes. The wrapper did not dispatch the Python path, so backend tests are rerun directly with pytest.

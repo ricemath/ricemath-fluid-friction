@@ -81,6 +81,12 @@ Module Example
 End Module
 ```
 
+## Number types
+
+C# has `double` and `float` forms. C functions ending in `_ratio` or `_i64`
+whose plain function is present have no C# method yet:
+the forms of this language come with its own task.
+
 ## Functions
 
 Every function has a `double` form and a `float` form. They are static methods of `FluidFriction`. A method takes plain numbers and returns a plain number. No function of the C library takes an array or a callback, and no function returns a structure, so no method needs a `readonly record struct`, a `ReadOnlySpan` or a delegate. The C# methods are named in PascalCase: `Alshul1952`, `ZigrangSylvester1` and `Brkic2011_1`.

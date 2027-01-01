@@ -96,16 +96,27 @@ public static partial class Program
         string header = File.ReadAllText(Path.Combine(Root(), "capi", "include", "ricemath_fluid_friction.h"));
         string readme = File.ReadAllText(Path.Combine(Root(), "csharp", "README.md"));
         MethodInfo[] methods = typeof(FluidFriction).GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly);
+        string[] names = Regex.Matches(header, @"^(?:int32_t|double|const char \*) ?rm_friction_(\w+)\(", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value).ToArray();
         int n = 0;
-        foreach (Match m in Regex.Matches(header, @"^(?:int32_t|double|const char \*) ?rm_friction_(\w+)\(", RegexOptions.Multiline))
+        foreach (string c in names)
         {
-            string c = m.Groups[1].Value;
             string b = c.EndsWith("_f32", StringComparison.Ordinal) ? c[..^4] : c;
             n++;
             if (NoMethod.Contains(b))
             {
                 That(readme.Contains("rm_friction_" + b, StringComparison.Ordinal), "README gives no reason for " + b);
                 That(!methods.Any(x => x.Name == Pascal(b)), b + " is in the exception list but has a method");
+                continue;
+            }
+
+            if ((c.EndsWith("_ratio", StringComparison.Ordinal) || c.EndsWith("_i64", StringComparison.Ordinal))
+                && names.Contains(c[..c.LastIndexOf('_')]))
+            {
+                That(readme.Contains("`_ratio`", StringComparison.Ordinal)
+                    && readme.Contains("`_i64`", StringComparison.Ordinal)
+                    && readme.Contains("the forms of this language come with its own task", StringComparison.Ordinal),
+                    "README does not explain the missing number forms");
                 continue;
             }
 

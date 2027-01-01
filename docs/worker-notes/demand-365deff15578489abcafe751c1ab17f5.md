@@ -12,3 +12,7 @@ Focused runtime checks need the C shared library, which is absent in this fresh 
 C checks passed: 405 generated number-form tests, 3 boundary/coverage tests, 4 fixture replay tests and 5 record tests; C clippy with warnings denied passed. Merged duplicate C Number types sections into one section, preserving both explanations.
 
 Python test_pressure.py passes all 7 tests after building the C library. PHP, Kotlin, Swift and keep generators --check pass; C99 number-form syntax and check_pages pass. Java focused replay suite is completing.
+
+Java replay exposed the matching README coverage failure for colebrook_ratio; updated ReadmeTest to require the same documented, plain-function-backed number-form exception. Rerunning all Java test classes.
+
+All eight Java test classes now pass, including README coverage. Existing Java fixture replay remains bit-compatible; final documentation and generation checks are running.

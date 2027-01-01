@@ -1,0 +1,6 @@
+Recheck the independent verification findings against commands and permitted local sources.
+Read the verification criteria, report, and follow-ups before fixing the verification scope.
+Update only verification evidence, follow-ups, and the task changelog; do not repair library code.
+Run focused checks; leave the full project gate to the factory as required by this session.
+
+Read the historical reports and repair claims; the latest retained grade is B. Rechecking enabled regressions, independent artifacts and binding replay without assuming repair claims are proof.

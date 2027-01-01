@@ -11,4 +11,10 @@ is
    M_Name         : aliased constant String := "m";
    Mu_Name        : aliased constant String := "mu";
    Roughness_Name : aliased constant String := "roughness";
+   Volume_Flow_Name : aliased constant String := "volume_flow";
+   Density_Name     : aliased constant String := "density";
+   Viscosity_Name   : aliased constant String := "viscosity";
+   Diameter_Name    : aliased constant String := "diameter";
+   Length_Name      : aliased constant String := "length";
+   Gravity_Name     : aliased constant String := "gravity";
 end Ricemath_Fluid_Friction.Pressure_Inputs;

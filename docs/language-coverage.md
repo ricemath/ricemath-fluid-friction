@@ -7,6 +7,13 @@ The check `tools/check_language_functions.py` runs in the gate and reads this ta
 
 | language | function | reason |
 |---|---|---|
+| ada | method_name | the name is Generic_Dispatch.Name |
+| ada | status_input | the name is Errors.Error.Name; errors carry the input name instead of a packed C status index |
+| csharp | pipe_pressure_drop | The binding exposes scalar results and exceptions; the C function returns a composite record. Use the individual pressure and friction functions as described in csharp/README.md. |
+| excel | pipe_pressure_drop | The C result is a record of eight numbers and a regime; a scalar worksheet cell cannot hold that record. Use ONE_PHASE_DP for pressure drop. |
+| excel | status_input | C statuses are converted to Excel errors with the input name in the error message; worksheets never receive packed status integers. |
+| excel-xll | pipe_pressure_drop | The C result is a record of eight numbers and a regime; a scalar XLOPER12 result cannot hold that record. Use ONE_PHASE_DP for pressure drop. |
+| excel-xll | status_input | C statuses are converted to Excel error values; the packed status and its input index are not returned to worksheet cells. |
 
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in

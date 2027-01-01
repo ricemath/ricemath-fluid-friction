@@ -40,7 +40,7 @@ for (const match of source.matchAll(/\/\*\*([\s\S]*?)\*\//g)) {
     // A _U function gives one row (value, std_dev, note), so its result is a matrix of mixed cells.
     result: id.endsWith("_U")
       ? { type: "any", dimensionality: "matrix" }
-      : { type: "number", dimensionality: "scalar" },
+      : { type: id === "METHOD_NAME" ? "string" : "number", dimensionality: "scalar" },
   });
 }
 if (!functions.length) throw new Error("No custom functions found");

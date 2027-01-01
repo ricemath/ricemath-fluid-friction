@@ -1071,3 +1071,26 @@ export function annularHydraulicDiameterU(
     [innerRadiusSd, outerRadiusSd],
   );
 }
+
+/**
+ * Returns the number of supported friction methods.
+ * @customfunction METHOD_COUNT
+ * @returns Number of methods (dimensionless).
+ */
+export function methodCount(): number {
+  return METHODS.length;
+}
+
+/**
+ * Returns the name of a friction method by its zero-based index.
+ * @customfunction METHOD_NAME
+ * @param method Method index (dimensionless integer), from 0 to METHOD_COUNT minus 1.
+ * @returns Method name (text).
+ */
+export function methodName(method: number): string {
+  return call(() => {
+    if (!Number.isInteger(method) || method < 0 || method >= METHODS.length)
+      throw new FrictionError(6, "unknown_method", "method");
+    return METHODS[method]!;
+  });
+}

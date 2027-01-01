@@ -29,9 +29,9 @@ printf "haaland_f32: %.8f\n", haaland_f32( 1e5, 1e-4 );
 
 ## Method metadata and whole pipe
 
-`method_count()` returns the number of methods. `method_name($method)` gives
+`method_count` (`method_count()`) returns the number of methods. `method_name` (`method_name($method)`) gives
 the name of a zero-based method identifier; invalid identifiers call `croak`.
-`pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)`
+`pipe_pressure_drop` (`pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)`)
 returns a hash reference with velocity, Reynolds number, relative roughness,
 friction factor, pressure drop, head loss, pressure gradient, pumping power, and
 regime (0 laminar, 1 turbulent). Inputs use SI units and must be finite and

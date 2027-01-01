@@ -123,8 +123,8 @@ sub method_count {
 }
 
 sub method_name {
-    croak 'method_name expects 1 argument' if @_ != 1;
     my ($method) = @_;
+    croak 'method_name expects 1 argument' if @_ != 1;
     croak 'unknown method'
         if !defined $method
         || ref $method
@@ -136,6 +136,7 @@ sub method_name {
 }
 
 sub pipe_pressure_drop {
+    my @inputs = @_;
     croak 'pipe_pressure_drop expects 7 arguments'   if @_ != 7;
     croak 'pipe_pressure_drop expects plain numbers' if grep { ref $_ } @_;
     $PIPE //= Math::RiceMath::FluidFriction::FFI::platypus()
@@ -144,7 +145,7 @@ sub pipe_pressure_drop {
     # Eight doubles and one int32, with space for the C record's trailing alignment.
     my $buffer    = pack 'd8l x4', (0) x 9;
     my ($pointer) = scalar_to_buffer($buffer);
-    my $status    = $PIPE->call( @_, $pointer );
+    my $status    = $PIPE->call( @inputs, $pointer );
     Math::RiceMath::FluidFriction::FFI::throw_status($status) if $status != 0;
     my @values = unpack 'd8l', $buffer;
     my @names  = qw(velocity reynolds relative_roughness friction_factor pressure_drop

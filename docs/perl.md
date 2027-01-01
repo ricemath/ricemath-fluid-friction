@@ -1876,9 +1876,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Method metadata and whole pipe
 
-`method_count()` returns the number of friction methods; `method_name($method)`
+`method_count` (`method_count()`) returns the number of friction methods; `method_name` (`method_name($method)`)
 returns the name of a zero-based identifier. Invalid identifiers call `croak`.
-`pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)`
+`pipe_pressure_drop` (`pipe_pressure_drop($volume_flow, $density, $viscosity, $diameter, $roughness, $length, $gravity)`)
 accepts plain numbers in SI units (m³/s, kg/m³, Pa s, m, m, m, m/s²) and returns
 a hash reference with `velocity`, `reynolds`, `relative_roughness`, `friction_factor`,
 `pressure_drop`, `head_loss`, `pressure_gradient`, `pumping_power`, and `regime`

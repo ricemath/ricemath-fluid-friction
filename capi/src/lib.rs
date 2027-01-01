@@ -1,6 +1,6 @@
 //! C boundary for the core friction functions, with no formulas or mutable global state.
 //!
-//! Exports 91 C functions: 64 status and two-input functions, 8 duct functions, plus 19 remaining API functions.
+//! Exports scalar functions, whole-pipe records, and checked integer and ratio forms.
 //!
 //! Each value function returns an i32 status and writes its value through the last parameter, `out`.
 //! Status 0 writes `*out` exactly once; every other status leaves it untouched.
@@ -11,9 +11,15 @@
 //! Builds using panic=abort terminate on panic instead of unwinding.
 use core::ffi::c_char;
 pub mod measured;
+mod number_forms;
+mod number_forms_generated;
 mod uncertain;
+pub use number_forms::RmRatio;
+pub use number_forms_generated::*;
 pub mod whole_task;
-use ricemath_fluid_friction::{Error, Float, Method};
+#[cfg(test)]
+use ricemath_fluid_friction::Float;
+use ricemath_fluid_friction::{Error, Method};
 pub use uncertain::*;
 pub use whole_task::*;
 /// Successful evaluation.
@@ -31,11 +37,7 @@ pub const RM_FRICTION_UNKNOWN_ERROR: i32 = 5;
 /// The requested method is unknown.
 pub const RM_FRICTION_UNKNOWN_METHOD: i32 = 6;
 // Caller provides null or an aligned, writable output pointer.
-unsafe fn run<T: Float>(
-    names: &[&str],
-    out: *mut T,
-    call: impl FnOnce() -> Result<T, Error>,
-) -> i32 {
+unsafe fn run<T>(names: &[&str], out: *mut T, call: impl FnOnce() -> Result<T, Error>) -> i32 {
     if out.is_null() {
         return RM_FRICTION_NULL_POINTER;
     }

@@ -21,6 +21,31 @@ The check `tools/check_language_functions.py` runs in the gate and reads this ta
 | matlab | pipe_pressure_drop | The MEX value dispatcher returns numeric arrays from scalar C outputs; the compound C result record is excluded by the language guide. Use the constituent calculations. |
 | r | pipe_pressure_drop | The vectorized R binding returns numeric vectors from scalar C outputs; the compound C result record is excluded by the README. Use the constituent calculations. |
 
+| ada | *_ratio | the forms of this language come with its own task |
+| ada | *_i64 | the forms of this language come with its own task |
+| csharp | *_ratio | the forms of this language come with its own task |
+| csharp | *_i64 | the forms of this language come with its own task |
+| excel | *_ratio | the forms of this language come with its own task |
+| excel | *_i64 | the forms of this language come with its own task |
+| excel-xll | *_ratio | the forms of this language come with its own task |
+| excel-xll | *_i64 | the forms of this language come with its own task |
+| wasm | *_ratio | the forms of this language come with its own task |
+| wasm | *_i64 | the forms of this language come with its own task |
+| go | *_ratio | the forms of this language come with its own task |
+| go | *_i64 | the forms of this language come with its own task |
+| r | *_ratio | the forms of this language come with its own task |
+| r | *_i64 | the forms of this language come with its own task |
+| java | *_ratio | the forms of this language come with its own task |
+| java | *_i64 | the forms of this language come with its own task |
+| fortran | *_ratio | the forms of this language come with its own task |
+| fortran | *_i64 | the forms of this language come with its own task |
+| cobol | *_ratio | the forms of this language come with its own task |
+| cobol | *_i64 | the forms of this language come with its own task |
+| perl | *_ratio | the forms of this language come with its own task |
+| perl | *_i64 | the forms of this language come with its own task |
+| matlab | *_ratio | the forms of this language come with its own task |
+| matlab | *_i64 | the forms of this language come with its own task |
+
 Change only the file of your language, with
 `python3 -I tools/check_language_functions.py --write`. After a merge conflict in
 `tools/language_gaps.txt` or in `tools/language_gaps/`: take the version of the base (when the

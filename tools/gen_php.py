@@ -405,12 +405,18 @@ def generate(root: Path) -> dict:
     """Return the generated text of each file, by path relative to root."""
     text = read_headers(root)
     funcs = parse_functions(text)
+    names = {f.name for f in funcs}
+    omitted = [f for f in funcs if f.name.endswith(("_ratio", "_i64"))
+               and f.name.rsplit("_", 1)[0] in names]
+    funcs = [f for f in funcs if f not in omitted]
     for f in funcs:
         kind_of(f)
     readme = (root / "php/README.md").read_text()
     readme = replace_region(readme, TABLE_MARK, table(funcs))
     readme = replace_region(readme, REF_MARK, reference(funcs, root))
     return {
+        "php/not-in-this-package.tsv": "".join(
+            f"{f.name}\tthe forms of this language come with its own task\n" for f in omitted),
         "php/src/declarations.h": declarations(parse_structs(text), funcs),
         "php/src/Method.php": method_enum(read_raw(root)),
         "php/src/FluidFriction.php": fluid_friction(funcs),

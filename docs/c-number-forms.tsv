@@ -1,0 +1,48 @@
+function	f32	ratio	i64	reason
+batch_kernel	-	-	-	no C array binding or caller work buffer
+friction_factor_with_batch	-	-	-	no C array binding or caller work buffer
+friction_factor_batch	-	-	-	no C array binding or caller work buffer
+darcy_weisbach_batch	-	-	-	no C array binding or caller work buffer
+colebrook	native	rounded	yes	-
+friction_factor	native	rounded	yes	-
+friction_factor_with	native	rounded	yes	-
+rectangular_laminar_product	native	rounded	yes	-
+annular_laminar_product	native	rounded	yes	-
+rectangular_hydraulic_diameter	native	rounded	yes	-
+annular_hydraulic_diameter	native	rounded	yes	-
+moody	native	rounded	yes	-
+alshul_1952	native	rounded	yes	-
+wood_1966	native	rounded	yes	-
+churchill_1973	native	rounded	yes	-
+eck_1973	native	rounded	yes	-
+jain_1976	native	rounded	yes	-
+swamee_jain_1976	native	rounded	yes	-
+churchill_1977	native	rounded	yes	-
+chen_1979	native	rounded	yes	-
+round_1980	native	rounded	yes	-
+shacham_1980	native	rounded	yes	-
+barr_1981	native	rounded	yes	-
+zigrang_sylvester_1	native	rounded	yes	-
+zigrang_sylvester_2	native	rounded	yes	-
+haaland	native	rounded	yes	-
+serghides_1	native	rounded	yes	-
+serghides_2	native	rounded	yes	-
+tsal_1989	native	rounded	yes	-
+manadilli_1997	native	rounded	yes	-
+romeo_2002	native	rounded	yes	-
+sonnad_goudar_2006	native	rounded	yes	-
+rao_kumar_2007	native	rounded	yes	-
+buzzelli_2008	native	rounded	yes	-
+avci_karagoz_2009	native	rounded	yes	-
+papaevangelo_2010	native	rounded	yes	-
+brkic_2011_1	native	rounded	yes	-
+brkic_2011_2	native	rounded	yes	-
+fang_2011	native	rounded	yes	-
+laminar	native	rounded	yes	-
+clamond	native	rounded	yes	-
+blasius	native	rounded	yes	-
+prandtl_von_karman_nikuradse	native	rounded	yes	-
+von_karman	native	rounded	yes	-
+darcy_weisbach	native	rounded	yes	-
+one_phase_dp	native	rounded	yes	-
+pipe_pressure_drop	native	rounded	yes	-

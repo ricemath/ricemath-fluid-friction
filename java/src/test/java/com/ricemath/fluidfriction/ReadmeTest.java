@@ -5,6 +5,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,8 +55,16 @@ public final class ReadmeTest {
             "README does not show the output of the measured example");
         String header = Files.readString(Path.of("capi/include/ricemath_fluid_friction.h"));
         Matcher m = Pattern.compile("rm_friction_(\\w+)\\(").matcher(header);
-        while (m.find()) {
-            String name = m.group(1).replaceAll("_f32$", "");
+        List<String> names = m.results().map(x -> x.group(1)).toList();
+        for (String exported : names) {
+            if ((exported.endsWith("_ratio") || exported.endsWith("_i64"))
+                    && names.contains(exported.substring(0, exported.lastIndexOf('_')))) {
+                Check.that(readme.contains("`_ratio`") && readme.contains("`_i64`")
+                        && readme.contains("the forms of this language come with its own task"),
+                    "README does not explain the missing number forms");
+                continue;
+            }
+            String name = exported.replaceAll("_f32$", "");
             if (name.startsWith("status_") || name.startsWith("method_") || name.equals("version")
                 || name.equals("laminar_transition_pipe")) {
                 continue;

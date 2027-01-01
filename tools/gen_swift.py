@@ -59,6 +59,8 @@ def camel(name: str) -> str:
 
 def classify(name: str, params: list) -> tuple:
     """Return the kind and the f32 flag of a C function."""
+    if name.endswith(("_ratio", "_i64")):
+        return "number_form", False
     f32 = "_f32" in name
     if name.endswith("_u"):
         return ("measured_f32" if f32 else "measured"), f32
@@ -85,6 +87,10 @@ def parse_headers(headers: list) -> list:
                 params.append((ctype.strip().replace("const ", ""), pname))
             kind, f32 = classify(m.group(1), params)
             found[m.group(1)] = Proto(m.group(1), params, kind, f32)
+    for proto in found.values():
+        if proto.kind == "number_form" and proto.name.rsplit("_", 1)[0] not in found:
+            message = f"number form has no plain C function: {proto.name}"
+            raise SystemExit(message)
     return [found[k] for k in sorted(found)]
 
 
@@ -491,7 +497,9 @@ def header_names(protos: list) -> list:
 
 def absent(protos: list) -> list:
     """Return the C names that the package has no call for, with the reason."""
-    return [(p.name, F32_U_REASON) for p in protos if p.kind == "measured_f32"]
+    return [(p.name, F32_U_REASON if p.kind == "measured_f32" else
+             "the forms of this language come with its own task")
+            for p in protos if p.kind in ("measured_f32", "number_form")]
 
 
 def render_tsv(protos: list) -> str:

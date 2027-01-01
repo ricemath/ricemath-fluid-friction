@@ -57,10 +57,13 @@ def test_zero_velocity(suffix: str) -> None:
 
 
 def test_all_c_value_functions_exported() -> None:
-    """Given the header, when exports are compared, then all 86 value functions exist."""
+    """Given the header, when exports are compared, then supported C value functions exist."""
     header = (ROOT / "capi/include/ricemath_fluid_friction.h").read_text()
     names = re.findall(r"^int32_t rm_friction_(\w+)\([^;]*\*out\);", header, re.MULTILINE)
-    expected_count = 86
+    expected_count = 172
     require(len(names) == expected_count)
     exports = {name for name in friction.__all__ if inspect.isfunction(getattr(friction, name))}
+    names = [
+        n for n in names if not (n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names)
+    ]
     require(exports == set(names))

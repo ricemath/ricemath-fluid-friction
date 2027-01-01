@@ -12,3 +12,5 @@ src/simd/aarch64.rs
 src/simd/mod.rs
 src/simd/x86_64.rs
 src/whole_task.rs
+capi/src/number_forms.rs
+capi/src/number_forms_generated.rs

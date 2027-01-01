@@ -134,53 +134,139 @@ Every function has a `Double` form and a `Float` form. A function that takes sev
 | C function | Reason |
 |---|---|
 | `rm_friction_alshul_1952_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_alshul_1952_i64` | the forms of this language come with its own task |
+| `rm_friction_alshul_1952_ratio` | the forms of this language come with its own task |
 | `rm_friction_annular_hydraulic_diameter_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_annular_hydraulic_diameter_i64` | the forms of this language come with its own task |
+| `rm_friction_annular_hydraulic_diameter_ratio` | the forms of this language come with its own task |
 | `rm_friction_annular_laminar_product_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_annular_laminar_product_i64` | the forms of this language come with its own task |
+| `rm_friction_annular_laminar_product_ratio` | the forms of this language come with its own task |
 | `rm_friction_avci_karagoz_2009_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_avci_karagoz_2009_i64` | the forms of this language come with its own task |
+| `rm_friction_avci_karagoz_2009_ratio` | the forms of this language come with its own task |
 | `rm_friction_barr_1981_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_barr_1981_i64` | the forms of this language come with its own task |
+| `rm_friction_barr_1981_ratio` | the forms of this language come with its own task |
 | `rm_friction_blasius_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_blasius_i64` | the forms of this language come with its own task |
+| `rm_friction_blasius_ratio` | the forms of this language come with its own task |
 | `rm_friction_brkic_2011_1_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_brkic_2011_1_i64` | the forms of this language come with its own task |
+| `rm_friction_brkic_2011_1_ratio` | the forms of this language come with its own task |
 | `rm_friction_brkic_2011_2_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_brkic_2011_2_i64` | the forms of this language come with its own task |
+| `rm_friction_brkic_2011_2_ratio` | the forms of this language come with its own task |
 | `rm_friction_buzzelli_2008_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_buzzelli_2008_i64` | the forms of this language come with its own task |
+| `rm_friction_buzzelli_2008_ratio` | the forms of this language come with its own task |
 | `rm_friction_chen_1979_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_chen_1979_i64` | the forms of this language come with its own task |
+| `rm_friction_chen_1979_ratio` | the forms of this language come with its own task |
 | `rm_friction_churchill_1973_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_churchill_1973_i64` | the forms of this language come with its own task |
+| `rm_friction_churchill_1973_ratio` | the forms of this language come with its own task |
 | `rm_friction_churchill_1977_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_churchill_1977_i64` | the forms of this language come with its own task |
+| `rm_friction_churchill_1977_ratio` | the forms of this language come with its own task |
 | `rm_friction_clamond_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_clamond_i64` | the forms of this language come with its own task |
+| `rm_friction_clamond_ratio` | the forms of this language come with its own task |
 | `rm_friction_colebrook_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_colebrook_i64` | the forms of this language come with its own task |
+| `rm_friction_colebrook_ratio` | the forms of this language come with its own task |
 | `rm_friction_darcy_weisbach_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_darcy_weisbach_i64` | the forms of this language come with its own task |
+| `rm_friction_darcy_weisbach_ratio` | the forms of this language come with its own task |
 | `rm_friction_eck_1973_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_eck_1973_i64` | the forms of this language come with its own task |
+| `rm_friction_eck_1973_ratio` | the forms of this language come with its own task |
 | `rm_friction_fang_2011_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_fang_2011_i64` | the forms of this language come with its own task |
+| `rm_friction_fang_2011_ratio` | the forms of this language come with its own task |
 | `rm_friction_friction_factor_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_friction_factor_i64` | the forms of this language come with its own task |
+| `rm_friction_friction_factor_ratio` | the forms of this language come with its own task |
 | `rm_friction_friction_factor_with_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_friction_factor_with_i64` | the forms of this language come with its own task |
+| `rm_friction_friction_factor_with_ratio` | the forms of this language come with its own task |
 | `rm_friction_haaland_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_haaland_i64` | the forms of this language come with its own task |
+| `rm_friction_haaland_ratio` | the forms of this language come with its own task |
 | `rm_friction_jain_1976_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_jain_1976_i64` | the forms of this language come with its own task |
+| `rm_friction_jain_1976_ratio` | the forms of this language come with its own task |
 | `rm_friction_laminar_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_laminar_i64` | the forms of this language come with its own task |
+| `rm_friction_laminar_ratio` | the forms of this language come with its own task |
 | `rm_friction_manadilli_1997_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_manadilli_1997_i64` | the forms of this language come with its own task |
+| `rm_friction_manadilli_1997_ratio` | the forms of this language come with its own task |
 | `rm_friction_moody_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_moody_i64` | the forms of this language come with its own task |
+| `rm_friction_moody_ratio` | the forms of this language come with its own task |
 | `rm_friction_note_text` | The package turns the note of a result into the warnings of the result; no note code reaches your code. |
 | `rm_friction_one_phase_dp_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_one_phase_dp_i64` | the forms of this language come with its own task |
+| `rm_friction_one_phase_dp_ratio` | the forms of this language come with its own task |
 | `rm_friction_papaevangelo_2010_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_papaevangelo_2010_i64` | the forms of this language come with its own task |
+| `rm_friction_papaevangelo_2010_ratio` | the forms of this language come with its own task |
 | `rm_friction_pipe_pressure_drop` | It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach. |
 | `rm_friction_pipe_pressure_drop_f32` | It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach. |
+| `rm_friction_pipe_pressure_drop_i64` | the forms of this language come with its own task |
+| `rm_friction_pipe_pressure_drop_ratio` | the forms of this language come with its own task |
 | `rm_friction_prandtl_von_karman_nikuradse_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_prandtl_von_karman_nikuradse_i64` | the forms of this language come with its own task |
+| `rm_friction_prandtl_von_karman_nikuradse_ratio` | the forms of this language come with its own task |
 | `rm_friction_rao_kumar_2007_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_rao_kumar_2007_i64` | the forms of this language come with its own task |
+| `rm_friction_rao_kumar_2007_ratio` | the forms of this language come with its own task |
 | `rm_friction_rectangular_hydraulic_diameter_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_rectangular_hydraulic_diameter_i64` | the forms of this language come with its own task |
+| `rm_friction_rectangular_hydraulic_diameter_ratio` | the forms of this language come with its own task |
 | `rm_friction_rectangular_laminar_product_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_rectangular_laminar_product_i64` | the forms of this language come with its own task |
+| `rm_friction_rectangular_laminar_product_ratio` | the forms of this language come with its own task |
 | `rm_friction_romeo_2002_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_romeo_2002_i64` | the forms of this language come with its own task |
+| `rm_friction_romeo_2002_ratio` | the forms of this language come with its own task |
 | `rm_friction_round_1980_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_round_1980_i64` | the forms of this language come with its own task |
+| `rm_friction_round_1980_ratio` | the forms of this language come with its own task |
 | `rm_friction_serghides_1_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_serghides_1_i64` | the forms of this language come with its own task |
+| `rm_friction_serghides_1_ratio` | the forms of this language come with its own task |
 | `rm_friction_serghides_2_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_serghides_2_i64` | the forms of this language come with its own task |
+| `rm_friction_serghides_2_ratio` | the forms of this language come with its own task |
 | `rm_friction_shacham_1980_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_shacham_1980_i64` | the forms of this language come with its own task |
+| `rm_friction_shacham_1980_ratio` | the forms of this language come with its own task |
 | `rm_friction_sonnad_goudar_2006_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_sonnad_goudar_2006_i64` | the forms of this language come with its own task |
+| `rm_friction_sonnad_goudar_2006_ratio` | the forms of this language come with its own task |
 | `rm_friction_status_input` | The package turns a status code into an exception; no status code reaches your code. |
 | `rm_friction_status_kind` | The package turns a status code into an exception; no status code reaches your code. |
 | `rm_friction_status_name` | The package turns a status code into an exception; no status code reaches your code. |
 | `rm_friction_swamee_jain_1976_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_swamee_jain_1976_i64` | the forms of this language come with its own task |
+| `rm_friction_swamee_jain_1976_ratio` | the forms of this language come with its own task |
 | `rm_friction_tsal_1989_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_tsal_1989_i64` | the forms of this language come with its own task |
+| `rm_friction_tsal_1989_ratio` | the forms of this language come with its own task |
 | `rm_friction_von_karman_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_von_karman_i64` | the forms of this language come with its own task |
+| `rm_friction_von_karman_ratio` | the forms of this language come with its own task |
 | `rm_friction_wood_1966_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_wood_1966_i64` | the forms of this language come with its own task |
+| `rm_friction_wood_1966_ratio` | the forms of this language come with its own task |
 | `rm_friction_zigrang_sylvester_1_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_zigrang_sylvester_1_i64` | the forms of this language come with its own task |
+| `rm_friction_zigrang_sylvester_1_ratio` | the forms of this language come with its own task |
 | `rm_friction_zigrang_sylvester_2_f32_u` | The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays. |
+| `rm_friction_zigrang_sylvester_2_i64` | the forms of this language come with its own task |
+| `rm_friction_zigrang_sylvester_2_ratio` | the forms of this language come with its own task |
 
 ### Each function, with its Kotlin calls
 

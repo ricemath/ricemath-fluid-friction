@@ -8,3 +8,7 @@ Focused checks: Python lint and both number-form generators pass; mw-test reject
 Java CoverageTest passes for 179 exports; javac -Xlint:all -Werror and javadoc -Xdoclint:all pass. Python Ruff check and format pass. mw-test fails before executing tests, so focused direct commands are in progress.
 
 Focused runtime checks need the C shared library, which is absent in this fresh checkout; building the release C library before rerunning Python and Java replay tests.
+
+C checks passed: 405 generated number-form tests, 3 boundary/coverage tests, 4 fixture replay tests and 5 record tests; C clippy with warnings denied passed. Merged duplicate C Number types sections into one section, preserving both explanations.
+
+Python test_pressure.py passes all 7 tests after building the C library. PHP, Kotlin, Swift and keep generators --check pass; C99 number-form syntax and check_pages pass. Java focused replay suite is completing.

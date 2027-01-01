@@ -40,6 +40,6 @@ foreach (missing($names, $source, $skipped) as $name) {
 // The test itself: a function with no call and no line is found and named; a line removes it.
 $probe = $names[0] ?? 'colebrook';
 $without = str_replace('->rm_friction_' . $probe . '(', '->renamed_' . $probe . '(', $source);
-Check::that(missing($names, $without, []) === [$probe], "the coverage test does not find $probe");
-Check::that(missing($names, $without, [$probe => true]) === [], 'a line in the list does not remove the function');
+Check::that(missing($names, $without, $skipped) === [$probe], "the coverage test does not find $probe");
+Check::that(missing($names, $without, $skipped + [$probe => true]) === [], 'a line in the list does not remove the function');
 exit(Check::finish('coverage'));

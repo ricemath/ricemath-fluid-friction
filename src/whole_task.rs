@@ -315,3 +315,8 @@ fn spread<T: Float>(
     };
     finish(plain, x, sd, None, grad, &spec).map(|r| r.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

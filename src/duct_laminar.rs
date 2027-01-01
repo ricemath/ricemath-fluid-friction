@@ -642,3 +642,8 @@ pub fn annular_hydraulic_diameter_propagate<T: Float>(
     }
     Ok(r)
 }
+
+#[rustfmt::skip]
+#[path = "generated/duct_laminar.rs"]
+mod forms;
+pub use forms::*;

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+rectangular_laminar_product	yes	native	yes	rounded	yes		0.5_f64	
+annular_laminar_product	yes	native	yes	rounded	yes		0.0_f64	
+rectangular_hydraulic_diameter	yes	native	yes	rounded	yes		2.0_f64, 2.0	
+annular_hydraulic_diameter	yes	native	yes	rounded	yes		1.0_f64, 2.0	

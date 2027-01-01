@@ -10,7 +10,7 @@ import (
 
 func sverifNumbers(t *testing.T, text string) []float64 {
 	t.Helper()
-	var out []float64
+	out := make([]float64, 0, strings.Count(text, ",")+1)
 	for _, s := range strings.Split(text, ",") {
 		v, err := strconv.ParseFloat(s, 64)
 		if err != nil {
@@ -62,7 +62,19 @@ func sverifScalar[T Float](t *testing.T, f []string) (T, error) {
 	if name == "friction_factor" || name == "friction_factor_with" {
 		return FrictionFactor(T(re), T(ed))
 	}
-	return FrictionFactorWith(sverifMethod(t, name), T(re), T(ed))
+	functions := [34]func(T, T) (T, error){
+		func(re, _ T) (T, error) { return Laminar(re) }, Colebrook[T], Clamond[T],
+		func(re, _ T) (T, error) { return Blasius(re) },
+		func(re, _ T) (T, error) { return PrandtlVonKarmanNikuradse(re) },
+		func(_, ed T) (T, error) { return VonKarman(ed) },
+		Moody[T], Alshul1952[T], Wood1966[T], Churchill1973[T], Eck1973[T],
+		Jain1976[T], SwameeJain1976[T], Churchill1977[T], Chen1979[T], Round1980[T],
+		Shacham1980[T], Barr1981[T], ZigrangSylvester1[T], ZigrangSylvester2[T], Haaland[T],
+		Serghides1[T], Serghides2[T], Tsal1989[T], Manadilli1997[T], Romeo2002[T],
+		SonnadGoudar2006[T], RaoKumar2007[T], Buzzelli2008[T], AvciKaragoz2009[T],
+		Papaevangelo2010[T], Brkic2011One[T], Brkic2011Two[T], Fang2011[T],
+	}
+	return functions[int(sverifMethod(t, name))](T(re), T(ed))
 }
 
 func sverifUncertain(t *testing.T, f []string) {
@@ -124,31 +136,7 @@ func sverifFresh[T Float](t *testing.T, kind string) {
 			}
 			continue
 		}
-		v, err := sverifScalar[T](t, f)
-		if err != nil {
-			t.Fatalf("%s: %v", line, err)
-		}
-		o := sverifNumbers(t, f[4])[0]
-		k := ks[f[0]]
-		if f[0] == "friction_factor_with" {
-			k = ks["friction_factor"]
-		}
-		if strings.HasPrefix(f[0], "rectangular_") || strings.HasPrefix(f[0], "annular_") {
-			k = 64
-			if kind == "f32" {
-				k = 4
-			}
-		}
-		bound := k * float64(epsilon[T]()) * math.Abs(o)
-		if k == 0 || math.Abs(float64(v)-o) > bound {
-			t.Fatalf("%s: %g, bound %g", line, v, bound)
-		}
-		if f[5] != "-" {
-			x := sverifNumbers(t, f[5])[0]
-			if math.Abs(float64(v)-x) > k*float64(epsilon[T]())*math.Abs(x)+math.Abs(x-o) {
-				t.Fatalf("X: %s", line)
-			}
-		}
+		sverifCheckScalar[T](t, f, kind, ks, line)
 		count++
 	}
 	if count < 226 {
@@ -159,4 +147,33 @@ func sverifFresh[T Float](t *testing.T, kind string) {
 func TestSverifFresh(t *testing.T) {
 	sverifFresh[float64](t, "f64")
 	sverifFresh[float32](t, "f32")
+}
+
+func sverifCheckScalar[T Float](t *testing.T, f []string, kind string, ks map[string]float64, line string) {
+	t.Helper()
+	v, err := sverifScalar[T](t, f)
+	if err != nil {
+		t.Fatalf("%s: %v", line, err)
+	}
+	o := sverifNumbers(t, f[4])[0]
+	k := ks[f[0]]
+	if f[0] == "friction_factor_with" {
+		k = ks["friction_factor"]
+	}
+	if strings.HasPrefix(f[0], "rectangular_") || strings.HasPrefix(f[0], "annular_") {
+		k = 64
+		if kind == "f32" {
+			k = 4
+		}
+	}
+	bound := k * float64(epsilon[T]()) * math.Abs(o)
+	if k == 0 || math.Abs(float64(v)-o) > bound {
+		t.Fatalf("%s: %g, bound %g", line, v, bound)
+	}
+	if f[5] != "-" {
+		x := sverifNumbers(t, f[5])[0]
+		if math.Abs(float64(v)-x) > k*float64(epsilon[T]())*math.Abs(x)+math.Abs(x-o) {
+			t.Fatalf("X: %s", line)
+		}
+	}
 }

@@ -29,7 +29,7 @@ pub(crate) fn scalar<T: Float>(name: &str, x: &[T]) -> Result<T, Error> {
         "blasius" => ff::blasius(a(0)),
         "prandtl_von_karman_nikuradse" => ff::prandtl_von_karman_nikuradse(a(0)),
         "von_karman" => ff::von_karman(a(0)),
-        _ => ff::friction_factor_with(method(name)?, a(0), a(1)),
+        _ => correlation(name, a(0), a(1)),
     }
 }
 pub(crate) fn uncertain<T: Float>(
@@ -92,4 +92,21 @@ pub(crate) fn uncertain<T: Float>(
             .into());
         }
     })
+}
+
+fn correlation<T: Float>(name: &str, re: T, ed: T) -> Result<T, Error> {
+    macro_rules! direct {
+        ($($f:ident;)*) => { match name {
+            $(stringify!($f) => ff::$f(re, ed),)*
+            _ => Err(Error::InvalidInput { name: "function", reason: "unknown fresh function" }),
+        } };
+    }
+    direct! {
+        colebrook; clamond; moody; alshul_1952; wood_1966; churchill_1973; eck_1973;
+        jain_1976; swamee_jain_1976; churchill_1977; chen_1979; round_1980;
+        shacham_1980; barr_1981; zigrang_sylvester_1; zigrang_sylvester_2; haaland;
+        serghides_1; serghides_2; tsal_1989; manadilli_1997; romeo_2002;
+        sonnad_goudar_2006; rao_kumar_2007; buzzelli_2008; avci_karagoz_2009;
+        papaevangelo_2010; brkic_2011_1; brkic_2011_2; fang_2011;
+    }
 }

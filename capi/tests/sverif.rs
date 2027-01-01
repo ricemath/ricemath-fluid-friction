@@ -4,7 +4,7 @@ mod support;
 use ricemath_fluid_friction_capi::*;
 
 macro_rules! replay {
-    ($test:ident, $t:ty, $kind:literal, $with:ident, $propwith:ident,
+    ($test:ident, $t:ty, $kind:literal, $index:tt, $with:ident, $propwith:ident,
      [$($name:literal => $plain:ident, $prop:ident, $arity:tt;)*]) => {
         #[test]
         fn $test() {
@@ -29,10 +29,10 @@ macro_rules! replay {
                     // SAFETY: vectors and output slots have the count required by each selected function; optional correlation/detail are NULL.
                     status = unsafe {
                         macro_rules! call {
-                            ($func:ident) => { $func(x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()) };
+                            ($func:ident) => { $func(x.as_ptr(), deviations.as_ptr(), core::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), core::ptr::null_mut()) };
                         }
                         match name {
-                            "friction_factor_with" => $propwith(support::method(method).unwrap() as i32, x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()),
+                            "friction_factor_with" => $propwith(support::method(method).unwrap() as i32, x.as_ptr(), deviations.as_ptr(), core::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), core::ptr::null_mut()),
                             $($name => call!($prop),)*
                             _ => panic!("missing C uncertain {name}"),
                         }
@@ -57,8 +57,13 @@ macro_rules! replay {
                             "friction_factor_with" => $with(support::method(method).unwrap() as i32, x[0], x[1], &raw mut value),
                             $($name => call!($plain, $arity),)*
                             _ => {
-                                // Ordinary correlations are exercised through their dispatcher ID.
-                                $with(support::method(name).unwrap() as i32, if name == "von_karman" { 1e5 } else { x[0] }, if name == "von_karman" { x[0] } else { x[1] }, &raw mut value)
+                                if let Some(entry) = RE_ED_FUNCTIONS.iter().find(|v| v.0 == name) {
+                                    (entry.$index)(x[0], x[1], &raw mut value)
+                                } else if let Some(entry) = RE_FUNCTIONS.iter().find(|v| v.0 == name) {
+                                    (entry.$index)(x[0], &raw mut value)
+                                } else if let Some(entry) = ED_FUNCTIONS.iter().find(|v| v.0 == name) {
+                                    (entry.$index)(x[0], &raw mut value)
+                                } else { panic!("missing C scalar {name}") }
                             }
                         }
                     };
@@ -73,7 +78,7 @@ macro_rules! replay {
         }
     };
 }
-replay!(fresh_f64, f64, "f64", rm_friction_friction_factor_with, rm_friction_friction_factor_with_propagate, [
+replay!(fresh_f64, f64, "f64", 1, rm_friction_friction_factor_with, rm_friction_friction_factor_with_propagate, [
     "rectangular_laminar_product" => rm_friction_rectangular_laminar_product, rm_friction_rectangular_laminar_product_propagate, 1;
     "annular_laminar_product" => rm_friction_annular_laminar_product, rm_friction_annular_laminar_product_propagate, 1;
     "rectangular_hydraulic_diameter" => rm_friction_rectangular_hydraulic_diameter, rm_friction_rectangular_hydraulic_diameter_propagate, 2;
@@ -82,7 +87,7 @@ replay!(fresh_f64, f64, "f64", rm_friction_friction_factor_with, rm_friction_fri
     "darcy_weisbach" => rm_friction_darcy_weisbach, rm_friction_darcy_weisbach_propagate, 5;
     "one_phase_dp" => rm_friction_one_phase_dp, rm_friction_one_phase_dp_propagate, 6;
 ]);
-replay!(fresh_f32, f32, "f32", rm_friction_friction_factor_with_f32, rm_friction_friction_factor_with_propagate_f32, [
+replay!(fresh_f32, f32, "f32", 2, rm_friction_friction_factor_with_f32, rm_friction_friction_factor_with_propagate_f32, [
     "rectangular_laminar_product" => rm_friction_rectangular_laminar_product_f32, rm_friction_rectangular_laminar_product_propagate_f32, 1;
     "annular_laminar_product" => rm_friction_annular_laminar_product_f32, rm_friction_annular_laminar_product_propagate_f32, 1;
     "rectangular_hydraulic_diameter" => rm_friction_rectangular_hydraulic_diameter_f32, rm_friction_rectangular_hydraulic_diameter_propagate_f32, 2;

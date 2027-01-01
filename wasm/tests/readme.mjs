@@ -49,9 +49,9 @@ const examples = [...lines.join("\n").matchAll(/```js\n((?:(?!```)[\s\S])*?)\n``
 const whole = examples.filter((e) => e.code.includes("import "));
 const snippets = examples.filter((e) => !e.code.includes("import "));
 
-test("the page has two whole programs and one example for each of the 39 functions", () => {
+test("the page has two whole programs and one example for each of the 39 functions and one for the number forms", () => {
   assert.equal(whole.length, 2);
-  assert.equal(snippets.length, 39);
+  assert.equal(snippets.length, 39 + 1);
 });
 
 function setup() {
@@ -59,7 +59,7 @@ function setup() {
   const src = existsSync(wasm) ? wasm : join(pkgDir, WASM);
   assert.ok(existsSync(src), `no built .wasm file: ${src}`);
   const dir = mkdtempSync(join(tmpdir(), "ff-readme-"));
-  for (const f of ["fluid-friction.js", "package.json"]) copyFileSync(join(pkgDir, f), join(dir, f));
+  for (const f of ["fluid-friction.js", "number-forms.js", "package.json"]) copyFileSync(join(pkgDir, f), join(dir, f));
   copyFileSync(src, join(dir, WASM));
   return dir;
 }

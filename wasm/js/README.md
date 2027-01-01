@@ -1443,8 +1443,6 @@ Each function of `ff.f64` also has three forms. Add the ending to the name of th
 The error is a `FrictionError` with the code `invalid_input` and the name of the input.
 
 ```js
-import { load } from "@ricemath/fluid-friction";
-const ff = await load();
 console.log(ff.f64.colebrook_f32(1e5, 1e-4) === Math.fround(ff.f64.colebrook_f32(1e5, 1e-4)));
 console.log(ff.f64.colebrook_ratio(100000n, { num: 1n, den: 10000n }) === ff.f64.colebrook(1e5, 1e-4));
 console.log(ff.f64.colebrook_i64(100000n, 0n) === ff.f64.colebrook(1e5, 0));

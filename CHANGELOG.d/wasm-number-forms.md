@@ -1,0 +1,1 @@
+- JavaScript package: each function of `ff.f64` has the forms `name_f32`, `name_ratio` and `name_i64` (generated from `docs/number-forms.tsv`).

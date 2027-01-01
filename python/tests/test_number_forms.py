@@ -153,8 +153,10 @@ def test_no_numpy_import() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathfluidfriction as f; "
-            "f.laminar(128); print('numpy' in sys.modules)",
+            (
+                "import sys; import pyrmathfluidfriction as f; "
+                "f.laminar(128); print('numpy' in sys.modules)"
+            ),
         ],
         capture_output=True,
         text=True,

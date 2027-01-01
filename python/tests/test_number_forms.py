@@ -7,6 +7,7 @@ import inspect
 import subprocess
 import sys
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 
 import pyrmathfluidfriction as friction
@@ -43,7 +44,7 @@ def _rows() -> list[dict[str, str]]:
 ROWS = [row for row in _rows() if row["f64"] != "-"]
 
 
-def _arguments(row: dict[str, str]) -> list[object]:
+def _arguments(row: dict[str, str]) -> list[float | friction.Method]:
     """Translate scalar examples from the table without evaluating source code."""
     args = []
     for item in row["example"].split(","):
@@ -54,7 +55,7 @@ def _arguments(row: dict[str, str]) -> list[object]:
     return args
 
 
-@pytest.mark.parametrize("row", ROWS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", ROWS, ids=itemgetter("function"))
 def test_index_coverage(row: dict[str, str]) -> None:
     """Given every index row, then provide its forms or a documented binding limit."""
     name = row["function"]
@@ -75,7 +76,7 @@ def test_index_coverage(row: dict[str, str]) -> None:
 SCALARS = [row for row in ROWS if row["module"] != "batch"]
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_each_ratio_example(row: dict[str, str]) -> None:
     """Given each index example, when ratios run, then match the plain backend bits."""
     name = row["function"]
@@ -91,7 +92,7 @@ def test_each_ratio_example(row: dict[str, str]) -> None:
         pytest.fail(f"Keyword ratio differs: {name}")
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_each_f32_example(row: dict[str, str]) -> None:
     """Given float32 examples, when dispatched, then match the explicit f32 form."""
     np = pytest.importorskip("numpy")
@@ -102,14 +103,14 @@ def test_each_f32_example(row: dict[str, str]) -> None:
         pytest.fail(f"f32 dispatch differs: {name}")
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_each_large_integer(row: dict[str, str]) -> None:
     """Given a lossy integer in each real argument, then reject it before rounding."""
     args = _arguments(row)
     for position, arg in enumerate(args):
         if isinstance(arg, friction.Method):
             continue
-        bad = args.copy()
+        bad: list[float | friction.Method | Fraction] = args.copy()
         bad[position] = 2**53 + 1
         with pytest.raises(friction.InvalidInputError):
             getattr(friction, row["function"])(*bad)
@@ -130,7 +131,7 @@ def test_f32_range() -> None:
         friction.laminar_f32(2.0**128)
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_each_integer_example(row: dict[str, str]) -> None:
     """Given integer versions of each example, then match plain values or errors."""
     args = [int(value) for value in _arguments(row)]

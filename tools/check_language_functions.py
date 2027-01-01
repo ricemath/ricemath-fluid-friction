@@ -128,6 +128,7 @@ def python_forms(folder: Path) -> set[str]:
             isinstance(node, ast.AnnAssign)
             and isinstance(node.target, ast.Name)
             and node.target.id == "FORMS"
+            and node.value is not None
         ):
             return {
                 plain(name + suffix)

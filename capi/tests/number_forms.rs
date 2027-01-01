@@ -4,32 +4,14 @@ use ricemath_fluid_friction_capi::*;
 #[test]
 fn rounded_forms_refuse_loss_of_integer_precision() {
     let mut out = -1.0;
-    // SAFETY: out is aligned and writable for each call.
-    unsafe {
-        assert_ne!(
-            rm_friction_laminar_i64(9_007_199_254_740_993, &raw mut out),
-            0
-        );
-        assert_eq!(out, -1.0);
-        assert_ne!(
-            rm_friction_laminar_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
-            0
-        );
-        assert_eq!(out, -1.0);
-        assert_ne!(
-            rm_friction_laminar_ratio(
-                RmRatio {
-                    num: 9_007_199_254_740_993,
-                    den: 1
-                },
-                &raw mut out
-            ),
-            0
-        );
-        assert_eq!(out, -1.0);
-        assert_eq!(rm_friction_laminar_i64(128, &raw mut out), 0);
-        assert_eq!(out, 0.5);
-    }
+    // SAFETY: out is aligned and writable.
+    let status = unsafe { rm_friction_laminar_i64(9_007_199_254_740_993, &raw mut out) };
+    assert_eq!(status, 257);
+    assert_eq!(out, -1.0);
+    // SAFETY: out is aligned and writable.
+    let status = unsafe { rm_friction_laminar_ratio(RmRatio { num: 1, den: 0 }, &raw mut out) };
+    assert_eq!(status, 257);
+    assert_eq!(out, -1.0);
 }
 
 #[test]

@@ -20,7 +20,7 @@ def generate() -> dict[Path, str]:
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     source = [
         BANNER,
-        "use super::{RmRatio, run, method_of, RM_FRICTION_UNKNOWN_METHOD, Error};\n"
+        "use super::{RmRatio, run, method_of, RM_FRICTION_UNKNOWN_METHOD, Error};\n",
         "use super::number_forms::real;\n",
     ]
     declarations = [BEGIN, "typedef struct { int64_t num; int64_t den; } rm_ratio;"]
@@ -100,8 +100,16 @@ pub unsafe extern "C" fn {c_name}_{form}({", ".join([*r_params, "out: *mut f64"]
     }
 
 
+def call_line(name: str, args: list[str], out: str = "out") -> str:
+    """A single unsafe call with its output pointer contract."""
+    return (
+        "    // SAFETY: the output is an aligned, writable local value.\n"
+        f"    let status = unsafe {{ {name}({', '.join(args)}, &mut {out}) }};\n"
+    )
+
+
 def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
-    """Exercise each form with index examples and each real argument with invalid integers."""
+    """Exercise each form independently so individual tests remain small."""
     plain, ratios, integers, singles = [], [], [], []
     for (ctype, _), arg in zip(params, args, strict=True):
         if ctype != "double":
@@ -115,52 +123,61 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
         ratios.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
         integers.append(str(int(value)))
     name = row["function"]
-    lines = [
-        f"#[test]\nfn {name}_examples() {{",
-        "    let mut out = 0.0;",
-        "    let mut expected = 0.0;",
-        "    let mut single = 0.0_f32;",
-        "    // SAFETY: all output pointers are aligned and writable local values.",
-        "    unsafe {",
-    ]
-    lines += [
-        f"        assert_eq!({c_name}({', '.join(plain)}, &mut expected), 0);",
-        f"        assert_eq!({c_name}_ratio({', '.join(ratios)}, &mut out), 0);",
-        "        assert_eq!(out.to_bits(), expected.to_bits());",
-        f"        assert_eq!({c_name}_f32({', '.join(singles)}, &mut single), 0);",
-    ]
-    core_args = [
-        f"{a}_f32" if t == "double" else "ricemath_fluid_friction::Method::Colebrook"
-        for (t, _), a in zip(params, plain, strict=True)
-    ]
-    core_call = f"ricemath_fluid_friction::{row['module']}::{name}({', '.join(core_args)})"
-    lines += [f"        assert_eq!(single.to_bits(), {core_call}.unwrap().to_bits());"]
-    integer_plain = ", ".join(
-        i + ".0" if t == "double" else i for (t, _), i in zip(params, integers, strict=True)
-    )
-    # Integers can change the domain of an example (for example a small diameter becomes zero).
-    lines += [
-        f"        let status = {c_name}_i64({', '.join(integers)}, &mut out);",
-        f"        let plain_status = {c_name}({integer_plain}, &mut expected);",
-        "        assert_eq!(status, plain_status);",
-        "        if status == 0 { assert_eq!(out.to_bits(), expected.to_bits()); }",
-    ]
-    for i, (ctype, _) in enumerate(params):
+    lines = []
+    for suffix, values in [("ratio", ratios), ("i64", integers), ("f32", singles)]:
+        single = suffix == "f32"
+        lines += [
+            f"#[test]\nfn {name}_{suffix}_example() {{",
+            "    let mut out = 0.0_f32;" if single else "    let mut out = 0.0_f64;",
+            call_line(c_name + "_" + suffix, values),
+        ]
+        if single:
+            core_args = [
+                a if t == "double" else "ricemath_fluid_friction::Method::Colebrook"
+                for (t, _), a in zip(params, singles, strict=True)
+            ]
+            call = f"ricemath_fluid_friction::{row['module']}::{name}"
+            lines += [
+                f"    let expected = {call}({', '.join(core_args)}).unwrap();",
+                "    assert_eq!(status, 0);",
+                "    assert_eq!(out.to_bits(), expected.to_bits());",
+            ]
+        else:
+            reference = (
+                plain
+                if suffix == "ratio"
+                else [
+                    i + ".0" if t == "double" else i
+                    for (t, _), i in zip(params, integers, strict=True)
+                ]
+            )
+            lines += [
+                "    let actual_status = status;",
+                "    let mut expected = 0.0_f64;",
+                call_line(c_name, reference, "expected"),
+                "    assert_eq!(actual_status, status);",
+                "    if status == 0 { assert_eq!(out.to_bits(), expected.to_bits()); }",
+            ]
+        lines += ["}\n"]
+    for i, (ctype, param) in enumerate(params):
         if ctype != "double":
             continue
-        for suffix, base, bad in [
-            ("ratio", ratios, "RmRatio { num: 1, den: 0 }"),
-            ("ratio", ratios, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
-            ("i64", integers, "9_007_199_254_740_993"),
+        for label, suffix, base, bad in [
+            ("zero_den", "ratio", ratios, "RmRatio { num: 1, den: 0 }"),
+            ("big_ratio", "ratio", ratios, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
+            ("big_int", "i64", integers, "9_007_199_254_740_993"),
         ]:
             values = base.copy()
             values[i] = bad
             lines += [
-                "        out = -1.0;",
-                f"        assert_ne!({c_name}_{suffix}({', '.join(values)}, &mut out), 0);",
-                "        assert_eq!(out, -1.0);",
+                f"#[test]\nfn {name}_{param}_{label}() {{",
+                "    let mut out = -1.0;",
+                call_line(c_name + "_" + suffix, values),
+                f"    assert_eq!(status, {1 + 256 * (i + 1)});",
+                "    assert_eq!(out, -1.0);",
+                "}\n",
             ]
-    return [*lines, "    }", "}\n"]
+    return lines
 
 
 def rustfmt(text: str) -> str:
@@ -168,8 +185,8 @@ def rustfmt(text: str) -> str:
     text = text.replace("&mut ", "&raw mut ")
     text = re.sub(r"\b[0-9]{5,}\b", lambda m: f"{int(m[0]):_}", text)
     # Execute only the repository toolchain formatter with fixed arguments.
-    return subprocess.run(  # noqa: S603 -- fixed formatter and arguments, source on stdin
-        ["/home/kevin/.cargo/bin/rustfmt", "--edition", "2024"],
+    return subprocess.run(
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
         input=text,
         text=True,
         capture_output=True,

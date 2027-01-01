@@ -95,6 +95,15 @@ package body Pressure_Tests is
                begin
                   Assert (R.Success, "whole pipe fixture success");
                   Assert
+                    (R.Value.Head_Loss
+                     = R.Value.Pressure_Drop / Real (N (Line, 2))
+                     and then R.Value.Pressure_Gradient
+                              = R.Value.Pressure_Drop / Real (N (Line, 6))
+                     and then R.Value.Pumping_Power
+                              = R.Value.Pressure_Drop
+                                * Real (N (Line, 1) / N (Line, 2)),
+                     "whole pipe derived fields");
+                  Assert
                     (abs (Long_Float (R.Value.Pressure_Drop) - N (Line, 10))
                      <= 256.0 * Eps * abs N (Line, 10),
                      "whole pipe pressure replay");

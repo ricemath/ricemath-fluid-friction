@@ -20,7 +20,8 @@ Load only one of them at a time.
 ## Functions
 
 A cell holds `=FLUIDFRICTION.COLEBROOK(A2,B2)`.
-There are 38 functions, all in double precision.
+There are 88 registered functions, including measured forms and metadata.
+Numeric results use double precision.
 Every argument is a number.
 The general rule for `re` and `ed` is: finite, `re` positive, `ed` nonnegative.
 A correlation with a stated range also checks that range; the hover text of the argument gives it.

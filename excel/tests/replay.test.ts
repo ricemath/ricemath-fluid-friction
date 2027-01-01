@@ -82,6 +82,7 @@ await test("every method has a custom function", (): void => {
   for (const id of plain) {
     if (!/LAMINAR_PRODUCT|TRANSITION/.test(id)) want.push(`${id}_U`);
   }
+  want.push("METHOD_COUNT", "METHOD_NAME");
   const missing = want.filter((id) => !ids.includes(id));
   assert.deepEqual(missing, [], `methods without a custom function: ${missing.join(" ")}`);
   assert.deepEqual([...ids].sort(), [...want].sort());

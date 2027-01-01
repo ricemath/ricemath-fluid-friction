@@ -2,6 +2,8 @@ import * as f from "./functions.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/fluid-friction.js";
 const functions = {
+  METHOD_COUNT: f.methodCount,
+  METHOD_NAME: f.methodName,
   FRICTION_FACTOR: f.frictionFactor,
   FRICTION_FACTOR_WITH: f.frictionFactorWith,
   DARCY_WEISBACH: f.darcyWeisbach,

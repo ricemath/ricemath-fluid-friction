@@ -1214,3 +1214,10 @@ Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_pr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Method metadata
+
+`METHOD_COUNT` takes no arguments and returns the number of friction methods.
+`METHOD_NAME` takes a zero-based integer index and returns the method name as text.
+For example, `=FLUIDFRICTION.METHOD_NAME(0)` returns `laminar`.
+An index outside the method list, a fraction or a nonfinite value gives `#VALUE!`.

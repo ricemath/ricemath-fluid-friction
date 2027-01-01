@@ -17,6 +17,10 @@ struct udf_row {
 };
 
 static const struct udf_row udf_rows[] = {
+    {"ff_method_name", "QB$", "METHOD_NAME", 1, "method", "Name of a friction method",
+     {"Zero-based method index"}},
+    {"ff_method_count", "Q$", "METHOD_COUNT", 0, "", "Number of friction methods", {""}},
+    {"ff_version", "Q$", "VERSION", 0, "", "Version of the C library", {""}},
     {"ff_friction_factor", "QBB$", "FRICTION_FACTOR", 2, "re,ed",
      "Darcy friction factor (dimensionless)",
      {"Reynolds number (dimensionless)", "Relative roughness (dimensionless)"}},

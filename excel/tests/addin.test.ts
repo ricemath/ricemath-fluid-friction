@@ -65,10 +65,17 @@ await test("Given invalid manifest resources or namespace, when checked, then va
     assert.match(run("check-manifest.mjs", file), error);
   }
 });
-await test("Given metadata, when registration is read, then every one of 83 ids occurs once", (): void => {
+await test("Given metadata, when registration is read, then every one of 85 ids occurs once", (): void => {
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
   const ids = [...read("src/register.ts").matchAll(/^  ([A-Z][A-Z_0-9]+): f\./gm)].map((m) => m[1]);
-  assert.equal(metadata.functions.length, 83);
+  assert.equal(metadata.functions.length, 85);
+  const typed = JSON.parse(read("generated/functions.json")) as {
+    functions: { id: string; result: { type: string; dimensionality: string } }[];
+  };
+  assert.deepEqual(typed.functions.find((fn) => fn.id === "METHOD_NAME")?.result, {
+    type: "string",
+    dimensionality: "scalar",
+  });
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
 await test("Given Office readiness, when wasm loads, then registration and error mapping work", (): void => {
@@ -88,7 +95,7 @@ await test("Given Office readiness, when wasm loads, then registration and error
     globalThis.CustomFunctions = {
       Error: OfficeError,
       ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
-      associate(id, fn) { associated.set(id, fn); if (associated.size === 83) finish(); },
+      associate(id, fn) { associated.set(id, fn); if (associated.size === 85) finish(); },
     };
     globalThis.fetch = url => {
       assert.equal(url.pathname.split("/").at(-1), "ricemath_fluid_friction_wasm.wasm");

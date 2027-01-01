@@ -202,6 +202,7 @@ contains
     logical :: have(6), have_dp, have_x, have_k
     real(c_double) :: r64
     real(c_float) :: r32
+    type(pipe_output) :: whole
     integer :: i
 
     eps = merge(2.0_c_double**(-23), 2.0_c_double**(-52), single)
@@ -229,6 +230,15 @@ contains
         r64 = -7.0_c_double
         status = one_phase_dp(a(1), a(2), a(3), a(4), a(5), a(6), r64)
         y = r64
+        status = pipe_pressure_drop(a(1) / a(2), a(2), a(3), a(4), a(5), a(6), 1.0_c_double, whole)
+        if (status /= 0) then
+          call fail('whole pipe replay status')
+        else
+          if (abs(whole%pressure_drop - dp_ref) > k * eps * abs(dp_ref)) call fail('whole pipe pressure replay')
+          if (whole%head_loss /= whole%pressure_drop / a(2)) call fail('whole pipe head loss')
+          if (whole%pressure_gradient /= whole%pressure_drop / a(6)) call fail('whole pipe gradient')
+          if (whole%pumping_power /= whole%pressure_drop * (a(1) / a(2))) call fail('whole pipe power')
+        end if
       end if
       if (.not. have_dp) then
         if (status == 0) call fail('pressure: expected an error')
@@ -254,6 +264,12 @@ contains
     real(c_double) :: f, bad(4), r64
     real(c_float) :: g
     integer :: status, i
+    type(pipe_output) :: whole
+    whole%pressure_drop = 5.0_c_double
+    status = pipe_pressure_drop(1.0_c_double, 1.0_c_double, 1.0_c_double, 1.0_c_double, &
+                               0.0_c_double, 1.0_c_double, 0.0_c_double, whole)
+    if (status_kind(status) /= RM_FRICTION_INVALID_INPUT .or. status_input(status) /= 6) call fail('bad gravity')
+    if (whole%pressure_drop /= 5.0_c_double) call fail('whole pipe result changed on error')
     f = 5.0_c_double
     g = 5.0_c_float
     bad = [0.0_c_double, -1.0_c_double, ieee_value(1.0_c_double, ieee_quiet_nan), &

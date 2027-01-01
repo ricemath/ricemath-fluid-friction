@@ -48,7 +48,20 @@ module ricemath_fluid_friction_c
   integer(c_int32_t), parameter :: RM_FRICTION_METHOD_COUNT = 34_c_int32_t
   real(c_double), parameter :: RM_FRICTION_LAMINAR_TRANSITION_PIPE = 2040.0_c_double
 
+  type, bind(C) :: pipe_output
+    real(c_double) :: velocity, reynolds, relative_roughness, friction_factor
+    real(c_double) :: pressure_drop, head_loss, pressure_gradient, pumping_power
+    integer(c_int32_t) :: regime
+  end type pipe_output
+
   interface
+    integer(c_int32_t) function c_pipe_pressure_drop(volume_flow, density, viscosity, diameter, &
+                                                    roughness, length, gravity, out) &
+      bind(C, name="rm_friction_pipe_pressure_drop")
+      import :: c_double, c_int32_t, pipe_output
+      real(c_double), value :: volume_flow, density, viscosity, diameter, roughness, length, gravity
+      type(pipe_output), intent(inout) :: out
+    end function c_pipe_pressure_drop
     integer(c_size_t) function c_strlen(s) bind(C, name="strlen")
       import :: c_ptr, c_size_t
       type(c_ptr), value :: s

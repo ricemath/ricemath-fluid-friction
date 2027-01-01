@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FrictionError, load, METHODS } from "../../wasm/js/fluid-friction.js";
 import { call, engine, ExcelFunctionError, setEngine, setErrorFactory } from "../src/engine.ts";
-import { darcyWeisbach, frictionFactor, frictionFactorWith, onePhaseDp } from "../src/functions.ts";
+import {
+  darcyWeisbach,
+  frictionFactor,
+  frictionFactorWith,
+  methodCount,
+  methodName,
+  onePhaseDp,
+} from "../src/functions.ts";
 
 const source = process.env.RICEMATH_FF_WASM;
 assert.ok(source, "RICEMATH_FF_WASM must name the built wasm module");
@@ -84,4 +91,14 @@ await test("Given wrapper errors, when mapped, then codes and other errors survi
     message: "#NUM!: invalid input re",
   });
   setErrorFactory((code, message): Error => new ExcelFunctionError(code, message));
+});
+
+await test("Given method indexes, when metadata is queried, then names match wasm and invalid indexes fail", (): void => {
+  assert.equal(methodCount(), METHODS.length);
+  METHODS.forEach((name, index) => {
+    assert.equal(methodName(index), name);
+  });
+  for (const index of [-1, METHODS.length, 0.5, NaN, Infinity]) {
+    assert.throws(() => methodName(index), { code: "#VALUE!" });
+  }
 });

@@ -1,0 +1,1 @@
+- Recheck independent verification findings after the retained fixes; record fresh command evidence and the remaining verification limits in the SVERIF report and follow-ups.

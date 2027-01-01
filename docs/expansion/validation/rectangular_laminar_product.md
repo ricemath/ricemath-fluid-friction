@@ -4,7 +4,7 @@ Signature: pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Resu
 
 ## Sources
 
-- source: Fourier separation of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs; locator: missing; read: none
+- source: Fourier separation of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs; locator: not read: no locator; read: none
 
 ## Validation routes
 

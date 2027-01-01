@@ -10,7 +10,7 @@ formula_tex: "D = 2 w h/(w+h); g = [2 h^2/(w+h)^2, 2 w^2/(w+h)^2]; variance = su
 range_note: "Finite positive width and height. Warn within two standard deviations of zero or width = height; the ordering seam is continuous with equal gradients. Nominal values use the unchanged plain call; standard deviations must be finite and nonnegative. Correlation must be symmetric positive semidefinite with unit diagonal."
 citations:
   - source: "Area and wetted perimeter derivation in src/duct_laminar.rs; differentiation and covariance propagation"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

@@ -4,7 +4,7 @@ Signature: pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T
 
 ## Sources
 
-- source: Radial integration of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs; locator: missing; read: none
+- source: Radial integration of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs; locator: not read: no locator; read: none
 
 ## Validation routes
 

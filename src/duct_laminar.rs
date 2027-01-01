@@ -36,6 +36,7 @@
 use crate::input::{check_non_negative, check_positive, value};
 use crate::{Error, Float};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function gives the Darcy friction factor times Reynolds number for smooth layers of flow in a rectangular duct.
 ///
 /// Darcy friction factor times Reynolds number for a rectangular duct.
@@ -95,6 +96,7 @@ pub fn rectangular_laminar_product<T: Float>(aspect_ratio: T) -> Result<T, Error
     value(T::from_f64(96.0 / ((1.0 + a) * (1.0 + a) * bracket)))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function gives the Darcy friction factor times Reynolds number for smooth layers of flow between concentric round walls.
 ///
 /// Darcy friction factor times Reynolds number for a concentric annulus.
@@ -152,6 +154,7 @@ pub fn annular_laminar_product<T: Float>(radius_ratio: T) -> Result<T, Error> {
     value(T::from_f64(product))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function turns the width and height of a rectangular duct into its hydraulic diameter.
 ///
 /// Hydraulic diameter `4 area / wetted_perimeter` of a rectangular duct.
@@ -195,6 +198,7 @@ pub fn rectangular_hydraulic_diameter<T: Float>(width: T, height: T) -> Result<T
     value(small * (T::from_f64(2.0) / (T::ONE + small / large)))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function gives the hydraulic diameter of the space between concentric round walls.
 ///
 /// Hydraulic diameter of a concentric annulus, `2 (outer_radius-inner_radius)`.
@@ -459,6 +463,7 @@ fn grad_annular(inner: f64, outer: f64) -> [f64; 2] {
     [-2.0, 2.0]
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// Like [`rectangular_hydraulic_diameter`], with a standard deviation for `width` and `height`.
 ///
 /// The value has the same bits as the plain result. Near `width = height` (the min/max branch) the result has the warning `near_limit`; both sides have the same slope.
@@ -498,6 +503,7 @@ pub fn rectangular_hydraulic_diameter_u<T: Float>(
     .map(|p| p.output)
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// Like [`rectangular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
 ///
 /// # Errors
@@ -544,6 +550,7 @@ pub fn rectangular_hydraulic_diameter_propagate<T: Float>(
     )
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// Like [`annular_hydraulic_diameter`], with a standard deviation for `inner_radius` and `outer_radius`.
 ///
 /// The value has the same bits as the plain result. The warning `near_limit` names an input within 2 standard deviations of its range, or `inner_radius` when it may reach `outer_radius`.
@@ -583,6 +590,7 @@ pub fn annular_hydraulic_diameter_u<T: Float>(
     .map(|p| p.output)
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// Like [`annular_hydraulic_diameter`], with arrays of values and standard deviations, an optional correlation matrix, and the gradient.
 ///
 /// # Errors

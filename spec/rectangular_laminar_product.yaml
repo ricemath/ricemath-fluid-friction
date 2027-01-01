@@ -10,7 +10,7 @@ formula_tex: "96/((1+a)^2 (1-192 a/pi^5 sum_odd tanh(n pi/(2a))/n^5))"
 range_note: "Dimensionless Darcy factor times Reynolds number for a rectangle; aspect ratio in [0, 1]. Fully developed Newtonian laminar flow for the friction products."
 citations:
   - source: "Fourier separation of the no-slip Poisson velocity equation; derivation in src/duct_laminar.rs"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

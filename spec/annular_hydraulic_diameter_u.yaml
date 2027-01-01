@@ -10,7 +10,7 @@ formula_tex: "D = 2 (outer-inner); g = [-2, 2]; variance = sum_i sum_j g_i g_j u
 range_note: "Finite 0 <= inner_radius < outer_radius. Warn within two standard deviations of either input limit or a zero outer-minus-inner gap, using its correlated standard deviation. Nominal values use the unchanged plain call; standard deviations must be finite and nonnegative. Inputs are independent."
 citations:
   - source: "Area and wetted perimeter derivation in src/duct_laminar.rs; differentiation and covariance propagation"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

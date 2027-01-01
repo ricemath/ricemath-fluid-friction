@@ -27,6 +27,7 @@ const LN10_OVER_18_574: f64 = 0.123_968_186_335_417_56;
 /// `(ln(10) / 2)^2` (mpmath, rounded to f64).
 const C_SQUARED: f64 = 1.325_474_527_619_599_6;
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a pipe with a rough wall, from the standard Colebrook equation. Use it when you want the exact answer and not an estimate.
 ///
 /// The Darcy friction factor from the Colebrook equation, solved exactly.

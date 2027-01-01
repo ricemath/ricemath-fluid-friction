@@ -10,7 +10,7 @@ formula_tex: "4 A/P = 2 (outer_radius-inner_radius)"
 range_note: "Hydraulic diameter in the input length unit; finite 0 <= inner < outer. Fully developed Newtonian laminar flow for the friction products."
 citations:
   - source: "Area and wetted perimeter of a concentric annulus; derivation in src/duct_laminar.rs"
-    locator: missing
+    locator: "not read: no locator"
     read: none
 validation:
   - route: O

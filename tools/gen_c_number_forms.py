@@ -2,7 +2,6 @@
 
 import csv
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -21,7 +20,8 @@ def generate() -> dict[Path, str]:
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     source = [
         BANNER,
-        "use super::{RmRatio, run, method_of, RM_FRICTION_UNKNOWN_METHOD, Error};\nuse super::number_forms::real;\n",
+        "use super::{RmRatio, run, method_of, RM_FRICTION_UNKNOWN_METHOD, Error};\n"
+        "use super::number_forms::real;\n",
     ]
     declarations = [BEGIN, "typedef struct { int64_t num; int64_t den; } rm_ratio;"]
     tests = [
@@ -63,7 +63,10 @@ def generate() -> dict[Path, str]:
             call = ", ".join(f'real({n}, "{n}")?' if t == "double" else n for t, n in params)
             method = ""
             if any(n == "method" for _, n in params):
-                method = "    if !out.is_null() && method_of(method).is_none() { return RM_FRICTION_UNKNOWN_METHOD; }\n"
+                method = (
+                    "    if !out.is_null() && method_of(method).is_none() {\n"
+                    "        return RM_FRICTION_UNKNOWN_METHOD;\n    }\n"
+                )
                 call = call.replace(
                     "method,",
                     'method_of(method).ok_or(Error::NoValue { reason: "unknown method" })?,',
@@ -130,13 +133,15 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
         f"{a}_f32" if t == "double" else "ricemath_fluid_friction::Method::Colebrook"
         for (t, _), a in zip(params, plain, strict=True)
     ]
-    lines += [
-        f"        assert_eq!(single.to_bits(), ricemath_fluid_friction::{row['module']}::{name}({', '.join(core_args)}).unwrap().to_bits());"
-    ]
+    core_call = f"ricemath_fluid_friction::{row['module']}::{name}({', '.join(core_args)})"
+    lines += [f"        assert_eq!(single.to_bits(), {core_call}.unwrap().to_bits());"]
+    integer_plain = ", ".join(
+        i + ".0" if t == "double" else i for (t, _), i in zip(params, integers, strict=True)
+    )
     # Integers can change the domain of an example (for example a small diameter becomes zero).
     lines += [
         f"        let status = {c_name}_i64({', '.join(integers)}, &mut out);",
-        f"        let plain_status = {c_name}({', '.join(i + '.0' if t == 'double' else i for (t, _), i in zip(params, integers, strict=True))}, &mut expected);",
+        f"        let plain_status = {c_name}({integer_plain}, &mut expected);",
         "        assert_eq!(status, plain_status);",
         "        if status == 0 { assert_eq!(out.to_bits(), expected.to_bits()); }",
     ]
@@ -160,8 +165,11 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
 
 def rustfmt(text: str) -> str:
     """Format generated Rust identically to the workspace formatter."""
-    return subprocess.run(
-        [shutil.which("rustfmt") or "/usr/bin/rustfmt", "--edition", "2024"],
+    text = text.replace("&mut ", "&raw mut ")
+    text = re.sub(r"\b[0-9]{5,}\b", lambda m: f"{int(m[0]):_}", text)
+    # Execute only the repository toolchain formatter with fixed arguments.
+    return subprocess.run(  # noqa: S603 -- fixed formatter and arguments, source on stdin
+        ["/home/kevin/.cargo/bin/rustfmt", "--edition", "2024"],
         input=text,
         text=True,
         capture_output=True,

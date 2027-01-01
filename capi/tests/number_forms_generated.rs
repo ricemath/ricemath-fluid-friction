@@ -11,31 +11,37 @@ fn colebrook_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_colebrook(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_colebrook(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_colebrook_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_colebrook_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_colebrook_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::colebrook::colebrook(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::colebrook::colebrook(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_colebrook_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_colebrook(100000.0, 0.0, &mut expected);
+        let status = rm_friction_colebrook_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_colebrook(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -44,8 +50,11 @@ fn colebrook_examples() {
         assert_ne!(
             rm_friction_colebrook_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -57,15 +66,18 @@ fn colebrook_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_colebrook_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_colebrook_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -73,11 +85,11 @@ fn colebrook_examples() {
         assert_ne!(
             rm_friction_colebrook_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -86,21 +98,21 @@ fn colebrook_examples() {
         assert_ne!(
             rm_friction_colebrook_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_colebrook_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_colebrook_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -114,18 +126,21 @@ fn friction_factor_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_friction_factor(128.0, 0.0, &mut expected), 0);
+        assert_eq!(
+            rm_friction_friction_factor(128.0, 0.0, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_friction_factor_ratio(
                 RmRatio { num: 128, den: 1 },
                 RmRatio { num: 0, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_friction_factor_f32(128.0_f32, 0.0_f32, &mut single),
+            rm_friction_friction_factor_f32(128.0_f32, 0.0_f32, &raw mut single),
             0
         );
         assert_eq!(
@@ -134,8 +149,8 @@ fn friction_factor_examples() {
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_friction_factor_i64(128, 0, &mut out);
-        let plain_status = rm_friction_friction_factor(128.0, 0.0, &mut expected);
+        let status = rm_friction_friction_factor_i64(128, 0, &raw mut out);
+        let plain_status = rm_friction_friction_factor(128.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -145,7 +160,7 @@ fn friction_factor_examples() {
             rm_friction_friction_factor_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 0, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -158,14 +173,14 @@ fn friction_factor_examples() {
                     den: 1
                 },
                 RmRatio { num: 0, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_friction_factor_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_friction_factor_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -174,7 +189,7 @@ fn friction_factor_examples() {
             rm_friction_friction_factor_ratio(
                 RmRatio { num: 128, den: 1 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -187,14 +202,14 @@ fn friction_factor_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_friction_factor_i64(128, 9_007_199_254_740_993, &mut out),
+            rm_friction_friction_factor_i64(128, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -209,38 +224,41 @@ fn friction_factor_with_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_friction_factor_with(1, 100000.0, 0.0001, &mut expected),
+            rm_friction_friction_factor_with(1, 100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_friction_factor_with_ratio(
                 1,
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_friction_factor_with_f32(1, 100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_friction_factor_with_f32(1, 100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::dispatch::friction_factor_with(
                 ricemath_fluid_friction::Method::Colebrook,
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_friction_factor_with_i64(1, 100000, 0, &mut out);
-        let plain_status = rm_friction_friction_factor_with(1, 100000.0, 0.0, &mut expected);
+        let status = rm_friction_friction_factor_with_i64(1, 100_000, 0, &raw mut out);
+        let plain_status = rm_friction_friction_factor_with(1, 100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -250,8 +268,11 @@ fn friction_factor_with_examples() {
             rm_friction_friction_factor_with_ratio(
                 1,
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -264,15 +285,18 @@ fn friction_factor_with_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_friction_factor_with_i64(1, 9_007_199_254_740_993, 0, &mut out),
+            rm_friction_friction_factor_with_i64(1, 9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -281,11 +305,11 @@ fn friction_factor_with_examples() {
             rm_friction_friction_factor_with_ratio(
                 1,
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -295,21 +319,21 @@ fn friction_factor_with_examples() {
             rm_friction_friction_factor_with_ratio(
                 1,
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_friction_factor_with_i64(1, 100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_friction_factor_with_i64(1, 100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -324,16 +348,16 @@ fn rectangular_laminar_product_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_rectangular_laminar_product(0.5, &mut expected),
+            rm_friction_rectangular_laminar_product(0.5, &raw mut expected),
             0
         );
         assert_eq!(
-            rm_friction_rectangular_laminar_product_ratio(RmRatio { num: 1, den: 2 }, &mut out),
+            rm_friction_rectangular_laminar_product_ratio(RmRatio { num: 1, den: 2 }, &raw mut out),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_rectangular_laminar_product_f32(0.5_f32, &mut single),
+            rm_friction_rectangular_laminar_product_f32(0.5_f32, &raw mut single),
             0
         );
         assert_eq!(
@@ -342,15 +366,15 @@ fn rectangular_laminar_product_examples() {
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_rectangular_laminar_product_i64(0, &mut out);
-        let plain_status = rm_friction_rectangular_laminar_product(0.0, &mut expected);
+        let status = rm_friction_rectangular_laminar_product_i64(0, &raw mut out);
+        let plain_status = rm_friction_rectangular_laminar_product(0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_rectangular_laminar_product_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_rectangular_laminar_product_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -361,14 +385,14 @@ fn rectangular_laminar_product_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_rectangular_laminar_product_i64(9_007_199_254_740_993, &mut out),
+            rm_friction_rectangular_laminar_product_i64(9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -382,14 +406,17 @@ fn annular_laminar_product_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_annular_laminar_product(0.0, &mut expected), 0);
         assert_eq!(
-            rm_friction_annular_laminar_product_ratio(RmRatio { num: 0, den: 1 }, &mut out),
+            rm_friction_annular_laminar_product(0.0, &raw mut expected),
+            0
+        );
+        assert_eq!(
+            rm_friction_annular_laminar_product_ratio(RmRatio { num: 0, den: 1 }, &raw mut out),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_annular_laminar_product_f32(0.0_f32, &mut single),
+            rm_friction_annular_laminar_product_f32(0.0_f32, &raw mut single),
             0
         );
         assert_eq!(
@@ -398,15 +425,15 @@ fn annular_laminar_product_examples() {
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_annular_laminar_product_i64(0, &mut out);
-        let plain_status = rm_friction_annular_laminar_product(0.0, &mut expected);
+        let status = rm_friction_annular_laminar_product_i64(0, &raw mut out);
+        let plain_status = rm_friction_annular_laminar_product(0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_annular_laminar_product_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_annular_laminar_product_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -417,14 +444,14 @@ fn annular_laminar_product_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_annular_laminar_product_i64(9_007_199_254_740_993, &mut out),
+            rm_friction_annular_laminar_product_i64(9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -439,20 +466,20 @@ fn rectangular_hydraulic_diameter_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_rectangular_hydraulic_diameter(2.0, 2.0, &mut expected),
+            rm_friction_rectangular_hydraulic_diameter(2.0, 2.0, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_rectangular_hydraulic_diameter_ratio(
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_rectangular_hydraulic_diameter_f32(2.0_f32, 2.0_f32, &mut single),
+            rm_friction_rectangular_hydraulic_diameter_f32(2.0_f32, 2.0_f32, &raw mut single),
             0
         );
         assert_eq!(
@@ -461,8 +488,8 @@ fn rectangular_hydraulic_diameter_examples() {
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_rectangular_hydraulic_diameter_i64(2, 2, &mut out);
-        let plain_status = rm_friction_rectangular_hydraulic_diameter(2.0, 2.0, &mut expected);
+        let status = rm_friction_rectangular_hydraulic_diameter_i64(2, 2, &raw mut out);
+        let plain_status = rm_friction_rectangular_hydraulic_diameter(2.0, 2.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -472,7 +499,7 @@ fn rectangular_hydraulic_diameter_examples() {
             rm_friction_rectangular_hydraulic_diameter_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -485,14 +512,14 @@ fn rectangular_hydraulic_diameter_examples() {
                     den: 1
                 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_rectangular_hydraulic_diameter_i64(9_007_199_254_740_993, 2, &mut out),
+            rm_friction_rectangular_hydraulic_diameter_i64(9_007_199_254_740_993, 2, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -501,7 +528,7 @@ fn rectangular_hydraulic_diameter_examples() {
             rm_friction_rectangular_hydraulic_diameter_ratio(
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -514,14 +541,14 @@ fn rectangular_hydraulic_diameter_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_rectangular_hydraulic_diameter_i64(2, 9_007_199_254_740_993, &mut out),
+            rm_friction_rectangular_hydraulic_diameter_i64(2, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -536,20 +563,20 @@ fn annular_hydraulic_diameter_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_annular_hydraulic_diameter(1.0, 2.0, &mut expected),
+            rm_friction_annular_hydraulic_diameter(1.0, 2.0, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_annular_hydraulic_diameter_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_annular_hydraulic_diameter_f32(1.0_f32, 2.0_f32, &mut single),
+            rm_friction_annular_hydraulic_diameter_f32(1.0_f32, 2.0_f32, &raw mut single),
             0
         );
         assert_eq!(
@@ -558,8 +585,8 @@ fn annular_hydraulic_diameter_examples() {
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_annular_hydraulic_diameter_i64(1, 2, &mut out);
-        let plain_status = rm_friction_annular_hydraulic_diameter(1.0, 2.0, &mut expected);
+        let status = rm_friction_annular_hydraulic_diameter_i64(1, 2, &raw mut out);
+        let plain_status = rm_friction_annular_hydraulic_diameter(1.0, 2.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -569,7 +596,7 @@ fn annular_hydraulic_diameter_examples() {
             rm_friction_annular_hydraulic_diameter_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -582,14 +609,14 @@ fn annular_hydraulic_diameter_examples() {
                     den: 1
                 },
                 RmRatio { num: 2, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_annular_hydraulic_diameter_i64(9_007_199_254_740_993, 2, &mut out),
+            rm_friction_annular_hydraulic_diameter_i64(9_007_199_254_740_993, 2, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -598,7 +625,7 @@ fn annular_hydraulic_diameter_examples() {
             rm_friction_annular_hydraulic_diameter_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -611,14 +638,14 @@ fn annular_hydraulic_diameter_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_annular_hydraulic_diameter_i64(1, 9_007_199_254_740_993, &mut out),
+            rm_friction_annular_hydraulic_diameter_i64(1, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -632,31 +659,34 @@ fn moody_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_moody(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(rm_friction_moody(100_000.0, 0.0001, &raw mut expected), 0);
         assert_eq!(
             rm_friction_moody_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_moody_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_moody_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1947_1973::moody(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1947_1973::moody(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_moody_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_moody(100000.0, 0.0, &mut expected);
+        let status = rm_friction_moody_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_moody(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -665,8 +695,11 @@ fn moody_examples() {
         assert_ne!(
             rm_friction_moody_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -678,24 +711,30 @@ fn moody_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
-        assert_ne!(rm_friction_moody_i64(9_007_199_254_740_993, 0, &mut out), 0);
+        assert_ne!(
+            rm_friction_moody_i64(9_007_199_254_740_993, 0, &raw mut out),
+            0
+        );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
             rm_friction_moody_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -704,21 +743,21 @@ fn moody_examples() {
         assert_ne!(
             rm_friction_moody_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_moody_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_moody_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -732,31 +771,37 @@ fn alshul_1952_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_alshul_1952(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_alshul_1952(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_alshul_1952_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_alshul_1952_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_alshul_1952_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1947_1973::alshul_1952(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1947_1973::alshul_1952(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_alshul_1952_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_alshul_1952(100000.0, 0.0, &mut expected);
+        let status = rm_friction_alshul_1952_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_alshul_1952(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -765,8 +810,11 @@ fn alshul_1952_examples() {
         assert_ne!(
             rm_friction_alshul_1952_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -778,15 +826,18 @@ fn alshul_1952_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_alshul_1952_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_alshul_1952_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -794,11 +845,11 @@ fn alshul_1952_examples() {
         assert_ne!(
             rm_friction_alshul_1952_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -807,21 +858,21 @@ fn alshul_1952_examples() {
         assert_ne!(
             rm_friction_alshul_1952_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_alshul_1952_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_alshul_1952_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -835,31 +886,37 @@ fn wood_1966_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_wood_1966(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_wood_1966(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_wood_1966_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_wood_1966_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_wood_1966_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1947_1973::wood_1966(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1947_1973::wood_1966(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_wood_1966_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_wood_1966(100000.0, 0.0, &mut expected);
+        let status = rm_friction_wood_1966_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_wood_1966(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -868,8 +925,11 @@ fn wood_1966_examples() {
         assert_ne!(
             rm_friction_wood_1966_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -881,15 +941,18 @@ fn wood_1966_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_wood_1966_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_wood_1966_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -897,11 +960,11 @@ fn wood_1966_examples() {
         assert_ne!(
             rm_friction_wood_1966_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -910,21 +973,21 @@ fn wood_1966_examples() {
         assert_ne!(
             rm_friction_wood_1966_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_wood_1966_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_wood_1966_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -939,33 +1002,36 @@ fn churchill_1973_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_churchill_1973(100000.0, 0.0001, &mut expected),
+            rm_friction_churchill_1973(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_churchill_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_churchill_1973_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_churchill_1973_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1947_1973::churchill_1973(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1947_1973::churchill_1973(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_churchill_1973_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_churchill_1973(100000.0, 0.0, &mut expected);
+        let status = rm_friction_churchill_1973_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_churchill_1973(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -974,8 +1040,11 @@ fn churchill_1973_examples() {
         assert_ne!(
             rm_friction_churchill_1973_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -987,15 +1056,18 @@ fn churchill_1973_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_churchill_1973_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_churchill_1973_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1003,11 +1075,11 @@ fn churchill_1973_examples() {
         assert_ne!(
             rm_friction_churchill_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1016,21 +1088,21 @@ fn churchill_1973_examples() {
         assert_ne!(
             rm_friction_churchill_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_churchill_1973_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_churchill_1973_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1044,31 +1116,37 @@ fn eck_1973_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_eck_1973(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_eck_1973(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_eck_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_eck_1973_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_eck_1973_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1947_1973::eck_1973(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1947_1973::eck_1973(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_eck_1973_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_eck_1973(100000.0, 0.0, &mut expected);
+        let status = rm_friction_eck_1973_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_eck_1973(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1077,8 +1155,11 @@ fn eck_1973_examples() {
         assert_ne!(
             rm_friction_eck_1973_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1090,15 +1171,18 @@ fn eck_1973_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_eck_1973_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_eck_1973_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1106,11 +1190,11 @@ fn eck_1973_examples() {
         assert_ne!(
             rm_friction_eck_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1119,21 +1203,21 @@ fn eck_1973_examples() {
         assert_ne!(
             rm_friction_eck_1973_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_eck_1973_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_eck_1973_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1147,31 +1231,37 @@ fn jain_1976_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_jain_1976(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_jain_1976(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_jain_1976_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_jain_1976_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1976_1980::jain_1976(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1976_1980::jain_1976(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_jain_1976_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_jain_1976(100000.0, 0.0, &mut expected);
+        let status = rm_friction_jain_1976_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_jain_1976(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1180,8 +1270,11 @@ fn jain_1976_examples() {
         assert_ne!(
             rm_friction_jain_1976_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1193,15 +1286,18 @@ fn jain_1976_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_jain_1976_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_jain_1976_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1209,11 +1305,11 @@ fn jain_1976_examples() {
         assert_ne!(
             rm_friction_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1222,21 +1318,21 @@ fn jain_1976_examples() {
         assert_ne!(
             rm_friction_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_jain_1976_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_jain_1976_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1251,33 +1347,39 @@ fn swamee_jain_1976_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_swamee_jain_1976(100000.0, 0.0001, &mut expected),
+            rm_friction_swamee_jain_1976(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_swamee_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_swamee_jain_1976_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_swamee_jain_1976_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1976_1980::swamee_jain_1976(100000.0_f32, 0.0001_f32)
-                .unwrap()
-                .to_bits()
+            ricemath_fluid_friction::explicit_1976_1980::swamee_jain_1976(
+                100_000.0_f32,
+                0.0001_f32
+            )
+            .unwrap()
+            .to_bits()
         );
-        let status = rm_friction_swamee_jain_1976_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_swamee_jain_1976(100000.0, 0.0, &mut expected);
+        let status = rm_friction_swamee_jain_1976_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_swamee_jain_1976(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1286,8 +1388,11 @@ fn swamee_jain_1976_examples() {
         assert_ne!(
             rm_friction_swamee_jain_1976_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1299,15 +1404,18 @@ fn swamee_jain_1976_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_swamee_jain_1976_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_swamee_jain_1976_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1315,11 +1423,11 @@ fn swamee_jain_1976_examples() {
         assert_ne!(
             rm_friction_swamee_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1328,21 +1436,21 @@ fn swamee_jain_1976_examples() {
         assert_ne!(
             rm_friction_swamee_jain_1976_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_swamee_jain_1976_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_swamee_jain_1976_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1357,33 +1465,36 @@ fn churchill_1977_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_churchill_1977(100000.0, 0.0001, &mut expected),
+            rm_friction_churchill_1977(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_churchill_1977_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_churchill_1977_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_churchill_1977_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1976_1980::churchill_1977(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1976_1980::churchill_1977(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_churchill_1977_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_churchill_1977(100000.0, 0.0, &mut expected);
+        let status = rm_friction_churchill_1977_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_churchill_1977(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1392,8 +1503,11 @@ fn churchill_1977_examples() {
         assert_ne!(
             rm_friction_churchill_1977_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1405,15 +1519,18 @@ fn churchill_1977_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_churchill_1977_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_churchill_1977_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1421,11 +1538,11 @@ fn churchill_1977_examples() {
         assert_ne!(
             rm_friction_churchill_1977_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1434,21 +1551,21 @@ fn churchill_1977_examples() {
         assert_ne!(
             rm_friction_churchill_1977_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_churchill_1977_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_churchill_1977_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1462,31 +1579,37 @@ fn chen_1979_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_chen_1979(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_chen_1979(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_chen_1979_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_chen_1979_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_chen_1979_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1976_1980::chen_1979(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1976_1980::chen_1979(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_chen_1979_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_chen_1979(100000.0, 0.0, &mut expected);
+        let status = rm_friction_chen_1979_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_chen_1979(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1495,8 +1618,11 @@ fn chen_1979_examples() {
         assert_ne!(
             rm_friction_chen_1979_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1508,15 +1634,18 @@ fn chen_1979_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_chen_1979_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_chen_1979_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1524,11 +1653,11 @@ fn chen_1979_examples() {
         assert_ne!(
             rm_friction_chen_1979_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1537,21 +1666,21 @@ fn chen_1979_examples() {
         assert_ne!(
             rm_friction_chen_1979_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_chen_1979_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_chen_1979_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1565,31 +1694,37 @@ fn round_1980_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_round_1980(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_round_1980(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_round_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_round_1980_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_round_1980_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1976_1980::round_1980(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1976_1980::round_1980(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_round_1980_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_round_1980(100000.0, 0.0, &mut expected);
+        let status = rm_friction_round_1980_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_round_1980(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1598,8 +1733,11 @@ fn round_1980_examples() {
         assert_ne!(
             rm_friction_round_1980_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1611,15 +1749,18 @@ fn round_1980_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_round_1980_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_round_1980_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1627,11 +1768,11 @@ fn round_1980_examples() {
         assert_ne!(
             rm_friction_round_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1640,21 +1781,21 @@ fn round_1980_examples() {
         assert_ne!(
             rm_friction_round_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_round_1980_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_round_1980_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1668,31 +1809,37 @@ fn shacham_1980_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_shacham_1980(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_shacham_1980(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_shacham_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_shacham_1980_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_shacham_1980_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1980_1983::shacham_1980(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1980_1983::shacham_1980(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_shacham_1980_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_shacham_1980(100000.0, 0.0, &mut expected);
+        let status = rm_friction_shacham_1980_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_shacham_1980(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1701,8 +1848,11 @@ fn shacham_1980_examples() {
         assert_ne!(
             rm_friction_shacham_1980_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1714,15 +1864,18 @@ fn shacham_1980_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_shacham_1980_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_shacham_1980_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1730,11 +1883,11 @@ fn shacham_1980_examples() {
         assert_ne!(
             rm_friction_shacham_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1743,21 +1896,21 @@ fn shacham_1980_examples() {
         assert_ne!(
             rm_friction_shacham_1980_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_shacham_1980_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_shacham_1980_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1771,31 +1924,37 @@ fn barr_1981_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_barr_1981(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_barr_1981(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_barr_1981_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_barr_1981_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_barr_1981_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1980_1983::barr_1981(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1980_1983::barr_1981(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_barr_1981_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_barr_1981(100000.0, 0.0, &mut expected);
+        let status = rm_friction_barr_1981_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_barr_1981(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1804,8 +1963,11 @@ fn barr_1981_examples() {
         assert_ne!(
             rm_friction_barr_1981_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1817,15 +1979,18 @@ fn barr_1981_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_barr_1981_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_barr_1981_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1833,11 +1998,11 @@ fn barr_1981_examples() {
         assert_ne!(
             rm_friction_barr_1981_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1846,21 +2011,21 @@ fn barr_1981_examples() {
         assert_ne!(
             rm_friction_barr_1981_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_barr_1981_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_barr_1981_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1875,36 +2040,39 @@ fn zigrang_sylvester_1_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_zigrang_sylvester_1(100000.0, 0.0001, &mut expected),
+            rm_friction_zigrang_sylvester_1(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_zigrang_sylvester_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_zigrang_sylvester_1_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_zigrang_sylvester_1_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::explicit_1980_1983::zigrang_sylvester_1(
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_zigrang_sylvester_1_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_zigrang_sylvester_1(100000.0, 0.0, &mut expected);
+        let status = rm_friction_zigrang_sylvester_1_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_zigrang_sylvester_1(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -1913,8 +2081,11 @@ fn zigrang_sylvester_1_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_1_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -1926,15 +2097,18 @@ fn zigrang_sylvester_1_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_zigrang_sylvester_1_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_zigrang_sylvester_1_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1942,11 +2116,11 @@ fn zigrang_sylvester_1_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -1955,21 +2129,21 @@ fn zigrang_sylvester_1_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_zigrang_sylvester_1_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_zigrang_sylvester_1_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -1984,36 +2158,39 @@ fn zigrang_sylvester_2_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_zigrang_sylvester_2(100000.0, 0.0001, &mut expected),
+            rm_friction_zigrang_sylvester_2(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_zigrang_sylvester_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_zigrang_sylvester_2_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_zigrang_sylvester_2_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::explicit_1980_1983::zigrang_sylvester_2(
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_zigrang_sylvester_2_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_zigrang_sylvester_2(100000.0, 0.0, &mut expected);
+        let status = rm_friction_zigrang_sylvester_2_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_zigrang_sylvester_2(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2022,8 +2199,11 @@ fn zigrang_sylvester_2_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_2_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2035,15 +2215,18 @@ fn zigrang_sylvester_2_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_zigrang_sylvester_2_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_zigrang_sylvester_2_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2051,11 +2234,11 @@ fn zigrang_sylvester_2_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2064,21 +2247,21 @@ fn zigrang_sylvester_2_examples() {
         assert_ne!(
             rm_friction_zigrang_sylvester_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_zigrang_sylvester_2_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_zigrang_sylvester_2_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2092,31 +2275,34 @@ fn haaland_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_haaland(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(rm_friction_haaland(100_000.0, 0.0001, &raw mut expected), 0);
         assert_eq!(
             rm_friction_haaland_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_haaland_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_haaland_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1980_1983::haaland(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1980_1983::haaland(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_haaland_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_haaland(100000.0, 0.0, &mut expected);
+        let status = rm_friction_haaland_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_haaland(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2125,8 +2311,11 @@ fn haaland_examples() {
         assert_ne!(
             rm_friction_haaland_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2138,15 +2327,18 @@ fn haaland_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_haaland_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_haaland_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2154,11 +2346,11 @@ fn haaland_examples() {
         assert_ne!(
             rm_friction_haaland_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2167,21 +2359,21 @@ fn haaland_examples() {
         assert_ne!(
             rm_friction_haaland_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_haaland_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_haaland_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2195,31 +2387,37 @@ fn serghides_1_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_serghides_1(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_serghides_1(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_serghides_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_serghides_1_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_serghides_1_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1984_2002::serghides_1(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1984_2002::serghides_1(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_serghides_1_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_serghides_1(100000.0, 0.0, &mut expected);
+        let status = rm_friction_serghides_1_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_serghides_1(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2228,8 +2426,11 @@ fn serghides_1_examples() {
         assert_ne!(
             rm_friction_serghides_1_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2241,15 +2442,18 @@ fn serghides_1_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_serghides_1_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_serghides_1_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2257,11 +2461,11 @@ fn serghides_1_examples() {
         assert_ne!(
             rm_friction_serghides_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2270,21 +2474,21 @@ fn serghides_1_examples() {
         assert_ne!(
             rm_friction_serghides_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_serghides_1_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_serghides_1_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2298,31 +2502,37 @@ fn serghides_2_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_serghides_2(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_serghides_2(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_serghides_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_serghides_2_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_serghides_2_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1984_2002::serghides_2(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1984_2002::serghides_2(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_serghides_2_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_serghides_2(100000.0, 0.0, &mut expected);
+        let status = rm_friction_serghides_2_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_serghides_2(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2331,8 +2541,11 @@ fn serghides_2_examples() {
         assert_ne!(
             rm_friction_serghides_2_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2344,15 +2557,18 @@ fn serghides_2_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_serghides_2_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_serghides_2_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2360,11 +2576,11 @@ fn serghides_2_examples() {
         assert_ne!(
             rm_friction_serghides_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2373,21 +2589,21 @@ fn serghides_2_examples() {
         assert_ne!(
             rm_friction_serghides_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_serghides_2_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_serghides_2_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2401,31 +2617,37 @@ fn tsal_1989_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_tsal_1989(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_tsal_1989(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_tsal_1989_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_tsal_1989_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_tsal_1989_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1984_2002::tsal_1989(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1984_2002::tsal_1989(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_tsal_1989_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_tsal_1989(100000.0, 0.0, &mut expected);
+        let status = rm_friction_tsal_1989_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_tsal_1989(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2434,8 +2656,11 @@ fn tsal_1989_examples() {
         assert_ne!(
             rm_friction_tsal_1989_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2447,15 +2672,18 @@ fn tsal_1989_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_tsal_1989_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_tsal_1989_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2463,11 +2691,11 @@ fn tsal_1989_examples() {
         assert_ne!(
             rm_friction_tsal_1989_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2476,21 +2704,21 @@ fn tsal_1989_examples() {
         assert_ne!(
             rm_friction_tsal_1989_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_tsal_1989_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_tsal_1989_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2505,33 +2733,36 @@ fn manadilli_1997_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_manadilli_1997(100000.0, 0.0001, &mut expected),
+            rm_friction_manadilli_1997(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_manadilli_1997_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_manadilli_1997_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_manadilli_1997_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1984_2002::manadilli_1997(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1984_2002::manadilli_1997(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_manadilli_1997_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_manadilli_1997(100000.0, 0.0, &mut expected);
+        let status = rm_friction_manadilli_1997_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_manadilli_1997(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2540,8 +2771,11 @@ fn manadilli_1997_examples() {
         assert_ne!(
             rm_friction_manadilli_1997_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2553,15 +2787,18 @@ fn manadilli_1997_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_manadilli_1997_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_manadilli_1997_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2569,11 +2806,11 @@ fn manadilli_1997_examples() {
         assert_ne!(
             rm_friction_manadilli_1997_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2582,21 +2819,21 @@ fn manadilli_1997_examples() {
         assert_ne!(
             rm_friction_manadilli_1997_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_manadilli_1997_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_manadilli_1997_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2610,31 +2847,37 @@ fn romeo_2002_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_romeo_2002(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_romeo_2002(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_romeo_2002_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_romeo_2002_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_romeo_2002_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_1984_2002::romeo_2002(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_1984_2002::romeo_2002(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_romeo_2002_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_romeo_2002(100000.0, 0.0, &mut expected);
+        let status = rm_friction_romeo_2002_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_romeo_2002(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2643,8 +2886,11 @@ fn romeo_2002_examples() {
         assert_ne!(
             rm_friction_romeo_2002_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2656,15 +2902,18 @@ fn romeo_2002_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_romeo_2002_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_romeo_2002_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2672,11 +2921,11 @@ fn romeo_2002_examples() {
         assert_ne!(
             rm_friction_romeo_2002_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2685,21 +2934,21 @@ fn romeo_2002_examples() {
         assert_ne!(
             rm_friction_romeo_2002_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_romeo_2002_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_romeo_2002_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2714,36 +2963,39 @@ fn sonnad_goudar_2006_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_sonnad_goudar_2006(100000.0, 0.0001, &mut expected),
+            rm_friction_sonnad_goudar_2006(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_sonnad_goudar_2006_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_sonnad_goudar_2006_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_sonnad_goudar_2006_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::explicit_2006_2009::sonnad_goudar_2006(
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_sonnad_goudar_2006_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_sonnad_goudar_2006(100000.0, 0.0, &mut expected);
+        let status = rm_friction_sonnad_goudar_2006_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_sonnad_goudar_2006(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2752,8 +3004,11 @@ fn sonnad_goudar_2006_examples() {
         assert_ne!(
             rm_friction_sonnad_goudar_2006_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2765,15 +3020,18 @@ fn sonnad_goudar_2006_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_sonnad_goudar_2006_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_sonnad_goudar_2006_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2781,11 +3039,11 @@ fn sonnad_goudar_2006_examples() {
         assert_ne!(
             rm_friction_sonnad_goudar_2006_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2794,21 +3052,21 @@ fn sonnad_goudar_2006_examples() {
         assert_ne!(
             rm_friction_sonnad_goudar_2006_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_sonnad_goudar_2006_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_sonnad_goudar_2006_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2823,33 +3081,36 @@ fn rao_kumar_2007_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_rao_kumar_2007(100000.0, 0.0001, &mut expected),
+            rm_friction_rao_kumar_2007(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_rao_kumar_2007_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_rao_kumar_2007_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_rao_kumar_2007_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_2006_2009::rao_kumar_2007(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_2006_2009::rao_kumar_2007(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_rao_kumar_2007_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_rao_kumar_2007(100000.0, 0.0, &mut expected);
+        let status = rm_friction_rao_kumar_2007_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_rao_kumar_2007(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2858,8 +3119,11 @@ fn rao_kumar_2007_examples() {
         assert_ne!(
             rm_friction_rao_kumar_2007_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2871,15 +3135,18 @@ fn rao_kumar_2007_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_rao_kumar_2007_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_rao_kumar_2007_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2887,11 +3154,11 @@ fn rao_kumar_2007_examples() {
         assert_ne!(
             rm_friction_rao_kumar_2007_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -2900,21 +3167,21 @@ fn rao_kumar_2007_examples() {
         assert_ne!(
             rm_friction_rao_kumar_2007_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_rao_kumar_2007_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_rao_kumar_2007_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2929,33 +3196,36 @@ fn buzzelli_2008_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_buzzelli_2008(100000.0, 0.0001, &mut expected),
+            rm_friction_buzzelli_2008(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_buzzelli_2008_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_buzzelli_2008_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_buzzelli_2008_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_2006_2009::buzzelli_2008(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_2006_2009::buzzelli_2008(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_buzzelli_2008_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_buzzelli_2008(100000.0, 0.0, &mut expected);
+        let status = rm_friction_buzzelli_2008_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_buzzelli_2008(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -2964,8 +3234,11 @@ fn buzzelli_2008_examples() {
         assert_ne!(
             rm_friction_buzzelli_2008_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -2977,15 +3250,18 @@ fn buzzelli_2008_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_buzzelli_2008_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_buzzelli_2008_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -2993,11 +3269,11 @@ fn buzzelli_2008_examples() {
         assert_ne!(
             rm_friction_buzzelli_2008_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3006,21 +3282,21 @@ fn buzzelli_2008_examples() {
         assert_ne!(
             rm_friction_buzzelli_2008_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_buzzelli_2008_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_buzzelli_2008_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3035,36 +3311,39 @@ fn avci_karagoz_2009_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_avci_karagoz_2009(100000.0, 0.0001, &mut expected),
+            rm_friction_avci_karagoz_2009(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_avci_karagoz_2009_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_avci_karagoz_2009_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_avci_karagoz_2009_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::explicit_2006_2009::avci_karagoz_2009(
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_avci_karagoz_2009_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_avci_karagoz_2009(100000.0, 0.0, &mut expected);
+        let status = rm_friction_avci_karagoz_2009_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_avci_karagoz_2009(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3073,8 +3352,11 @@ fn avci_karagoz_2009_examples() {
         assert_ne!(
             rm_friction_avci_karagoz_2009_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3086,15 +3368,18 @@ fn avci_karagoz_2009_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_avci_karagoz_2009_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_avci_karagoz_2009_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3102,11 +3387,11 @@ fn avci_karagoz_2009_examples() {
         assert_ne!(
             rm_friction_avci_karagoz_2009_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3115,21 +3400,21 @@ fn avci_karagoz_2009_examples() {
         assert_ne!(
             rm_friction_avci_karagoz_2009_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_avci_karagoz_2009_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_avci_karagoz_2009_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3144,36 +3429,39 @@ fn papaevangelo_2010_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_papaevangelo_2010(100000.0, 0.0001, &mut expected),
+            rm_friction_papaevangelo_2010(100_000.0, 0.0001, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_papaevangelo_2010_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_papaevangelo_2010_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_papaevangelo_2010_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::explicit_2010_2011::papaevangelo_2010(
-                100000.0_f32,
+                100_000.0_f32,
                 0.0001_f32
             )
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_papaevangelo_2010_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_papaevangelo_2010(100000.0, 0.0, &mut expected);
+        let status = rm_friction_papaevangelo_2010_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_papaevangelo_2010(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3182,8 +3470,11 @@ fn papaevangelo_2010_examples() {
         assert_ne!(
             rm_friction_papaevangelo_2010_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3195,15 +3486,18 @@ fn papaevangelo_2010_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_papaevangelo_2010_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_papaevangelo_2010_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3211,11 +3505,11 @@ fn papaevangelo_2010_examples() {
         assert_ne!(
             rm_friction_papaevangelo_2010_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3224,21 +3518,21 @@ fn papaevangelo_2010_examples() {
         assert_ne!(
             rm_friction_papaevangelo_2010_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_papaevangelo_2010_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_papaevangelo_2010_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3252,31 +3546,37 @@ fn brkic_2011_1_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_brkic_2011_1(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_brkic_2011_1(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_brkic_2011_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_brkic_2011_1_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_brkic_2011_1_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_2010_2011::brkic_2011_1(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_2010_2011::brkic_2011_1(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_brkic_2011_1_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_brkic_2011_1(100000.0, 0.0, &mut expected);
+        let status = rm_friction_brkic_2011_1_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_brkic_2011_1(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3285,8 +3585,11 @@ fn brkic_2011_1_examples() {
         assert_ne!(
             rm_friction_brkic_2011_1_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3298,15 +3601,18 @@ fn brkic_2011_1_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_brkic_2011_1_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_brkic_2011_1_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3314,11 +3620,11 @@ fn brkic_2011_1_examples() {
         assert_ne!(
             rm_friction_brkic_2011_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3327,21 +3633,21 @@ fn brkic_2011_1_examples() {
         assert_ne!(
             rm_friction_brkic_2011_1_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_brkic_2011_1_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_brkic_2011_1_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3355,31 +3661,37 @@ fn brkic_2011_2_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_brkic_2011_2(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_brkic_2011_2(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_brkic_2011_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_brkic_2011_2_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_brkic_2011_2_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_2010_2011::brkic_2011_2(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_2010_2011::brkic_2011_2(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_brkic_2011_2_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_brkic_2011_2(100000.0, 0.0, &mut expected);
+        let status = rm_friction_brkic_2011_2_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_brkic_2011_2(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3388,8 +3700,11 @@ fn brkic_2011_2_examples() {
         assert_ne!(
             rm_friction_brkic_2011_2_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3401,15 +3716,18 @@ fn brkic_2011_2_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_brkic_2011_2_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_brkic_2011_2_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3417,11 +3735,11 @@ fn brkic_2011_2_examples() {
         assert_ne!(
             rm_friction_brkic_2011_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3430,21 +3748,21 @@ fn brkic_2011_2_examples() {
         assert_ne!(
             rm_friction_brkic_2011_2_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_brkic_2011_2_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_brkic_2011_2_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3458,31 +3776,37 @@ fn fang_2011_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_fang_2011(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(
+            rm_friction_fang_2011(100_000.0, 0.0001, &raw mut expected),
+            0
+        );
         assert_eq!(
             rm_friction_fang_2011_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_fang_2011_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_fang_2011_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::explicit_2010_2011::fang_2011(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::explicit_2010_2011::fang_2011(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_fang_2011_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_fang_2011(100000.0, 0.0, &mut expected);
+        let status = rm_friction_fang_2011_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_fang_2011(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3491,8 +3815,11 @@ fn fang_2011_examples() {
         assert_ne!(
             rm_friction_fang_2011_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3504,15 +3831,18 @@ fn fang_2011_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_fang_2011_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_fang_2011_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3520,11 +3850,11 @@ fn fang_2011_examples() {
         assert_ne!(
             rm_friction_fang_2011_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3533,21 +3863,21 @@ fn fang_2011_examples() {
         assert_ne!(
             rm_friction_fang_2011_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_fang_2011_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_fang_2011_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3561,28 +3891,28 @@ fn laminar_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_laminar(128.0, &mut expected), 0);
+        assert_eq!(rm_friction_laminar(128.0, &raw mut expected), 0);
         assert_eq!(
-            rm_friction_laminar_ratio(RmRatio { num: 128, den: 1 }, &mut out),
+            rm_friction_laminar_ratio(RmRatio { num: 128, den: 1 }, &raw mut out),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
-        assert_eq!(rm_friction_laminar_f32(128.0_f32, &mut single), 0);
+        assert_eq!(rm_friction_laminar_f32(128.0_f32, &raw mut single), 0);
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::laminar::laminar(128.0_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_laminar_i64(128, &mut out);
-        let plain_status = rm_friction_laminar(128.0, &mut expected);
+        let status = rm_friction_laminar_i64(128, &raw mut out);
+        let plain_status = rm_friction_laminar(128.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_laminar_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_laminar_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3593,13 +3923,16 @@ fn laminar_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
-        assert_ne!(rm_friction_laminar_i64(9_007_199_254_740_993, &mut out), 0);
+        assert_ne!(
+            rm_friction_laminar_i64(9_007_199_254_740_993, &raw mut out),
+            0
+        );
         assert_eq!(out, -1.0);
     }
 }
@@ -3611,31 +3944,34 @@ fn clamond_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_clamond(100000.0, 0.0001, &mut expected), 0);
+        assert_eq!(rm_friction_clamond(100_000.0, 0.0001, &raw mut expected), 0);
         assert_eq!(
             rm_friction_clamond_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_clamond_f32(100000.0_f32, 0.0001_f32, &mut single),
+            rm_friction_clamond_f32(100_000.0_f32, 0.0001_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::limits::clamond(100000.0_f32, 0.0001_f32)
+            ricemath_fluid_friction::limits::clamond(100_000.0_f32, 0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_clamond_i64(100000, 0, &mut out);
-        let plain_status = rm_friction_clamond(100000.0, 0.0, &mut expected);
+        let status = rm_friction_clamond_i64(100_000, 0, &raw mut out);
+        let plain_status = rm_friction_clamond(100_000.0, 0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3644,8 +3980,11 @@ fn clamond_examples() {
         assert_ne!(
             rm_friction_clamond_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
@@ -3657,15 +3996,18 @@ fn clamond_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                RmRatio { num: 1, den: 10000 },
-                &mut out
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_clamond_i64(9_007_199_254_740_993, 0, &mut out),
+            rm_friction_clamond_i64(9_007_199_254_740_993, 0, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3673,11 +4015,11 @@ fn clamond_examples() {
         assert_ne!(
             rm_friction_clamond_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3686,21 +4028,21 @@ fn clamond_examples() {
         assert_ne!(
             rm_friction_clamond_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_clamond_i64(100000, 9_007_199_254_740_993, &mut out),
+            rm_friction_clamond_i64(100_000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3714,28 +4056,34 @@ fn blasius_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_blasius(10000.0, &mut expected), 0);
+        assert_eq!(rm_friction_blasius(10_000.0, &raw mut expected), 0);
         assert_eq!(
-            rm_friction_blasius_ratio(RmRatio { num: 10000, den: 1 }, &mut out),
+            rm_friction_blasius_ratio(
+                RmRatio {
+                    num: 10_000,
+                    den: 1
+                },
+                &raw mut out
+            ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
-        assert_eq!(rm_friction_blasius_f32(10000.0_f32, &mut single), 0);
+        assert_eq!(rm_friction_blasius_f32(10_000.0_f32, &raw mut single), 0);
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::limits::blasius(10000.0_f32)
+            ricemath_fluid_friction::limits::blasius(10_000.0_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_blasius_i64(10000, &mut out);
-        let plain_status = rm_friction_blasius(10000.0, &mut expected);
+        let status = rm_friction_blasius_i64(10_000, &raw mut out);
+        let plain_status = rm_friction_blasius(10_000.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_blasius_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_blasius_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3746,13 +4094,16 @@ fn blasius_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
-        assert_ne!(rm_friction_blasius_i64(9_007_199_254_740_993, &mut out), 0);
+        assert_ne!(
+            rm_friction_blasius_i64(9_007_199_254_740_993, &raw mut out),
+            0
+        );
         assert_eq!(out, -1.0);
     }
 }
@@ -3765,39 +4116,42 @@ fn prandtl_von_karman_nikuradse_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_prandtl_von_karman_nikuradse(100000.0, &mut expected),
+            rm_friction_prandtl_von_karman_nikuradse(100_000.0, &raw mut expected),
             0
         );
         assert_eq!(
             rm_friction_prandtl_von_karman_nikuradse_ratio(
                 RmRatio {
-                    num: 100000,
+                    num: 100_000,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
         assert_eq!(
-            rm_friction_prandtl_von_karman_nikuradse_f32(100000.0_f32, &mut single),
+            rm_friction_prandtl_von_karman_nikuradse_f32(100_000.0_f32, &raw mut single),
             0
         );
         assert_eq!(
             single.to_bits(),
-            ricemath_fluid_friction::limits::prandtl_von_karman_nikuradse(100000.0_f32)
+            ricemath_fluid_friction::limits::prandtl_von_karman_nikuradse(100_000.0_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_prandtl_von_karman_nikuradse_i64(100000, &mut out);
-        let plain_status = rm_friction_prandtl_von_karman_nikuradse(100000.0, &mut expected);
+        let status = rm_friction_prandtl_von_karman_nikuradse_i64(100_000, &raw mut out);
+        let plain_status = rm_friction_prandtl_von_karman_nikuradse(100_000.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_prandtl_von_karman_nikuradse_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_prandtl_von_karman_nikuradse_ratio(
+                RmRatio { num: 1, den: 0 },
+                &raw mut out
+            ),
             0
         );
         assert_eq!(out, -1.0);
@@ -3808,14 +4162,14 @@ fn prandtl_von_karman_nikuradse_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_prandtl_von_karman_nikuradse_i64(9_007_199_254_740_993, &mut out),
+            rm_friction_prandtl_von_karman_nikuradse_i64(9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3829,28 +4183,34 @@ fn von_karman_examples() {
     let mut single = 0.0_f32;
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
-        assert_eq!(rm_friction_von_karman(0.0001, &mut expected), 0);
+        assert_eq!(rm_friction_von_karman(0.0001, &raw mut expected), 0);
         assert_eq!(
-            rm_friction_von_karman_ratio(RmRatio { num: 1, den: 10000 }, &mut out),
+            rm_friction_von_karman_ratio(
+                RmRatio {
+                    num: 1,
+                    den: 10_000
+                },
+                &raw mut out
+            ),
             0
         );
         assert_eq!(out.to_bits(), expected.to_bits());
-        assert_eq!(rm_friction_von_karman_f32(0.0001_f32, &mut single), 0);
+        assert_eq!(rm_friction_von_karman_f32(0.0001_f32, &raw mut single), 0);
         assert_eq!(
             single.to_bits(),
             ricemath_fluid_friction::limits::von_karman(0.0001_f32)
                 .unwrap()
                 .to_bits()
         );
-        let status = rm_friction_von_karman_i64(0, &mut out);
-        let plain_status = rm_friction_von_karman(0.0, &mut expected);
+        let status = rm_friction_von_karman_i64(0, &raw mut out);
+        let plain_status = rm_friction_von_karman(0.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
         }
         out = -1.0;
         assert_ne!(
-            rm_friction_von_karman_ratio(RmRatio { num: 1, den: 0 }, &mut out),
+            rm_friction_von_karman_ratio(RmRatio { num: 1, den: 0 }, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3861,14 +4221,14 @@ fn von_karman_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_von_karman_i64(9_007_199_254_740_993, &mut out),
+            rm_friction_von_karman_i64(9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3883,7 +4243,7 @@ fn darcy_weisbach_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_darcy_weisbach(0.02, 1.0, 0.1, 1000.0, 1.0, &mut expected),
+            rm_friction_darcy_weisbach(0.02, 1.0, 0.1, 1000.0, 1.0, &raw mut expected),
             0
         );
         assert_eq!(
@@ -3893,7 +4253,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3905,7 +4265,7 @@ fn darcy_weisbach_examples() {
                 0.1_f32,
                 1000.0_f32,
                 1.0_f32,
-                &mut single
+                &raw mut single
             ),
             0
         );
@@ -3917,8 +4277,9 @@ fn darcy_weisbach_examples() {
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_darcy_weisbach_i64(0, 1, 0, 1000, 1, &mut out);
-        let plain_status = rm_friction_darcy_weisbach(0.0, 1.0, 0.0, 1000.0, 1.0, &mut expected);
+        let status = rm_friction_darcy_weisbach_i64(0, 1, 0, 1000, 1, &raw mut out);
+        let plain_status =
+            rm_friction_darcy_weisbach(0.0, 1.0, 0.0, 1000.0, 1.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -3931,7 +4292,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3947,14 +4308,14 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_darcy_weisbach_i64(9_007_199_254_740_993, 1, 0, 1000, 1, &mut out),
+            rm_friction_darcy_weisbach_i64(9_007_199_254_740_993, 1, 0, 1000, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -3966,7 +4327,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -3982,14 +4343,14 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_darcy_weisbach_i64(0, 9_007_199_254_740_993, 0, 1000, 1, &mut out),
+            rm_friction_darcy_weisbach_i64(0, 9_007_199_254_740_993, 0, 1000, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4001,7 +4362,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4017,14 +4378,14 @@ fn darcy_weisbach_examples() {
                 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_darcy_weisbach_i64(0, 1, 9_007_199_254_740_993, 1000, 1, &mut out),
+            rm_friction_darcy_weisbach_i64(0, 1, 9_007_199_254_740_993, 1000, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4036,7 +4397,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4052,14 +4413,14 @@ fn darcy_weisbach_examples() {
                     den: 1
                 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_darcy_weisbach_i64(0, 1, 0, 9_007_199_254_740_993, 1, &mut out),
+            rm_friction_darcy_weisbach_i64(0, 1, 0, 9_007_199_254_740_993, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4071,7 +4432,7 @@ fn darcy_weisbach_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1000, den: 1 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4087,14 +4448,14 @@ fn darcy_weisbach_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_darcy_weisbach_i64(0, 1, 0, 1000, 9_007_199_254_740_993, &mut out),
+            rm_friction_darcy_weisbach_i64(0, 1, 0, 1000, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4109,7 +4470,7 @@ fn one_phase_dp_examples() {
     // SAFETY: all output pointers are aligned and writable local values.
     unsafe {
         assert_eq!(
-            rm_friction_one_phase_dp(10.0, 1000.0, 1e-05, 0.1, 0.0, 1.0, &mut expected),
+            rm_friction_one_phase_dp(10.0, 1000.0, 1e-05, 0.1, 0.0, 1.0, &raw mut expected),
             0
         );
         assert_eq!(
@@ -4118,12 +4479,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4136,7 +4497,7 @@ fn one_phase_dp_examples() {
                 0.1_f32,
                 0.0_f32,
                 1.0_f32,
-                &mut single
+                &raw mut single
             ),
             0
         );
@@ -4148,9 +4509,9 @@ fn one_phase_dp_examples() {
             .unwrap()
             .to_bits()
         );
-        let status = rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 0, 1, &mut out);
+        let status = rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 0, 1, &raw mut out);
         let plain_status =
-            rm_friction_one_phase_dp(10.0, 1000.0, 0.0, 0.0, 0.0, 1.0, &mut expected);
+            rm_friction_one_phase_dp(10.0, 1000.0, 0.0, 0.0, 0.0, 1.0, &raw mut expected);
         assert_eq!(status, plain_status);
         if status == 0 {
             assert_eq!(out.to_bits(), expected.to_bits());
@@ -4162,12 +4523,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4182,19 +4543,19 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(9_007_199_254_740_993, 1000, 0, 0, 0, 1, &mut out),
+            rm_friction_one_phase_dp_i64(9_007_199_254_740_993, 1000, 0, 0, 0, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4205,12 +4566,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1, den: 0 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4225,19 +4586,19 @@ fn one_phase_dp_examples() {
                 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(10, 9_007_199_254_740_993, 0, 0, 0, 1, &mut out),
+            rm_friction_one_phase_dp_i64(10, 9_007_199_254_740_993, 0, 0, 0, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4250,7 +4611,7 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4267,14 +4628,14 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(10, 1000, 9_007_199_254_740_993, 0, 0, 1, &mut out),
+            rm_friction_one_phase_dp_i64(10, 1000, 9_007_199_254_740_993, 0, 0, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4285,12 +4646,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4302,7 +4663,7 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio {
                     num: 9_007_199_254_740_993,
@@ -4310,14 +4671,14 @@ fn one_phase_dp_examples() {
                 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(10, 1000, 0, 9_007_199_254_740_993, 0, 1, &mut out),
+            rm_friction_one_phase_dp_i64(10, 1000, 0, 9_007_199_254_740_993, 0, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4328,12 +4689,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4345,7 +4706,7 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio {
@@ -4353,14 +4714,14 @@ fn one_phase_dp_examples() {
                     den: 1
                 },
                 RmRatio { num: 1, den: 1 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 9_007_199_254_740_993, 1, &mut out),
+            rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 9_007_199_254_740_993, 1, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);
@@ -4371,12 +4732,12 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 1, den: 0 },
-                &mut out
+                &raw mut out
             ),
             0
         );
@@ -4388,7 +4749,7 @@ fn one_phase_dp_examples() {
                 RmRatio { num: 1000, den: 1 },
                 RmRatio {
                     num: 1,
-                    den: 100000
+                    den: 100_000
                 },
                 RmRatio { num: 1, den: 10 },
                 RmRatio { num: 0, den: 1 },
@@ -4396,14 +4757,14 @@ fn one_phase_dp_examples() {
                     num: 9_007_199_254_740_993,
                     den: 1
                 },
-                &mut out
+                &raw mut out
             ),
             0
         );
         assert_eq!(out, -1.0);
         out = -1.0;
         assert_ne!(
-            rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 0, 9_007_199_254_740_993, &mut out),
+            rm_friction_one_phase_dp_i64(10, 1000, 0, 0, 0, 9_007_199_254_740_993, &raw mut out),
             0
         );
         assert_eq!(out, -1.0);

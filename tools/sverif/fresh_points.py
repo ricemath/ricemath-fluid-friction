@@ -242,7 +242,8 @@ def sync_go_points(root: Path, *, check: bool = False) -> None:
     target = root / "go/testdata/sverif/fresh_points.tsv"
     if check:
         if not target.is_file() or target.read_bytes() != source.read_bytes():
-            raise SystemExit("Go fresh samples differ; run tools/sverif/fresh_points.py --sync-go")
+            message = "Go fresh samples differ; run tools/sverif/fresh_points.py --sync-go"
+            raise SystemExit(message)
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(source.read_bytes())
@@ -260,12 +261,12 @@ def main() -> None:
                         help="also regenerate boundary and derivation artifacts")
     go_mode = parser.add_mutually_exclusive_group()
     go_mode.add_argument("--sync-go", action="store_true",
-                         help="copy existing fresh samples into Go testdata (standard library only)")
+                         help="copy existing fresh samples into Go testdata")
     go_mode.add_argument("--check-go", action="store_true",
                          help="check that Go testdata matches the independent fresh samples")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
-    if args.sync_go or args.check_go:
+    if any((args.sync_go, args.check_go)):
         sync_go_points(root, check=args.check_go)
         return
     sys.path.insert(0, str(root / "tools/oracle"))

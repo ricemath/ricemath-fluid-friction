@@ -101,6 +101,12 @@ same nominal bits: true
 
 An input interval that leaves the range of a method gives a result with a `near_limit` warning. An input that is out of range, or a correlation matrix that is not valid, throws a `FluidFrictionException` that names the reason and the input or output.
 
+## Number types
+
+Java has `double` and `float` forms. C functions ending in `_ratio` or `_i64`
+whose plain function is present have no Java method yet:
+the forms of this language come with its own task.
+
 ## Functions
 
 Every function has a `double` form and a `float` form. They are static methods of `FluidFriction`. A method takes plain numbers and returns a plain number. No function takes an array or a callback, and no function returns a structure, so no method needs a record, a slice or a functional interface. The Java methods are named in lowerCamelCase: `alshul1952`, `zigrangSylvester1` and `brkic2011_1`.

@@ -770,7 +770,9 @@ Call: `rm_friction_one_phase_dp` takes `m` (double, `COMP-2`), `rho` (double, `C
 
 ### pipe_pressure_drop
 
-**In plain words:** Works out the speed, Reynolds number, friction factor, pressure drop, head loss, pressure gradient and pumping power of one fluid in a round pipe, from the volume flow.
+**In plain words:** Gives you the whole answer for a full straight round pipe in one call: speed, Reynolds number, friction factor, pressure drop, head loss and pumping power. This function is in Rust, C, WebAssembly and Python now.
+
+In COBOL the call works out the speed, Reynolds number, friction factor, pressure drop, head loss, pressure gradient and pumping power of one fluid in a round pipe, from the volume flow.
 
 Call: `rm_friction_pipe_pressure_drop` takes `volume_flow`, `density`, `viscosity`, `diameter`, `roughness`, `length` and `gravity` (all double, `COMP-2`, `by value`), then the result record by reference (`RM-PIPE-PRESSURE-DROP` of `RMFFARGS`). It returns the status in `st`. The `_f32` form uses `COMP-1`.
 

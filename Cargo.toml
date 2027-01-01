@@ -12,6 +12,7 @@ repository = "https://github.com/ricemath/ricemath-fluid-friction"
 # Files of the crates.io package. tools/gate.sh checks the list (extra paths: docs/RELEASE.md).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/tests/tool_present/mod.rs",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "/PLAN.md", "/benches/batch.rs", "/benches/plain_calls.rs", "/capi/include/ricemath_fluid_friction.h", "/capi/include/ricemath_fluid_friction_uncertain.h", "/docs/uncertainty-scope.md", "/docs/benchmarks.md", "/docs/c-api.md", "/docs/excel-xll.md",

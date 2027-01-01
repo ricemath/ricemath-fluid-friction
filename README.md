@@ -1495,7 +1495,7 @@ To bypass this rule, call a named correlation directly.
 
 The plain `name` form takes `f64`. The `name_f32` form takes `f32` and rounds each input one time to `f64` before the calculation. The `name_u` form takes measured numbers (values with standard deviations). The `name_ratio` form takes integers and exact ratios; the result is exact when the formula and inputs allow an exact result. A 64-bit integer that `f64` cannot hold is an error, not a rounded input. The complete function list is in `docs/number-forms.tsv`.
 
-For example, `laminar(128.0_f64)` gives `0.5`, `laminar_f32(128.0_f32)` gives `0.5_f32`, `laminar_u(Measured::new(128.0, 0.0))` gives a measured `0.5`, and `laminar_ratio(128_i64)` gives the exact ratio `1/2`.
+For example, `laminar(128.0_f64)` gives `0.5`, `laminar_f32(128.0_f32)` gives `0.5_f32`, `laminar_u(re)` gives `0.5` with a standard deviation, and `laminar_ratio(128_i64)` gives the exact ratio `1/2`.
 For `no_std`, set `default-features = false` in the dependency entry. This disables the default `std` feature. The core crate allocates nothing and forbids unsafe code in the default build. Transcendental math uses `libm`.
 
 ## Numbers with an uncertainty

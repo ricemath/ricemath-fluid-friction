@@ -28,3 +28,31 @@ fn rounded_forms_refuse_loss_of_integer_precision() {
         assert_eq!(out, 0.5);
     }
 }
+
+#[test]
+fn f32_overflow_leaves_output_untouched() {
+    let mut out = -1.0_f32;
+    // SAFETY: out is aligned and writable.
+    unsafe {
+        assert_ne!(rm_friction_laminar_f32(f32::from_bits(1), &mut out), 0);
+    }
+    assert_eq!(out, -1.0);
+}
+
+#[test]
+fn index_coverage_and_generated_text_are_current() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap();
+    let result = std::process::Command::new("python3")
+        .args(["-I", "tools/gen_c_number_forms.py", "--check"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}

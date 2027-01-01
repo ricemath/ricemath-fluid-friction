@@ -25,8 +25,6 @@ The check `tools/check_language_functions.py` runs in the gate and reads this ta
 | excel-xll | *_i64 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |

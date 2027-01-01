@@ -1,0 +1,1 @@
+- Add generated C ratio and checked int64 input forms for scalar functions, with index coverage and precision tests.

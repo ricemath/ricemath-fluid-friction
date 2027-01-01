@@ -20,7 +20,7 @@ def generate() -> dict[Path, str]:
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     source = [BANNER, "use super::*;\nuse super::number_forms::real;\n"]
     declarations = [BEGIN, "typedef struct { int64_t num; int64_t den; } rm_ratio;"]
-    tests = [BANNER, "use ricemath_fluid_friction_capi::*;\n"]
+    tests = [BANNER, "//! Index examples and invalid inputs for every scalar C number form.\n", "use ricemath_fluid_friction_capi::*;\n"]
     report = ["function\tf32\tratio\ti64\treason"]
     for row in rows:
         name = row["function"]
@@ -91,6 +91,8 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
               f"        assert_eq!({c_name}_ratio({', '.join(ratios)}, &mut out), 0);",
               "        assert_eq!(out.to_bits(), expected.to_bits());",
               f"        assert_eq!({c_name}_f32({', '.join(singles)}, &mut single), 0);"]
+    core_args = [f"{a}_f32" if t == "double" else "ricemath_fluid_friction::Method::Colebrook" for (t, _), a in zip(params, plain, strict=True)]
+    lines += [f"        assert_eq!(single.to_bits(), ricemath_fluid_friction::{row['module']}::{name}({', '.join(core_args)}).unwrap().to_bits());"]
     # Integers can change the domain of an example (for example a small diameter becomes zero).
     lines += [f"        let status = {c_name}_i64({', '.join(integers)}, &mut out);",
               f"        let plain_status = {c_name}({', '.join(i + '.0' if t == 'double' else i for (t, _), i in zip(params, integers, strict=True))}, &mut expected);",

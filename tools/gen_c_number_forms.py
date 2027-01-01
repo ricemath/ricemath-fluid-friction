@@ -93,7 +93,9 @@ def generate() -> dict[Path, str]:
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn {c_name}_{form}({", ".join([*r_params, "out: *mut " + r_out])}) -> i32 {{
 {method}    // SAFETY: the caller supplies the pointer required by run.
-    unsafe {{ run(&[{names}], out, || ricemath_fluid_friction::{row["module"]}::{name}({call}){map_result}) }}
+    unsafe {{ run(&[{names}], out, || {{
+        ricemath_fluid_friction::{row["module"]}::{name}({call}){map_result}
+    }}) }}
 }}
 """)
         tests.extend(example_test(row, c_name, params, args))
@@ -123,6 +125,15 @@ def call_line(name: str, args: list[str], out: str = "out") -> str:
     )
 
 
+def initial_value(*, record_result: bool, single: bool = False) -> str:
+    """Return the initial scalar or record output used by the example tests."""
+    if not record_result:
+        return "0.0_f32" if single else "0.0_f64"
+    ty = "RmPipePressureDropF32" if single else "RmPipePressureDrop"
+    fields = ", ".join(f"{f}: -1.0" for f in FIELDS)
+    return f"{ty} {{ {fields}, regime: -1 }}"
+
+
 def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
     """Exercise each form independently so individual tests remain small."""
     plain, ratios, integers, singles = [], [], [], []
@@ -140,19 +151,13 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
     name = row["function"]
     record_result = row["module"] == "whole_task"
 
-    def initial(single: bool = False) -> str:
-        if not record_result:
-            return "0.0_f32" if single else "0.0_f64"
-        ty = "RmPipePressureDropF32" if single else "RmPipePressureDrop"
-        fields = ", ".join(f"{f}: -1.0" for f in FIELDS)
-        return f"{ty} {{ {fields}, regime: -1 }}"
-
+    untouched = initial_value(record_result=record_result) if record_result else "-1.0"
     lines = []
     for suffix, values in [("ratio", ratios), ("i64", integers), ("f32", singles)]:
         single = suffix == "f32"
         lines += [
             f"#[test]\nfn {name}_{suffix}_example() {{",
-            f"    let mut out = {initial(single)};",
+            f"    let mut out = {initial_value(record_result=record_result, single=single)};",
             call_line(c_name + "_" + suffix, values),
         ]
         if single:
@@ -181,7 +186,7 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
             )
             lines += [
                 "    let actual_status = status;",
-                f"    let mut expected = {initial()};",
+                f"    let mut expected = {initial_value(record_result=record_result)};",
                 call_line(c_name, reference, "expected"),
                 "    assert_eq!(actual_status, status);",
                 (
@@ -203,19 +208,29 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
             values[i] = bad
             lines += [
                 f"#[test]\nfn {name}_{param}_{label}() {{",
-                f"    let mut out = {initial() if record_result else '-1.0'};",
+                f"    let mut out = {untouched};",
                 call_line(c_name + "_" + suffix, values),
                 f"    assert_eq!(status, {1 + 256 * (i + 1)});",
-                f"    assert_eq!(out, {initial() if record_result else '-1.0'});",
+                f"    assert_eq!(out, {untouched});",
                 "}\n",
             ]
     return lines
 
 
+def literal(match: re.Match) -> str:
+    """Group digits without changing any fractional leading zeros."""
+    whole, fraction, exponent, suffix = match.groups()
+    result = f"{int(whole):_}" if len(whole) > 4 else whole
+    if fraction is not None:
+        digits = "_".join(fraction[i : i + 3] for i in range(0, len(fraction), 3))
+        result += "." + (digits if len(fraction) > 4 else fraction)
+    return result + (exponent or "") + (suffix or "")
+
+
 def rustfmt(text: str) -> str:
     """Format generated Rust identically to the workspace formatter."""
     text = text.replace("&mut ", "&raw mut ")
-    text = re.sub(r"\b[0-9]{5,}\b", lambda m: f"{int(m[0]):_}", text)
+    text = re.sub(r"(?<![\w.])(\d+)(?:\.(\d+))?(e[+-]?\d+)?(_f32)?", literal, text)
     # Execute only the repository toolchain formatter with fixed arguments.
     return subprocess.run(
         ["/usr/bin/env", "rustfmt", "--edition", "2024"],

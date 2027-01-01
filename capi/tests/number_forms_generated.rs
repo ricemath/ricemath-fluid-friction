@@ -6822,11 +6822,11 @@ fn pipe_pressure_drop_ratio_example() {
         rm_friction_pipe_pressure_drop(
             0.005,
             998.2,
-            0.1_002,
+            0.001_002,
             0.08,
             4.5e-05,
             100.0,
-            9.80_665,
+            9.806_65,
             &raw mut expected,
         )
     };
@@ -6895,11 +6895,11 @@ fn pipe_pressure_drop_f32_example() {
         rm_friction_pipe_pressure_drop_f32(
             0.005_f32,
             998.2_f32,
-            0.001002_f32,
+            0.001_002_f32,
             0.08_f32,
             4.5e-05_f32,
             100.0_f32,
-            9.80665_f32,
+            9.806_65_f32,
             &raw mut out,
         )
     };
@@ -6907,11 +6907,11 @@ fn pipe_pressure_drop_f32_example() {
     let expected = ricemath_fluid_friction::whole_task::pipe_pressure_drop(
         0.005_f32,
         998.2_f32,
-        0.001002_f32,
+        0.001_002_f32,
         0.08_f32,
         4.5e-05_f32,
         100.0_f32,
-        9.80665_f32,
+        9.806_65_f32,
     )
     .unwrap();
     assert_eq!(status, 0);

@@ -89,7 +89,8 @@ def parse_headers(headers: list) -> list:
             found[m.group(1)] = Proto(m.group(1), params, kind, f32)
     for proto in found.values():
         if proto.kind == "number_form" and proto.name.rsplit("_", 1)[0] not in found:
-            raise ValueError(f"number form has no plain C function: {proto.name}")
+            message = f"number form has no plain C function: {proto.name}"
+            raise SystemExit(message)
     return [found[k] for k in sorted(found)]
 
 

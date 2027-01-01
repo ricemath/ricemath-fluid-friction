@@ -105,7 +105,7 @@ No ignored test remains in `tests/sverif.rs`. No numerical implementation change
   `tools/gate.d/56-sverif.sh`: `python3 -I tools/sverif/fresh_points.py --check-go`.
   `tests/sverif_go_samples.mjs` proves that missing and stale copies are rejected,
   matching copies pass, and regeneration preserves every byte. It passes under
-  `mw-test tests/sverif_go_samples.mjs` in less than one second.
+  `mw-test tests/sverif_go_samples.mjs` in less than two seconds.
 
 Acceptance evidence for this continuation: the table above supplies each finding's
 proof or explicit limit (criterion 1). The standalone Go failure before repair and

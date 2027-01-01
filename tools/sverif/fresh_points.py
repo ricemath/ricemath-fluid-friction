@@ -236,6 +236,18 @@ def load_fluids(source: Path | None) -> tuple[ModuleType | None, str]:
     return ff, commit
 
 
+def sync_go_points(root: Path, *, check: bool = False) -> None:
+    """Copy independent samples into the standalone Go module without reevaluation."""
+    source = root / "tests/sverif/generated/fresh_points.tsv"
+    target = root / "go/testdata/sverif/fresh_points.tsv"
+    if check:
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            raise SystemExit("Go fresh samples differ; run tools/sverif/fresh_points.py --sync-go")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(source.read_bytes())
+
+
 def main() -> None:
     """Round inputs before evaluating the independent 60-digit oracle."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -246,8 +258,16 @@ def main() -> None:
                         help="generate independent limit/property points only")
     parser.add_argument("--auxiliary", action="store_true",
                         help="also regenerate boundary and derivation artifacts")
+    go_mode = parser.add_mutually_exclusive_group()
+    go_mode.add_argument("--sync-go", action="store_true",
+                         help="copy existing fresh samples into Go testdata (standard library only)")
+    go_mode.add_argument("--check-go", action="store_true",
+                         help="check that Go testdata matches the independent fresh samples")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
+    if args.sync_go or args.check_go:
+        sync_go_points(root, check=args.check_go)
+        return
     sys.path.insert(0, str(root / "tools/oracle"))
     mp = importlib.import_module("mpmath")
     if tuple(int(x) for x in mp.__version__.split(".")[:2]) < (1, 3):
@@ -260,6 +280,7 @@ def main() -> None:
         return
     if args.scope_added:
         append_scope_added(root, mp, formulas)
+        sync_go_points(root)
         return
     ff, commit = load_fluids(args.fluids_src)
     lines = [ ( f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
@@ -292,6 +313,7 @@ def main() -> None:
     target = root / "tests/sverif/generated/fresh_points.tsv"
     lines.extend(extreme_rows(formulas, mp))
     target.write_text("\n".join(lines) + "\n")
+    sync_go_points(root)
     if args.auxiliary:
         auxiliary_outputs(target, formulas, mp, ff, lines[0])
 

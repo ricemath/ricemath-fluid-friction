@@ -110,7 +110,7 @@ func sverifUncertain(t *testing.T, f []string) {
 
 func sverifFresh[T Float](t *testing.T, kind string) {
 	t.Helper()
-	data, err := os.ReadFile("../tests/sverif/generated/fresh_points.tsv")
+	data, err := os.ReadFile("testdata/sverif/fresh_points.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

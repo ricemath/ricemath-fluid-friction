@@ -103,7 +103,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if re.fullmatch(r"&mut \[.*\]", type_):
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -503,7 +503,10 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    expected = f"Ok({plain})" if checked and any(p.kind == "out" for p in f.params) else (
+        plain if checked else f"Ok({plain})"
+    )
+    lines = [f"        assert_eq!({call}, {expected});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -527,7 +530,15 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            if row["f32"] == "rounded":
+                lines += [
+                    (
+                        f"        let {names} = ([Ok::<f64, Error>(0.0); {size}], "
+                        f"[Ok::<f32, Error>(0.0); {size}]);"
+                    )
+                ]
+            else:
+                lines += [f"        let mut {p.name}_f64 = [Ok::<f64, Error>(0.0); {size}];"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":

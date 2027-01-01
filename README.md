@@ -1493,9 +1493,11 @@ To bypass this rule, call a named correlation directly.
 
 ## Number types
 
-The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix, for example `1e5_f32` or `1e5_f64`.
-For `no_std`, set `default-features = false` in the dependency entry. This disables the default `std` feature.
-The core crate allocates nothing. It forbids unsafe code in the default build. Transcendental math uses `libm`.
+The plain `name` form takes `f64`. The `name_f32` form takes `f32` and rounds each input one time to `f64` before the calculation. The `name_u` form takes measured numbers (values with standard deviations). The `name_ratio` form takes integers and exact ratios. A ratio result is exact when the formula and inputs allow it. A 64-bit integer that `f64` cannot hold is an error. The list is in `docs/number-forms.tsv`.
+
+For example, `laminar(128.0_f64)` gives `0.5`, `laminar(128.0_f32)` gives `0.5_f32`, `laminar_u(re)` gives `0.5` with a standard deviation, and `laminar::laminar_ratio(128_i64)` gives the exact ratio `1/2`.
+
+For `no_std`, set `default-features = false` in the dependency entry. This disables the default `std` feature. The core crate allocates nothing and forbids unsafe code in the default build. Transcendental math uses `libm`.
 
 ## Numbers with an uncertainty
 

@@ -1,0 +1,48 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	friction_factor_with_batch	yes	native	-	rounded	yes		Method::Blasius, &[1000.0, 1e5], &[0.0, 0.0], &mut [0.0; 2]	no uncertain form
+batch	friction_factor_batch	yes	native	-	rounded	yes		&[1000.0], &[0.0], &mut [0.0; 1]	no uncertain form
+batch	darcy_weisbach_batch	yes	native	-	rounded	yes		&[0.02], &[10.0], &[0.1], &[1000.0], &[2.0], &mut [0.0; 2]	no uncertain form
+colebrook	colebrook	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+dispatch	friction_factor	yes	native	yes	rounded	yes		128.0_f64, 0.0	
+dispatch	friction_factor_with	yes	native	yes	rounded	yes		Method::Colebrook, 1e5_f64, 1e-4	
+duct_laminar	rectangular_laminar_product	yes	native	yes	rounded	yes		0.5_f64	
+duct_laminar	annular_laminar_product	yes	native	yes	rounded	yes		0.0_f64	
+duct_laminar	rectangular_hydraulic_diameter	yes	native	yes	rounded	yes		2.0_f64, 2.0	
+duct_laminar	annular_hydraulic_diameter	yes	native	yes	rounded	yes		1.0_f64, 2.0	
+explicit_1947_1973	moody	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1947_1973	alshul_1952	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1947_1973	wood_1966	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1947_1973	churchill_1973	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1947_1973	eck_1973	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1976_1980	jain_1976	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1976_1980	swamee_jain_1976	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1976_1980	churchill_1977	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1976_1980	chen_1979	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1976_1980	round_1980	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1980_1983	shacham_1980	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1980_1983	barr_1981	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1980_1983	zigrang_sylvester_1	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1980_1983	zigrang_sylvester_2	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1980_1983	haaland	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1984_2002	serghides_1	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1984_2002	serghides_2	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1984_2002	tsal_1989	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1984_2002	manadilli_1997	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_1984_2002	romeo_2002	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2006_2009	sonnad_goudar_2006	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2006_2009	rao_kumar_2007	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2006_2009	buzzelli_2008	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2006_2009	avci_karagoz_2009	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2010_2011	papaevangelo_2010	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2010_2011	brkic_2011_1	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2010_2011	brkic_2011_2	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+explicit_2010_2011	fang_2011	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+laminar	laminar	yes	native	yes	rounded	yes		128.0_f64	
+limits	clamond	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
+limits	blasius	yes	native	yes	rounded	yes		1e4_f64	
+limits	prandtl_von_karman_nikuradse	yes	native	yes	rounded	yes		1e5_f64	
+limits	von_karman	yes	native	yes	rounded	yes		1e-4	
+pressure	darcy_weisbach	yes	native	yes	rounded	yes		0.02_f64, 1.0, 0.1, 1000.0, 1.0	
+pressure	one_phase_dp	yes	native	yes	rounded	yes		10.0_f64, 1000.0, 1e-5, 0.1, 0.0, 1.0	
+whole_task	pipe_pressure_drop	yes	native	yes	rounded	yes		0.005_f64, 998.2, 1.002e-3, 0.08, 4.5e-5, 100.0, 9.80665	

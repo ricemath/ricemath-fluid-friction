@@ -286,3 +286,8 @@ pub fn darcy_weisbach_batch<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

@@ -25,6 +25,11 @@ function bits(value, precision) {
 try {
   assert.equal(process.argv.length, 3, "usage: node tools/wasm-replay/replay.mjs <wasm file>");
   const ff = await load(await readFile(process.argv[2]));
+  // Generated forms have their own table-example replay in wasm/tests/number_forms.mjs.
+  // Only these declared names are excluded from the scalar fixture replay.
+  const formsDts = await readFile(new URL("../../wasm/js/number-forms.d.ts", import.meta.url), "utf8");
+  const forms = new Set([...formsDts.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]));
+  for (const name of forms) assert.equal(typeof ff.f64[name], "function", `${name}: missing number form`);
   const seen = { f64: new Set(), f32: new Set() };
   const differences = [];
   let calls = 0, laminar = 0, lineNumber = 0, end = null;
@@ -97,7 +102,7 @@ try {
   }
   if (end === null || end !== calls) differences.push(`END count ${end}, calls ${calls}`);
   for (const precision of ["f64", "f32"]) {
-    const names = Object.keys(ff[precision]);
+    const names = Object.keys(ff[precision]).filter((name) => precision !== "f64" || !forms.has(name));
     if (names.length !== 43) differences.push(`${precision}: expected 43 members`);
     for (const name of names) {
       // A record result has no single-value replay line; the smoke test and Rust tests compare its bits.

@@ -40,3 +40,27 @@ pub(super) fn real(value: impl Real, name: &'static str) -> Result<f64, Error> {
         reason: "zero denominator or integer not exactly representable in f64",
     })
 }
+
+// Convert the core record without changing the values of any field.
+pub(super) fn record(
+    r: ricemath_fluid_friction::whole_task::PipePressureDrop<f64>,
+) -> crate::RmPipePressureDrop {
+    crate::RmPipePressureDrop {
+        velocity: r.velocity,
+        reynolds: r.reynolds,
+        relative_roughness: r.relative_roughness,
+        friction_factor: r.friction_factor,
+        pressure_drop: r.pressure_drop,
+        head_loss: r.head_loss,
+        pressure_gradient: r.pressure_gradient,
+        pumping_power: r.pumping_power,
+        regime: match r.regime {
+            ricemath_fluid_friction::whole_task::FlowRegime::Laminar => {
+                crate::RM_FRICTION_REGIME_LAMINAR
+            }
+            ricemath_fluid_friction::whole_task::FlowRegime::Turbulent => {
+                crate::RM_FRICTION_REGIME_TURBULENT
+            }
+        },
+    }
+}

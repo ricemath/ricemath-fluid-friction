@@ -4,7 +4,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One pointer for each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 346] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 348] = [
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_alshul_1952 as *mut ()),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_alshul_1952_f32 as *mut ()),
     AtomicPtr::new(
@@ -308,6 +308,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 346] = [
     ),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_pipe_pressure_drop as *mut ()),
     AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_pipe_pressure_drop_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_pipe_pressure_drop_i64 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_friction_capi::rm_friction_pipe_pressure_drop_ratio as *mut ()),
     AtomicPtr::new(
         ricemath_fluid_friction_capi::rm_friction_prandtl_von_karman_nikuradse as *mut (),
     ),

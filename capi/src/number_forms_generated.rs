@@ -2,7 +2,9 @@
 
 use super::{Error, RM_FRICTION_UNKNOWN_METHOD, RmRatio, method_of, run};
 
-use super::number_forms::real;
+use super::number_forms::{real, record};
+
+use crate::RmPipePressureDrop;
 
 /// C ratio form of `colebrook`; rounded result, checked integer inputs.
 ///
@@ -1557,5 +1559,93 @@ pub unsafe extern "C" fn rm_friction_one_phase_dp_i64(
                 real(l, "l")?,
             )
         })
+    }
+}
+
+/// C ratio form of `pipe_pressure_drop`; rounded result, checked integer inputs.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one double.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_friction_pipe_pressure_drop_ratio(
+    volume_flow: RmRatio,
+    density: RmRatio,
+    viscosity: RmRatio,
+    diameter: RmRatio,
+    roughness: RmRatio,
+    length: RmRatio,
+    gravity: RmRatio,
+    out: *mut RmPipePressureDrop,
+) -> i32 {
+    // SAFETY: the caller supplies the pointer required by run.
+    unsafe {
+        run(
+            &[
+                "volume_flow",
+                "density",
+                "viscosity",
+                "diameter",
+                "roughness",
+                "length",
+                "gravity",
+            ],
+            out,
+            || {
+                ricemath_fluid_friction::whole_task::pipe_pressure_drop(
+                    real(volume_flow, "volume_flow")?,
+                    real(density, "density")?,
+                    real(viscosity, "viscosity")?,
+                    real(diameter, "diameter")?,
+                    real(roughness, "roughness")?,
+                    real(length, "length")?,
+                    real(gravity, "gravity")?,
+                )
+                .map(record)
+            },
+        )
+    }
+}
+
+/// C i64 form of `pipe_pressure_drop`; rounded result, checked integer inputs.
+///
+/// # Safety
+/// `out` must be null or aligned and writable for one double.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_friction_pipe_pressure_drop_i64(
+    volume_flow: i64,
+    density: i64,
+    viscosity: i64,
+    diameter: i64,
+    roughness: i64,
+    length: i64,
+    gravity: i64,
+    out: *mut RmPipePressureDrop,
+) -> i32 {
+    // SAFETY: the caller supplies the pointer required by run.
+    unsafe {
+        run(
+            &[
+                "volume_flow",
+                "density",
+                "viscosity",
+                "diameter",
+                "roughness",
+                "length",
+                "gravity",
+            ],
+            out,
+            || {
+                ricemath_fluid_friction::whole_task::pipe_pressure_drop(
+                    real(volume_flow, "volume_flow")?,
+                    real(density, "density")?,
+                    real(viscosity, "viscosity")?,
+                    real(diameter, "diameter")?,
+                    real(roughness, "roughness")?,
+                    real(length, "length")?,
+                    real(gravity, "gravity")?,
+                )
+                .map(record)
+            },
+        )
     }
 }

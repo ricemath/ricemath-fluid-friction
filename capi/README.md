@@ -38,6 +38,6 @@ original evaluation and rounding.
 The batch functions `friction_factor_with_batch`, `friction_factor_batch` and
 `darcy_weisbach_batch` have no C binding or caller work-buffer convention, so
 none of these forms is exported. `batch_kernel` has no real parameter or C
-binding. `pipe_pressure_drop` keeps its plain and f32 records: its ratio and
-integer forms are absent because C has no ratio record layout. The generated
+binding. `pipe_pressure_drop` also accepts ratio and integer inputs and writes the
+existing double record, with no allocation. The generated
 [coverage list](../docs/c-number-forms.tsv) records the index rows and omissions.

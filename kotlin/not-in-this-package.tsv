@@ -79,6 +79,8 @@ papaevangelo_2010_i64	the forms of this language come with its own task
 papaevangelo_2010_ratio	the forms of this language come with its own task
 pipe_pressure_drop	It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach.
 pipe_pressure_drop_f32	It gives a record of several results; use onePhaseDp, frictionFactor and darcyWeisbach.
+pipe_pressure_drop_i64	the forms of this language come with its own task
+pipe_pressure_drop_ratio	the forms of this language come with its own task
 prandtl_von_karman_nikuradse_f32_u	The Java package has no Measured type for float; use the Measured form in Double, or the Propagate call with float arrays.
 prandtl_von_karman_nikuradse_i64	the forms of this language come with its own task
 prandtl_von_karman_nikuradse_ratio	the forms of this language come with its own task

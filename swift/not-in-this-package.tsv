@@ -76,6 +76,8 @@ one_phase_dp_ratio	the forms of this language come with its own task
 papaevangelo_2010_f32_u	The Measured type holds Double; use the Measured form in Double, or the Propagate call with Float arrays.
 papaevangelo_2010_i64	the forms of this language come with its own task
 papaevangelo_2010_ratio	the forms of this language come with its own task
+pipe_pressure_drop_i64	the forms of this language come with its own task
+pipe_pressure_drop_ratio	the forms of this language come with its own task
 prandtl_von_karman_nikuradse_f32_u	The Measured type holds Double; use the Measured form in Double, or the Propagate call with Float arrays.
 prandtl_von_karman_nikuradse_i64	the forms of this language come with its own task
 prandtl_von_karman_nikuradse_ratio	the forms of this language come with its own task

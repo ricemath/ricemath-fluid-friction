@@ -6768,3 +6768,1209 @@ fn one_phase_dp_l_big_int() {
     assert_eq!(status, 1537);
     assert_eq!(out, -1.0);
 }
+
+#[test]
+fn pipe_pressure_drop_ratio_example() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    let actual_status = status;
+    let mut expected = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop(
+            0.005,
+            998.2,
+            0.1_002,
+            0.08,
+            4.5e-05,
+            100.0,
+            9.80_665,
+            &raw mut expected,
+        )
+    };
+
+    assert_eq!(actual_status, status);
+    if status == 0 {
+        assert_eq!(out, expected);
+    }
+}
+
+#[test]
+fn pipe_pressure_drop_i64_example() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status =
+        unsafe { rm_friction_pipe_pressure_drop_i64(0, 998, 0, 0, 0, 100, 9, &raw mut out) };
+
+    let actual_status = status;
+    let mut expected = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop(0.0, 998.0, 0.0, 0.0, 0.0, 100.0, 9.0, &raw mut expected)
+    };
+
+    assert_eq!(actual_status, status);
+    if status == 0 {
+        assert_eq!(out, expected);
+    }
+}
+
+#[test]
+fn pipe_pressure_drop_f32_example() {
+    let mut out = RmPipePressureDropF32 {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_f32(
+            0.005_f32,
+            998.2_f32,
+            0.001002_f32,
+            0.08_f32,
+            4.5e-05_f32,
+            100.0_f32,
+            9.80665_f32,
+            &raw mut out,
+        )
+    };
+
+    let expected = ricemath_fluid_friction::whole_task::pipe_pressure_drop(
+        0.005_f32,
+        998.2_f32,
+        0.001002_f32,
+        0.08_f32,
+        4.5e-05_f32,
+        100.0_f32,
+        9.80665_f32,
+    )
+    .unwrap();
+    assert_eq!(status, 0);
+    assert_eq!(out.velocity.to_bits(), expected.velocity.to_bits());
+    assert_eq!(out.reynolds.to_bits(), expected.reynolds.to_bits());
+    assert_eq!(
+        out.relative_roughness.to_bits(),
+        expected.relative_roughness.to_bits()
+    );
+    assert_eq!(
+        out.friction_factor.to_bits(),
+        expected.friction_factor.to_bits()
+    );
+    assert_eq!(
+        out.pressure_drop.to_bits(),
+        expected.pressure_drop.to_bits()
+    );
+    assert_eq!(out.head_loss.to_bits(), expected.head_loss.to_bits());
+    assert_eq!(
+        out.pressure_gradient.to_bits(),
+        expected.pressure_gradient.to_bits()
+    );
+    assert_eq!(
+        out.pumping_power.to_bits(),
+        expected.pumping_power.to_bits()
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_volume_flow_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 257);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_volume_flow_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 257);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_volume_flow_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(
+            9_007_199_254_740_993,
+            998,
+            0,
+            0,
+            0,
+            100,
+            9,
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 257);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_density_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 513);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_density_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 513);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_density_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(0, 9_007_199_254_740_993, 0, 0, 0, 100, 9, &raw mut out)
+    };
+
+    assert_eq!(status, 513);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_viscosity_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 769);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_viscosity_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 769);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_viscosity_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(
+            0,
+            998,
+            9_007_199_254_740_993,
+            0,
+            0,
+            100,
+            9,
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 769);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_diameter_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1025);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_diameter_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1025);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_diameter_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(
+            0,
+            998,
+            0,
+            9_007_199_254_740_993,
+            0,
+            100,
+            9,
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1025);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_roughness_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1281);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_roughness_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1281);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_roughness_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(
+            0,
+            998,
+            0,
+            0,
+            9_007_199_254_740_993,
+            100,
+            9,
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1281);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_length_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 1, den: 0 },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1537);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_length_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            RmRatio {
+                num: 196_133,
+                den: 20_000,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1537);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_length_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(0, 998, 0, 0, 0, 9_007_199_254_740_993, 9, &raw mut out)
+    };
+
+    assert_eq!(status, 1537);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_gravity_zero_den() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio { num: 1, den: 0 },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1793);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_gravity_big_ratio() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_ratio(
+            RmRatio { num: 1, den: 200 },
+            RmRatio { num: 4991, den: 5 },
+            RmRatio {
+                num: 501,
+                den: 500_000,
+            },
+            RmRatio { num: 2, den: 25 },
+            RmRatio {
+                num: 9,
+                den: 200_000,
+            },
+            RmRatio { num: 100, den: 1 },
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1793);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}
+
+#[test]
+fn pipe_pressure_drop_gravity_big_int() {
+    let mut out = RmPipePressureDrop {
+        velocity: -1.0,
+        reynolds: -1.0,
+        relative_roughness: -1.0,
+        friction_factor: -1.0,
+        pressure_drop: -1.0,
+        head_loss: -1.0,
+        pressure_gradient: -1.0,
+        pumping_power: -1.0,
+        regime: -1,
+    };
+    // SAFETY: the output is an aligned, writable local value.
+    let status = unsafe {
+        rm_friction_pipe_pressure_drop_i64(
+            0,
+            998,
+            0,
+            0,
+            0,
+            100,
+            9_007_199_254_740_993,
+            &raw mut out,
+        )
+    };
+
+    assert_eq!(status, 1793);
+    assert_eq!(
+        out,
+        RmPipePressureDrop {
+            velocity: -1.0,
+            reynolds: -1.0,
+            relative_roughness: -1.0,
+            friction_factor: -1.0,
+            pressure_drop: -1.0,
+            head_loss: -1.0,
+            pressure_gradient: -1.0,
+            pumping_power: -1.0,
+            regime: -1
+        }
+    );
+}

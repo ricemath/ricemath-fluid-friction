@@ -208,6 +208,8 @@ Every function has a `Double` form and a `Float` form. A function that takes sev
 | `rm_friction_papaevangelo_2010_f32_u` | The Measured type holds Double; use the Measured form in Double, or the Propagate call with Float arrays. |
 | `rm_friction_papaevangelo_2010_i64` | the forms of this language come with its own task |
 | `rm_friction_papaevangelo_2010_ratio` | the forms of this language come with its own task |
+| `rm_friction_pipe_pressure_drop_i64` | the forms of this language come with its own task |
+| `rm_friction_pipe_pressure_drop_ratio` | the forms of this language come with its own task |
 | `rm_friction_prandtl_von_karman_nikuradse_f32_u` | The Measured type holds Double; use the Measured form in Double, or the Propagate call with Float arrays. |
 | `rm_friction_prandtl_von_karman_nikuradse_i64` | the forms of this language come with its own task |
 | `rm_friction_prandtl_von_karman_nikuradse_ratio` | the forms of this language come with its own task |

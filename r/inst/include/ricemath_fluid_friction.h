@@ -268,6 +268,8 @@ int32_t rm_friction_darcy_weisbach_ratio(rm_ratio fd, rm_ratio l, rm_ratio d, rm
 int32_t rm_friction_darcy_weisbach_i64(int64_t fd, int64_t l, int64_t d, int64_t rho, int64_t v, double *out);
 int32_t rm_friction_one_phase_dp_ratio(rm_ratio m, rm_ratio rho, rm_ratio mu, rm_ratio d, rm_ratio roughness, rm_ratio l, double *out);
 int32_t rm_friction_one_phase_dp_i64(int64_t m, int64_t rho, int64_t mu, int64_t d, int64_t roughness, int64_t l, double *out);
+int32_t rm_friction_pipe_pressure_drop_ratio(rm_ratio volume_flow, rm_ratio density, rm_ratio viscosity, rm_ratio diameter, rm_ratio roughness, rm_ratio length, rm_ratio gravity, rm_pipe_pressure_drop *out);
+int32_t rm_friction_pipe_pressure_drop_i64(int64_t volume_flow, int64_t density, int64_t viscosity, int64_t diameter, int64_t roughness, int64_t length, int64_t gravity, rm_pipe_pressure_drop *out);
 /* END GENERATED NUMBER FORMS */
 
 /* Status and library information helpers. */

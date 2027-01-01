@@ -249,6 +249,34 @@ the fallback interpreter was unnecessary. No network or restricted source was us
 | cgo replay | From `go/`, `CGO_ENABLED=1 go test -tags ricemath_capi -count=1 -run 'Test(Agreement\|InputErrors\|AllMethods\|ScalarErrorReplay\|FreshPrecisionPoints)$' -v ./cgo`: all five tests pass in 0.122 s. |
 | Pure Go fresh replay | From `go/`, `CGO_ENABLED=0 go test -count=1 -run 'TestSverifFresh$' -v ./...`: passes in 0.066 s. Go meets O/X tolerances; cgo reports 8095/9454 bit matches as diagnostic information, not a requirement for pure Go's standard-library math. |
 
+Backend command details (all paths are repository-relative):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-friction-capi
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm
+mkdir -p target/sverif-recheck
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts --uncertain > target/sverif-recheck/uncertain.tsv
+node tools/wasm-replay/replay.mjs target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm < target/sverif-recheck/uncertain.tsv
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts > target/sverif-recheck/scalar.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/sverif-recheck/scalar.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+(cd python && nice -n 10 env CARGO_TARGET_DIR="$PWD/../target/sverif-recheck/pyo3" maturin build --offline --locked --release -j 2 -o ../target/sverif-recheck/wheels)
+```
+
+Extract the single wheel with Python's standard-library `zipfile` to
+`target/sverif-recheck/wheel-site`. Repeating the replay with
+`PYTHONPATH="$PWD/target/sverif-recheck/wheel-site"` selects the wheel; assert
+`pyrmathfluidfriction._impl is pyrmathfluidfriction._native_pyo3` explicitly.
+With the same PYTHONPATH and C-library variable, run
+`python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_parity.py`.
+The initial wrapper invocation of the Python path collected zero Rust tests and
+was rejected; only the actual pytest runs above count as Python evidence.
+An initial maturin invocation naming pyproject.toml as a Cargo manifest failed;
+the corrected build from `python/` above succeeded offline in 32.46 s.
+
+For the C99 checks, for each name `smoke` and `functions`, run
+`cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/NAME.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/sverif-recheck/NAME`,
+then `target/sverif-recheck/NAME`. Both exited 0 with the counts above.
+
 Independent regeneration was run without writing repository artifacts. Reproduce
 from the repository root with `python3 -I -` and the following program. It calls
 only the permitted Python oracle and verification generator, never the Rust crate.
@@ -316,7 +344,7 @@ matrix or documented contract, not all representable inputs.
 | D5.2 | yes | Fresh native/wasm scalar and uncertainty replay: 19638 equal-bit calls, including duct values and full uncertainty records in both types. |
 | D5.3 | yes, Go contract | `TestSverifFresh` passes independent O/X checks, both scalar types; uncertainty values/derivatives are float64 per `release-scope.md`. |
 | D5.4 | yes | cgo's five named tests pass, including every method, scalar errors and precision-sensitive points; `TestAgreement` checks C against Go under the documented numerical allowance. |
-| D5.5, D5.6 | pending command evidence below | Native scalar/duct emitter includes fresh points; backend-specific Python replay results are recorded below. |
+| D5.5, D5.6 | yes | `python/tests/test_replay.py`: ctypes 18 passed in 0.50 s; freshly built/extracted pyo3 wheel 18 passed in 0.40 s. `python/tests/test_pyo3_parity.py`: 8 passed in 0.06 s; an explicit backend identity assertion passes. Both use the fresh native scalar/duct emitter. |
 | D5.7, D5.8, D5.12 | SKIPPED for the blanket six-route claim, B | C and cgo error/method/precision suites and wasm records pass. This run does not prove the full fresh error/precision matrix for every uncertainty family in every binding; Python gradient records and Go float32 uncertainty records are not supported. See the narrower supported contracts in `release-scope.md`. |
 | D5.9, D5.10, D5.11 | yes | Rust C replay tests pass; freshly compiled smoke/functions callers exit 0 with 7 and 541 checks, covering sentinel, null, method and helper ABI contracts. |
 | D5.13 | SKIPPED for the blanket new-binding claim, B limit | `duct_binding_statement_true` proves the false deferral wording is gone. Fresh C and wasm uncertainty/duct replay pass; the frozen broad statement exceeds documented Python uncertainty support and Go precision support. No unsupported interface is claimed tested. |

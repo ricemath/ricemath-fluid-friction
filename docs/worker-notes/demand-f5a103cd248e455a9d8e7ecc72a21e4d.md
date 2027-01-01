@@ -21,3 +21,5 @@ C99 smoke passes 7 checks; all-functions caller passes 541 checks across 83 func
 Direct formula read reopened F2 at B: Clamond still does not define the first correction producing f_1; citation-only tests cannot establish formula completeness. ctypes replay passes 18 tests in 0.50 seconds; wheel backend replay is running.
 
 Rewrote follow-ups to list only remaining F2/F4 evidence gaps and factory gate validation. No numerical code, fixtures, tests or tolerances were changed. Completing backend evidence and document consistency checks next.
+Final backend evidence: ctypes replay 18 passed; fresh pyo3 wheel replay 18 passed, parity 8 passed, backend identity verified. Document links and report-grade consistency pass; git diff whitespace check passes.
+Finished: report and follow-ups assign B, retaining F2's undefined Clamond first correction and F4's explicit coverage limits. Changelog records the recheck. Code, fixtures, tolerances and test selection are unchanged; full gate is pending factory execution under the session prohibition.

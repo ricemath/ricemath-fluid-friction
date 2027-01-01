@@ -21,8 +21,8 @@ macro_rules! replay {
                 } else {
                     [if name == "von_karman" { f[3] } else { f[2] }, f[3]].iter().map(|s| if *s == "-" { 1.0 } else { s.parse().unwrap() }).collect()
                 };
-                let (mut value, mut sd, mut note) = (-1.0 as $t, -1.0 as $t, -1);
-                let mut gradient = vec![-1.0 as $t; x.len()];
+                let (mut value, mut sd, mut note) = (-1.0, -1.0, -1);
+                let mut gradient = vec![-1.0; x.len()];
                 let status;
                 if uncertain {
                     let deviations = support::numbers::<$t>(f[3]);

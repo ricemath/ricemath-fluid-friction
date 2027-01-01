@@ -25,11 +25,15 @@ def generate() -> str:
         if name not in functions:
             continue
         params = [a.arg for a in functions[name].args.args if a.arg != "method"]
-        lines.extend([f'    "{name}": (', "        ("])
-        lines.extend(f'            "{param}",' for param in params)
+        lines.append(f'    "{name}": (')
+        if len(params) == 1:
+            lines.append(f'        ("{params[0]}",),')
+        else:
+            lines.append("        (")
+            lines.extend(f'            "{param}",' for param in params)
+            lines.append("        ),")
         lines.extend(
             [
-                "        ),",
                 f"        {row['f32'] != '-'},",
                 f"        {row['ratio'] != '-'},",
                 "    ),",

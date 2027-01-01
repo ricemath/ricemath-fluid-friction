@@ -9,6 +9,7 @@ When the folder does not exist, --write creates it from the current sources.
 --exports compares the header with the names in the compiled C library.
 """
 
+import ast
 import re
 import struct
 import sys
@@ -111,6 +112,17 @@ def names(root: Path, language: str) -> set[str]:
         for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
+    if language == "python":
+        generated = folder / "pyrmathfluidfriction/_number_forms_generated.py"
+        if generated.is_file():
+            tree = ast.parse(generated.read_text())
+            for node in tree.body:
+                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+                    if node.target.id != "FORMS":
+                        continue
+                    for name, (_, _, ratio) in ast.literal_eval(node.value).items():
+                        if ratio:
+                            found |= {plain(name + "_ratio"), plain(name + "_i64")}
     return found
 
 

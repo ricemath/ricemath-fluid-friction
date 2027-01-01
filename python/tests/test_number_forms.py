@@ -23,3 +23,108 @@ def test_fraction_dispatch() -> None:
     """Given an exact ratio, when evaluated, then match the plain result."""
     if friction.laminar(Fraction(128)) != friction.laminar(128.0):
         pytest.fail("ratio did not match plain call")
+
+
+def _rows() -> list[dict[str, str]]:
+    """Read the shared examples independently of the dispatch generator."""
+    import csv
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
+    return list(csv.DictReader(path.read_text().splitlines(), delimiter="\t"))
+
+
+ROWS = [row for row in _rows() if row["f64"] != "-"]
+
+
+def _arguments(row: dict[str, str]) -> list[object]:
+    """Translate scalar examples from the table without evaluating source code."""
+    args = []
+    for token in row["example"].split(","):
+        token = token.strip().replace("_f64", "")
+        args.append(
+            friction.Method[token.split("::")[1].upper()] if "::" in token else float(token)
+        )
+    return args
+
+
+@pytest.mark.parametrize("row", ROWS, ids=lambda row: row["function"])
+def test_index_coverage(row: dict[str, str]) -> None:
+    """Given every index row, then provide its forms or a documented binding limit."""
+    from pathlib import Path
+
+    from pyrmathfluidfriction._number_forms_generated import FORMS
+
+    name = row["function"]
+    if row["module"] == "batch":
+        page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        if name not in page or "caller-owned" not in page:
+            pytest.fail(f"No array binding explanation for {name}")
+        return
+    if name not in FORMS:
+        pytest.fail(f"Missing number forms: {name}")
+    parameters, single, ratio = FORMS[name]
+    if single != (row["f32"] != "-") or ratio != (row["ratio"] != "-"):
+        pytest.fail(f"Wrong form availability: {name}")
+    if not parameters or not callable(getattr(friction, name)):
+        pytest.fail(f"No callable form: {name}")
+
+
+SCALARS = [row for row in ROWS if row["module"] != "batch"]
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+def test_each_ratio_example(row: dict[str, str]) -> None:
+    """Given each index example, when ratios run, then match the plain backend bits."""
+    from pyrmathfluidfriction import _whole_task
+
+    name = row["function"]
+    function = getattr(friction, name)
+    plain = getattr(_whole_task if name == "pipe_pressure_drop" else friction._impl, name)
+    args = _arguments(row)
+    ratios = [arg if isinstance(arg, friction.Method) else Fraction(arg) for arg in args]
+    if function(*ratios) != plain(*args):
+        pytest.fail(f"Ratio differs from plain: {name}")
+    if function(
+        **dict(zip(__import__("inspect").signature(function).parameters, ratios, strict=True))
+    ) != plain(*args):
+        pytest.fail(f"Keyword ratio differs: {name}")
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+def test_each_f32_example(row: dict[str, str]) -> None:
+    """Given float32 examples, when dispatched, then match the explicit f32 form."""
+    np = pytest.importorskip("numpy")
+    args = _arguments(row)
+    rounded = [arg if isinstance(arg, friction.Method) else np.float32(arg) for arg in args]
+    name = row["function"]
+    if getattr(friction, name)(*rounded) != getattr(friction, name + "_f32")(*rounded):
+        pytest.fail(f"f32 dispatch differs: {name}")
+
+
+@pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
+def test_each_large_integer(row: dict[str, str]) -> None:
+    """Given a lossy integer in each real argument, then reject it before rounding."""
+    args = _arguments(row)
+    for position, arg in enumerate(args):
+        if isinstance(arg, friction.Method):
+            continue
+        bad = args.copy()
+        bad[position] = 2**53 + 1
+        with pytest.raises(friction.InvalidInputError):
+            getattr(friction, row["function"])(*bad)
+        bad[position] = Fraction(2**53 + 1)
+        with pytest.raises(friction.InvalidInputError):
+            getattr(friction, row["function"])(*bad)
+
+
+def test_zero_denominator() -> None:
+    """Given a zero denominator, when making an input ratio, then reject it."""
+    with pytest.raises(ZeroDivisionError):
+        friction.laminar(Fraction(1, 0))
+
+
+def test_f32_range() -> None:
+    """Given a value above f32 range, when called explicitly, then reject infinity."""
+    with pytest.raises(friction.InvalidInputError):
+        friction.laminar_f32(2.0**128)

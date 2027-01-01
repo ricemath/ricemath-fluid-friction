@@ -27,16 +27,12 @@ FORMS: dict[str, tuple[tuple[str, ...], bool, bool]] = {
         True,
     ),
     "rectangular_laminar_product": (
-        (
-            "aspect_ratio",
-        ),
+        ("aspect_ratio",),
         True,
         True,
     ),
     "annular_laminar_product": (
-        (
-            "radius_ratio",
-        ),
+        ("radius_ratio",),
         True,
         True,
     ),
@@ -281,9 +277,7 @@ FORMS: dict[str, tuple[tuple[str, ...], bool, bool]] = {
         True,
     ),
     "laminar": (
-        (
-            "re",
-        ),
+        ("re",),
         True,
         True,
     ),
@@ -296,23 +290,17 @@ FORMS: dict[str, tuple[tuple[str, ...], bool, bool]] = {
         True,
     ),
     "blasius": (
-        (
-            "re",
-        ),
+        ("re",),
         True,
         True,
     ),
     "prandtl_von_karman_nikuradse": (
-        (
-            "re",
-        ),
+        ("re",),
         True,
         True,
     ),
     "von_karman": (
-        (
-            "ed",
-        ),
+        ("ed",),
         True,
         True,
     ),

@@ -69,6 +69,13 @@ await test("Given metadata, when registration is read, then every one of 85 ids 
   const metadata = JSON.parse(read("generated/functions.json")) as { functions: { id: string }[] };
   const ids = [...read("src/register.ts").matchAll(/^  ([A-Z][A-Z_0-9]+): f\./gm)].map((m) => m[1]);
   assert.equal(metadata.functions.length, 85);
+  const typed = JSON.parse(read("generated/functions.json")) as {
+    functions: { id: string; result: { type: string; dimensionality: string } }[];
+  };
+  assert.deepEqual(typed.functions.find((fn) => fn.id === "METHOD_NAME")?.result, {
+    type: "string",
+    dimensionality: "scalar",
+  });
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
 });
 await test("Given Office readiness, when wasm loads, then registration and error mapping work", (): void => {

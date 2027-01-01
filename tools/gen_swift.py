@@ -87,6 +87,9 @@ def parse_headers(headers: list) -> list:
                 params.append((ctype.strip().replace("const ", ""), pname))
             kind, f32 = classify(m.group(1), params)
             found[m.group(1)] = Proto(m.group(1), params, kind, f32)
+    for proto in found.values():
+        if proto.kind == "number_form" and proto.name.rsplit("_", 1)[0] not in found:
+            raise ValueError(f"number form has no plain C function: {proto.name}")
     return [found[k] for k in sorted(found)]
 
 

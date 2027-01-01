@@ -58,8 +58,13 @@ pub(crate) fn signatures(root: &Path) -> Result<Rows, Box<dyn core::error::Error
         let (_, tail) = line.split_once("rm_friction_").ok_or("C function name")?;
         let name = tail.split('(').next().ok_or("C parameters")?;
         // Number forms add entry points without changing the pinned plain API.
-        if name.ends_with("_ratio") || name.ends_with("_i64") {
-            continue;
+        if let Some(base) = name
+            .strip_suffix("_ratio")
+            .or_else(|| name.strip_suffix("_i64"))
+        {
+            if header.contains(&format!("rm_friction_{base}(")) {
+                continue;
+            }
         }
         rows.insert(
             format!("c:rm_friction_{name}"),

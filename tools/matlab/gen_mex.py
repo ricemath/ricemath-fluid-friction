@@ -23,7 +23,9 @@ def generate() -> tuple[dict[str, str], list[str]]:
     header = (ROOT / "capi/include/ricemath_fluid_friction.h").read_text()
     matches = re.findall(r"int32_t rm_friction_(\w+)\(([^;]+), double \*out\);", header)
     # The forms of this language come with its own task.
-    matches = [(n, s) for n, s in matches if not n.endswith(("_ratio", "_i64"))]
+    names = {n for n, _ in matches}
+    matches = [(n, s) for n, s in matches
+               if not (n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names)]
     uncertain = (ROOT / "capi/include/ricemath_fluid_friction_uncertain.h").read_text()
     propagated = set(re.findall(r"int32_t rm_friction_(\w+)_propagate\(", uncertain))
     files = {"miss_hit.cfg": "enable: false\n"}

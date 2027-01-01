@@ -405,7 +405,9 @@ def generate(root: Path) -> dict:
     """Return the generated text of each file, by path relative to root."""
     text = read_headers(root)
     funcs = parse_functions(text)
-    omitted = [f for f in funcs if f.name.endswith(("_ratio", "_i64"))]
+    names = {f.name for f in funcs}
+    omitted = [f for f in funcs if f.name.endswith(("_ratio", "_i64"))
+               and f.name.rsplit("_", 1)[0] in names]
     funcs = [f for f in funcs if f not in omitted]
     for f in funcs:
         kind_of(f)

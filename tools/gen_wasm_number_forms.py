@@ -89,8 +89,6 @@ def generate() -> dict[Path, str]:
         "export type Exact = bigint | Ratio;\n",
         "export declare const NUMBER_FORMS: readonly "
         "(readonly [string, readonly string[], boolean])[];\n",
-            "readonly (readonly", "readonly (\n  readonly"
-        ).replace("[];", "\n)[];"),
         "export interface NumberForms {\n",
         *[line + "\n" for line in types],
         "}\n",

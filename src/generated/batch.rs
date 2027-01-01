@@ -65,20 +65,20 @@ mod tests {
 
     #[test]
     fn friction_factor_with_batch_forms() {
-        assert_eq!(friction_factor_with_batch_ratio(Method::Blasius, &[1_000_i64, 100_000_i64], &[0_i64, 0_i64], &mut out, &mut [0.0; 64]), super::super::friction_factor_with_batch(Method::Blasius, &[1_000.0, 100_000.0], &[0.0, 0.0], &mut out));
-        let big = friction_factor_with_batch_ratio(Method::Blasius, &[9_007_199_254_740_993_i64, 100_000_i64], &[0_i64, 0_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(friction_factor_with_batch_ratio(Method::Blasius, &[1_000_i64, 100_000_i64], &[0_i64, 0_i64], &mut [0.0; 2], &mut [0.0; 64]), super::super::friction_factor_with_batch(Method::Blasius, &[1_000.0, 100_000.0], &[0.0, 0.0], &mut [0.0; 2]));
+        let big = friction_factor_with_batch_ratio(Method::Blasius, &[9_007_199_254_740_993_i64, 100_000_i64], &[0_i64, 0_i64], &mut [0.0; 2], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("re")));
     }
 
     #[test]
     fn friction_factor_batch_forms() {
-        assert_eq!(friction_factor_batch_ratio(&[1_000_i64], &[0_i64], &mut out, &mut [0.0; 64]), super::super::friction_factor_batch(&[1_000.0], &[0.0], &mut out));
-        let big = friction_factor_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut out, &mut [0.0; 64]);
+        assert_eq!(friction_factor_batch_ratio(&[1_000_i64], &[0_i64], &mut [0.0; 1], &mut [0.0; 64]), super::super::friction_factor_batch(&[1_000.0], &[0.0], &mut [0.0; 1]));
+        let big = friction_factor_batch_ratio(&[9_007_199_254_740_993_i64], &[0_i64], &mut [0.0; 1], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("re")));
     }
 
     #[test]
     fn darcy_weisbach_batch_forms() {
-        assert_eq!(darcy_weisbach_batch_ratio(&[(1, 50)], &[10_i64], &[(1, 10)], &[1_000_i64], &[2_i64], &mut out, &mut [0.0; 64]), super::super::darcy_weisbach_batch(&[0.02], &[10.0], &[0.1], &[1_000.0], &[2.0], &mut out));
+        assert_eq!(darcy_weisbach_batch_ratio(&[(1, 50)], &[10_i64], &[(1, 10)], &[1_000_i64], &[2_i64], &mut [0.0; 2], &mut [0.0; 64]), super::super::darcy_weisbach_batch(&[0.02], &[10.0], &[0.1], &[1_000.0], &[2.0], &mut [0.0; 2]));
     }
 }

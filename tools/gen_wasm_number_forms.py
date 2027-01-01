@@ -87,8 +87,10 @@ def generate() -> dict[Path, str]:
         'import type { MethodName, PipePressureDrop } from "./fluid-friction.js";\n',
         "export interface Ratio {\n  num: bigint;\n  den: bigint;\n}\n",
         "export type Exact = bigint | Ratio;\n",
-        "export declare const NUMBER_FORMS: readonly "
-        "(readonly [string, readonly string[], boolean])[];\n",
+        (
+            "export declare const NUMBER_FORMS: readonly "
+            "(readonly [string, readonly string[], boolean])[];\n"
+        ),
         "export interface NumberForms {\n",
         *[line + "\n" for line in types],
         "}\n",

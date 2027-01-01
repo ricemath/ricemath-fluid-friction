@@ -3,76 +3,93 @@ use ff::duct_laminar as dl;
 use ff::uncertain::Measured;
 use ricemath_fluid_friction::{self as ff, Error, Float, Method};
 
-pub(crate) fn numbers<T: Float>(s: &str) -> Vec<T> {
-    s.split(',')
-        .map(|v| T::from_f64(v.parse().unwrap()))
-        .collect()
+pub(crate) fn numbers<T: Float>(s: &str) -> Result<Vec<T>, std::num::ParseFloatError> {
+    s.split(',').map(|v| v.parse().map(T::from_f64)).collect()
 }
-pub(crate) fn method(name: &str) -> Method {
-    Method::ALL.into_iter().find(|m| m.name() == name).unwrap()
+pub(crate) fn method(name: &str) -> Result<Method, Error> {
+    Method::ALL
+        .into_iter()
+        .find(|m| m.name() == name)
+        .ok_or(Error::InvalidInput {
+            name: "method",
+            reason: "unknown fresh method",
+        })
 }
 pub(crate) fn scalar<T: Float>(name: &str, x: &[T]) -> Result<T, Error> {
+    let a = |i| x.get(i).copied().unwrap_or(T::from_f64(f64::NAN));
     match name {
-        "rectangular_laminar_product" => dl::rectangular_laminar_product(x[0]),
-        "annular_laminar_product" => dl::annular_laminar_product(x[0]),
-        "rectangular_hydraulic_diameter" => dl::rectangular_hydraulic_diameter(x[0], x[1]),
-        "annular_hydraulic_diameter" => dl::annular_hydraulic_diameter(x[0], x[1]),
-        "darcy_weisbach" => ff::darcy_weisbach(x[0], x[1], x[2], x[3], x[4]),
-        "one_phase_dp" => ff::one_phase_dp(x[0], x[1], x[2], x[3], x[4], x[5]),
-        "friction_factor" | "friction_factor_with" => ff::friction_factor(x[0], x[1]),
-        "laminar" => ff::laminar(x[0]),
-        "blasius" => ff::blasius(x[0]),
-        "prandtl_von_karman_nikuradse" => ff::prandtl_von_karman_nikuradse(x[0]),
-        "von_karman" => ff::von_karman(x[0]),
-        _ => ff::friction_factor_with(method(name), x[0], x[1]),
+        "rectangular_laminar_product" => dl::rectangular_laminar_product(a(0)),
+        "annular_laminar_product" => dl::annular_laminar_product(a(0)),
+        "rectangular_hydraulic_diameter" => dl::rectangular_hydraulic_diameter(a(0), a(1)),
+        "annular_hydraulic_diameter" => dl::annular_hydraulic_diameter(a(0), a(1)),
+        "darcy_weisbach" => ff::darcy_weisbach(a(0), a(1), a(2), a(3), a(4)),
+        "one_phase_dp" => ff::one_phase_dp(a(0), a(1), a(2), a(3), a(4), a(5)),
+        "friction_factor" | "friction_factor_with" => ff::friction_factor(a(0), a(1)),
+        "laminar" => ff::laminar(a(0)),
+        "blasius" => ff::blasius(a(0)),
+        "prandtl_von_karman_nikuradse" => ff::prandtl_von_karman_nikuradse(a(0)),
+        "von_karman" => ff::von_karman(a(0)),
+        _ => ff::friction_factor_with(method(name)?, a(0), a(1)),
     }
 }
-pub(crate) fn uncertain<T: Float>(name: &str, x: &[T], s: &[T]) -> (T, T, Vec<T>) {
+pub(crate) fn uncertain<T: Float>(
+    name: &str,
+    x: &[T],
+    s: &[T],
+) -> Result<(T, T, Vec<T>), ff::uncertain::UncertainError> {
     let (name, choice) = name.split_once('@').unwrap_or((name, "clamond"));
-    let m = |i: usize| Measured::new(x[i], s[i]).unwrap();
+    let a = |i| x.get(i).copied().unwrap_or(T::from_f64(f64::NAN));
+    let b = |i| s.get(i).copied().unwrap_or(T::from_f64(f64::NAN));
+    let m = |i: usize| Measured::new(a(i), b(i));
     macro_rules! result {
         ($p:expr) => {{
-            let p = $p.unwrap();
+            let p = $p?;
             (p.output.value, p.output.std_dev, p.gradient.to_vec())
         }};
     }
-    match name {
+    Ok(match name {
         "rectangular_laminar_product_u" => result!(dl::rectangular_laminar_product_propagate(
-            [x[0]],
-            [s[0]],
+            [a(0)],
+            [b(0)],
             None
         )),
         "annular_laminar_product_u" => {
-            result!(dl::annular_laminar_product_propagate([x[0]], [s[0]], None))
+            result!(dl::annular_laminar_product_propagate([a(0)], [b(0)], None))
         }
         "rectangular_hydraulic_diameter_u" => result!(
-            dl::rectangular_hydraulic_diameter_propagate([x[0], x[1]], [s[0], s[1]], None)
+            dl::rectangular_hydraulic_diameter_propagate([a(0), a(1)], [b(0), b(1)], None)
         ),
         "annular_hydraulic_diameter_u" => result!(dl::annular_hydraulic_diameter_propagate(
-            [x[0], x[1]],
-            [s[0], s[1]],
+            [a(0), a(1)],
+            [b(0), b(1)],
             None
         )),
         "friction_factor_u" | "friction_factor_with_u" => result!(
-            ff::friction_factor_with_propagate(method(choice), [x[0], x[1]], [s[0], s[1]], None)
+            ff::friction_factor_with_propagate(method(choice)?, [a(0), a(1)], [b(0), b(1)], None)
         ),
         "darcy_weisbach_u" => result!(ff::darcy_weisbach_propagate(
-            [x[0], x[1], x[2], x[3], x[4]],
-            [s[0], s[1], s[2], s[3], s[4]],
+            [a(0), a(1), a(2), a(3), a(4)],
+            [b(0), b(1), b(2), b(3), b(4)],
             None
         )),
         "one_phase_dp_u" => {
             // Exercise the measured-input boundary as well as the array form.
-            let u = ff::one_phase_dp_u(m(0), m(1), m(2), m(3), m(4), m(5)).unwrap();
+            let u = ff::one_phase_dp_u(m(0)?, m(1)?, m(2)?, m(3)?, m(4)?, m(5)?)?;
             let p = result!(ff::one_phase_dp_propagate(
-                [x[0], x[1], x[2], x[3], x[4], x[5]],
-                [s[0], s[1], s[2], s[3], s[4], s[5]],
+                [a(0), a(1), a(2), a(3), a(4), a(5)],
+                [b(0), b(1), b(2), b(3), b(4), b(5)],
                 None
             ));
             assert_eq!(u.value, p.0);
             assert_eq!(u.std_dev, p.1);
             p
         }
-        _ => panic!("unknown uncertain family {name}"),
-    }
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "function",
+                reason: "unknown fresh uncertain function",
+            }
+            .into());
+        }
+    })
 }

@@ -17,7 +17,7 @@ macro_rules! replay {
                 let uncertain = family.ends_with("_u");
                 let name = family.strip_suffix("_u").unwrap_or(family);
                 let x: Vec<$t> = if uncertain || name.contains("hydraulic") || name.contains("laminar_product") || name == "one_phase_dp" || name == "darcy_weisbach" {
-                    support::numbers(f[2])
+                    support::numbers(f[2]).unwrap()
                 } else {
                     [if name == "von_karman" { f[3] } else { f[2] }, f[3]].iter().map(|s| if *s == "-" { 1.0 } else { s.parse().unwrap() }).collect()
                 };
@@ -25,20 +25,20 @@ macro_rules! replay {
                 let mut gradient = vec![-1.0; x.len()];
                 let status;
                 if uncertain {
-                    let deviations = support::numbers::<$t>(f[3]);
+                    let deviations = support::numbers::<$t>(f[3]).unwrap();
                     // SAFETY: vectors and output slots have the count required by each selected function; optional correlation/detail are NULL.
                     status = unsafe {
                         macro_rules! call {
                             ($func:ident) => { $func(x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()) };
                         }
                         match name {
-                            "friction_factor_with" => $propwith(support::method(method) as i32, x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()),
+                            "friction_factor_with" => $propwith(support::method(method).unwrap() as i32, x.as_ptr(), deviations.as_ptr(), std::ptr::null(), &raw mut value, &raw mut sd, &raw mut note, gradient.as_mut_ptr(), std::ptr::null_mut()),
                             $($name => call!($prop),)*
                             _ => panic!("missing C uncertain {name}"),
                         }
                     };
                     assert_eq!(status, 0, "{line}");
-                    let (v, u, g) = support::uncertain(f[0], &x, &deviations);
+                    let (v, u, g) = support::uncertain(f[0], &x, &deviations).unwrap();
                     assert_eq!(value.to_bits(), v.to_bits(), "{line}");
                     assert_eq!(sd.to_bits(), u.to_bits(), "{line}");
                     assert_eq!(gradient.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), g.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "{line}");
@@ -54,11 +54,11 @@ macro_rules! replay {
                             ($func:ident, 6) => { $func(x[0], x[1], x[2], x[3], x[4], x[5], &raw mut value) };
                         }
                         match name {
-                            "friction_factor_with" => $with(support::method(method) as i32, x[0], x[1], &raw mut value),
+                            "friction_factor_with" => $with(support::method(method).unwrap() as i32, x[0], x[1], &raw mut value),
                             $($name => call!($plain, $arity),)*
                             _ => {
                                 // Ordinary correlations are exercised through their dispatcher ID.
-                                $with(support::method(name) as i32, if name == "von_karman" { 1e5 } else { x[0] }, if name == "von_karman" { x[0] } else { x[1] }, &raw mut value)
+                                $with(support::method(name).unwrap() as i32, if name == "von_karman" { 1e5 } else { x[0] }, if name == "von_karman" { x[0] } else { x[1] }, &raw mut value)
                             }
                         }
                     };

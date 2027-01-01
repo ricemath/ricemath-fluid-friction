@@ -300,17 +300,25 @@ fn fresh_points<T: Bits>(ducts: bool) -> Fallible<usize> {
     let mut count = 0;
     for line in text.lines().skip(2).filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
-        if f[1] != T::PRECISION {
+        let [name, precision, first, second, _, _] = f.as_slice() else {
+            return Err("fresh record requires six fields".into());
+        };
+        let name = *name;
+        if *precision != T::PRECISION {
             continue;
         }
-        let name = f[0];
-        if name.split('@').next().unwrap().ends_with("_u") {
+        if name
+            .split('@')
+            .next()
+            .ok_or("missing family")?
+            .ends_with("_u")
+        {
             if !ducts || !std::env::args().any(|a| a == "--uncertain") {
                 continue;
             }
-            let x = fresh_support::numbers::<T>(f[2]);
-            let sd = fresh_support::numbers::<T>(f[3]);
-            let (v, u, g) = fresh_support::uncertain(name, &x, &sd);
+            let x = fresh_support::numbers::<T>(first)?;
+            let sd = fresh_support::numbers::<T>(second)?;
+            let (v, u, g) = fresh_support::uncertain(name, &x, &sd)?;
             let encode = |xs: &[T]| xs.iter().map(|x| x.hex()).collect::<Vec<_>>().join(",");
             writeln!(
                 io::stdout().lock(),
@@ -326,10 +334,14 @@ fn fresh_points<T: Bits>(ducts: bool) -> Fallible<usize> {
             if !ducts {
                 continue;
             }
-            let x = fresh_support::numbers::<T>(f[2]);
-            duct(name, x[0], *x.get(1).unwrap_or(&T::from_f64(0.0)))?;
+            let x = fresh_support::numbers::<T>(first)?;
+            duct(
+                name,
+                *x.first().ok_or("missing duct input")?,
+                *x.get(1).unwrap_or(&T::from_f64(0.0)),
+            )?;
         } else if name == "one_phase_dp" || name == "darcy_weisbach" {
-            let x = fresh_support::numbers::<T>(f[2]);
+            let x = fresh_support::numbers::<T>(first)?;
             let inputs = x.iter().map(|x| x.hex()).collect::<Vec<_>>().join("\t");
             let (kind, names): (_, &[&str]) = if name == "one_phase_dp" {
                 ("P", &["m", "rho", "mu", "d", "roughness", "l"])
@@ -338,8 +350,8 @@ fn fresh_points<T: Bits>(ducts: bool) -> Fallible<usize> {
             };
             emit(kind, &inputs, fresh_support::scalar(name, &x), names)?;
         } else {
-            let re = num::<T>(f[2], 1e5)?;
-            let ed = num::<T>(f[3], 0.0)?;
+            let re = num::<T>(first, 1e5)?;
+            let ed = num::<T>(second, 0.0)?;
             if name == "friction_factor_with" {
                 emit(
                     "W",

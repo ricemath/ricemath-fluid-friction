@@ -242,7 +242,8 @@ def main() -> None:
     parser.add_argument("--fluids-src", type=Path)
     parser.add_argument("--scope-added", action="store_true",
                         help="only replace the rows of the functions added since 2026-12-07")
-    parser.add_argument("--proofs", action="store_true", help="generate independent limit/property points only")
+    parser.add_argument("--proofs", action="store_true",
+                        help="generate independent limit/property points only")
     parser.add_argument("--auxiliary", action="store_true",
                         help="also regenerate boundary and derivation artifacts")
     args = parser.parse_args()
@@ -417,26 +418,33 @@ def scope_added_rows(mp: ModuleType, formulas: ModuleType) -> list[str]:
         for re0, ed0 in ((73123.25, 0.000237), (4713.5, 0.00371), (8.731e6, 0.0000371)):
             rows.append(_uncertain_row(mp, "friction_factor_u", kind,
                 lambda r, e: clam(formulas.MP, r, e), (re0, ed0)))
-        for name, fn, _, signature, *_ in formulas.FUNCTIONS:
-            if name == "friction_factor":
-                continue
-            def method(r: MpF, e: MpF, fn: Callable[..., Any] = fn,
-                       signature: str = signature) -> MpF:
-                return fn(formulas.MP, r, e)
-            for re0, ed0 in ((73123.25, 0.000237), (873215.0, 0.00371)):
-                rows.append(_uncertain_row(mp, "friction_factor_with_u@" + name,
-                                           kind, method, (re0, ed0)))
-        generator = importlib.import_module("gen_fixtures")
-        for flow in (0.000137, 0.0173, 1.731):
-            rows.append(_uncertain_row(mp, "one_phase_dp_u", kind,
-                lambda *xs: generator.dp_formula(formulas.MP, xs)[3],
-                (flow, 997.25, 0.00113, 0.137, 0.000031, 7.25)))
+        rows.extend(dispatch_pressure_rows(mp, formulas, kind))
     return rows
 
 
+def dispatch_pressure_rows(mp: ModuleType, formulas: ModuleType, kind: str) -> list[str]:
+    """Independent derivatives for every method and both pressure regimes."""
+    rows: list[str] = []
+    for name, fn, *_ in formulas.FUNCTIONS:
+        if name == "friction_factor":
+            continue
+        def method(r: MpF, e: MpF, fn: Callable[..., Any] = fn) -> MpF:
+            return fn(formulas.MP, r, e)
+        for re0, ed0 in ((73123.25, 0.000237), (873215.0, 0.00371)):
+            rows.append(_uncertain_row(mp, "friction_factor_with_u@" + name,
+                                           kind, method, (re0, ed0)))
+    generator = importlib.import_module("gen_fixtures")
+    def pressure(*xs: MpF) -> MpF:
+        return generator.dp_formula(formulas.MP, xs)[3]
+    rows.extend(_uncertain_row(mp, "one_phase_dp_u", kind, pressure,
+                (flow, 997.25, 0.00113, 0.137, 0.000031, 7.25))
+                for flow in (0.000137, 0.0173, 1.731))
+    return rows
+
 def property_rows(root: Path, mp: ModuleType, formulas: ModuleType) -> None:
     """Generate independently rounded O values for rough/smooth limits and upper ed."""
-    rows = [f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} mpmath {mp.__version__} dps 60",
+    rows = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+             f"mpmath {mp.__version__} dps 60"),
             "function\tkind\tre\ted\to"]
     for kind in ("f64", "f32"):
         for name, fn, _, signature, *_ in formulas.FUNCTIONS:

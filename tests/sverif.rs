@@ -1172,6 +1172,10 @@ fn uncertain_bad_and_near<T: Float>() {
         ff::one_phase_dp_u(m(0.01), m(1000.0), m(0.001), m(0.0), m(0.0), m(1.0)),
         ff::one_phase_dp_propagate([t(0.0); 6], [t(0.0); 6], None)
     );
+    uncertain_near::<T>();
+}
+fn uncertain_near<T: Float>() {
+    let t = T::from_f64;
     let near = |x, sd| Measured::new(t(x), t(sd)).unwrap();
     let r = dl::rectangular_laminar_product_u(near(0.99, 0.01)).unwrap();
     assert_eq!(r.warning.unwrap().input, "aspect_ratio");

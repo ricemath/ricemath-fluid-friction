@@ -63,5 +63,7 @@ def test_all_c_value_functions_exported() -> None:
     expected_count = 86
     require(len(names) == expected_count)
     exports = {name for name in friction.__all__ if inspect.isfunction(getattr(friction, name))}
-    names = [n for n in names if not (n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names)]
+    names = [
+        n for n in names if not (n.endswith(("_ratio", "_i64")) and n.rsplit("_", 1)[0] in names)
+    ]
     require(exports == set(names))

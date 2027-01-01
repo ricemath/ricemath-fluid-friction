@@ -1,0 +1,4 @@
+Continue the retained C number-forms implementation and resolve the reported Python lint failure.
+Read PLAN.md and AGENTS.md before changing source; preserve existing API behavior and fixtures.
+Run the focused Python lint and tests for the changed file; leave the full gate to the factory as instructed.
+Reproduced Ruff E501 and format failure in python/tests/test_pressure.py; applied only Ruff's multiline formatting, preserving the coverage predicate. Running the Python lint gate steps and building the C library for focused tests.

@@ -110,7 +110,7 @@ def test_each_large_integer(row: dict[str, str]) -> None:
     for position, arg in enumerate(args):
         if isinstance(arg, friction.Method):
             continue
-        bad: list[float | friction.Method | Fraction] = args.copy()
+        bad: list[float | friction.Method | Fraction] = [*args]
         bad[position] = 2**53 + 1
         with pytest.raises(friction.InvalidInputError):
             getattr(friction, row["function"])(*bad)

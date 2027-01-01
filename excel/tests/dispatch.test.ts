@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { FrictionError, load, METHODS } from "../../wasm/js/fluid-friction.js";
 import { call, engine, ExcelFunctionError, setEngine, setErrorFactory } from "../src/engine.ts";
-import { darcyWeisbach, frictionFactor, frictionFactorWith, methodCount, methodName, onePhaseDp } from "../src/functions.ts";
+import {
+  darcyWeisbach,
+  frictionFactor,
+  frictionFactorWith,
+  methodCount,
+  methodName,
+  onePhaseDp,
+} from "../src/functions.ts";
 
 const source = process.env.RICEMATH_FF_WASM;
 assert.ok(source, "RICEMATH_FF_WASM must name the built wasm module");

@@ -75,16 +75,27 @@ package body Ricemath_Fluid_Friction.Generic_Pressure is
          return Values.No_Value (Errors.No_Factor'Access);
    end One_Phase_Dp;
    function Pipe_Pressure_Drop
-     (Volume_Flow, Density, Viscosity, Diameter, Roughness, Length,
-      Gravity : Real) return Pipe_Result
+     (Volume_Flow, Density, Viscosity, Diameter, Roughness, Length, Gravity :
+        Real) return Pipe_Result
    is
-      Valid : constant Values.Result := Check
-        ([Volume_Flow, Density, Viscosity, Diameter, Roughness, Length, Gravity],
-         [Volume_Flow_Name'Access, Density_Name'Access, Viscosity_Name'Access,
-          Diameter_Name'Access, Roughness_Name'Access, Length_Name'Access,
-          Gravity_Name'Access]);
-      Pi_64 : constant Long_Float := 3.141_592_653_589_793;
-      R : Pipe_Output;
+      Valid  : constant Values.Result :=
+        Check
+          ([Volume_Flow,
+            Density,
+            Viscosity,
+            Diameter,
+            Roughness,
+            Length,
+            Gravity],
+           [Volume_Flow_Name'Access,
+            Density_Name'Access,
+            Viscosity_Name'Access,
+            Diameter_Name'Access,
+            Roughness_Name'Access,
+            Length_Name'Access,
+            Gravity_Name'Access]);
+      Pi_64  : constant Long_Float := 3.141_592_653_589_793;
+      R      : Pipe_Output;
       Fd, Dp : Values.Result;
    begin
       if not Valid.Success then
@@ -106,19 +117,23 @@ package body Ricemath_Fluid_Friction.Generic_Pressure is
       R.Head_Loss := Dp.Value / (Density * Gravity);
       R.Pressure_Gradient := Dp.Value / Length;
       R.Pumping_Power := Dp.Value * Volume_Flow;
-      R.Regime := (if R.Reynolds < Values.Laminar_Transition_Pipe
-                   then Laminar else Turbulent);
+      R.Regime :=
+        (if R.Reynolds < Values.Laminar_Transition_Pipe
+         then Laminar
+         else Turbulent);
       if not Values.Checked_Value (R.Head_Loss).Success
         or else not Values.Checked_Value (R.Pressure_Gradient).Success
         or else not Values.Checked_Value (R.Pumping_Power).Success
       then
-         return (Success => False,
-                 Error => Values.No_Value (Errors.No_Factor'Access).Error);
+         return
+           (Success => False,
+            Error   => Values.No_Value (Errors.No_Factor'Access).Error);
       end if;
       return (Success => True, Value => R);
    exception
       when Constraint_Error =>
-         return (Success => False,
-                 Error => Values.No_Value (Errors.No_Factor'Access).Error);
+         return
+           (Success => False,
+            Error   => Values.No_Value (Errors.No_Factor'Access).Error);
    end Pipe_Pressure_Drop;
 end Ricemath_Fluid_Friction.Generic_Pressure;

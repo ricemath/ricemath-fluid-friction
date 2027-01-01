@@ -22,7 +22,7 @@ test("fresh wasm scalar, duct and uncertain calls retain native bits", { timeout
 });
 
 test("fresh Python scalar and duct calls retain native bits", { timeout: 20000 }, () => {
-  const output = execFileSync("python3", ["-m", "pytest", "-q", "-p", "no:cacheprovider", "python/tests/test_replay.py"], {
+  const output = execFileSync("python3", ["-m", "pytest", "-q", "-s", "-p", "no:cacheprovider", "python/tests/test_replay.py"], {
     input: native(["--ducts"]), encoding: "utf8", timeout: 15000,
     env: { ...process.env, PYTHONPATH: "python", PYTHONDONTWRITEBYTECODE: "1",
       RICEMATH_FLUID_FRICTION_LIB: `${process.cwd()}/target/debug/libricemath_fluid_friction_capi.so`,

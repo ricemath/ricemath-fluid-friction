@@ -702,6 +702,8 @@ fn scope_added<T: Float>(kind: &str) {
     } else {
         (64.0 * eps, 1e-9)
     };
+    let rules = common::read_friction(common::friction_file::<T>());
+    let pressure_k = common::read_pressure::<T>()[0].k;
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -713,7 +715,12 @@ fn scope_added<T: Float>(kind: &str) {
         if f[0].split('@').next().unwrap().ends_with("_u") {
             let o: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
             let (v, sd, g) = unc(f[0], &x, &nums::<T>(f[3]));
-            close(&format!("{line} value"), v.to_f64(), o[0], vtol);
+            let value_tol = match f[0].split_once('@') {
+                Some((_, method)) => rules.iter().find(|r| r.function == method).unwrap().k * eps,
+                None if f[0] == "one_phase_dp_u" || f[0] == "darcy_weisbach_u" => pressure_k * eps,
+                _ => vtol,
+            };
+            close(&format!("{line} value"), v.to_f64(), o[0], value_tol);
             close(&format!("{line} std_dev"), sd.to_f64(), o[1], gtol);
             for (i, gi) in g.iter().enumerate() {
                 close(&format!("{line} gradient {i}"), gi.to_f64(), o[2 + i], gtol);
@@ -1067,7 +1074,10 @@ fn fresh_limits<T: Float>(kind: &str) {
     assert_eq!(seen.len(), 32);
     // Same representable Re: f32 division overflows, while f64 has a finite laminar value.
     let re = f64::from(f32::from_bits(1));
-    assert!(matches!(ff::laminar(re as f32), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        ff::laminar(f32::from_bits(1)),
+        Err(Error::NoValue { .. })
+    ));
     assert_eq!(ff::laminar(re).unwrap(), 64.0 / re);
 }
 #[test]
@@ -1092,7 +1102,12 @@ fn uncertain_contracts<T: Float>(kind: &str) {
         let oracle: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
         assert_eq!(g.len(), x.len());
         for (i, gradient) in g.iter().enumerate() {
-            close(line, gradient.to_f64(), oracle[i+2], if kind == "f32" { 1e-5 } else { 1e-9 });
+            close(
+                line,
+                gradient.to_f64(),
+                oracle[i + 2],
+                if kind == "f32" { 1e-5 } else { 1e-9 },
+            );
         }
         let (family, method) = f[0].split_once('@').unwrap_or((f[0], "clamond"));
         let want = match family {
@@ -1112,6 +1127,10 @@ fn uncertain_contracts<T: Float>(kind: &str) {
         .unwrap();
         assert_eq!(v.to_f64().to_bits(), want.to_f64().to_bits(), "{line}");
     }
+    uncertain_bad_and_near::<T>();
+}
+fn uncertain_bad_and_near<T: Float>() {
+    let t = T::from_f64;
     let m = |x| Measured::exact(t(x));
     macro_rules! fails {
         ($u:expr, $p:expr) => {

@@ -143,7 +143,7 @@ def language(title: str) -> str | None:
 def review_text() -> str:
     """Expose the titles of gate parts to review selection, preserving their subshells."""
     text = GATE.read_text()
-    loop = re.compile(r"^for part in tools/gate\.d/[^\n]+; do\n.*?^done\n", re.M | re.S)
+    loop = re.compile(r"^for part in tools/gate\.d/[^\n]+; do\n.*?^done\n", re.MULTILINE | re.DOTALL)
     parts = []
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body = path.read_text()

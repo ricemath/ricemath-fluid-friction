@@ -67,10 +67,10 @@ def test_record_is_frozen() -> None:
 def test_invalid_input_names_the_argument() -> None:
     """When an input is NaN or too large, then the error names the argument."""
     with pytest.raises(friction.InvalidInputError) as caught:
-        friction.pipe_pressure_drop(**{**TURBULENT, "diameter": math.nan})
+        friction.pipe_pressure_drop(**(TURBULENT | {"diameter": math.nan}))
     require(caught.value.input == "diameter")
     with pytest.raises(friction.InvalidInputError) as caught:
-        friction.pipe_pressure_drop(**{**TURBULENT, "roughness": 0.08})
+        friction.pipe_pressure_drop(**(TURBULENT | {"roughness": 0.08}))
     require(caught.value.input == "roughness")
 
 

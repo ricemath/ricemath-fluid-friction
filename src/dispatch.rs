@@ -195,6 +195,7 @@ impl Method {
     }
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor when you do not care which formula is used. It uses the smooth-flow formula for slow flow and the Clamond solution for fast flow.
 ///
 /// Returns the Darcy friction factor: laminar below Reynolds number 2040, else Clamond.

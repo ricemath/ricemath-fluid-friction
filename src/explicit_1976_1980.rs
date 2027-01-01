@@ -6,6 +6,7 @@
 use crate::input::{check_ed, check_re, value};
 use crate::{Error, Float};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Jain (1976) Darcy friction factor.
@@ -61,6 +62,7 @@ pub fn jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Swamee and Jain (1976). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Swamee-Jain (1976) Darcy friction factor.
@@ -116,6 +118,7 @@ pub fn swamee_jain_1976<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Churchill (1977). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Churchill (1977) Darcy friction factor across flow regimes.
@@ -176,6 +179,7 @@ pub fn churchill_1977<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(fd)
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Chen (1979). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Chen (1979) Darcy friction factor.
@@ -234,6 +238,7 @@ pub fn chen_1979<T: Float>(re: T, ed: T) -> Result<T, Error> {
     value(T::from_f64(4.0) / (term * term))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a rough pipe, with the formula of Round (1980). You need it when you want to compare this formula with others, or to repeat a published result.
 ///
 /// Round (1980) Darcy friction factor.

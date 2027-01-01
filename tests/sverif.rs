@@ -546,16 +546,13 @@ fn specification_contracts() {
                 "{}: bad read value",
                 path.display()
             );
-            let derived_duct = text.contains("module: duct_laminar") && read == Some("none");
             assert!(
-                derived_duct || !loc.eq_ignore_ascii_case("missing"),
+                !loc.eq_ignore_ascii_case("missing"),
                 "{}: bare locator `missing`; write a read locator or `{NOT_READ}`",
                 path.display()
             );
             if read == Some("direct") {
                 assert_ne!(loc, NOT_READ, "{}: read locator needed", path.display());
-            } else if derived_duct {
-                assert_eq!(loc, "missing");
             } else {
                 assert_eq!(loc, NOT_READ, "{}: not-read marker needed", path.display());
             }
@@ -927,7 +924,6 @@ fn undocumented_f32() -> Vec<String> {
     bad
 }
 #[test]
-#[ignore = "F3"]
 fn f32_accuracy_documented() {
     assert_eq!(undocumented_f32(), Vec::<String>::new());
 }
@@ -951,7 +947,6 @@ fn brkic_subnormal_other_inputs() {
 }
 // F8 / D6.8: each new duct function documents f32 rounding and accuracy.
 #[test]
-#[ignore = "F8"]
 fn duct_f32_documented() {
     let src = std::fs::read_to_string("src/duct_laminar.rs").unwrap();
     let bad: Vec<_> = [
@@ -971,7 +966,6 @@ fn duct_f32_documented() {
 }
 // F9 / D6.9: no duct spec cites a locator that is the bare word missing.
 #[test]
-#[ignore = "F9"]
 fn duct_spec_locators() {
     let mut bad = Vec::new();
     for e in std::fs::read_dir("spec").unwrap() {
@@ -985,7 +979,6 @@ fn duct_spec_locators() {
 }
 // F10 / D5.13: the crate documentation must not say bindings are deferred while the C header declares them.
 #[test]
-#[ignore = "F10"]
 fn duct_binding_statement_true() {
     let lib = std::fs::read_to_string("src/lib.rs").unwrap();
     let header = std::fs::read_to_string("capi/include/ricemath_fluid_friction.h").unwrap();

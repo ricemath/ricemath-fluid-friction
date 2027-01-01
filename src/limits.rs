@@ -4,6 +4,7 @@ use crate::input::{check_ed, check_re, value};
 use crate::lambert::w0_exp;
 use crate::{Error, Float};
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow. It is almost as exact as [`crate::colebrook()`] and it is faster. It is the best choice for most work.
 ///
 /// The Darcy friction factor from Clamond's two-step solution of Colebrook.
@@ -139,6 +140,7 @@ pub fn blasius<T: Float>(re: T) -> Result<T, Error> {
     value(T::from_f64(0.3164) / re.sqrt().sqrt())
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for swirling flow in a perfectly smooth pipe, from a well known equation. Use it when you need a smooth-pipe value that is more exact than [`crate::blasius()`].
 ///
 /// The smooth-pipe Darcy friction factor from Prandtl-von Karman-Nikuradse.
@@ -200,6 +202,7 @@ pub fn prandtl_von_karman_nikuradse<T: Float>(re: T) -> Result<T, Error> {
     value((c * c) / (w * w))
 }
 
+/// For `f32` every step rounds to `f32` (unit roundoff 2^-24), so the result carries that rounding; the accuracy is the route-k bound that the spec file of this function states.
 /// This function tells you the friction factor for a very rough pipe when the flow is extremely fast. At that point only the roughness matters, and the speed does not.
 ///
 /// The rough-pipe Darcy friction factor from von Karman.

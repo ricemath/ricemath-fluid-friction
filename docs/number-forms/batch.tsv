@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
-friction_factor_with_batch	yes	native	-	rounded	yes		Method::Blasius, &[1000.0, 1e5], &[0.0, 0.0], &mut [0.0; 2]	?
-friction_factor_batch	yes	native	-	rounded	yes		&[1000.0], &[0.0], &mut [0.0; 1]	?
-darcy_weisbach_batch	yes	native	-	rounded	yes		&[0.02], &[10.0], &[0.1], &[1000.0], &[2.0], &mut [0.0; 2]	?
+friction_factor_with_batch	yes	native	-	rounded	yes		Method::Blasius, &[1000.0, 1e5], &[0.0, 0.0], &mut [0.0; 2]	no uncertain form
+friction_factor_batch	yes	native	-	rounded	yes		&[1000.0], &[0.0], &mut [0.0; 1]	no uncertain form
+darcy_weisbach_batch	yes	native	-	rounded	yes		&[0.02], &[10.0], &[0.1], &[1000.0], &[2.0], &mut [0.0; 2]	no uncertain form

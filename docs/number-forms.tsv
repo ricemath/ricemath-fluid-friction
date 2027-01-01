@@ -1,8 +1,8 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	friction_factor_with_batch	yes	native	-	rounded	yes		Method::Blasius, &[1000.0, 1e5], &[0.0, 0.0], &mut [0.0; 2]	?
-batch	friction_factor_batch	yes	native	-	rounded	yes		&[1000.0], &[0.0], &mut [0.0; 1]	?
-batch	darcy_weisbach_batch	yes	native	-	rounded	yes		&[0.02], &[10.0], &[0.1], &[1000.0], &[2.0], &mut [0.0; 2]	?
+batch	friction_factor_with_batch	yes	native	-	rounded	yes		Method::Blasius, &[1000.0, 1e5], &[0.0, 0.0], &mut [0.0; 2]	no uncertain form
+batch	friction_factor_batch	yes	native	-	rounded	yes		&[1000.0], &[0.0], &mut [0.0; 1]	no uncertain form
+batch	darcy_weisbach_batch	yes	native	-	rounded	yes		&[0.02], &[10.0], &[0.1], &[1000.0], &[2.0], &mut [0.0; 2]	no uncertain form
 colebrook	colebrook	yes	native	yes	rounded	yes		1e5_f64, 1e-4	
 dispatch	friction_factor	yes	native	yes	rounded	yes		128.0_f64, 0.0	
 dispatch	friction_factor_with	yes	native	yes	rounded	yes		Method::Colebrook, 1e5_f64, 1e-4	

@@ -103,7 +103,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if re.fullmatch(r"&mut \[.*\]", type_):
         return "out"
     if type_ in WHOLE:
         return "whole"

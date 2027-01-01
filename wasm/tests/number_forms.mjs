@@ -16,21 +16,25 @@ const page = readFileSync(new URL("../js/README.md", import.meta.url), "utf8");
 const bound = list.filter((r) => r.f64 !== "-" && typeof ff.f64[r.function] === "function");
 const PIPE = ["volume_flow", "density", "viscosity", "diameter", "roughness", "length", "gravity"];
 
-/** Arguments of the example of the list; `Method::Colebrook` is the name of the method. */
-function example(row) {
+/** Tokens of the example of the list; `Method::Colebrook` is the name of the method. */
+function tokens(row) {
   return row.example.split(",").map((t) => t.trim().replace(/_f64$/, ""))
-    .map((t) => (t.startsWith("Method::") ? t.slice(8).toLowerCase() : Number(t)));
+    .map((t) => (t.startsWith("Method::") ? t.slice(8).toLowerCase() : t));
+}
+/** A decimal token as the exact ratio that it writes, for example 1e-4 is 1 / 10000. */
+function asRatio(token) {
+  const [mantissa, exponent = "0"] = token.split("e");
+  const [whole, fraction = ""] = mantissa.split(".");
+  let num = BigInt(whole + fraction);
+  let den = 10n ** BigInt(fraction.length);
+  const e = Number(exponent);
+  if (e >= 0) num *= 10n ** BigInt(e); else den *= 10n ** BigInt(-e);
+  return { num, den };
 }
 /** The example as the arguments of a function, with a record for pipe_pressure_drop. */
 function args(row, convert) {
-  const values = example(row).map((v) => (typeof v === "number" ? convert(v) : v));
+  const values = tokens(row).map((t) => (Number.isNaN(Number(t)) ? t : convert(t)));
   return row.function === "pipe_pressure_drop" ? [Object.fromEntries(PIPE.map((n, i) => [n, values[i]]))] : values;
-}
-/** The example value as a ratio: the double is exact as num / den. */
-function asRatio(v) {
-  let den = 1n;
-  while (!Number.isInteger(v * Number(den))) den *= 2n;
-  return { num: BigInt(v * Number(den)), den };
 }
 
 test("coverage: each form of the list is there or the page gives the reason", () => {
@@ -49,8 +53,8 @@ test("coverage: each form of the list is there or the page gives the reason", ()
 
 test("f32 forms equal the plain single-precision functions on the example", () => {
   for (const row of bound.filter((r) => r.f32 !== "-")) {
-    const got = ff.f64[`${row.function}_f32`](...args(row, Math.fround));
-    assert.deepEqual(got, ff.f32[row.function](...args(row, Math.fround)), row.function);
+    const got = ff.f64[`${row.function}_f32`](...args(row, (t) => Math.fround(Number(t))));
+    assert.deepEqual(got, ff.f32[row.function](...args(row, (t) => Math.fround(Number(t)))), row.function);
     if (typeof got === "number") assert.equal(got, Math.fround(got), `${row.function} is single precision`);
   }
 });
@@ -58,7 +62,7 @@ test("f32 forms equal the plain single-precision functions on the example", () =
 test("ratio forms equal the plain function on the exact example", () => {
   for (const row of bound.filter((r) => r.ratio !== "-")) {
     const got = ff.f64[`${row.function}_ratio`](...args(row, asRatio));
-    assert.deepEqual(got, ff.f64[row.function](...args(row, (v) => v)), row.function);
+    assert.deepEqual(got, ff.f64[row.function](...args(row, Number)), row.function);
   }
 });
 
@@ -66,9 +70,9 @@ test("integer forms equal the plain function on whole examples", () => {
   assert.equal(ff.f64.colebrook_i64(100000n, 0n), ff.f64.colebrook(100000, 0));
   assert.equal(ff.f64.rectangular_hydraulic_diameter_i64(2n, 2n), ff.f64.rectangular_hydraulic_diameter(2, 2));
   for (const row of bound.filter((r) => r.integer !== "-")) {
-    const whole = example(row).every((v) => typeof v !== "number" || Number.isInteger(v));
+    const whole = tokens(row).every((t) => Number.isNaN(Number(t)) || Number.isInteger(Number(t)));
     if (!whole) continue;
-    assert.deepEqual(ff.f64[`${row.function}_i64`](...args(row, BigInt)), ff.f64[row.function](...args(row, (v) => v)));
+    assert.deepEqual(ff.f64[`${row.function}_i64`](...args(row, (t) => BigInt(Number(t)))), ff.f64[row.function](...args(row, Number)));
   }
 });
 

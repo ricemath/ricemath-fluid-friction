@@ -13,3 +13,5 @@ Independent regeneration matches 226 scope-added rows, 184 derivation rows and 2
 
 The default isolated interpreter has mpmath 1.3.0, but fluids is unavailable. Historical X records can be replayed; the upstream inventory cannot be independently reread offline. Retaining that distinction in the new statement table.
 - 2027-01-01T17:25:29Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: CHANGELOG.d/sverif-5-recheck-after-the-last-fixes.md, docs/worker-notes/demand-f5a103cd248e455a9d8e7ecc72a21e4d.md.
+
+Drafted the authoritative recheck table and closed-finding evidence; F4 retains B for enumerated verification limits. Awaiting final Python/C caller results before completing the report.

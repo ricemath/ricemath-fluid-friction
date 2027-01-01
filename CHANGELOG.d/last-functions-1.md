@@ -1,0 +1,1 @@
+- Add composite pipe results to Ada and Fortran, worksheet method metadata to Excel and XLL, and XLL version text. Document existing Ada names and technical exclusions for scalar worksheet and C# APIs.

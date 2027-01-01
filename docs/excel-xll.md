@@ -246,3 +246,10 @@ It prints the first differing line on a failure.
 The wine prefix is `target/xll/wine`, with the DLL overrides `mscoree,mshtml=`.
 
 An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as `// cppcheck-suppress <id> ; <reason>` for cppcheck.
+
+## Method metadata
+
+`METHOD_COUNT()` returns the number of methods. `METHOD_NAME(method)` returns the
+name at a zero-based integer index. An invalid index gives `#VALUE!`.
+`VERSION()` returns the C library version as worksheet text. Use the namespace
+`FLUIDFRICTION` for each call.

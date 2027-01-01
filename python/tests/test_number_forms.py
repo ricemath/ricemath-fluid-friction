@@ -12,6 +12,7 @@ from pathlib import Path
 import pyrmathfluidfriction as friction
 import pytest
 from pyrmathfluidfriction import _whole_task
+from pyrmathfluidfriction._number_forms import _wrap
 from pyrmathfluidfriction._number_forms_generated import FORMS
 
 
@@ -173,3 +174,43 @@ def test_bool_all_forms(suffix: str) -> None:
     """Given a bool, then both existing number-form names refuse it."""
     with pytest.raises(TypeError):
         getattr(friction, "laminar" + suffix)(re=True)
+
+
+def test_mixed_types_and_exact_integer_boundary() -> None:
+    """Given mixed real types, then use plain bits and check integer conversion."""
+    np = pytest.importorskip("numpy")
+    plain = inspect.unwrap(friction.colebrook)
+    if friction.colebrook(100000, 0.0001).hex() != plain(100000.0, 0.0001).hex():
+        pytest.fail("Mixed integer call changed plain bits")
+    if (
+        friction.colebrook(np.float32(100000), Fraction(1, 10000)).hex()
+        != plain(
+            100000.0,
+            0.0001,
+        ).hex()
+    ):
+        pytest.fail("Mixed float32/ratio call did not use plain bits")
+    for integer in (2**53, 2**53 + 2, 2**100):
+        if (
+            friction.laminar(integer).hex()
+            != inspect.unwrap(friction.laminar)(float(integer)).hex()
+        ):
+            pytest.fail("An exactly representable integer was rounded incorrectly")
+    with pytest.raises(friction.InvalidInputError):
+        friction.laminar(2**1024)
+
+
+def test_dispatch_reaches_selected_backend(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a backend spy, when a plain package call runs, then that backend runs."""
+    called = []
+
+    def plain(re: float) -> float:
+        """Record the input delivered to the selected backend."""
+        called.append(re)
+        return re
+
+    wrapper = _wrap(plain, None, ("re",), ratio=True)
+    monkeypatch.setattr(friction, "laminar", wrapper)
+    friction.laminar(128.0)
+    if called != [128.0]:
+        pytest.fail("The selected backend did not receive the plain call")

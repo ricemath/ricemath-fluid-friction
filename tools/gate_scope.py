@@ -74,8 +74,8 @@ END = re.compile(
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith("tests/"):
-        return "rust"
+    if name == "docs/c-api.md" or name.startswith("tests/"):
+        return "c" if name == "docs/c-api.md" else "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -208,16 +208,11 @@ def uses(later: str, name: str) -> bool:
     return bool(use and not (again and again.end() < use.start()))
 
 
-def folders(body: str) -> set[str]:
-    """Return the build folders that the lines name, for example target/wasm."""
-    named = set(re.findall(r"\btarget/([\w.-]+)", body)) - {"release", "debug"}
-    return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
-
-
-def produced_folders(body: str) -> set[str]:
-    """Return build folders written by a step, excluding folders it only reads."""
-    outputs = re.findall(r"(?:mkdir[^\n;]*|>\s*|--out-dir[ =])target/([\w.-]+)", body)
-    return set(outputs) | set(re.findall(r"--target[ =]([\w.-]+)", body))
+def produced_paths(body: str) -> set[str]:
+    """Return explicit output paths; merely reading the same build folder is not a dependency."""
+    outputs = re.findall(r"(?:>\s*|-o\s+)(target/[\w./-]+)", body)
+    outputs += re.findall(r"^cp[^\n;]*\s(target/[\w./-]+)\s*$", body, re.MULTILINE)
+    return set(outputs)
 
 
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
@@ -230,6 +225,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         and (
             (language(title) not in {None, *langs} and title not in REPOSITORY)
             or (CORE.match(title) and "rust" not in langs)
+            or (
+                title.startswith(("C library:", "C lint"))
+                and title != "C library: release build"
+                and "c" not in langs
+            )
         )
     }
     # The setup lines before a step belong to it.
@@ -242,7 +242,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
             body for k, (_, body) in enumerate(parts) if k > i and k not in out
         )
         body = parts[i][1]
-        shared = produced_folders(body) & folders(later)
+        shared = produced_paths(body) & set(re.findall(r"target/[\w./-]+", later))
         defined = set() if "\n(\n" in body else names(body)
         if i in out and (shared or any(uses(later, name) for name in defined)):
             out.remove(i)
@@ -280,9 +280,24 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
-def self_test() -> int:
-    """Check the rules for each language on the gate of this library."""
-    text = review_text()
+def unrelated_steps(short: str, selected: set[str], lang: str) -> list[str]:
+    """Reject unrelated tests; the repository number-form check needs the wasm build."""
+    if lang not in {"rust", "php", ""}:
+        return []
+    prerequisite = (
+        "WebAssembly: module builds; wrapper smoke test and types check under Node"
+    )
+    return [
+        f"{lang}: unrelated binding test retained: {title}"
+        for title, _ in sections(short)
+        if language(title) not in {None, *selected}
+        and title not in REPOSITORY
+        and title != prerequisite
+    ]
+
+
+def path_errors() -> list[str]:
+    """Given changed paths, check language ownership and conservative fallback."""
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -313,6 +328,22 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in stems:
+            for path in (
+                f"tools/gate.d/70-{stem}-checks.sh",
+                f"tools/language_gaps/{stem}.txt",
+                f"tools/lint/baseline.d/{stem}.txt",
+            ):
+                errors.extend(
+                    [f"{path}: wrong language owner"] if owner(path) != lang else []
+                )
+    return errors
+
+
+def gate_errors(text: str) -> list[str]:
+    """Given the real gate, check required checks and shell syntax for each scope."""
+    errors = []
     for lang in [*LANGUAGES, "rust", ""]:
         selected = (
             kept([f"{lang}/example"])
@@ -326,10 +357,17 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step or prerequisite is left out")
         if any(title in REPOSITORY for title in left_out):
             errors.append(f"{lang}: a repository check is left out")
+        errors.extend(unrelated_steps(short, selected, lang))
         if lang == "rust" and any(CORE.match(title) for title in left_out):
             errors.append("tests: a Rust step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    return errors
+
+
+def isolated_errors() -> list[str]:
+    """Given independent steps, check that unrelated language tests are omitted."""
+    errors = []
     # Given isolated language steps, when scoped, then only that language, Rust
     # when requested, and repository checks remain (Rust wrapper: gate_scope_self_test_passes).
     sample = "#!/bin/bash\nstep() { :; }\n"
@@ -348,6 +386,12 @@ def self_test() -> int:
             or not valid(short)
         ):
             errors.append(f"{selected}: incorrect isolated step selection")
+    return errors
+
+
+def self_test() -> int:
+    """Check the rules for each language on the gate of this library."""
+    errors = path_errors() + gate_errors(review_text()) + isolated_errors()
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

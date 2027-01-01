@@ -790,7 +790,7 @@ mkdir -p target/wheel-run
   cd target/wheel-run
   unset RICEMATH_FLUID_FRICTION_LIB PYTHONPATH
   VENV_PY="$OLDPWD/target/wheel-venv/bin/python"
-  INSTALLED=$("$VENV_PY" -I -c 'import pyrmathfluidfriction as f; assert f._impl is f._native_pyo3, f._BACKEND; print(f._native_pyo3.__file__)')
+  INSTALLED=$("$VENV_PY" -I -c 'import pyrmathfluidfriction as f; assert f._BACKEND == "pyo3"; assert f._impl is f._native_pyo3; assert f.laminar(128.0).hex() == f._native_pyo3.laminar(128.0).hex(); print(f._native_pyo3.__file__)')
   case "$INSTALLED" in
     "$OLDPWD/target/wheel-venv/"*) ;;
     *) fail "pyrmathfluidfriction._native_pyo3 imported from $INSTALLED, not the wheel venv" ;;

@@ -1814,11 +1814,47 @@ Zero velocity in `darcy_weisbach` and `von_karman(0)` raise `NoValueError`. The 
 
 ## Number types
 
-- Each function accepts `float` and `int` inputs.
-- Each function returns a Python `float`.
-- A function without a suffix calculates in 64-bit precision.
-- A function with the suffix `_f32` rounds the inputs to 32-bit precision. It returns the exact 32-bit result as a `float`.
-- With `_f32`, a large `re` or `ed` can overflow or underflow, and this raises an error.
+Use the same function name for each number type. Python `float` inputs keep the
+usual 64-bit result. Integer inputs and `fractions.Fraction` inputs use a checked
+ratio conversion. A float beside an integer or a Fraction uses the plain form;
+each integer must fit in a float without losing bits. For example, `2**53 + 1`
+raises `InvalidInputError`. `bool` inputs raise `TypeError`. A zero denominator is
+rejected by `Fraction` itself with `ZeroDivisionError`.
+
+```python
+from fractions import Fraction
+import pyrmathfluidfriction as friction
+
+print(friction.laminar(128.0))
+print(friction.laminar(128))
+print(friction.laminar(Fraction(256, 2)))
+```
+
+The program prints this:
+
+```text
+0.5
+0.5
+0.5
+```
+
+When all real inputs are `numpy.float32`, the same name selects the 32-bit form.
+The package never imports NumPy; import it in your program if you use it.
+For example, `friction.laminar(numpy.float32(128))` returns `0.5`.
+The existing explicit form `friction.laminar_f32(128.0)` also returns `0.5`.
+A value outside the finite 32-bit range raises `InvalidInputError` after conversion.
+Mixing float32 with other number types uses the plain form.
+The `method` argument selects a formula and does not affect number-type selection.
+
+Every scalar function in the shared [number-form list](https://github.com/ricemath/ricemath-fluid-friction/blob/main/docs/number-forms.tsv)
+has its listed forms, including the `pipe_pressure_drop` result record.
+The list currently has only rounded ratio results for these functions; their
+outputs remain floats (or a record of floats). An exact ratio result would be a
+`fractions.Fraction`; no scalar binding currently has that result form.
+`friction_factor_with_batch`, `friction_factor_batch` and `darcy_weisbach_batch`
+have no Python forms: the present scalar binding has no caller-owned array or
+output-buffer interface. Use scalar calls for these inputs. Measured-number
+support follows the existing uncertainty interface below.
 
 ## Accuracy
 

@@ -38,8 +38,11 @@ def test_pyo3_module_in_use() -> None:
         and value.__module__ == ctypes_layer.__name__
     ]
     require(len(functions) > 1)
+    require(vars(friction)["_BACKEND"] == "pyo3")
     for name in functions:
-        require(getattr(friction, name) is getattr(native, name))
+        public = getattr(friction, name)
+        require(inspect.unwrap(public) is getattr(native, name))
+    require(friction.laminar(128.0).hex() == native.laminar(128.0).hex())
 
 
 def test_same_names_and_signatures() -> None:

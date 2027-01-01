@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 // The Go port uses its standard-library math; it meets O/X bounds rather than promising Rust bits.
@@ -12,7 +12,19 @@ test("fresh Go scalar O/X and uncertainty derivatives", { timeout: 55000 }, () =
 });
 
 function native(args) {
-  return execFileSync("target/debug/examples/fixture_results", args, { encoding: "utf8", timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
+  const output = execFileSync("target/debug/examples/fixture_results", args, { encoding: "utf8", timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
+  const sample = readFileSync("tests/sverif/generated/fresh_points.tsv", "utf8")
+    .split("\n").map((line) => line.split("\t"))
+    .find((f) => f[0] === "laminar" && f[1] === "f64");
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Number(sample[2]));
+  const hex = view.getBigUint64(0).toString(16).padStart(16, "0");
+  assert.ok(output.includes(`F\tf64\tlaminar\t${hex}\t-\t`), "native replay must include a fresh tuple");
+  if (args.includes("--uncertain")) {
+    assert.ok(output.split("\n").filter((line) => line.startsWith("U\t")).length >= 180,
+      "native replay must include the expanded uncertainty dataset");
+  }
+  return output;
 }
 
 test("fresh wasm scalar, duct and uncertain calls retain native bits", { timeout: 20000 }, () => {

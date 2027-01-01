@@ -3,7 +3,7 @@ use ff::duct_laminar as dl;
 use ff::uncertain::Measured;
 use ricemath_fluid_friction::{self as ff, Error, Float, Method};
 
-pub(crate) fn numbers<T: Float>(s: &str) -> Result<Vec<T>, std::num::ParseFloatError> {
+pub(crate) fn numbers<T: Float>(s: &str) -> Result<Vec<T>, core::num::ParseFloatError> {
     s.split(',').map(|v| v.parse().map(T::from_f64)).collect()
 }
 pub(crate) fn method(name: &str) -> Result<Method, Error> {

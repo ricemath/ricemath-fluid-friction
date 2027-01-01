@@ -704,6 +704,7 @@ fn scope_added<T: Float>(kind: &str) {
     };
     let rules = common::read_friction(common::friction_file::<T>());
     let pressure_k = common::read_pressure::<T>()[0].k;
+    let mut methods = std::collections::BTreeMap::<_, usize>::new();
     let mut seen = std::collections::BTreeSet::new();
     for line in text.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = line.split('\t').collect();
@@ -711,6 +712,9 @@ fn scope_added<T: Float>(kind: &str) {
             continue;
         }
         seen.insert(f[0].split('@').next().unwrap().to_owned());
+        if let Some((_, method)) = f[0].split_once('@') {
+            *methods.entry(method.to_owned()).or_default() += 1;
+        }
         let x = nums::<T>(f[2]);
         if f[0].split('@').next().unwrap().ends_with("_u") {
             let o: Vec<f64> = f[4].split(',').map(|v| v.parse().unwrap()).collect();
@@ -730,6 +734,8 @@ fn scope_added<T: Float>(kind: &str) {
             close(line, plain_value(f[0], &x).unwrap().to_f64(), o, vtol);
         }
     }
+    assert_eq!(methods.len(), Method::ALL.len());
+    assert!(methods.values().all(|n| *n >= 2));
     assert_eq!(seen.len(), SCOPE_ADDED.len(), "{seen:?}");
 }
 #[test]

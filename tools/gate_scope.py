@@ -143,7 +143,9 @@ def language(title: str) -> str | None:
 def review_text() -> str:
     """Expose the titles of gate parts to review selection, preserving their subshells."""
     text = GATE.read_text()
-    loop = re.compile(r"^for part in tools/gate\.d/[^\n]+; do\n.*?^done\n", re.MULTILINE | re.DOTALL)
+    loop = re.compile(
+        r"^for part in tools/gate\.d/[^\n]+; do\n.*?^done\n", re.MULTILINE | re.DOTALL
+    )
     parts = []
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         body = path.read_text()
@@ -212,6 +214,12 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def produced_folders(body: str) -> set[str]:
+    """Return build folders written by a step, excluding folders it only reads."""
+    outputs = re.findall(r"(?:mkdir[^\n;]*|>\s*|--out-dir[ =])target/([\w.-]+)", body)
+    return set(outputs) | set(re.findall(r"--target[ =]([\w.-]+)", body))
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
@@ -234,8 +242,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
             body for k, (_, body) in enumerate(parts) if k > i and k not in out
         )
         body = parts[i][1]
-        shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        shared = produced_folders(body) & folders(later)
+        defined = set() if "\n(\n" in body else names(body)
+        if i in out and (shared or any(uses(later, name) for name in defined)):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
@@ -319,12 +328,26 @@ def self_test() -> int:
             errors.append(f"{lang}: a repository check is left out")
         if lang == "rust" and any(CORE.match(title) for title in left_out):
             errors.append("tests: a Rust step is left out")
-        for title, _ in sections(short):
-            binding = language(title)
-            if binding and binding not in selected and title not in REPOSITORY:
-                errors.append(f"{lang}: unrelated binding step retained: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    # Given isolated language steps, when scoped, then only that language, Rust
+    # when requested, and repository checks remain (Rust wrapper: gate_scope_self_test_passes).
+    sample = "#!/bin/bash\nstep() { :; }\n"
+    for title in ["PHP: tests", "Go: tests", "cargo test", "user pages: checks"]:
+        sample += f'step "{title}"\ntrue\n'
+    sample += "printf 'GATE GREEN\\n'\n"
+    for selected, omitted in [
+        ({"php"}, {"Go: tests", "cargo test"}),
+        ({"rust"}, {"PHP: tests", "Go: tests"}),
+        (set(), {"PHP: tests", "Go: tests", "cargo test"}),
+    ]:
+        short, left_out = shorten(sample, selected)
+        if (
+            set(left_out) != omitted
+            or "user pages: checks" not in short
+            or not valid(short)
+        ):
+            errors.append(f"{selected}: incorrect isolated step selection")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

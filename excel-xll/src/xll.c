@@ -1,6 +1,7 @@
 /* Excel add-in (XLL) over the static library of capi/. 64-bit Windows only. */
 #include <windows.h>
 
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

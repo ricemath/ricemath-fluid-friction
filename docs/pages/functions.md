@@ -103,9 +103,10 @@ Rust, Go, Ada and JavaScript have these functions: rectangular_laminar_product, 
 
 Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The aspect ratio is the smaller side divided by the larger side, from 0 to 1. Zero gives the limit for parallel plates. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
-**Uncertain form:** `rectangular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#rectangular_laminar_product](../methods/duct_laminar.md#rectangular_laminar_product)
+
+**Uncertain form:** `rectangular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite aspect_ratio in [0,1]). Corners and jumps (R1 aspect_ratio=0 endpoint): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### annular_laminar_product
 
@@ -117,9 +118,10 @@ Rust: `rectangular_laminar_product(0.5_f64)?`. Divide the result by Reynolds num
 
 Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number to get the Darcy factor. Both numbers have no unit. The radius ratio is inner radius divided by outer radius, from 0 up to but excluding 1. Zero gives a round pipe. Use fully developed laminar flow and Reynolds number based on hydraulic diameter. A nonfinite or out-of-range ratio returns `InvalidInput`.
 
-**Uncertain form:** `annular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#annular_laminar_product](../methods/duct_laminar.md#annular_laminar_product)
+
+**Uncertain form:** `annular_laminar_product_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite radius_ratio in [0,1)). Corners and jumps (A1 radius_ratio=0 endpoint; A2 q=1/2 (k=1/3)): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### rectangular_hydraulic_diameter
 
@@ -131,9 +133,10 @@ Rust: `annular_laminar_product(0.5_f64)?`. Divide the result by Reynolds number 
 
 Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite and greater than zero. Use the same length unit for both sides; the result has that unit (metres in SI). Either side may come first. Bad sides return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
-**Uncertain form:** `rectangular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#rectangular_hydraulic_diameter](../methods/duct_laminar.md#rectangular_hydraulic_diameter)
+
+**Uncertain form:** `rectangular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite width,height > 0). Corners and jumps (H1 width=height, min/max branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### annular_hydraulic_diameter
 
@@ -145,9 +148,10 @@ Rust: `rectangular_hydraulic_diameter(2.0_f64, 1.0)?`. Both sides must be finite
 
 Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, then the outer radius. Both must be finite, with zero or positive inner radius and a larger outer radius. Use the same length unit for both; the result has that unit (metres in SI). Bad radii return `InvalidInput`; an unrepresentable result returns `NoValue`.
 
-**Uncertain form:** `annular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** derived in this library. How it works: [docs/methods/duct_laminar.md#annular_hydraulic_diameter](../methods/duct_laminar.md#annular_hydraulic_diameter)
+
+**Uncertain form:** `annular_hydraulic_diameter_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite 0 <= inner_radius < outer_radius, outer_radius > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Exact and limiting solutions
 
@@ -169,9 +173,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It divides 64 by the Reynolds number.
 
-**Uncertain form:** `laminar_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** cengel2006 (not read by us; taken from another work that was read); mckeon2004 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/laminar.md#laminar](../methods/laminar.md#laminar)
+
+**Uncertain form:** `laminar_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### colebrook
 
@@ -192,9 +197,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It solves the Colebrook equation with the Lambert W function.
 
-**Uncertain form:** `colebrook_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, 0 <= ed < 3.7). Corners and jumps (C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** colebrook1939 (not read by us; taken from another work that was read); fluids (read by the authors of this library); fritsch1973 (not read by anyone here); winitzki2003 (not read by anyone here). How it works: [docs/methods/colebrook.md#colebrook](../methods/colebrook.md#colebrook)
+
+**Uncertain form:** `colebrook_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, 0 <= ed < 3.7). Corners and jumps (C1 ed=3.3; C2 a=W/2; L1 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### clamond
 
@@ -215,9 +221,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It solves the Colebrook equation with a short, fast series of steps (the method of Clamond).
 
-**Uncertain form:** `clamond_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** clamond2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#clamond](../methods/limits.md#clamond)
+
+**Uncertain form:** `clamond_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### blasius
 
@@ -237,9 +244,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It divides 0.3164 by the fourth root of the Reynolds number.
 
-**Uncertain form:** `blasius_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** blasius1913 (not read by us; taken from another work that was read); hager2003 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#blasius](../methods/limits.md#blasius)
+
+**Uncertain form:** `blasius_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### prandtl_von_karman_nikuradse
 
@@ -259,9 +267,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It solves the Prandtl-von Karman-Nikuradse equation with the Lambert W function.
 
-**Uncertain form:** `prandtl_von_karman_nikuradse_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). Corners and jumps (L2 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** rennels2012 (not read by us; taken from another work that was read); mcgovern2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#prandtl_von_karman_nikuradse](../methods/limits.md#prandtl_von_karman_nikuradse)
+
+**Uncertain form:** `prandtl_von_karman_nikuradse_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0). Corners and jumps (L2 Lambert start l=1; adaptive iterations): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### von_karman
 
@@ -281,9 +290,10 @@ Rust: `annular_hydraulic_diameter(1.0_f64, 2.0)?`. Pass the inner radius first, 
 
 **Method:** It uses the von Karman equation, which depends only on the relative roughness.
 
-**Uncertain form:** `von_karman_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** rennels2012 (not read by us; taken from another work that was read); mcgovern2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/limits.md#von_karman](../methods/limits.md#von_karman)
+
+**Uncertain form:** `von_karman_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1947 to 1973
 
@@ -308,9 +318,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Moody (1947), written as one expression.
 
-**Uncertain form:** `moody_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** moody1947 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1947_1973.md#moody](../methods/explicit_1947_1973.md#moody)
+
+**Uncertain form:** `moody_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### alshul_1952
 
@@ -331,9 +342,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Alshul (1952), written as one expression.
 
-**Uncertain form:** `alshul_1952_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1947_1973.md#alshul_1952](../methods/explicit_1947_1973.md#alshul_1952)
+
+**Uncertain form:** `alshul_1952_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### wood_1966
 
@@ -354,9 +366,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Wood (1966), written as one expression.
 
-**Uncertain form:** `wood_1966_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0 (ed=0 gives NoValue)). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** wood1966 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1947_1973.md#wood_1966](../methods/explicit_1947_1973.md#wood_1966)
+
+**Uncertain form:** `wood_1966_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0 (ed=0 gives NoValue)). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### churchill_1973
 
@@ -377,9 +390,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Churchill (1973), written as one expression.
 
-**Uncertain form:** `churchill_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** winning2013 (not read by us; taken from another work that was read); churchill1973 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1947_1973.md#churchill_1973](../methods/explicit_1947_1973.md#churchill_1973)
+
+**Uncertain form:** `churchill_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### eck_1973
 
@@ -400,9 +414,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Eck (1973), written as one expression.
 
-**Uncertain form:** `eck_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** eck1973 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1947_1973.md#eck_1973](../methods/explicit_1947_1973.md#eck_1973)
+
+**Uncertain form:** `eck_1973_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1976 to 1980
 
@@ -427,9 +442,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Jain (1976), written as one expression.
 
-**Uncertain form:** `jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** jain1976 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1976_1980.md#jain_1976](../methods/explicit_1976_1980.md#jain_1976)
+
+**Uncertain form:** `jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### swamee_jain_1976
 
@@ -450,9 +466,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Swamee and Jain (1976), written as one expression.
 
-**Uncertain form:** `swamee_jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** swameejain1976 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1976_1980.md#swamee_jain_1976](../methods/explicit_1976_1980.md#swamee_jain_1976)
+
+**Uncertain form:** `swamee_jain_1976_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### churchill_1977
 
@@ -473,9 +490,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Churchill (1977), written as one expression.
 
-**Uncertain form:** `churchill_1977_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** churchill1977 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1976_1980.md#churchill_1977](../methods/explicit_1976_1980.md#churchill_1977)
+
+**Uncertain form:** `churchill_1977_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### chen_1979
 
@@ -496,9 +514,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Chen (1979), written as one expression.
 
-**Uncertain form:** `chen_1979_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** chen1979 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1976_1980.md#chen_1979](../methods/explicit_1976_1980.md#chen_1979)
+
+**Uncertain form:** `chen_1979_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### round_1980
 
@@ -519,9 +538,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Round (1980), written as one expression.
 
-**Uncertain form:** `round_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** round1980 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1976_1980.md#round_1980](../methods/explicit_1976_1980.md#round_1980)
+
+**Uncertain form:** `round_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1980 to 1983
 
@@ -546,9 +566,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Shacham (1980), written as one expression.
 
-**Uncertain form:** `shacham_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** shacham1980 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#shacham_1980](../methods/explicit_1980_1983.md#shacham_1980)
+
+**Uncertain form:** `shacham_1980_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### barr_1981
 
@@ -569,9 +590,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Barr (1981), written as one expression.
 
-**Uncertain form:** `barr_1981_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** barr1981 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#barr_1981](../methods/explicit_1980_1983.md#barr_1981)
+
+**Uncertain form:** `barr_1981_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### zigrang_sylvester_1
 
@@ -592,9 +614,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Zigrang and Sylvester (1982), first formula, written as one expression.
 
-**Uncertain form:** `zigrang_sylvester_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** zigrang1982 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#zigrang_sylvester_1](../methods/explicit_1980_1983.md#zigrang_sylvester_1)
+
+**Uncertain form:** `zigrang_sylvester_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### zigrang_sylvester_2
 
@@ -615,9 +638,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Zigrang and Sylvester (1982), second formula, written as one expression.
 
-**Uncertain form:** `zigrang_sylvester_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** zigrang1982 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#zigrang_sylvester_2](../methods/explicit_1980_1983.md#zigrang_sylvester_2)
+
+**Uncertain form:** `zigrang_sylvester_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### haaland
 
@@ -638,9 +662,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Haaland (1983), written as one expression.
 
-**Uncertain form:** `haaland_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** haaland1983 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1980_1983.md#haaland](../methods/explicit_1980_1983.md#haaland)
+
+**Uncertain form:** `haaland_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 1984 to 2002
 
@@ -665,9 +690,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Serghides (1984), first formula, written as one expression.
 
-**Uncertain form:** `serghides_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** serghides1984 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#serghides_1](../methods/explicit_1984_2002.md#serghides_1)
+
+**Uncertain form:** `serghides_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### serghides_2
 
@@ -688,9 +714,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Serghides (1984), second formula, written as one expression.
 
-**Uncertain form:** `serghides_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** serghides1984 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#serghides_2](../methods/explicit_1984_2002.md#serghides_2)
+
+**Uncertain form:** `serghides_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### tsal_1989
 
@@ -711,9 +738,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Tsal (1989), written as one expression.
 
-**Uncertain form:** `tsal_1989_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (T1 A=0.018; Re or roughness can cross the same surface): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** tsal1989 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#tsal_1989](../methods/explicit_1984_2002.md#tsal_1989)
+
+**Uncertain form:** `tsal_1989_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (T1 A=0.018; Re or roughness can cross the same surface): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### manadilli_1997
 
@@ -734,9 +762,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Manadilli (1997), written as one expression.
 
-**Uncertain form:** `manadilli_1997_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** manadilli1997 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#manadilli_1997](../methods/explicit_1984_2002.md#manadilli_1997)
+
+**Uncertain form:** `manadilli_1997_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### romeo_2002
 
@@ -757,9 +786,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Romeo (2002), written as one expression.
 
-**Uncertain form:** `romeo_2002_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** romeo2002 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_1984_2002.md#romeo_2002](../methods/explicit_1984_2002.md#romeo_2002)
+
+**Uncertain form:** `romeo_2002_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 2006 to 2009
 
@@ -784,9 +814,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Sonnad and Goudar (2006), written as one expression.
 
-**Uncertain form:** `sonnad_goudar_2006_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** goudar2003 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#sonnad_goudar_2006](../methods/explicit_2006_2009.md#sonnad_goudar_2006)
+
+**Uncertain form:** `sonnad_goudar_2006_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### rao_kumar_2007
 
@@ -807,9 +838,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Rao and Kumar (2007), written as one expression.
 
-**Uncertain form:** `rao_kumar_2007_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** rao2007 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#rao_kumar_2007](../methods/explicit_2006_2009.md#rao_kumar_2007)
+
+**Uncertain form:** `rao_kumar_2007_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed > 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### buzzelli_2008
 
@@ -830,9 +862,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Buzzelli (2008), written as one expression.
 
-**Uncertain form:** `buzzelli_2008_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** buzzelli2008 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#buzzelli_2008](../methods/explicit_2006_2009.md#buzzelli_2008)
+
+**Uncertain form:** `buzzelli_2008_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### avci_karagoz_2009
 
@@ -853,9 +886,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Avci and Karagoz (2009), written as one expression.
 
-**Uncertain form:** `avci_karagoz_2009_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** avci2009 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2006_2009.md#avci_karagoz_2009](../methods/explicit_2006_2009.md#avci_karagoz_2009)
+
+**Uncertain form:** `avci_karagoz_2009_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Explicit formulas, 2010 to 2011
 
@@ -880,9 +914,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Papaevangelo (2010), written as one expression.
 
-**Uncertain form:** `papaevangelo_2010_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** papaevangelo2010 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#papaevangelo_2010](../methods/explicit_2010_2011.md#papaevangelo_2010)
+
+**Uncertain form:** `papaevangelo_2010_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### brkic_2011_1
 
@@ -903,9 +938,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Brkic (2011), first formula, written as one expression.
 
-**Uncertain form:** `brkic_2011_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** brkic2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#brkic_2011_1](../methods/explicit_2010_2011.md#brkic_2011_1)
+
+**Uncertain form:** `brkic_2011_1_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### brkic_2011_2
 
@@ -926,9 +962,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Brkic (2011), second formula, written as one expression.
 
-**Uncertain form:** `brkic_2011_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** brkic2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#brkic_2011_2](../methods/explicit_2010_2011.md#brkic_2011_2)
+
+**Uncertain form:** `brkic_2011_2_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### fang_2011
 
@@ -949,9 +986,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses the formula of Fang (2011), written as one expression.
 
-**Uncertain form:** `fang_2011_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** fang2011 (not read by us; taken from another work that was read); winning2013 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/explicit_2010_2011.md#fang_2011](../methods/explicit_2010_2011.md#fang_2011)
+
+**Uncertain form:** `fang_2011_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ## Choosing a method
 
@@ -974,9 +1012,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It calls `friction_factor_with` with the method `Clamond`.
 
-**Uncertain form:** `friction_factor_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D:Clamond Re=2040): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** avila2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/dispatch.md#friction_factor](../methods/dispatch.md#friction_factor)
+
+**Uncertain form:** `friction_factor_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D:Clamond Re=2040): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### friction_factor_with
 
@@ -998,9 +1037,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It checks the inputs, uses the laminar formula below 2040, and calls the chosen function above it.
 
-**Uncertain form:** `friction_factor_with_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D: every method at Re=2040; selected method's seams also apply): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** avila2011 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/dispatch.md#friction_factor_with](../methods/dispatch.md#friction_factor_with)
+
+**Uncertain form:** `friction_factor_with_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite re > 0, ed >= 0). Corners and jumps (D: every method at Re=2040; selected method's seams also apply): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### name
 
@@ -1048,9 +1088,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It multiplies the friction factor, the length divided by the diameter, and half of the density times the speed squared.
 
-**Uncertain form:** `darcy_weisbach_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite fd,l,d,rho > 0, v >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 **Sources:** crane2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/pressure.md#darcy_weisbach](../methods/pressure.md#darcy_weisbach)
+
+**Uncertain form:** `darcy_weisbach_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite fd,l,d,rho > 0, v >= 0). No corner or jump lies inside the valid range, so no output is unavailable.
 
 ### one_phase_dp
 
@@ -1075,9 +1116,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It works out the speed and the Reynolds number, finds the friction factor with `friction_factor`, and then uses `darcy_weisbach`.
 
-**Uncertain form:** `one_phase_dp_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite m,rho,mu,d,l > 0, roughness >= 0). Corners and jumps (P1 derived Re=2040; default Clamond branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 **Sources:** crane2009 (not read by us; taken from another work that was read); fluids (read by the authors of this library). How it works: [docs/methods/pressure.md#one_phase_dp](../methods/pressure.md#one_phase_dp)
+
+**Uncertain form:** `one_phase_dp_u` takes a value and a std_dev for each input, in the order of the plain call. The near_limit warning shows when an input is within 2 std_dev of its limit (finite m,rho,mu,d,l > 0, roughness >= 0). Corners and jumps (P1 derived Re=2040; default Clamond branch): near one the larger +/- is given with the near_limit warning, and at a jump that output is unavailable, with the reason.
 
 ### pipe_pressure_drop
 
@@ -1103,9 +1145,10 @@ An explicit formula gives the friction factor in one step. It does not repeat an
 
 **Method:** It uses `friction_factor` and `darcy_weisbach`. How it works: [docs/methods/whole_task.md#pipe_pressure_drop](../methods/whole_task.md#pipe_pressure_drop)
 
-**Uncertain form:** `pipe_pressure_drop_u` takes one measured number for each input and gives each output with its uncertainty, from the slopes of the whole chain.
 
 **Sources:** derived in this library. How it works: [docs/methods/whole_task.md#pipe_pressure_drop](../methods/whole_task.md#pipe_pressure_drop)
+
+**Uncertain form:** none. `pipe_pressure_drop` takes plain numbers only.
 
 ### pipe_pressure_drop_u
 

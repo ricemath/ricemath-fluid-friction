@@ -218,8 +218,26 @@ static int valid_name(int nlhs, int nrhs, const mxArray *prhs[], char *name, siz
     return strlen(name) == mxGetNumberOfElements(prhs[0]);
 }
 
-static int builtin(const char *name, int nrhs, mxArray *plhs[]) {
+static int builtin(const char *name, int nrhs, const mxArray *prhs[], mxArray *plhs[]) {
+    if (strcmp(name, "method_name") == 0) {
+        if (nrhs != 2 || mxGetNumberOfElements(prhs[1]) != 1 ||
+            !(mxIsDouble(prhs[1]) || mxIsSingle(prhs[1])) ||
+            mxIsComplex(prhs[1]) || mxIsSparse(prhs[1])) {
+            fail("method must be one real float scalar");
+        }
+        const double method = mxGetScalar(prhs[1]);
+        if (!isfinite(method) || method < 0.0 ||
+            method >= (double)rm_friction_method_count() || method != floor(method)) {
+            fail("unknown method");
+        }
+        plhs[0] = mxCreateString(rm_friction_method_name((int32_t)method));
+        return 1;
+    }
     if (nrhs != 1) { return 0; }
+    if (strcmp(name, "method_count") == 0) {
+        plhs[0] = mxCreateDoubleScalar(rm_friction_method_count());
+        return 1;
+    }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_friction_version());
         return 1;
@@ -261,7 +279,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (!valid_name(nlhs, nrhs, prhs, name, sizeof(name))) {
         fail("Expected a function name and at most two outputs");
     }
-    if (builtin(name, nrhs, plhs)) { return; }
+    if (builtin(name, nrhs, prhs, plhs)) {
+        if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
+        return;
+    }
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) != 0) { continue; }
         if (nrhs != bindings[i].count + 1) { fail("Incorrect input count"); }

@@ -20,3 +20,4 @@ t/20-docs.t
 t/21-dist.t
 t/22-pod.t
 t/04-duct.t
+t/05-metadata-pipe.t

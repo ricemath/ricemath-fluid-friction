@@ -1677,3 +1677,10 @@ Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_pr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Method metadata
+
+`ricemath.fluidfriction.method_count()` returns the C `rm_friction_method_count`.
+`ricemath.fluidfriction.method_name(method)` returns the C `rm_friction_method_name`
+for a zero-based identifier. Invalid, fractional, nonfinite, or nonscalar identifiers
+raise `ricemath:fluidfriction:invalid_input`. A second output is empty on success.

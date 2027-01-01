@@ -51,15 +51,12 @@ laminar_f32_u
 laminar_propagate_f32
 manadilli_1997_f32_u
 manadilli_1997_propagate_f32
-method_count
-method_name
 moody_f32_u
 moody_propagate_f32
 one_phase_dp_f32_u
 one_phase_dp_propagate_f32
 papaevangelo_2010_f32_u
 papaevangelo_2010_propagate_f32
-pipe_pressure_drop
 pipe_pressure_drop_f32
 prandtl_von_karman_nikuradse_f32_u
 prandtl_von_karman_nikuradse_propagate_f32
@@ -83,7 +80,6 @@ shacham_1980_f32_u
 shacham_1980_propagate_f32
 sonnad_goudar_2006_f32_u
 sonnad_goudar_2006_propagate_f32
-status_input
 swamee_jain_1976_f32_u
 swamee_jain_1976_propagate_f32
 tsal_1989_f32_u

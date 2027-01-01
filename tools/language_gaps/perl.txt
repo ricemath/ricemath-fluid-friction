@@ -91,8 +91,6 @@ manadilli_1997_f32_u
 manadilli_1997_propagate
 manadilli_1997_propagate_f32
 manadilli_1997_u
-method_count
-method_name
 moody_f32_u
 moody_propagate
 moody_propagate_f32
@@ -105,7 +103,6 @@ papaevangelo_2010_f32_u
 papaevangelo_2010_propagate
 papaevangelo_2010_propagate_f32
 papaevangelo_2010_u
-pipe_pressure_drop
 pipe_pressure_drop_f32
 prandtl_von_karman_nikuradse_f32_u
 prandtl_von_karman_nikuradse_propagate

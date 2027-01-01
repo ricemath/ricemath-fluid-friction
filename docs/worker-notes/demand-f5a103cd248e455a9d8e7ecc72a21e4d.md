@@ -17,3 +17,5 @@ The default isolated interpreter has mpmath 1.3.0, but fluids is unavailable. Hi
 Drafted the authoritative recheck table and closed-finding evidence; F4 retains B for enumerated verification limits. Awaiting final Python/C caller results before completing the report.
 
 C99 smoke passes 7 checks; all-functions caller passes 541 checks across 83 functions. Wasm passes 19638 equal-bit calls. cgo passes five tests; pure Go fresh replay passes. The wrapper did not dispatch the Python path, so backend tests are rerun directly with pytest.
+
+Direct formula read reopened F2 at B: Clamond still does not define the first correction producing f_1; citation-only tests cannot establish formula completeness. ctypes replay passes 18 tests in 0.50 seconds; wheel backend replay is running.

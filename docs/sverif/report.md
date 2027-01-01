@@ -223,8 +223,9 @@ This section supersedes the verdicts above for this base; earlier tables and gra
 are historical evidence, not the current statement table. No implementation,
 fixture, tolerance, test selection or plan was changed by this recheck.
 
-Grade **B**. F1, F2, F3, F5, F6, F7, F8, F9 and F10 have the specific
-closure evidence below. F4 remains open at B for incomplete verification coverage.
+Grade **B**. F1, F3, F5, F6, F7, F8, F9 and F10 have the specific
+closure evidence below. F2 remains open at B for incomplete Clamond notation;
+F4 remains open at B for incomplete verification coverage.
 Passing samples do not establish the missing blanket claims. No current C-grade
 numerical failure was demonstrated. The full gate is reserved for the factory by
 the session rules; D7.9 is pending, not a claimed `GATE GREEN` on this base.
@@ -243,9 +244,9 @@ the fallback interpreter was unnecessary. No network or restricted source was us
 | `python3 -I tools/sverif/fresh_points.py --check-go` | Exit 0; Go's standalone independent samples match. |
 | `python3 -I tools/check_fixtures.py` | Exit 0; 6 files match the unchanged fixture MANIFEST. |
 | Independent regeneration below | Exact matches: 226 scope-added rows, 184 derivation rows, 280 property rows. Wrong-sign Clamond and rounded smooth-constant alternatives fail the generator's independent equation comparisons as intended. |
-| C99 callers | `capi/tests/smoke.c` and `capi/tests/functions.c`, compiled with the gate's C99 warning/error flags and the freshly built release static library; results recorded below. |
+| C99 callers | `capi/tests/smoke.c` and `capi/tests/functions.c`, compiled with the gate's C99 warning/error flags and the freshly built release static library; exit 0: smoke reports 7 checks; functions reports 541 checks and 83 functions called. |
 | wasm replay | Freshly built release wasm and native emitter, `--ducts --uncertain`; Node reports 19638 calls with equal bits for f64/f32 and 18 laminar identities. |
-| cgo replay | From `go/`, `CGO_ENABLED=1 go test -tags ricemath_capi -count=1 -run 'Test(Agreement\|InputErrors\|AllMethods\|ScalarErrorReplay\|FreshPrecisionPoints)$' -v ./cgo`: all five tests pass in 0.122 s. The regex uses ordinary alternation characters (remove the Markdown escapes). |
+| cgo replay | From `go/`, `CGO_ENABLED=1 go test -tags ricemath_capi -count=1 -run 'Test(Agreement\|InputErrors\|AllMethods\|ScalarErrorReplay\|FreshPrecisionPoints)$' -v ./cgo`: all five tests pass in 0.122 s. |
 | Pure Go fresh replay | From `go/`, `CGO_ENABLED=0 go test -count=1 -run 'TestSverifFresh$' -v ./...`: passes in 0.066 s. Go meets O/X tolerances; cgo reports 8095/9454 bit matches as diagnostic information, not a requirement for pure Go's standard-library math. |
 
 Independent regeneration was run without writing repository artifacts. Reproduce
@@ -300,7 +301,7 @@ matrix or documented contract, not all representable inputs.
 | D2.1, D2.3 to D2.11 | yes, stored O/X samples | `independent_routes` passes both types and requires all 38 APIs. Stored X is replayed, not independently regenerated from a newly read upstream source in this run. |
 | D2.2 | yes | Both `colebrook_below_domain_limit` tests pass with finite positive roots; `independent_routes` covers ordinary O/X points. |
 | D2.12 | yes, specified witnesses | `independent_routes` and `fresh_limit_and_overflow_proofs`; regeneration checks independent implicit/closed-form agreement at 100 digits for cancellation and exponential-overflow arguments; residual tests pass both types. |
-| D2.13 | yes | Spec citation tests pass. Separately read the four formula fields: Colebrook has the squared denominator, smooth has the ln(10)^2/4 numerator, Zigrang 1 defines A_5, and Clamond defines its intermediate variables. The citation-only test is not claimed to prove those equations. |
+| D2.13 | no, F2 B | Direct read: Colebrook has the squared denominator, smooth has the ln(10)^2/4 numerator, and Zigrang 1 defines A_5. Clamond still leaves the first correction producing f_1 unspecified: its formula defines f_0 and later expressions in f_1, and the following comment only calls f_1 the iterate after the first correction. `specification_contracts` checks citations, not formula completeness. Numerical agreement cannot close this notation gap. |
 | D2.15 | yes | Regeneration executes wrong-sign Clamond and rounded-0.8 alternative assertions; 184 derivation rows match and `independent_routes` passes. |
 | D2.22, D2.23 | yes | `scope_added_fresh_points` requires all 34 method `_u`/`_propagate` pairs at two points per type and one-phase pressure at three flows; 226 rows independently regenerated with rounded inputs and mpmath derivatives. |
 | D3.1, D3.2, D3.14, D3.18 | yes, endpoint matrix | `boundary_matrix`: all 75 function/axis bounds at predecessor, bound and successor in each type; all methods around adjacent 2040; three Tsal branch cases. O/X and domain/result classes are checked, including outside-range points. |
@@ -317,7 +318,7 @@ matrix or documented contract, not all representable inputs.
 | D5.4 | yes | cgo's five named tests pass, including every method, scalar errors and precision-sensitive points; `TestAgreement` checks C against Go under the documented numerical allowance. |
 | D5.5, D5.6 | pending command evidence below | Native scalar/duct emitter includes fresh points; backend-specific Python replay results are recorded below. |
 | D5.7, D5.8, D5.12 | SKIPPED for the blanket six-route claim, B | C and cgo error/method/precision suites and wasm records pass. This run does not prove the full fresh error/precision matrix for every uncertainty family in every binding; Python gradient records and Go float32 uncertainty records are not supported. See the narrower supported contracts in `release-scope.md`. |
-| D5.9, D5.10, D5.11 | pending C99 caller evidence below | Rust C replay tests pass; smoke/functions cover the sentinel, null, method and helper ABI contracts. |
+| D5.9, D5.10, D5.11 | yes | Rust C replay tests pass; freshly compiled smoke/functions callers exit 0 with 7 and 541 checks, covering sentinel, null, method and helper ABI contracts. |
 | D5.13 | SKIPPED for the blanket new-binding claim, B limit | `duct_binding_statement_true` proves the false deferral wording is gone. Fresh C and wasm uncertainty/duct replay pass; the frozen broad statement exceeds documented Python uncertainty support and Go precision support. No unsupported interface is claimed tested. |
 | D6.3, D6.4, D6.7, D6.8, D6.9 | yes for the findings | `specification_contracts`, `f32_accuracy_documented`, `duct_f32_documented`, `duct_spec_locators` and `duct_binding_statement_true` pass. Read `release-scope.md`: current interfaces, unsupported records, numerical contracts and target limits are explicit. `sources_match_specs` passes; no unread locator is invented. |
 | D7.4 | SKIPPED, B | Read common replay O/X/P equations and current SVERIF numeric assertions; fixture hashes match. No complete inventory tracing every numeric assertion in every test to its allowance was produced. Representative regeneration and passing tests do not prove this blanket audit. |
@@ -331,7 +332,7 @@ matrix or documented contract, not all representable inputs.
 | Finding | Grade/status | Closure command or remaining evidence gap |
 |---|---|---|
 | F1 | closed | `mw-test --full tests/sverif.rs`: both below-domain-limit regressions pass. |
-| F2 | closed | Same focused test command passes `specification_contracts`; the four formula fields were independently reread as described under D2.13. |
+| F2 | open, B | D2.13: `spec/clamond.yaml:11` uses f_1 without an explicit first-correction equation; line 12 names the step but does not define it. Citation tests pass and numerical tests agree, but neither proves that missing contract. Other three original notation defects are corrected. |
 | F3 | closed | Same command passes `f32_accuracy_documented` and citation checks; release scope was directly compared with the historical PLAN deferral and current declared bindings. |
 | F4 | open, B | D1.43, D3.12, D4.2, D4.5, D5.7/D5.8/D5.12/D5.13, D7.4 and D7.6 retain the explicit limits above. D7.9 awaits factory execution. |
 | F5 | closed | Same command passes `core_safety_contract`; explicit AGENTS.md SIMD exception read. |
@@ -341,7 +342,7 @@ matrix or documented contract, not all representable inputs.
 | F9 | closed | Same command passes `duct_spec_locators` and `specification_contracts`; no bare missing locator remains in checked specs. |
 | F10 | closed, original wording finding | Same command passes `duct_binding_statement_true`; fresh duct declarations replay through C/wasm. The broader all-binding uncertainty coverage remains F4, not a silently closed requirement. |
 
-The lowest open finding is F4 at B. No prohibited source is needed to close the
+The lowest open findings are F2 and F4 at B. No prohibited source is needed to close the
 remaining mathematical/test audits. Paid standards, unpublished D45 text and
 unsupported binding records are not invented or counted as verified; source and
 interface limits retain B wherever the frozen statement requires them.

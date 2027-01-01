@@ -2429,6 +2429,33 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "METHOD_COUNT",
+      "name": "METHOD_COUNT",
+      "description": "Returns the number of supported friction methods.",
+      "parameters": [],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "METHOD_NAME",
+      "name": "METHOD_NAME",
+      "description": "Returns the name of a friction method by its zero-based index.",
+      "parameters": [
+        {
+          "name": "method",
+          "description": "Method index (dimensionless integer), from 0 to METHOD_COUNT minus 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

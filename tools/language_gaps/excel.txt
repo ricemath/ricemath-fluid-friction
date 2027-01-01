@@ -92,8 +92,6 @@ manadilli_1997_f32
 manadilli_1997_f32_u
 manadilli_1997_propagate
 manadilli_1997_propagate_f32
-method_count
-method_name
 moody_f32
 moody_f32_u
 moody_propagate
@@ -106,7 +104,6 @@ papaevangelo_2010_f32
 papaevangelo_2010_f32_u
 papaevangelo_2010_propagate
 papaevangelo_2010_propagate_f32
-pipe_pressure_drop
 pipe_pressure_drop_f32
 prandtl_von_karman_nikuradse_f32
 prandtl_von_karman_nikuradse_f32_u
@@ -149,7 +146,6 @@ sonnad_goudar_2006_f32
 sonnad_goudar_2006_f32_u
 sonnad_goudar_2006_propagate
 sonnad_goudar_2006_propagate_f32
-status_input
 swamee_jain_1976_f32
 swamee_jain_1976_f32_u
 swamee_jain_1976_propagate

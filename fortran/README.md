@@ -788,3 +788,13 @@ Not in this language: alshul_1952_propagate, alshul_1952_u, avci_karagoz_2009_pr
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Composite pipe result
+
+`status = pipe_pressure_drop(volume_flow, density, viscosity, diameter, roughness,
+length, gravity, out)` accepts SI inputs (m³/s, kg/m³, Pa s, m, m, m, m/s²).
+Declare `out` as `type(pipe_output)`. On success, its fields are `velocity`,
+`reynolds`, `relative_roughness`, `friction_factor`, `pressure_drop`, `head_loss`,
+`pressure_gradient`, `pumping_power` and `regime` (0 laminar, 1 turbulent).
+On error the result remains unchanged. Use `status_input(status)` to identify the
+first bad input, counted from zero. This entry point uses `real(c_double)`.

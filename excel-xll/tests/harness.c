@@ -13,9 +13,9 @@
 #include "xll_abi.h"
 
 #define MAX_CALLS 128
-#define EXPECTED_ROWS 85
-#define JSON_IDS 83
-#define EXTRA_ROWS 2
+#define EXPECTED_ROWS 88
+#define JSON_IDS 85
+#define EXTRA_ROWS 3
 #define JSON_CAP 262144
 #define TEXT_CAP 256
 
@@ -131,7 +131,7 @@ static void check_ids(const char *dir) {
     ids++;
     p += 7;
   }
-  check(ids == JSON_IDS, "functions.json has 83 ids");
+  check(ids == JSON_IDS, "functions.json has 85 ids");
   check(reg_total == ids + EXTRA_ROWS, "registered functions are the ids of functions.json and the duct rows");
 }
 
@@ -180,6 +180,37 @@ static void check_udfs(HMODULE xll) {
 #include "replay.h"
 #include "uncertain.h"
 
+/* Given C metadata, when worksheet helpers run, then text and method indexes agree. */
+static void check_metadata(HMODULE xll) {
+  typedef XLOPER12 *(__stdcall *name_fn)(double);
+  typedef XLOPER12 *(__stdcall *info_fn)(void);
+  name_fn name = NULL;
+  info_fn version = NULL;
+  info_fn count = NULL;
+  const void *p = find_proc(xll, "ff_method_name");
+  char text[TEXT_CAP];
+  memcpy((void *)&name, (const void *)&p, sizeof name);
+  p = find_proc(xll, "ff_version");
+  memcpy((void *)&version, (const void *)&p, sizeof version);
+  p = find_proc(xll, "ff_method_count");
+  memcpy((void *)&count, (const void *)&p, sizeof count);
+  if (name == NULL || version == NULL || count == NULL) {
+    return;
+  }
+  narrow(version(), text);
+  check(strcmp(text, rm_friction_version()) == 0, "version matches C library");
+  check(count()->val.num == (double)rm_friction_method_count(), "method count matches C library");
+  for (int32_t i = 0; i < rm_friction_method_count(); i++) {
+    narrow(name((double)i), text);
+    check(strcmp(text, rm_friction_method_name(i)) == 0, "method name matches C library");
+  }
+  check(name(-1.0)->xltype == xltypeErr, "negative method refused");
+  check(name(0.5)->xltype == xltypeErr, "fractional method refused");
+  check(name((double)rm_friction_method_count())->xltype == xltypeErr, "large method refused");
+  check(name(NAN)->xltype == xltypeErr, "NaN method refused");
+  check(name(INFINITY)->xltype == xltypeErr, "infinite method refused");
+}
+
 int main(int argc, char **argv) {
   HMODULE xll;
   typedef int(__stdcall * open_fn)(void);
@@ -201,8 +232,9 @@ int main(int argc, char **argv) {
     check(open_proc() == 1, "xlAutoOpen returns 1");
     check_registration();
     check_udfs(xll);
+    check_metadata(xll);
     doc_run(xll, DOC_PATH);
-    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 85 rows");
+    check((size_t)EXPECTED_ROWS == UDF_ROW_COUNT, "table has 88 rows");
     if (argc < 4) {
       check(0, "results file and fixtures directory given");
     } else {

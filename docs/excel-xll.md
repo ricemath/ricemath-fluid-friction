@@ -20,7 +20,8 @@ Load only one of them at a time.
 ## Functions
 
 A cell holds `=FLUIDFRICTION.COLEBROOK(A2,B2)`.
-There are 38 functions, all in double precision.
+There are 88 registered functions, including measured forms and metadata.
+Numeric results use double precision.
 Every argument is a number.
 The general rule for `re` and `ed` is: finite, `re` positive, `ed` nonnegative.
 A correlation with a stated range also checks that range; the hover text of the argument gives it.
@@ -246,3 +247,16 @@ It prints the first differing line on a failure.
 The wine prefix is `target/xll/wine`, with the DLL overrides `mscoree,mshtml=`.
 
 An exception is written as `// NOLINT(<check>): <reason>` for clang-tidy, and as `// cppcheck-suppress <id> ; <reason>` for cppcheck.
+
+## Method metadata
+
+`METHOD_COUNT()` returns the number of methods. `METHOD_NAME(method)` returns the
+name at a zero-based integer index. An invalid index gives `#VALUE!`.
+`VERSION()` returns the C library version as worksheet text. Use the namespace
+`FLUIDFRICTION` for each call.
+
+| Excel id | Exported procedure | Result |
+|---|---|---|
+| `METHOD_NAME` | `ff_method_name` | Text for a zero-based method index |
+| `METHOD_COUNT` | `ff_method_count` | Number of friction methods |
+| `VERSION` | `ff_version` | C library version text |

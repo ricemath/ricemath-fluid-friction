@@ -239,3 +239,14 @@ The script `tools/check_ada_uncertain_coverage.py`, run by the gate, checks that
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-friction/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Pipe_Pressure_Drop
+
+`Generic_Pressure.Pipe_Pressure_Drop` takes `Volume_Flow`, `Density`, `Viscosity`,
+`Diameter`, `Roughness`, `Length`, and `Gravity` in SI units. It returns a
+`Pipe_Result` whose `Success` discriminant selects either `Value : Pipe_Output`
+or `Error : Errors.Error`. The output fields are `Velocity`, `Reynolds`,
+`Relative_Roughness`, `Friction_Factor`, `Pressure_Drop`, `Head_Loss`,
+`Pressure_Gradient`, `Pumping_Power`, and `Regime` (`Laminar` or `Turbulent`).
+`Generic_Dispatch.Name` provides method names, and `Errors.Error.Name` provides
+the name of an invalid input instead of the C packed status index.

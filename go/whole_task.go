@@ -70,7 +70,9 @@ func PipePressureDrop[T Float](volumeFlow, density, viscosity, diameter, roughne
 		return zero, err
 	}
 	transition := float64(LaminarTransitionPipe)
-	return PipeResult[T]{Velocity: velocity, Reynolds: reynolds, RelativeRoughness: relative,
+	return PipeResult[T]{
+		Velocity: velocity, Reynolds: reynolds, RelativeRoughness: relative,
 		FrictionFactor: fd, PressureDrop: dp, HeadLoss: head, PressureGradient: gradient,
-		PumpingPower: power, Laminar: reynolds < T(transition)}, nil
+		PumpingPower: power, Laminar: reynolds < T(transition),
+	}, nil
 }

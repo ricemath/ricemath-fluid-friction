@@ -215,3 +215,168 @@ invent unsupported Python gradient or Go float32 uncertainty interfaces. Finite 
 and property grids are evidence at those points, not proofs of every representable input.
 The full gate is reserved for merge testing by the task's execution rules; no gate
 success or new grade is claimed here.
+
+## Independent recheck after the last fixes (2027-01-01)
+
+Authorized task base: `34da17d5472d4f0a08d417009e0b108161ea6f9b`.
+The evaluated checkout already retained repair commit
+`81062c247a6774fb4e8ba0994e6a4689a4466e33` before this task started. Tests
+cover that retained implementation, not an unmodified checkout of the older base.
+The final marker identifies the authorized base as requested.
+This section supersedes the verdicts above for this base; earlier tables and grades
+are historical evidence, not the current statement table. No implementation,
+fixture, tolerance, test selection or plan was changed by this recheck.
+
+Grade **B**. F1, F3, F5, F6, F7, F8, F9 and F10 have the specific
+closure evidence below. F2 remains open at B for incomplete Clamond notation;
+F4 remains open at B for incomplete verification coverage.
+Passing samples do not establish the missing blanket claims. No current C-grade
+numerical failure was demonstrated. The full gate is reserved for the factory by
+the session rules; D7.9 is pending, not a claimed `GATE GREEN` on this base.
+
+### Commands and independent checks
+
+All Cargo commands use `--offline --locked -j 2` and `nice -n 10`.
+`python3 -I -c 'import mpmath; print(mpmath.__version__)'` prints `1.3.0`;
+the fallback interpreter was unnecessary. No network or restricted source was used.
+
+| Check | Result on the evaluated checkout with retained repairs |
+|---|---|
+| `mw-test --full tests/sverif.rs tests/validation_pages.rs` | Exit 0; 19 verification tests in 0.16 s, 7 page tests in 1.04 s; none ignored. |
+| `cargo test --offline --locked -j 2 -p ricemath-fluid-friction-capi --test sverif --test replay` | Exit 0; 2 fresh tests in 0.01 s and 4 replay tests in 0.08 s. Explicit package selection was needed after the wrapper's combined cross-package invocation could not resolve `replay`. |
+| `mw-test tests/sverif_go_samples.mjs` | Exit 0; one Node regression passes, including missing/stale-copy rejection, in 0.89 s. |
+| `python3 -I tools/sverif/fresh_points.py --check-go` | Exit 0; Go's standalone independent samples match. |
+| `python3 -I tools/check_fixtures.py` | Exit 0; 6 files match the unchanged fixture MANIFEST. |
+| Independent regeneration below | Exact matches: 226 scope-added rows, 184 derivation rows, 280 property rows. Wrong-sign Clamond and rounded smooth-constant alternatives fail the generator's independent equation comparisons as intended. |
+| C99 callers | `capi/tests/smoke.c` and `capi/tests/functions.c`, compiled with the gate's C99 warning/error flags and the freshly built release static library; exit 0: smoke reports 7 checks; functions reports 541 checks and 83 functions called. |
+| wasm replay | Freshly built release wasm and native emitter, `--ducts --uncertain`; Node reports 19638 calls with equal bits for f64/f32 and 18 laminar identities. |
+| cgo replay | From `go/`, `CGO_ENABLED=1 go test -tags ricemath_capi -count=1 -run 'Test(Agreement\|InputErrors\|AllMethods\|ScalarErrorReplay\|FreshPrecisionPoints)$' -v ./cgo`: all five tests pass in 0.122 s. |
+| Pure Go fresh replay | From `go/`, `CGO_ENABLED=0 go test -count=1 -run 'TestSverifFresh$' -v ./...`: passes in 0.066 s. Go meets O/X tolerances; cgo reports 8095/9454 bit matches as diagnostic information, not a requirement for pure Go's standard-library math. |
+
+Backend command details (all paths are repository-relative):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-friction-capi
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-fluid-friction-wasm
+mkdir -p target/sverif-recheck
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts --uncertain > target/sverif-recheck/uncertain.tsv
+node tools/wasm-replay/replay.mjs target/wasm32-unknown-unknown/release/ricemath_fluid_friction_wasm.wasm < target/sverif-recheck/uncertain.tsv
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-friction-wasm --example fixture_results -- --ducts > target/sverif-recheck/scalar.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_FLUID_FRICTION_LIB="$PWD/target/release/libricemath_fluid_friction_capi.so" RICEMATH_FLUID_FRICTION_RESULTS="$PWD/target/sverif-recheck/scalar.tsv" python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+(cd python && nice -n 10 env CARGO_TARGET_DIR="$PWD/../target/sverif-recheck/pyo3" maturin build --offline --locked --release -j 2 -o ../target/sverif-recheck/wheels)
+```
+
+Extract the single wheel with Python's standard-library `zipfile` to
+`target/sverif-recheck/wheel-site`. Repeating the replay with
+`PYTHONPATH="$PWD/target/sverif-recheck/wheel-site"` selects the wheel; assert
+`pyrmathfluidfriction._impl is pyrmathfluidfriction._native_pyo3` explicitly.
+With the same PYTHONPATH and C-library variable, run
+`python3 -m pytest -q -p no:cacheprovider python/tests/test_pyo3_parity.py`.
+The initial wrapper invocation of the Python path collected zero Rust tests and
+was rejected; only the actual pytest runs above count as Python evidence.
+An initial maturin invocation naming pyproject.toml as a Cargo manifest failed;
+the corrected build from `python/` above succeeded offline in 32.46 s.
+
+For the C99 checks, for each name `smoke` and `functions`, run
+`cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/NAME.c target/release/libricemath_fluid_friction_capi.a -ldl -lpthread -lm -o target/sverif-recheck/NAME`,
+then `target/sverif-recheck/NAME`. Both exited 0 with the counts above.
+
+Independent regeneration was run without writing repository artifacts. Reproduce
+from the repository root with `python3 -I -` and the following program. It calls
+only the permitted Python oracle and verification generator, never the Rust crate.
+It compares artifact bodies rather than generation dates.
+
+```python
+import importlib.util
+from pathlib import Path
+import sys
+import tempfile
+import mpmath as mp
+root = Path.cwd()
+sys.path.insert(0, str(root / "tools/oracle"))
+spec = importlib.util.spec_from_file_location(
+    "fresh_points", root / "tools/sverif/fresh_points.py")
+g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(g)
+import formulas
+mp.mp.dps = 60
+actual = [line for line in
+          (root / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()
+          if line.split("\t")[0].split("@")[0] in g.NEW_FUNCTIONS]
+assert actual == g.scope_added_rows(mp, formulas)
+print("scope-added:", len(actual), "rows match")
+actual = [part for line in
+          (root / "tests/sverif/generated/derivations.tsv").read_text().splitlines()[2:]
+          for part in line.split(";")]
+assert sorted(actual) == sorted(g.derivations(formulas, mp)[1:])
+print("derivations:", len(actual), "rows match; wrong constants rejected")
+with tempfile.TemporaryDirectory(dir=root / "target") as directory:
+    out = Path(directory)
+    (out / "tests/sverif/generated").mkdir(parents=True)
+    g.property_rows(out, mp, formulas)
+    path = "tests/sverif/generated/properties.tsv"
+    actual = (root / path).read_text().splitlines()[1:]
+    assert actual == (out / path).read_text().splitlines()[1:]
+    print("properties:", len(actual) - 1, "rows match")
+```
+
+### Current statement table
+
+This table revisits every ID previously marked `no` or `SKIPPED`, including the
+later duct and uncertainty additions. A `yes` is evidence for the stated finite
+matrix or documented contract, not all representable inputs.
+
+| Statement IDs | Verdict | Independent recheck evidence or remaining reason |
+|---|---|---|
+| D1.43 | SKIPPED, B limit | `importlib.util.find_spec('fluids')` returns None under `python3 -I`. The repository headers retain the pinned revision and historical inventory, but no pinned source checkout was supplied to independently repeat the 70-name inventory. Historical inventory is not a new source read. |
+| D1.45 | yes | `core_safety_contract`; the default core forbids unsafe, and AGENTS.md explicitly permits opt-in SIMD boundary blocks. The original absolute prohibition was superseded by that owner exception, not silently weakened here. |
+| D2.1, D2.3 to D2.11 | yes, stored O/X samples | `independent_routes` passes both types and requires all 38 APIs. Stored X is replayed, not independently regenerated from a newly read upstream source in this run. |
+| D2.2 | yes | Both `colebrook_below_domain_limit` tests pass with finite positive roots; `independent_routes` covers ordinary O/X points. |
+| D2.12 | yes, specified witnesses | `independent_routes` and `fresh_limit_and_overflow_proofs`; regeneration checks independent implicit/closed-form agreement at 100 digits for cancellation and exponential-overflow arguments; residual tests pass both types. |
+| D2.13 | no, F2 B | Direct read: Colebrook has the squared denominator, smooth has the ln(10)^2/4 numerator, and Zigrang 1 defines A_5. Clamond still leaves the first correction producing f_1 unspecified: its formula defines f_0 and later expressions in f_1, and the following comment only calls f_1 the iterate after the first correction. `specification_contracts` checks citations, not formula completeness. Numerical agreement cannot close this notation gap. |
+| D2.15 | yes | Regeneration executes wrong-sign Clamond and rounded-0.8 alternative assertions; 184 derivation rows match and `independent_routes` passes. |
+| D2.22, D2.23 | yes | `scope_added_fresh_points` requires all 34 method `_u`/`_propagate` pairs at two points per type and one-phase pressure at three flows; 226 rows independently regenerated with rounded inputs and mpmath derivatives. |
+| D3.1, D3.2, D3.14, D3.18 | yes, endpoint matrix | `boundary_matrix`: all 75 function/axis bounds at predecessor, bound and successor in each type; all methods around adjacent 2040; three Tsal branch cases. O/X and domain/result classes are checked, including outside-range points. |
+| D3.7 | yes, sampled upper bounds | `boundary_matrix` checks spec maxima/neighbors; `fresh_limit_and_overflow_proofs` replays independent ed=0.05 and ed=1 values with no empirical-range rejection. |
+| D3.8 | yes, generated extremes | `strict_extreme_agreement`, `boundary_matrix`, `brkic_subnormal_other_inputs` pass both types; no ignored regression remains. |
+| D3.12 | SKIPPED, B | `fresh_limit_and_overflow_proofs` proves a paired f32-overflow/f64-finite laminar witness; `strict_extreme_agreement` checks extreme outcomes. These do not explicitly establish the requested fresh paired Churchill-power and Serghides-cancellation witnesses. |
+| D3.24, D3.25, D3.26, D4.16 | yes, supported Rust families | `fresh_uncertain_contracts`: exact deviations, oracle gradients, nominal bits, invalid nominal inputs and named near-limit warnings; `scope_added_edges_and_properties` checks BadStdDev. Both types pass. |
+| D4.2 | SKIPPED, B | `independent_routes` checks falling segments for its 31 derivation entries, with combined allowances. A fresh ordered-pair inventory covering every unary and dispatcher API is not asserted by that test. |
+| D4.3, D4.4, D4.6 | yes, generated grid | `fresh_limit_and_overflow_proofs` checks independent grid values, high-Re rough limits, zero-ed smooth identity and Clamond/Colebrook combined allowances in both types. |
+| D4.5 | SKIPPED, B | The 280 property rows independently regenerate and their O comparisons pass. The test does not explicitly assert the requested ordering of viscous contributions across increasing roughness; agreement at the sampled points alone does not close that clause. |
+| D5.1 | yes | C fresh replay plus full scalar fixture replay: all 6 named Rust C tests pass, both types. C99 caller results below supplement the ABI check. |
+| D5.2 | yes | Fresh native/wasm scalar and uncertainty replay: 19638 equal-bit calls, including duct values and full uncertainty records in both types. |
+| D5.3 | yes, Go contract | `TestSverifFresh` passes independent O/X checks, both scalar types; uncertainty values/derivatives are float64 per `release-scope.md`. |
+| D5.4 | yes | cgo's five named tests pass, including every method, scalar errors and precision-sensitive points; `TestAgreement` checks C against Go under the documented numerical allowance. |
+| D5.5, D5.6 | yes | `python/tests/test_replay.py`: ctypes 18 passed in 0.50 s; freshly built/extracted pyo3 wheel 18 passed in 0.40 s. `python/tests/test_pyo3_parity.py`: 8 passed in 0.06 s; an explicit backend identity assertion passes. Both use the fresh native scalar/duct emitter. |
+| D5.7, D5.8, D5.12 | SKIPPED for the blanket six-route claim, B | C and cgo error/method/precision suites and wasm records pass. This run does not prove the full fresh error/precision matrix for every uncertainty family in every binding; Python gradient records and Go float32 uncertainty records are not supported. See the narrower supported contracts in `release-scope.md`. |
+| D5.9, D5.10, D5.11 | yes | Rust C replay tests pass; freshly compiled smoke/functions callers exit 0 with 7 and 541 checks, covering sentinel, null, method and helper ABI contracts. |
+| D5.13 | SKIPPED for the blanket new-binding claim, B limit | `duct_binding_statement_true` proves the false deferral wording is gone. Fresh C and wasm uncertainty/duct replay pass; the frozen broad statement exceeds documented Python uncertainty support and Go precision support. No unsupported interface is claimed tested. |
+| D6.3, D6.4, D6.7, D6.8, D6.9 | yes for the findings | `specification_contracts`, `f32_accuracy_documented`, `duct_f32_documented`, `duct_spec_locators` and `duct_binding_statement_true` pass. Read `release-scope.md`: current interfaces, unsupported records, numerical contracts and target limits are explicit. `sources_match_specs` passes; no unread locator is invented. |
+| D7.4 | SKIPPED, B | Read common replay O/X/P equations and current SVERIF numeric assertions; fixture hashes match. No complete inventory tracing every numeric assertion in every test to its allowance was produced. Representative regeneration and passing tests do not prove this blanket audit. |
+| D7.5 | yes, representative recomputation | Read `make_rows` and `_flags` in `tools/oracle/gen_fixtures.py`; independent `derivations` recomputes power-of-two k and rounded 1.1-times bands. 184 rows match exactly. No Rust result is used to set a band. |
+| D7.6 | SKIPPED, B | Read `COMMON_RANGE`, `_function_rows`, `in_range` and common replay: default domain is 4e3..1e8 and ed=0..0.05; P is conditional on `in_range`. Fresh inside/outside domain-tag checks for every unstated-range spec were not separately established by the current derivation test. |
+| D7.7, D7.8, D7.10 to D7.13 | yes, stated scope | All 19 verification tests run without ignores in 0.16 s; independent rows regenerate; standalone sample copy matches. Fresh scalar inventory rejects reused inputs. Unsupported/new-family X equivalents are explicitly absent, not fabricated. No test reads services, boards, logs or changes a Petri net. |
+| D7.9 | SKIPPED, factory pending | Full-gate execution is explicitly prohibited in this session. Historical green gates are not evidence of a full gate on the evaluated base. |
+
+### Finding dispositions
+
+| Finding | Grade/status | Closure command or remaining evidence gap |
+|---|---|---|
+| F1 | closed | `mw-test --full tests/sverif.rs`: both below-domain-limit regressions pass. |
+| F2 | open, B | D2.13: `spec/clamond.yaml:11` uses f_1 without an explicit first-correction equation; line 12 names the step but does not define it. Citation tests pass and numerical tests agree, but neither proves that missing contract. Other three original notation defects are corrected. |
+| F3 | closed | Same command passes `f32_accuracy_documented` and citation checks; release scope was directly compared with the historical PLAN deferral and current declared bindings. |
+| F4 | open, B | D1.43, D3.12, D4.2, D4.5, D5.7/D5.8/D5.12/D5.13, D7.4 and D7.6 retain the explicit limits above. D7.9 awaits factory execution. |
+| F5 | closed | Same command passes `core_safety_contract`; explicit AGENTS.md SIMD exception read. |
+| F6 | closed, original cgo finding | The five named cgo tests pass, including `TestAllMethods`, `TestScalarErrorReplay`, `TestFreshPrecisionPoints`; broader unproved cross-binding claims remain F4. |
+| F7 | closed | Same focused Rust command passes `strict_extreme_agreement` and `brkic_subnormal_other_inputs`. |
+| F8 | closed | Same command passes `duct_f32_documented`. |
+| F9 | closed | Same command passes `duct_spec_locators` and `specification_contracts`; no bare missing locator remains in checked specs. |
+| F10 | closed, original wording finding | Same command passes `duct_binding_statement_true`; fresh duct declarations replay through C/wasm. The broader all-binding uncertainty coverage remains F4, not a silently closed requirement. |
+
+The lowest open findings are F2 and F4 at B. No prohibited source is needed to close the
+remaining mathematical/test audits. Paid standards, unpublished D45 text and
+unsupported binding records are not invented or counted as verified; source and
+interface limits retain B wherever the frozen statement requires them.
+
+SVERIF: B 2027-01-01 34da17d5472d4f0a08d417009e0b108161ea6f9b

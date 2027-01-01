@@ -72,9 +72,13 @@ def generate() -> dict[Path, str]:
             declarations.append(
                 f"int32_t {c_name}_{form}({', '.join([*c_params, c_out + ' *out'])});"
             )
-            r_params = [f"{n}: {rust_type if t == 'double' else 'i32'}" for t, n in params]
+            r_params = [
+                f"{n}: {rust_type if t == 'double' else 'i32'}" for t, n in params
+            ]
             names = ", ".join(f'"{n}"' for _, n in params)
-            call = ", ".join(f'real({n}, "{n}")?' if t == "double" else n for t, n in params)
+            call = ", ".join(
+                f'real({n}, "{n}")?' if t == "double" else n for t, n in params
+            )
             method = ""
             if any(n == "method" for _, n in params):
                 method = (
@@ -172,7 +176,10 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
                 f"    let expected = {call}({', '.join(core_args)}).unwrap();",
                 "    assert_eq!(status, 0);",
                 *(
-                    [f"    assert_eq!(out.{f}.to_bits(), expected.{f}.to_bits());" for f in FIELDS]
+                    [
+                        f"    assert_eq!(out.{f}.to_bits(), expected.{f}.to_bits());"
+                        for f in FIELDS
+                    ]
                     if record_result
                     else ["    assert_eq!(out.to_bits(), expected.to_bits());"]
                 ),
@@ -203,7 +210,12 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
             continue
         for label, suffix, base, bad in (
             ("zero_den", "ratio", ratios, "RmRatio { num: 1, den: 0 }"),
-            ("big_ratio", "ratio", ratios, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
+            (
+                "big_ratio",
+                "ratio",
+                ratios,
+                "RmRatio { num: 9_007_199_254_740_993, den: 1 }",
+            ),
             ("big_int", "i64", integers, "9_007_199_254_740_993"),
         ):
             values = base.copy()

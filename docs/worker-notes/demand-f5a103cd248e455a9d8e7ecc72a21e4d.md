@@ -8,3 +8,7 @@ Read the historical reports and repair claims; the latest retained grade is B. R
 Focused Rust verification passed: 19 sverif tests and 7 validation-page tests, none ignored. Next check independent regeneration and C/wasm/Go/Python binding evidence.
 
 C/Node wrapper batch could not resolve the C package test target; reran the named C tests with an explicit package. Node sample-copy regression and fixture manifest checks pass. Independent artifact regeneration and native binding builds are running.
+
+Independent regeneration matches 226 scope-added rows, 184 derivation rows and 280 property rows. Six C verification/replay tests pass. Building focused wasm/native artifacts, then replaying Go and Python.
+
+The default isolated interpreter has mpmath 1.3.0, but fluids is unavailable. Historical X records can be replayed; the upstream inventory cannot be independently reread offline. Retaining that distinction in the new statement table.

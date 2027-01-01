@@ -187,3 +187,31 @@ F10 (B, D5.13): src/lib.rs:10 says bindings for the duct functions are deferred,
 Statement changes: D3.8 is yes. D6.4 and D6.7 stay no. D6.8, D6.9 and D5.13 are no. SKIPPED statements of class D2 and D3 exist ("not checked in this row"), so grade A is not possible. The lowest open grade is B.
 
 SVERIF: B 2026-12-26 535e4b1a35731c9ef24877961e8dbc88007eebb9
+
+## Repair evidence (2027-01-01; no regrade)
+
+The current disposition of every finding is recorded in `followups.md`, under
+"Repair evidence, 2027-01-01". Earlier grades and SKIPPED rows above describe their
+stated historical heads and do not constitute a new evaluation of this repair.
+
+Fresh mpmath rows now cover uncertain explicit dispatch for all 34 methods and
+one-phase pressure derivatives in both types, including laminar and turbulent flow.
+Generated `properties.tsv` adds upper roughness and smooth/rough-limit points.
+`scope_added_fresh_points`, `fresh_uncertain_contracts` and
+`fresh_limit_and_overflow_proofs` exercise these additions. The inventory requirement
+failed before regeneration and passes with the new independent data.
+
+The C fresh replay compares native scalar and uncertain-record bits in both types.
+The shared native emitter adds fresh scalar/duct records to existing wasm and Python
+replays; `--uncertain` additionally emits the value, standard deviation and full gradient
+for wasm. The new gate part `tools/gate.d/56-sverif.sh` exercises these records.
+Go checks its O/X tolerance contract, with float64 uncertainty derivatives. See
+`release-scope.md` for unsupported records and separately tested targets. Historical
+D6.7 is resolved by that explicit scope statement; historical F8/F9/F10 repairs remain.
+
+Limits retained explicitly: this focused run does not establish an exhaustive audit
+of every assertion (D7.4), does not run the cgo or pyo3 wheel merge stages, and does not
+invent unsupported Python gradient or Go float32 uncertainty interfaces. Finite endpoint
+and property grids are evidence at those points, not proofs of every representable input.
+The full gate is reserved for merge testing by the task's execution rules; no gate
+success or new grade is claimed here.

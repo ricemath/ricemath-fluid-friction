@@ -27,6 +27,10 @@ XLL_EXPORT XLOPER12 *__stdcall ff_darcy_weisbach(double fd, double l, double d, 
 XLL_EXPORT XLOPER12 *__stdcall ff_one_phase_dp(double m, double rho, double mu, double d,
                                                double roughness, double l);
 
+XLL_EXPORT XLOPER12 *__stdcall ff_method_name(double method);
+XLL_EXPORT XLOPER12 *__stdcall ff_version(void);
+XLL_EXPORT XLOPER12 *__stdcall ff_method_count(void);
+
 typedef XLOPER12 *xll_result;
 
 #define DECL_RE(n) XLL_EXPORT xll_result __stdcall ff_##n(double re);
@@ -140,6 +144,26 @@ static XLOPER12 *finish(int32_t status, double value) {
                              : xlerrValue;
   }
   return &udf_result;
+}
+
+static _Thread_local XCHAR metadata_text[STR_CAP];
+
+XLL_EXPORT XLOPER12 *__stdcall ff_method_name(double method) {
+  if (!isfinite(method) || method < 0.0 || method >= (double)rm_friction_method_count() ||
+      method != floor(method)) {
+    return finish(RM_FRICTION_UNKNOWN_METHOD, 0.0);
+  }
+  set_str(&udf_result, metadata_text, rm_friction_method_name((int32_t)method));
+  return &udf_result;
+}
+
+XLL_EXPORT XLOPER12 *__stdcall ff_version(void) {
+  set_str(&udf_result, metadata_text, rm_friction_version());
+  return &udf_result;
+}
+
+XLL_EXPORT XLOPER12 *__stdcall ff_method_count(void) {
+  return finish(RM_FRICTION_OK, (double)rm_friction_method_count());
 }
 
 XLL_EXPORT XLOPER12 *__stdcall ff_friction_factor(double re, double ed) {

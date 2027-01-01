@@ -7,6 +7,7 @@ module ricemath_fluid_friction
   implicit none
   private
   public :: c_double, c_float, c_int32_t
+  public :: pipe_output, pipe_pressure_drop
   public :: RM_FRICTION_OK, &
     & RM_FRICTION_INVALID_INPUT, &
     & RM_FRICTION_NO_VALUE, &
@@ -289,6 +290,13 @@ module ricemath_fluid_friction
   ! END GENERATED measured-types
 
 contains
+
+  integer function pipe_pressure_drop(volume_flow, density, viscosity, diameter, roughness, length, gravity, out) &
+    result(status)
+    real(c_double), intent(in) :: volume_flow, density, viscosity, diameter, roughness, length, gravity
+    type(pipe_output), intent(inout) :: out
+    status = c_pipe_pressure_drop(volume_flow, density, viscosity, diameter, roughness, length, gravity, out)
+  end function pipe_pressure_drop
 
   integer function colebrook(re, ed, f) result(status)
     real(c_double), intent(in) :: re

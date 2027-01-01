@@ -1,10 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Number-form dispatch follows the shared index without changing plain results."""
 
+import csv
+import inspect
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathfluidfriction as friction
 import pytest
+from pyrmathfluidfriction import _whole_task
+from pyrmathfluidfriction._number_forms_generated import FORMS
 
 
 def test_large_integer_refused() -> None:
@@ -27,9 +32,6 @@ def test_fraction_dispatch() -> None:
 
 def _rows() -> list[dict[str, str]]:
     """Read the shared examples independently of the dispatch generator."""
-    import csv
-    from pathlib import Path
-
     path = Path(__file__).resolve().parents[2] / "docs/number-forms.tsv"
     return list(csv.DictReader(path.read_text().splitlines(), delimiter="\t"))
 
@@ -40,8 +42,8 @@ ROWS = [row for row in _rows() if row["f64"] != "-"]
 def _arguments(row: dict[str, str]) -> list[object]:
     """Translate scalar examples from the table without evaluating source code."""
     args = []
-    for token in row["example"].split(","):
-        token = token.strip().replace("_f64", "")
+    for item in row["example"].split(","):
+        token = item.strip().replace("_f64", "")
         args.append(
             friction.Method[token.split("::")[1].upper()] if "::" in token else float(token)
         )
@@ -51,10 +53,6 @@ def _arguments(row: dict[str, str]) -> list[object]:
 @pytest.mark.parametrize("row", ROWS, ids=lambda row: row["function"])
 def test_index_coverage(row: dict[str, str]) -> None:
     """Given every index row, then provide its forms or a documented binding limit."""
-    from pathlib import Path
-
-    from pyrmathfluidfriction._number_forms_generated import FORMS
-
     name = row["function"]
     if row["module"] == "batch":
         page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
@@ -76,8 +74,6 @@ SCALARS = [row for row in ROWS if row["module"] != "batch"]
 @pytest.mark.parametrize("row", SCALARS, ids=lambda row: row["function"])
 def test_each_ratio_example(row: dict[str, str]) -> None:
     """Given each index example, when ratios run, then match the plain backend bits."""
-    from pyrmathfluidfriction import _whole_task
-
     name = row["function"]
     function = getattr(friction, name)
     plain = getattr(_whole_task if name == "pipe_pressure_drop" else friction._impl, name)
@@ -85,9 +81,9 @@ def test_each_ratio_example(row: dict[str, str]) -> None:
     ratios = [arg if isinstance(arg, friction.Method) else Fraction(arg) for arg in args]
     if function(*ratios) != plain(*args):
         pytest.fail(f"Ratio differs from plain: {name}")
-    if function(
-        **dict(zip(__import__("inspect").signature(function).parameters, ratios, strict=True))
-    ) != plain(*args):
+    if function(**dict(zip(inspect.signature(function).parameters, ratios, strict=True))) != plain(
+        *args
+    ):
         pytest.fail(f"Keyword ratio differs: {name}")
 
 

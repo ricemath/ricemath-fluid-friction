@@ -113,17 +113,29 @@ def names(root: Path, language: str) -> set[str]:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
     if language == "python":
-        generated = folder / "pyrmathfluidfriction/_number_forms_generated.py"
-        if generated.is_file():
-            tree = ast.parse(generated.read_text())
-            for node in tree.body:
-                if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-                    if node.target.id != "FORMS":
-                        continue
-                    for name, (_, _, ratio) in ast.literal_eval(node.value).items():
-                        if ratio:
-                            found |= {plain(name + "_ratio"), plain(name + "_i64")}
+        found |= python_forms(folder)
     return found
+
+
+def python_forms(folder: Path) -> set[str]:
+    """Recognize the ratio and integer dispatch registered for existing Python names."""
+    generated = folder / "pyrmathfluidfriction/_number_forms_generated.py"
+    if not generated.is_file():
+        return set()
+    tree = ast.parse(generated.read_text())
+    for node in tree.body:
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "FORMS"
+        ):
+            return {
+                plain(name + suffix)
+                for name, (_, _, ratio) in ast.literal_eval(node.value).items()
+                if ratio
+                for suffix in ("_ratio", "_i64")
+            }
+    return set()
 
 
 def exceptions(root: Path) -> list[Row]:

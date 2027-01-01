@@ -38,7 +38,7 @@ def test_pyo3_module_in_use() -> None:
         and value.__module__ == ctypes_layer.__name__
     ]
     require(len(functions) > 1)
-    require(friction._BACKEND == "pyo3")
+    require(getattr(friction, "_BACKEND") == "pyo3")
     for name in functions:
         public = getattr(friction, name)
         require(inspect.unwrap(public) is getattr(native, name))

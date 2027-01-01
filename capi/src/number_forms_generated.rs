@@ -9,7 +9,7 @@ use crate::RmPipePressureDrop;
 /// C ratio form of `colebrook`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_colebrook_ratio(
     re: RmRatio,
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn rm_friction_colebrook_ratio(
 /// C i64 form of `colebrook`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_colebrook_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -41,7 +41,7 @@ pub unsafe extern "C" fn rm_friction_colebrook_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `friction_factor`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_friction_factor_ratio(
     re: RmRatio,
@@ -59,7 +59,7 @@ pub unsafe extern "C" fn rm_friction_friction_factor_ratio(
 /// C i64 form of `friction_factor`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_friction_factor_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -73,7 +73,7 @@ pub unsafe extern "C" fn rm_friction_friction_factor_i64(re: i64, ed: i64, out: 
 /// C ratio form of `friction_factor_with`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_friction_factor_with_ratio(
     method: i32,
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn rm_friction_friction_factor_with_ratio(
 /// C i64 form of `friction_factor_with`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_friction_factor_with_i64(
     method: i32,
@@ -129,7 +129,7 @@ pub unsafe extern "C" fn rm_friction_friction_factor_with_i64(
 /// C ratio form of `rectangular_laminar_product`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rectangular_laminar_product_ratio(
     aspect_ratio: RmRatio,
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn rm_friction_rectangular_laminar_product_ratio(
 /// C i64 form of `rectangular_laminar_product`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rectangular_laminar_product_i64(
     aspect_ratio: i64,
@@ -169,7 +169,7 @@ pub unsafe extern "C" fn rm_friction_rectangular_laminar_product_i64(
 /// C ratio form of `annular_laminar_product`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_annular_laminar_product_ratio(
     radius_ratio: RmRatio,
@@ -189,7 +189,7 @@ pub unsafe extern "C" fn rm_friction_annular_laminar_product_ratio(
 /// C i64 form of `annular_laminar_product`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_annular_laminar_product_i64(
     radius_ratio: i64,
@@ -209,7 +209,7 @@ pub unsafe extern "C" fn rm_friction_annular_laminar_product_i64(
 /// C ratio form of `rectangular_hydraulic_diameter`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rectangular_hydraulic_diameter_ratio(
     width: RmRatio,
@@ -230,7 +230,7 @@ pub unsafe extern "C" fn rm_friction_rectangular_hydraulic_diameter_ratio(
 /// C i64 form of `rectangular_hydraulic_diameter`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rectangular_hydraulic_diameter_i64(
     width: i64,
@@ -251,7 +251,7 @@ pub unsafe extern "C" fn rm_friction_rectangular_hydraulic_diameter_i64(
 /// C ratio form of `annular_hydraulic_diameter`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_annular_hydraulic_diameter_ratio(
     inner_radius: RmRatio,
@@ -272,7 +272,7 @@ pub unsafe extern "C" fn rm_friction_annular_hydraulic_diameter_ratio(
 /// C i64 form of `annular_hydraulic_diameter`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_annular_hydraulic_diameter_i64(
     inner_radius: i64,
@@ -293,7 +293,7 @@ pub unsafe extern "C" fn rm_friction_annular_hydraulic_diameter_i64(
 /// C ratio form of `moody`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_moody_ratio(re: RmRatio, ed: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn rm_friction_moody_ratio(re: RmRatio, ed: RmRatio, out: 
 /// C i64 form of `moody`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_moody_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -321,7 +321,7 @@ pub unsafe extern "C" fn rm_friction_moody_i64(re: i64, ed: i64, out: *mut f64) 
 /// C ratio form of `alshul_1952`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_alshul_1952_ratio(
     re: RmRatio,
@@ -342,7 +342,7 @@ pub unsafe extern "C" fn rm_friction_alshul_1952_ratio(
 /// C i64 form of `alshul_1952`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_alshul_1952_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -359,7 +359,7 @@ pub unsafe extern "C" fn rm_friction_alshul_1952_i64(re: i64, ed: i64, out: *mut
 /// C ratio form of `wood_1966`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_wood_1966_ratio(
     re: RmRatio,
@@ -377,7 +377,7 @@ pub unsafe extern "C" fn rm_friction_wood_1966_ratio(
 /// C i64 form of `wood_1966`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_wood_1966_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -391,7 +391,7 @@ pub unsafe extern "C" fn rm_friction_wood_1966_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `churchill_1973`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_churchill_1973_ratio(
     re: RmRatio,
@@ -412,7 +412,7 @@ pub unsafe extern "C" fn rm_friction_churchill_1973_ratio(
 /// C i64 form of `churchill_1973`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_churchill_1973_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -429,7 +429,7 @@ pub unsafe extern "C" fn rm_friction_churchill_1973_i64(re: i64, ed: i64, out: *
 /// C ratio form of `eck_1973`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_eck_1973_ratio(
     re: RmRatio,
@@ -447,7 +447,7 @@ pub unsafe extern "C" fn rm_friction_eck_1973_ratio(
 /// C i64 form of `eck_1973`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_eck_1973_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -461,7 +461,7 @@ pub unsafe extern "C" fn rm_friction_eck_1973_i64(re: i64, ed: i64, out: *mut f6
 /// C ratio form of `jain_1976`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_jain_1976_ratio(
     re: RmRatio,
@@ -479,7 +479,7 @@ pub unsafe extern "C" fn rm_friction_jain_1976_ratio(
 /// C i64 form of `jain_1976`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_jain_1976_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -493,7 +493,7 @@ pub unsafe extern "C" fn rm_friction_jain_1976_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `swamee_jain_1976`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_swamee_jain_1976_ratio(
     re: RmRatio,
@@ -514,7 +514,7 @@ pub unsafe extern "C" fn rm_friction_swamee_jain_1976_ratio(
 /// C i64 form of `swamee_jain_1976`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_swamee_jain_1976_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -531,7 +531,7 @@ pub unsafe extern "C" fn rm_friction_swamee_jain_1976_i64(re: i64, ed: i64, out:
 /// C ratio form of `churchill_1977`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_churchill_1977_ratio(
     re: RmRatio,
@@ -552,7 +552,7 @@ pub unsafe extern "C" fn rm_friction_churchill_1977_ratio(
 /// C i64 form of `churchill_1977`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_churchill_1977_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -569,7 +569,7 @@ pub unsafe extern "C" fn rm_friction_churchill_1977_i64(re: i64, ed: i64, out: *
 /// C ratio form of `chen_1979`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_chen_1979_ratio(
     re: RmRatio,
@@ -587,7 +587,7 @@ pub unsafe extern "C" fn rm_friction_chen_1979_ratio(
 /// C i64 form of `chen_1979`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_chen_1979_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -601,7 +601,7 @@ pub unsafe extern "C" fn rm_friction_chen_1979_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `round_1980`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_round_1980_ratio(
     re: RmRatio,
@@ -622,7 +622,7 @@ pub unsafe extern "C" fn rm_friction_round_1980_ratio(
 /// C i64 form of `round_1980`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_round_1980_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -639,7 +639,7 @@ pub unsafe extern "C" fn rm_friction_round_1980_i64(re: i64, ed: i64, out: *mut 
 /// C ratio form of `shacham_1980`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_shacham_1980_ratio(
     re: RmRatio,
@@ -660,7 +660,7 @@ pub unsafe extern "C" fn rm_friction_shacham_1980_ratio(
 /// C i64 form of `shacham_1980`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_shacham_1980_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -677,7 +677,7 @@ pub unsafe extern "C" fn rm_friction_shacham_1980_i64(re: i64, ed: i64, out: *mu
 /// C ratio form of `barr_1981`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_barr_1981_ratio(
     re: RmRatio,
@@ -695,7 +695,7 @@ pub unsafe extern "C" fn rm_friction_barr_1981_ratio(
 /// C i64 form of `barr_1981`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_barr_1981_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -709,7 +709,7 @@ pub unsafe extern "C" fn rm_friction_barr_1981_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `zigrang_sylvester_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_zigrang_sylvester_1_ratio(
     re: RmRatio,
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn rm_friction_zigrang_sylvester_1_ratio(
 /// C i64 form of `zigrang_sylvester_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_zigrang_sylvester_1_i64(
     re: i64,
@@ -751,7 +751,7 @@ pub unsafe extern "C" fn rm_friction_zigrang_sylvester_1_i64(
 /// C ratio form of `zigrang_sylvester_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_zigrang_sylvester_2_ratio(
     re: RmRatio,
@@ -772,7 +772,7 @@ pub unsafe extern "C" fn rm_friction_zigrang_sylvester_2_ratio(
 /// C i64 form of `zigrang_sylvester_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_zigrang_sylvester_2_i64(
     re: i64,
@@ -793,7 +793,7 @@ pub unsafe extern "C" fn rm_friction_zigrang_sylvester_2_i64(
 /// C ratio form of `haaland`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_haaland_ratio(re: RmRatio, ed: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -807,7 +807,7 @@ pub unsafe extern "C" fn rm_friction_haaland_ratio(re: RmRatio, ed: RmRatio, out
 /// C i64 form of `haaland`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_haaland_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -821,7 +821,7 @@ pub unsafe extern "C" fn rm_friction_haaland_i64(re: i64, ed: i64, out: *mut f64
 /// C ratio form of `serghides_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_serghides_1_ratio(
     re: RmRatio,
@@ -842,7 +842,7 @@ pub unsafe extern "C" fn rm_friction_serghides_1_ratio(
 /// C i64 form of `serghides_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_serghides_1_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -859,7 +859,7 @@ pub unsafe extern "C" fn rm_friction_serghides_1_i64(re: i64, ed: i64, out: *mut
 /// C ratio form of `serghides_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_serghides_2_ratio(
     re: RmRatio,
@@ -880,7 +880,7 @@ pub unsafe extern "C" fn rm_friction_serghides_2_ratio(
 /// C i64 form of `serghides_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_serghides_2_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -897,7 +897,7 @@ pub unsafe extern "C" fn rm_friction_serghides_2_i64(re: i64, ed: i64, out: *mut
 /// C ratio form of `tsal_1989`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_tsal_1989_ratio(
     re: RmRatio,
@@ -915,7 +915,7 @@ pub unsafe extern "C" fn rm_friction_tsal_1989_ratio(
 /// C i64 form of `tsal_1989`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_tsal_1989_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -929,7 +929,7 @@ pub unsafe extern "C" fn rm_friction_tsal_1989_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `manadilli_1997`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_manadilli_1997_ratio(
     re: RmRatio,
@@ -950,7 +950,7 @@ pub unsafe extern "C" fn rm_friction_manadilli_1997_ratio(
 /// C i64 form of `manadilli_1997`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_manadilli_1997_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -967,7 +967,7 @@ pub unsafe extern "C" fn rm_friction_manadilli_1997_i64(re: i64, ed: i64, out: *
 /// C ratio form of `romeo_2002`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_romeo_2002_ratio(
     re: RmRatio,
@@ -988,7 +988,7 @@ pub unsafe extern "C" fn rm_friction_romeo_2002_ratio(
 /// C i64 form of `romeo_2002`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_romeo_2002_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1005,7 +1005,7 @@ pub unsafe extern "C" fn rm_friction_romeo_2002_i64(re: i64, ed: i64, out: *mut 
 /// C ratio form of `sonnad_goudar_2006`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_sonnad_goudar_2006_ratio(
     re: RmRatio,
@@ -1026,7 +1026,7 @@ pub unsafe extern "C" fn rm_friction_sonnad_goudar_2006_ratio(
 /// C i64 form of `sonnad_goudar_2006`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_sonnad_goudar_2006_i64(
     re: i64,
@@ -1047,7 +1047,7 @@ pub unsafe extern "C" fn rm_friction_sonnad_goudar_2006_i64(
 /// C ratio form of `rao_kumar_2007`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rao_kumar_2007_ratio(
     re: RmRatio,
@@ -1068,7 +1068,7 @@ pub unsafe extern "C" fn rm_friction_rao_kumar_2007_ratio(
 /// C i64 form of `rao_kumar_2007`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_rao_kumar_2007_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1085,7 +1085,7 @@ pub unsafe extern "C" fn rm_friction_rao_kumar_2007_i64(re: i64, ed: i64, out: *
 /// C ratio form of `buzzelli_2008`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_buzzelli_2008_ratio(
     re: RmRatio,
@@ -1106,7 +1106,7 @@ pub unsafe extern "C" fn rm_friction_buzzelli_2008_ratio(
 /// C i64 form of `buzzelli_2008`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_buzzelli_2008_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1123,7 +1123,7 @@ pub unsafe extern "C" fn rm_friction_buzzelli_2008_i64(re: i64, ed: i64, out: *m
 /// C ratio form of `avci_karagoz_2009`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_avci_karagoz_2009_ratio(
     re: RmRatio,
@@ -1144,7 +1144,7 @@ pub unsafe extern "C" fn rm_friction_avci_karagoz_2009_ratio(
 /// C i64 form of `avci_karagoz_2009`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_avci_karagoz_2009_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1161,7 +1161,7 @@ pub unsafe extern "C" fn rm_friction_avci_karagoz_2009_i64(re: i64, ed: i64, out
 /// C ratio form of `papaevangelo_2010`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_papaevangelo_2010_ratio(
     re: RmRatio,
@@ -1182,7 +1182,7 @@ pub unsafe extern "C" fn rm_friction_papaevangelo_2010_ratio(
 /// C i64 form of `papaevangelo_2010`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_papaevangelo_2010_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1199,7 +1199,7 @@ pub unsafe extern "C" fn rm_friction_papaevangelo_2010_i64(re: i64, ed: i64, out
 /// C ratio form of `brkic_2011_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_brkic_2011_1_ratio(
     re: RmRatio,
@@ -1220,7 +1220,7 @@ pub unsafe extern "C" fn rm_friction_brkic_2011_1_ratio(
 /// C i64 form of `brkic_2011_1`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_brkic_2011_1_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1237,7 +1237,7 @@ pub unsafe extern "C" fn rm_friction_brkic_2011_1_i64(re: i64, ed: i64, out: *mu
 /// C ratio form of `brkic_2011_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_brkic_2011_2_ratio(
     re: RmRatio,
@@ -1258,7 +1258,7 @@ pub unsafe extern "C" fn rm_friction_brkic_2011_2_ratio(
 /// C i64 form of `brkic_2011_2`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_brkic_2011_2_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1275,7 +1275,7 @@ pub unsafe extern "C" fn rm_friction_brkic_2011_2_i64(re: i64, ed: i64, out: *mu
 /// C ratio form of `fang_2011`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_fang_2011_ratio(
     re: RmRatio,
@@ -1293,7 +1293,7 @@ pub unsafe extern "C" fn rm_friction_fang_2011_ratio(
 /// C i64 form of `fang_2011`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_fang_2011_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1307,7 +1307,7 @@ pub unsafe extern "C" fn rm_friction_fang_2011_i64(re: i64, ed: i64, out: *mut f
 /// C ratio form of `laminar`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_laminar_ratio(re: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1321,7 +1321,7 @@ pub unsafe extern "C" fn rm_friction_laminar_ratio(re: RmRatio, out: *mut f64) -
 /// C i64 form of `laminar`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_laminar_i64(re: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1335,7 +1335,7 @@ pub unsafe extern "C" fn rm_friction_laminar_i64(re: i64, out: *mut f64) -> i32 
 /// C ratio form of `clamond`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_clamond_ratio(re: RmRatio, ed: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1349,7 +1349,7 @@ pub unsafe extern "C" fn rm_friction_clamond_ratio(re: RmRatio, ed: RmRatio, out
 /// C i64 form of `clamond`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_clamond_i64(re: i64, ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1363,7 +1363,7 @@ pub unsafe extern "C" fn rm_friction_clamond_i64(re: i64, ed: i64, out: *mut f64
 /// C ratio form of `blasius`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_blasius_ratio(re: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1377,7 +1377,7 @@ pub unsafe extern "C" fn rm_friction_blasius_ratio(re: RmRatio, out: *mut f64) -
 /// C i64 form of `blasius`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_blasius_i64(re: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1391,7 +1391,7 @@ pub unsafe extern "C" fn rm_friction_blasius_i64(re: i64, out: *mut f64) -> i32 
 /// C ratio form of `prandtl_von_karman_nikuradse`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_prandtl_von_karman_nikuradse_ratio(
     re: RmRatio,
@@ -1408,7 +1408,7 @@ pub unsafe extern "C" fn rm_friction_prandtl_von_karman_nikuradse_ratio(
 /// C i64 form of `prandtl_von_karman_nikuradse`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_prandtl_von_karman_nikuradse_i64(
     re: i64,
@@ -1425,7 +1425,7 @@ pub unsafe extern "C" fn rm_friction_prandtl_von_karman_nikuradse_i64(
 /// C ratio form of `von_karman`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_von_karman_ratio(ed: RmRatio, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1439,7 +1439,7 @@ pub unsafe extern "C" fn rm_friction_von_karman_ratio(ed: RmRatio, out: *mut f64
 /// C i64 form of `von_karman`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_von_karman_i64(ed: i64, out: *mut f64) -> i32 {
     // SAFETY: the caller supplies the pointer required by run.
@@ -1453,7 +1453,7 @@ pub unsafe extern "C" fn rm_friction_von_karman_i64(ed: i64, out: *mut f64) -> i
 /// C ratio form of `darcy_weisbach`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_darcy_weisbach_ratio(
     fd: RmRatio,
@@ -1480,7 +1480,7 @@ pub unsafe extern "C" fn rm_friction_darcy_weisbach_ratio(
 /// C i64 form of `darcy_weisbach`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_darcy_weisbach_i64(
     fd: i64,
@@ -1507,7 +1507,7 @@ pub unsafe extern "C" fn rm_friction_darcy_weisbach_i64(
 /// C ratio form of `one_phase_dp`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_one_phase_dp_ratio(
     m: RmRatio,
@@ -1536,7 +1536,7 @@ pub unsafe extern "C" fn rm_friction_one_phase_dp_ratio(
 /// C i64 form of `one_phase_dp`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_one_phase_dp_i64(
     m: i64,
@@ -1565,7 +1565,7 @@ pub unsafe extern "C" fn rm_friction_one_phase_dp_i64(
 /// C ratio form of `pipe_pressure_drop`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_pipe_pressure_drop_ratio(
     volume_flow: RmRatio,
@@ -1609,7 +1609,7 @@ pub unsafe extern "C" fn rm_friction_pipe_pressure_drop_ratio(
 /// C i64 form of `pipe_pressure_drop`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_friction_pipe_pressure_drop_i64(
     volume_flow: i64,

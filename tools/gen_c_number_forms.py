@@ -89,7 +89,7 @@ def generate() -> dict[Path, str]:
             source.append(f"""/// C {form} form of `{name}`; rounded result, checked integer inputs.
 ///
 /// # Safety
-/// `out` must be null or aligned and writable for one double.
+/// `out` must be null or aligned and writable for one output value of its declared type.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn {c_name}_{form}({", ".join([*r_params, "out: *mut " + r_out])}) -> i32 {{
 {method}    // SAFETY: the caller supplies the pointer required by run.
@@ -147,6 +147,8 @@ def example_test(row: dict, c_name: str, params: list, args: list) -> list[str]:
         plain.append(f"{float(value)!r}")
         singles.append(f"{float(value)!r}_f32")
         ratios.append(f"RmRatio {{ num: {value.numerator}, den: {value.denominator} }}")
+        # Integer inputs cannot retain the fractional part of an index example.
+        # Compare the same truncated inputs with the plain call, including its errors.
         integers.append(str(int(value)))
     name = row["function"]
     record_result = row["module"] == "whole_task"

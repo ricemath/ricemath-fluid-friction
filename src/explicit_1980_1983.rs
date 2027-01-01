@@ -394,3 +394,8 @@ re_ed_uncertain!(
     f64::INFINITY,
     "haaland"
 );
+
+#[rustfmt::skip]
+#[path = "generated/explicit_1980_1983.rs"]
+mod forms;
+pub use forms::*;

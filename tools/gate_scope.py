@@ -151,7 +151,7 @@ def review_text() -> str:
         body = path.read_text()
         titles = [match[1] for line in body.splitlines() if (match := STEP.match(line))]
         title = titles[0] if titles else f"Repository gate part: {path.name}"
-        parts.append(f'step "{title}"\n(\n{body}\n)\n')
+        parts.append(f'step "{title}"\n(\n:\n{body}\n)\n')
     return loop.sub(lambda _: "".join(parts), text)
 
 
@@ -215,9 +215,25 @@ def produced_paths(body: str) -> set[str]:
     return set(outputs)
 
 
+def scoped_part(body: str, langs: set[str]) -> str:
+    """Leave repository checks in mixed parts, and select their binding replays by language."""
+    if "\n(\n:\n" not in body:
+        return body
+    out = []
+    for line in body.splitlines(keepends=True):
+        replay = None
+        if "node " in line and re.search(r"(?:wasm/tests/|tools/wasm-replay/)", line):
+            replay = "wasm"
+        elif "--check-go" in line or "tests/sverif_go_samples.mjs" in line:
+            replay = "go"
+        if replay is None or replay in langs:
+            out.append(line)
+    return "".join(out)
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
-    parts = sections(text)
+    parts = [(title, scoped_part(body, langs)) for title, body in sections(text)]
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
@@ -281,18 +297,13 @@ def valid(text: str) -> bool:
 
 
 def unrelated_steps(short: str, selected: set[str], lang: str) -> list[str]:
-    """Reject unrelated tests; the repository number-form check needs the wasm build."""
+    """Reject unrelated binding tests in Rust, documentation and isolated PHP scopes."""
     if lang not in {"rust", "php", ""}:
         return []
-    prerequisite = (
-        "WebAssembly: module builds; wrapper smoke test and types check under Node"
-    )
     return [
         f"{lang}: unrelated binding test retained: {title}"
         for title, _ in sections(short)
-        if language(title) not in {None, *selected}
-        and title not in REPOSITORY
-        and title != prerequisite
+        if language(title) not in {None, *selected} and title not in REPOSITORY
     ]
 
 
@@ -394,6 +405,15 @@ def isolated_errors() -> list[str]:
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     errors = path_errors() + gate_errors(review_text()) + isolated_errors()
+    mixed = (
+        'step "checks"\n(\n:\npython3 tools/check_basics.py\n'
+        "node --test wasm/tests/number_forms.mjs\n)\n"
+    )
+    scoped = scoped_part(mixed, {"rust"})
+    if "node --test" in scoped or "check_basics.py" not in scoped:
+        errors.append("mixed parts: incorrect runtime selection")
+    if scoped_part(mixed, {"wasm"}) != mixed:
+        errors.append("mixed parts: required runtime replay omitted")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 

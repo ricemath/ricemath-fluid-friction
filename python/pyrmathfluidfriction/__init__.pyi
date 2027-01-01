@@ -83,7 +83,8 @@ def von_karman_f32(ed: float) -> float: ...
 def von_karman_f32(ed: _Measured | float) -> _Result: ...
 @typing.overload
 def colebrook(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def colebrook(
@@ -96,7 +97,8 @@ def colebrook_f32(re: float, ed: float) -> float: ...
 def colebrook_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def clamond(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def clamond(
@@ -109,7 +111,8 @@ def clamond_f32(re: float, ed: float) -> float: ...
 def clamond_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def friction_factor(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def friction_factor(
@@ -142,7 +145,8 @@ def friction_factor_with_f32(
 ) -> _Result: ...
 @typing.overload
 def moody(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def moody(
@@ -155,7 +159,8 @@ def moody_f32(re: float, ed: float) -> float: ...
 def moody_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def alshul_1952(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def alshul_1952(
@@ -168,7 +173,8 @@ def alshul_1952_f32(re: float, ed: float) -> float: ...
 def alshul_1952_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def wood_1966(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def wood_1966(
@@ -181,7 +187,8 @@ def wood_1966_f32(re: float, ed: float) -> float: ...
 def wood_1966_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def churchill_1973(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def churchill_1973(
@@ -194,7 +201,8 @@ def churchill_1973_f32(re: float, ed: float) -> float: ...
 def churchill_1973_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def eck_1973(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def eck_1973(
@@ -207,7 +215,8 @@ def eck_1973_f32(re: float, ed: float) -> float: ...
 def eck_1973_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def jain_1976(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def jain_1976(
@@ -220,7 +229,8 @@ def jain_1976_f32(re: float, ed: float) -> float: ...
 def jain_1976_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def swamee_jain_1976(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def swamee_jain_1976(
@@ -233,7 +243,8 @@ def swamee_jain_1976_f32(re: float, ed: float) -> float: ...
 def swamee_jain_1976_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def churchill_1977(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def churchill_1977(
@@ -246,7 +257,8 @@ def churchill_1977_f32(re: float, ed: float) -> float: ...
 def churchill_1977_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def chen_1979(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def chen_1979(
@@ -259,7 +271,8 @@ def chen_1979_f32(re: float, ed: float) -> float: ...
 def chen_1979_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def round_1980(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def round_1980(
@@ -272,7 +285,8 @@ def round_1980_f32(re: float, ed: float) -> float: ...
 def round_1980_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def shacham_1980(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def shacham_1980(
@@ -285,7 +299,8 @@ def shacham_1980_f32(re: float, ed: float) -> float: ...
 def shacham_1980_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def barr_1981(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def barr_1981(
@@ -298,7 +313,8 @@ def barr_1981_f32(re: float, ed: float) -> float: ...
 def barr_1981_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def zigrang_sylvester_1(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def zigrang_sylvester_1(
@@ -311,7 +327,8 @@ def zigrang_sylvester_1_f32(re: float, ed: float) -> float: ...
 def zigrang_sylvester_1_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def zigrang_sylvester_2(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def zigrang_sylvester_2(
@@ -324,7 +341,8 @@ def zigrang_sylvester_2_f32(re: float, ed: float) -> float: ...
 def zigrang_sylvester_2_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def haaland(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def haaland(
@@ -337,7 +355,8 @@ def haaland_f32(re: float, ed: float) -> float: ...
 def haaland_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def serghides_1(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def serghides_1(
@@ -350,7 +369,8 @@ def serghides_1_f32(re: float, ed: float) -> float: ...
 def serghides_1_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def serghides_2(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def serghides_2(
@@ -363,7 +383,8 @@ def serghides_2_f32(re: float, ed: float) -> float: ...
 def serghides_2_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def tsal_1989(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def tsal_1989(
@@ -376,7 +397,8 @@ def tsal_1989_f32(re: float, ed: float) -> float: ...
 def tsal_1989_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def manadilli_1997(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def manadilli_1997(
@@ -389,7 +411,8 @@ def manadilli_1997_f32(re: float, ed: float) -> float: ...
 def manadilli_1997_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def romeo_2002(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def romeo_2002(
@@ -402,7 +425,8 @@ def romeo_2002_f32(re: float, ed: float) -> float: ...
 def romeo_2002_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def sonnad_goudar_2006(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def sonnad_goudar_2006(
@@ -415,7 +439,8 @@ def sonnad_goudar_2006_f32(re: float, ed: float) -> float: ...
 def sonnad_goudar_2006_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def rao_kumar_2007(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def rao_kumar_2007(
@@ -428,7 +453,8 @@ def rao_kumar_2007_f32(re: float, ed: float) -> float: ...
 def rao_kumar_2007_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def buzzelli_2008(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def buzzelli_2008(
@@ -441,7 +467,8 @@ def buzzelli_2008_f32(re: float, ed: float) -> float: ...
 def buzzelli_2008_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def avci_karagoz_2009(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def avci_karagoz_2009(
@@ -454,7 +481,8 @@ def avci_karagoz_2009_f32(re: float, ed: float) -> float: ...
 def avci_karagoz_2009_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def papaevangelo_2010(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def papaevangelo_2010(
@@ -467,7 +495,8 @@ def papaevangelo_2010_f32(re: float, ed: float) -> float: ...
 def papaevangelo_2010_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def brkic_2011_1(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def brkic_2011_1(
@@ -480,7 +509,8 @@ def brkic_2011_1_f32(re: float, ed: float) -> float: ...
 def brkic_2011_1_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def brkic_2011_2(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def brkic_2011_2(
@@ -493,7 +523,8 @@ def brkic_2011_2_f32(re: float, ed: float) -> float: ...
 def brkic_2011_2_f32(re: _Measured | float, ed: _Measured | float) -> _Result: ...
 @typing.overload
 def fang_2011(
-    re: float | fractions.Fraction | _Float32, ed: float | fractions.Fraction | _Float32
+    re: float | fractions.Fraction | _Float32,
+    ed: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def fang_2011(
@@ -572,7 +603,8 @@ def annular_laminar_product(radius_ratio: float | fractions.Fraction | _Float32)
 def annular_laminar_product_f32(radius_ratio: float) -> float: ...
 @typing.overload
 def rectangular_hydraulic_diameter(
-    width: float | fractions.Fraction | _Float32, height: float | fractions.Fraction | _Float32
+    width: float | fractions.Fraction | _Float32,
+    height: float | fractions.Fraction | _Float32,
 ) -> float: ...
 @typing.overload
 def rectangular_hydraulic_diameter(

@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Number-form dispatch follows the shared index without changing plain results."""
 
@@ -47,7 +48,7 @@ def _arguments(row: dict[str, str]) -> list[object]:
     for item in row["example"].split(","):
         token = item.strip().replace("_f64", "")
         args.append(
-            friction.Method[token.split("::")[1].upper()] if "::" in token else float(token)
+            friction.Method[token.split("::")[1].upper()] if "::" in token else float(token),
         )
     return args
 
@@ -84,7 +85,7 @@ def test_each_ratio_example(row: dict[str, str]) -> None:
     if function(*ratios) != plain(*args):
         pytest.fail(f"Ratio differs from plain: {name}")
     if function(**dict(zip(inspect.signature(function).parameters, ratios, strict=True))) != plain(
-        *args
+        *args,
     ):
         pytest.fail(f"Keyword ratio differs: {name}")
 

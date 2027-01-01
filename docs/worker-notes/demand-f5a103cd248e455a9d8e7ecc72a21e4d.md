@@ -6,3 +6,5 @@ Run focused checks; leave the full project gate to the factory as required by th
 Read the historical reports and repair claims; the latest retained grade is B. Rechecking enabled regressions, independent artifacts and binding replay without assuming repair claims are proof.
 
 Focused Rust verification passed: 19 sverif tests and 7 validation-page tests, none ignored. Next check independent regeneration and C/wasm/Go/Python binding evidence.
+
+C/Node wrapper batch could not resolve the C package test target; reran the named C tests with an explicit package. Node sample-copy regression and fixture manifest checks pass. Independent artifact regeneration and native binding builds are running.

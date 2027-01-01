@@ -325,3 +325,8 @@ re_ed_uncertain!(
     f64::INFINITY,
     "avci_karagoz_2009"
 );
+
+#[rustfmt::skip]
+#[path = "generated/explicit_2006_2009.rs"]
+mod forms;
+pub use forms::*;

@@ -362,3 +362,8 @@ re_ed_uncertain!(
     f64::INFINITY,
     "round_1980"
 );
+
+#[rustfmt::skip]
+#[path = "generated/explicit_1976_1980.rs"]
+mod forms;
+pub use forms::*;

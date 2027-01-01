@@ -691,3 +691,8 @@ pub fn friction_factor_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     friction_factor_with_propagate(Method::Clamond, x, std_dev, correlation)
 }
+
+#[rustfmt::skip]
+#[path = "generated/dispatch.rs"]
+mod forms;
+pub use forms::*;

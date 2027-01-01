@@ -3,8 +3,9 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt lists the functions that language has not written yet.
+Each list only becomes shorter: --write changes only affected languages and removes empty files.
+When the folder does not exist, --write creates it from the current sources.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -17,7 +18,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
+GAP_HEADER = (
+    "# Functions of the C header that this language does not have yet. Write them; add no line.\n"
+)
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -134,24 +138,46 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
 
 
 def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+    """Read one gap file per language and reject obsolete or unknown files."""
+    legacy = path.with_suffix(".txt")
+    if legacy.exists():
+        sys.exit(
+            f"{legacy}: obsolete gap list; take the version of the base, then run "
+            "`git rm tools/language_gaps.txt` and "
+            "`python3 -I tools/check_language_functions.py --write`; never join both sides"
+        )
+    found: set[tuple[str, str]] = set()
+    if not path.exists():
+        return found
+    for file in sorted(path.iterdir()):
+        if file.name not in {f"{language}.txt" for language in LANGUAGES} or not file.is_file():
+            sys.exit(f"{file}: unknown language gap file; expected LANGUAGE.txt from LANGUAGES")
+        for line in file.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                if not WORD.fullmatch(line):
+                    sys.exit(f"{file}: invalid function name: {line}")
+                found.add((file.stem, line))
+    return found
 
 
 def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+    """Only shorten existing lists, writing or removing only changed language files."""
+    before = read_gaps(path)
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
-    head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
-    )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    if path.exists():
+        now &= before
+    path.mkdir(parents=True, exist_ok=True)
+    for language in LANGUAGES:
+        previous = {n for x, n in before if x == language}
+        current = {n for x, n in now if x == language}
+        file = path / f"{language}.txt"
+        if not current:
+            if file.exists():
+                file.unlink()
+        elif current != previous:
+            file.write_text(
+                GAP_HEADER + "".join(n + "\n" for n in sorted(current)), encoding="utf-8"
+            )
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:

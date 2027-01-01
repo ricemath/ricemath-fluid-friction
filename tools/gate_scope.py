@@ -97,7 +97,7 @@ def owner(name: str) -> str | None:
             stems[match[0]]
             for match in re.finditer(
                 rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])",
-                name.rsplit("/", 1)[-1],
+                name.removeprefix("tools/"),
             )
         }
         return found.pop() if len(found) == 1 else None
@@ -312,6 +312,8 @@ def path_errors() -> list[str]:
             (["tools/gate.d/70-php-check.sh"], {"php"}),
             (["tools/language_gaps/php.txt"], {"php"}),
             (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/php/config.toml"], {"php"}),
+            (["tools/gate.d/70-php-go.sh"], None),
             (["tools/lint/baseline.d/php.txt"], {"php"}),
             (["php/a.php", "README.md"], {"php"}),
             (["docs/php.md"], {"php"}),

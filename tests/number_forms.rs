@@ -3,7 +3,7 @@
 #[path = "tool_present/mod.rs"]
 mod tool_present;
 
-use ricemath_fluidfriction::{ExactNumber, Fraction};
+use ricemath_fluid_friction::{ExactNumber, Fraction};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;

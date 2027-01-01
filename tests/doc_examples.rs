@@ -504,13 +504,14 @@ fn colebrook_pipe_friction_factor_block_1() -> Result<(), Error> {
 
 #[test]
 fn documented_number_forms() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_fluid_friction::laminar::laminar_ratio;
+    use ricemath_fluid_friction::laminar_u;
     use ricemath_fluid_friction::uncertain::Measured;
-    use ricemath_fluid_friction::{laminar_f32, laminar_ratio, laminar_u};
 
     assert_eq!(laminar(128.0_f64)?, 0.5);
-    assert_eq!(laminar_f32(128.0_f32)?, 0.5_f32);
+    assert_eq!(laminar(128.0_f32)?, 0.5_f32);
     let re = Measured::new(128.0, 1.0)?;
-    assert_eq!(laminar_u(re)?.value(), 0.5);
+    assert_eq!(laminar_u(re)?.value, 0.5);
     assert_eq!(laminar_ratio(128_i64)?, 0.5);
     Ok(())
 }
